@@ -220,7 +220,7 @@ function switchTab(tabId) {
             subtitleEl.textContent = 'Quick reference for key exam primitives and concepts.';
             break;
         case 'buddy':
-            titleEl.textContent = 'Study Partner AI';
+            titleEl.textContent = 'Study Partner';
             subtitleEl.textContent = 'Ask questions, get explanations, and run mini-quizzes.';
             break;
     }
