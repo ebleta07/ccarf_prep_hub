@@ -96,6 +96,10 @@ document.addEventListener('DOMContentLoaded', () => {
     
     updateDashboardStats();
     
+    // Keep Study Partner greeting count in sync with actual pool size
+    const buddyCountEl = document.getElementById('buddy-q-count');
+    if (buddyCountEl) buddyCountEl.textContent = EXAM_QUESTIONS.length;
+    
     // Set active tab to dashboard
     switchTab('dashboard');
 });
@@ -204,7 +208,7 @@ function switchTab(tabId) {
             break;
         case 'flashcards':
             titleEl.textContent = 'Flashcards & Active Recall';
-            subtitleEl.textContent = 'Study 100 scenario-based architectural questions.';
+            subtitleEl.textContent = `Study ${EXAM_QUESTIONS.length} scenario-based architectural questions.`;
             resetFlashcardFilters();
             break;
         case 'mockexams':
