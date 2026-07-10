@@ -112,7 +112,7 @@ def parse_mock_exam(file_path):
     return final_questions
 
 def main():
-    file_path = "/home/ebleta/Scripts/claude_test/Building_with_the_Claude_API/build_with_claude_api_mock_exam.md"
+    file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Building_with_the_Claude_API", "build_with_claude_api_mock_exam.md")
     new_questions = parse_mock_exam(file_path)
     print(f"Parsed {len(new_questions)} questions from {file_path}")
     
