@@ -2440,5 +2440,330 @@
       "Single-agent designs cannot use tools"
     ],
     "correct": 1
+  },
+  {
+    "id": 113,
+    "category": "MCP, Agentic Workflows & Advanced Architecture",
+    "question": "When choosing between CLAUDE.md and Agent Skills for project customization, in which scenario is CLAUDE.md the more appropriate choice?",
+    "answer": "CLAUDE.md loads automatically at the start of every single conversation. It should be used for global, omnipresent project instructions (like strict compiler rules, test commands, or coding style guidelines) that Claude must keep in context at all times, whereas skills are for task-specific instructions.",
+    "options": [
+      "For a specialized, 300-line pull request review checklist that is only needed occasionally.",
+      "For global project constraints, compiler configurations, and test commands that Claude must know in every single session.",
+      "For custom environment setup scripts that should execute automatically before starting a tool call.",
+      "For restricting tool usage to read-only commands during deployment."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 114,
+    "category": "MCP, Agentic Workflows & Advanced Architecture",
+    "question": "How does the invocation mechanism of custom Slash Commands in Claude Code differ from that of Agent Skills?",
+    "answer": "Slash commands require the user to explicitly type the command name (e.g. /review) in their prompt, whereas Agent Skills are triggered automatically by Claude Code using semantic matching against the skill's description frontmatter.",
+    "options": [
+      "Slash commands are triggered automatically by semantic matching, whereas skills must be explicitly called using a slash prefix.",
+      "Slash commands run outside the sandbox, whereas skills run inside a restricted container.",
+      "Slash commands must be explicitly typed (e.g. /command) by the user, while skills are auto-discovered and matched based on the semantic intent of natural language queries.",
+      "Slash commands can only use terminal tools, whereas skills are restricted to read-only actions."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 115,
+    "category": "MCP, Agentic Workflows & Advanced Architecture",
+    "question": "A developer creates a new skill directory  with a valid  file, but when they ask Claude Code to run the deployment checks, the skill fails to load and is not listed in the available skills. What is the most likely troubleshooting step?",
+    "answer": "Claude Code only scans for available skills at startup. Whenever you add, update, or remove a skill directory, you must restart your Claude Code terminal session for the changes to take effect.",
+    "options": [
+      "The developer must register the skill in the project's CLAUDE.md file.",
+      "The developer forgot to restart the Claude Code session to trigger the startup scan.",
+      "The developer must compile the SKILL.md file to a binary using a build script.",
+      "The folder must be committed to a public Git repository before it can be discovered."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 116,
+    "category": "MCP, Agentic Workflows & Advanced Architecture",
+    "question": "While debugging a Python application, a developer notices that Claude Code keeps loading their \"document-api\" project skill, even though they only asked to edit a print statement. What is the correct way to troubleshoot and resolve this matching issue?",
+    "answer": "Claude Code uses semantic matching against the description in the SKILL.md frontmatter. If a skill triggers on irrelevant prompts, the developer should refine and narrow down the description field, removing over-generalized keywords.",
+    "options": [
+      "Add the skill directory to the project's .gitignore file.",
+      "Edit the description in the frontmatter of the SKILL.md to be more specific and narrow, removing vague keywords.",
+      "Rename the directory from \"document-api\" to \"document-api-debug\".",
+      "Delete the skill's scripts/ subfolder."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 117,
+    "category": "MCP, Agentic Workflows & Advanced Architecture",
+    "question": "An architect configures a project skill with . During execution, the developer asks Claude to resolve a bug found by the skill. Claude throws a permission error and refuses to edit the source file. What is the root cause?",
+    "answer": "The  parameter in the SKILL.md frontmatter acts as a strict guardrail. Since Write and Edit tools are not explicitly listed in allowed-tools, Claude is blocked from editing files while the skill is active.",
+    "options": [
+      "The developer's system user does not have write permissions for the project folder.",
+      "The active skill contains the  frontmatter field, which restricts Claude from using any tools not explicitly listed (like Write or Edit).",
+      "The project CLAUDE.md file contains a conflicting tool override.",
+      "The model being used does not support writing files."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 277,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "What is the recommended FIRST step when a Claude Code skill isn't working as expected?",
+    "answer": "Run the agent skills validator tool first. It catches structural problems (like missing SKILL.md, bad YAML frontmatter, or incorrect directory layout) before you waste time debugging semantic or runtime issues.",
+    "options": [
+      "Delete the skill directory and recreate it from scratch.",
+      "Run the agent skills validator tool to catch structural problems before debugging anything else.",
+      "Add more trigger phrases to the CLAUDE.md file.",
+      "Reinstall Claude Code completely to clear any corrupted state."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 278,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "A developer's skill exists and passes validation, but Claude never activates it. According to the Troubleshooting lesson, what is 'almost always' the root cause?",
+    "answer": "The skill description in the SKILL.md frontmatter doesn't have enough semantic overlap with how the user actually phrases their requests. The fix is to check the description against real request phrasings and add trigger keywords.",
+    "options": [
+      "The SKILL.md file is missing the 'name' field in its frontmatter.",
+      "The skill's description doesn't have enough semantic overlap with the user's actual request phrasing.",
+      "Claude Code has a maximum limit of 5 active skills per session.",
+      "The skill directory permissions are set to read-only."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 279,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "A skill doesn't appear when a developer asks Claude 'what skills are available?' Which two structural requirements should they check first?",
+    "answer": "1) The SKILL.md file must be inside a named subdirectory \u2014 not placed directly at the skills root. 2) The file must be named exactly 'SKILL.md' (all-caps SKILL, lowercase .md extension).",
+    "options": [
+      "The file must be named 'skill.md' (all lowercase) and be in the skills root directory.",
+      "The SKILL.md must be inside a named subdirectory (not at the skills root) and named exactly 'SKILL.md' (caps SKILL, lowercase .md).",
+      "The file must be named 'SKILL.yaml' and placed in a '.claude' hidden directory.",
+      "The skill must be registered in the project's package.json dependencies."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 280,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "What terminal command can a developer run to see detailed skill loading errors and diagnose why a skill isn't being discovered?",
+    "answer": "Running 'claude --debug' shows loading errors. Developers should look for messages mentioning their skill name in the debug output to identify the exact problem.",
+    "options": [
+      "claude --verbose --skills",
+      "claude --debug",
+      "claude skills --validate --trace",
+      "claude --log-level=error"
+    ],
+    "correct": 1
+  },
+  {
+    "id": 281,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "Claude keeps using the wrong skill when a developer makes a request. What does the Troubleshooting lesson say is the cause and the fix?",
+    "answer": "The skill descriptions are too similar to each other, causing semantic confusion. The fix is to make each skill's description more distinct and specific to prevent overlap.",
+    "options": [
+      "There is a bug in the skill matching algorithm \u2014 file an issue on GitHub.",
+      "The skill descriptions are too similar to each other \u2014 make them more distinct and specific.",
+      "The skills have the same file size, causing a hash collision.",
+      "The developer must set explicit priority numbers in each SKILL.md frontmatter."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 282,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "A developer has a personal skill named 'code-review', but it's always being ignored. They discover an enterprise-managed skill with the same name. What are the two recommended options?",
+    "answer": "1) Rename the personal skill to something more distinct (the easier path). 2) Talk to the admin about the enterprise skill. Enterprise skills always take priority over personal skills due to the hierarchy: Enterprise > Personal > Project > Plugin.",
+    "options": [
+      "Delete the enterprise skill's cache file and restart Claude Code.",
+      "Either rename the personal skill to something distinct (easier), or talk to the admin about the enterprise skill.",
+      "Set 'priority: override' in the personal SKILL.md frontmatter.",
+      "Move the personal skill into the project's .claude directory to elevate its priority."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 283,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "A skill loads successfully but fails during execution with a 'permission denied' error on a helper script. What is the fix?",
+    "answer": "Scripts referenced by a skill need execute permission. Run 'chmod +x' on the script file to grant execute permission.",
+    "options": [
+      "Add the script path to the CLAUDE.md allowed-scripts list.",
+      "Run 'chmod +x' on the script to grant it execute permission.",
+      "Rename the script with a .sh extension so Claude recognizes it as executable.",
+      "Move the script into the /usr/local/bin directory."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 284,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "Which of the following is NOT listed in the Troubleshooting lesson's Quick Checklist as a common skill problem category?",
+    "answer": "The six categories in the quick checklist are: Not triggering, Not loading, Wrong skill used, Being shadowed (priority), Plugin skills missing, and Runtime failure. 'Token limit exceeded' is not one of them.",
+    "options": [
+      "Not triggering \u2014 improve description and add trigger phrases.",
+      "Being shadowed \u2014 check the priority hierarchy and rename if needed.",
+      "Token limit exceeded \u2014 reduce the SKILL.md file size to under 4,000 tokens.",
+      "Runtime failure \u2014 check dependencies, permissions, and paths."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 285,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "A skill uses a Python package (e.g., 'requests') that isn't installed on the developer's machine. The skill loads but crashes at runtime. What does the lesson recommend?",
+    "answer": "If a skill uses external packages, they must be installed on the system. The lesson also recommends adding dependency information to the skill description so Claude knows what's needed and can help the user install them.",
+    "options": [
+      "Claude Code automatically installs missing packages via pip when a skill references them.",
+      "Ensure the packages are installed, and add dependency info to the skill description so Claude knows what's needed.",
+      "Bundle the packages as .whl files inside the skill directory.",
+      "Add a 'dependencies' key to the SKILL.md YAML frontmatter and Claude will auto-install them."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 286,
+    "category": "Course: Agent Skills \u2014 Troubleshooting",
+    "question": "What should a developer do when plugin skills don't appear after installation?",
+    "answer": "Clear the cache, restart Claude Code, and reinstall the plugin. If skills still don't appear, use the validator tool to check if the plugin's internal skill structure is correct.",
+    "options": [
+      "Run 'claude plugins --refresh' to force a re-scan.",
+      "Clear the cache, restart Claude Code, and reinstall. If still missing, use the validator tool to check plugin structure.",
+      "Manually copy the plugin's SKILL.md into the personal skills directory.",
+      "Downgrade Claude Code to the previous version and try again."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 287,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "What is the fundamental difference between CLAUDE.md and Agent Skills in terms of when they are loaded into context?",
+    "answer": "CLAUDE.md loads into every conversation automatically and is always present. Skills load on demand \u2014 only when Claude semantically matches a user request to a skill's description.",
+    "options": [
+      "CLAUDE.md loads on demand when relevant; Skills load into every conversation automatically.",
+      "CLAUDE.md loads into every conversation always; Skills load on demand only when Claude matches a request to the skill's description.",
+      "Both load into every conversation, but CLAUDE.md has higher priority.",
+      "Neither loads automatically \u2014 both require explicit invocation by the user."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 288,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "A team wants to enforce 'TypeScript strict mode' across their entire project so Claude always uses it. According to the lesson, where should this instruction go?",
+    "answer": "CLAUDE.md is the correct place for always-on project-wide standards and constraints like TypeScript strict mode. It loads into every conversation, ensuring Claude always respects it.",
+    "options": [
+      "In a dedicated Agent Skill with a description mentioning 'TypeScript'.",
+      "In the project's CLAUDE.md file, since it's a project-wide standard that always applies.",
+      "In a Hook that fires on every file save to inject the strict mode flag.",
+      "In an MCP server configuration that validates TypeScript settings."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 289,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "A developer has a detailed 300-line PR review checklist. Should this be in CLAUDE.md or in a Skill? Why?",
+    "answer": "It should be in a Skill. A PR review checklist is task-specific knowledge that's only relevant when the developer asks for a code review. Putting it in CLAUDE.md would clutter every conversation unnecessarily.",
+    "options": [
+      "In CLAUDE.md, because it's a critical project standard that should always be available.",
+      "In a Skill, because it's task-specific expertise that's only relevant when doing PR reviews \u2014 it would clutter every conversation if placed in CLAUDE.md.",
+      "In a Hook, because it should automatically run on every git commit event.",
+      "In an MCP server, because it requires external tool integration to validate changes."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 290,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "How do Agent Skills differ from Subagents in terms of execution context?",
+    "answer": "Skills add knowledge to your CURRENT conversation \u2014 their instructions join the existing context. Subagents run in a SEPARATE, isolated execution context \u2014 they receive a task, work independently, and return results without sharing the main conversation's context.",
+    "options": [
+      "Skills run in isolated containers; Subagents share the main conversation context.",
+      "Skills add knowledge to the current conversation context; Subagents run in a separate, isolated execution context.",
+      "Both run in the same context, but Subagents have higher token limits.",
+      "Skills can only read files; Subagents can read and write files."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 291,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "When should a developer use a Subagent instead of a Skill?",
+    "answer": "Use Subagents when you want to delegate a task to a separate execution context, need different tool access than the main conversation, or want isolation between delegated work and your main context.",
+    "options": [
+      "When you want to enhance Claude's knowledge for the current task.",
+      "When you want to delegate work to a separate execution context, need different tool access, or want isolation from the main conversation.",
+      "When you need to load project-wide standards into every conversation.",
+      "When you want event-driven automation on file saves."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 292,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "What is the key distinction between Hooks and Skills in terms of their activation mechanism?",
+    "answer": "Hooks are EVENT-driven \u2014 they fire on specific events like file saves or tool calls. Skills are REQUEST-driven \u2014 they activate based on what the user is asking about.",
+    "options": [
+      "Hooks are request-driven; Skills are event-driven.",
+      "Hooks are event-driven (fire on file saves, tool calls); Skills are request-driven (activate based on user requests).",
+      "Both are event-driven, but Hooks have higher priority.",
+      "Hooks run before the model responds; Skills run after the model responds."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 293,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "Which Claude Code feature should be used to automatically run a linter every time Claude saves a file?",
+    "answer": "Hooks are the correct choice. They are event-driven and can be configured to fire on specific events like file saves, making them ideal for automated side effects of Claude's actions.",
+    "options": [
+      "A Skill with a description mentioning 'lint on save'.",
+      "A constraint in the CLAUDE.md file saying 'always lint after saving'.",
+      "A Hook configured to fire on file save events.",
+      "An MCP server that monitors the filesystem."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 294,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "According to the lesson, what role do MCP servers play compared to Skills?",
+    "answer": "MCP servers provide external tools and integrations \u2014 they are an entirely different category from Skills. Skills add knowledge and expertise, while MCP servers connect Claude to external capabilities.",
+    "options": [
+      "MCP servers are a more advanced replacement for Skills.",
+      "MCP servers provide external tools and integrations \u2014 a different category entirely from Skills, which add knowledge and expertise.",
+      "MCP servers and Skills are interchangeable for most use cases.",
+      "MCP servers can only be used with enterprise-managed settings, while Skills are for individual developers."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 295,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "A team is designing their Claude Code customization. They need: (1) always-on coding standards, (2) a detailed migration checklist loaded only when relevant, (3) automatic test execution on file save, (4) delegated security audit tasks, and (5) integration with Jira. Which combination of features matches these requirements?",
+    "answer": "(1) CLAUDE.md for always-on standards, (2) Skill for the on-demand migration checklist, (3) Hook for auto-testing on file save, (4) Subagent for isolated security audit delegation, (5) MCP server for Jira integration.",
+    "options": [
+      "All five requirements should be handled by Skills with different descriptions.",
+      "CLAUDE.md for (1), Skill for (2), Hook for (3), Subagent for (4), MCP server for (5).",
+      "CLAUDE.md for (1) and (2), Hook for (3) and (4), MCP server for (5).",
+      "Skills for (1) and (2), Hooks for (3), CLAUDE.md for (4), MCP server for (5)."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 296,
+    "category": "Course: Agent Skills \u2014 Skills vs Features",
+    "question": "The lesson warns against a specific anti-pattern when customizing Claude Code. What is it?",
+    "answer": "Don't force everything into skills (or any single feature) when another option fits better. Each feature handles its own specialty \u2014 CLAUDE.md for always-on rules, Skills for on-demand expertise, Hooks for events, Subagents for isolation, MCP for external tools. Combine them instead.",
+    "options": [
+      "Using too many MCP servers in a single project.",
+      "Forcing everything into one feature (e.g., all into Skills) instead of combining the right feature for each use case.",
+      "Having more than 3 skills loaded at the same time.",
+      "Using CLAUDE.md and Skills simultaneously in the same project."
+    ],
+    "correct": 1
   }
 ]
