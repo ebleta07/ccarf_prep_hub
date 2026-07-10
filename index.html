@@ -441,7 +441,7 @@
                                         <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark);" id="card-front-id">Q1</span>
                                     </div>
                                     <div class="card-question-text" id="card-front-question" style="margin: auto 0; text-align: left; font-size: 1.15rem;">
-                                        Loading scenario question...
+                                        Preparing your next question…
                                     </div>
                                     <!-- MCQ Options inside Flashcard Front -->
                                     <div class="flashcard-mcq-options" id="card-front-options" style="display: none; margin-top: 10px; width: 100%;">
@@ -580,7 +580,7 @@
                             </div>
                             
                             <div class="card-question-text" id="mock-q-text" style="font-size: 1.25rem; min-height: 80px; text-align: left; margin: 0; flex-shrink: 0;">
-                                Question scenario text goes here...
+                                Preparing exam scenario…
                             </div>
                             
                             <!-- MCQ Choices Grid -->
@@ -791,14 +791,14 @@
   "mcpServers": {
     "postgres-db": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-postgres", "--connection-string", "postgresql://localhost/prod"],
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "--connection-string", "postgresql://localhost/mydb"],
       "env": {
-        "DB_PASS": "secure_pass_here"
+        "DB_PASS": "${DB_PASS}"
       }
     },
     "local-filesystem": {
       "command": "node",
-      "args": ["/path/to/fs/server.js", "/home/ebleta/Scripts"]
+      "args": ["/path/to/fs/server.js", "/Users/you/projects"]
     }
   }
 }</div>
@@ -857,7 +857,7 @@
                         
                         <div class="buddy-messages" id="buddy-chat-messages">
                             <div class="chat-bubble buddy">
-                                Hey there! I'm your Claude Certified Architect study partner. I have fully indexed the 100 scenario questions, your customized study plan, and the starter kit concepts. 
+                                Hey there! I'm your Claude Certified Architect study partner. I have fully indexed all <strong id="buddy-q-count">213</strong> scenario questions, your customized study plan, and the starter kit concepts. 
                                 <br><br>
                                 How can I help you study today? You can type a question, or click one of the quick study prompts below!
                             </div>
