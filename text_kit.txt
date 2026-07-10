@@ -1,0 +1,511 @@
+         CLAUDE     PARTNER      NETWORK     ·   FIELD    NOTES
+
+
+
+
+The Claude
+Certification
+Starter Kit
+Your no-fluff roadmap to the four official Claude certifications:
+which one to take, how to prepare, and exactly what each exam
+tests.
+
+
+  ROADMAP · STUDY PLANS · EXAM-DOMAIN NOTES
+
+
+
+
+CERTIFICATIONS                EXAMS LIVE                     PREP COST
+
+4 Tracks                      July 13, 2026                  Free courses
+
+Compiled by Pritish Anand · AWS Golden Jacket · pritishanand.com
+   START HERE
+
+
+The four certifications at a glance
+Anthropic launched its first official, role-based certification program for partners.
+Exams go live July 13, 2026, delivered through Pearson VUE. Here is the whole map
+on one page.
+
+ CERTIFICATION                                      CODE          LEVEL                 ITEMS         TIME         FEE
+
+ Associate – Foundations                            CCAO-F        Foundations           60            120 min      $99
+
+ Developer – Foundations                            CCDV-F        Foundations           53            120 min      $125
+
+ Architect – Foundations                            CCAR-F        Foundations           60            120 min      $125
+
+ Architect – Professional                           CCAR-P        Professional          63            120 min      $175
+
+
+
+
+     The rules that apply to all four
+     Passing score is a scaled 720 out of 100–1,000, criterion-referenced (you are measured against a fixed
+     standard, not a curve). Credentials are valid 12 months, renewed free with a non-proctored assessment.
+     No mandatory prerequisites: the credential is awarded on exam performance alone. Retakes: 14 days
+     after a first fail, 30 after a second, 90 after a third, up to four attempts per rolling year.
+
+
+
+   WHICH ONE IS FOR ME?
+
+Pick by the work you already do
+ IF YOU ARE…                                         START WITH                   WHY
+
+ Consultant, seller, PM, ops,                        Associate                    Uses Claude as a productivity tool; no
+ marketing                                                                        code required.
+
+ Engineer building on the API /                      Developer                    Ships production apps, agents, tools
+ Claude Code / MCP                                                                and evals.
+
+ Solution architect designing end-                   Architect –                  Agentic architecture, orchestration,
+ to-end systems                                      Foundations                  reliability.
+
+ Senior architect owning                             Architect –                  Adds governance, integration,
+ production at scale                                 Professional                 stakeholder + lifecycle.
+
+
+Start at Foundations, then advance to Professional where available. The tracks are independent , so not passing one
+does not block registering for another.
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                                 P RIT ISH ANA ND. COM · 02
+   EXAM BLUEPRINTS
+
+
+Where the questions actually
+come from
+Every exam is weighted by domain. Study in proportion to the weights: the biggest
+bars are where the marks are. These come straight from the official exam guides.
+
+
+
+          Associate – Foundations                   CCAO-F · 60 items
+
+
+   Prompting & Task Execution                                                                                  14%
+
+
+   Output Evaluation & Validation                                                                              21%
+
+
+   Product & Model Selection                                                                                   12%
+
+
+   Workflow Integration & Solution Design                                                                      16%
+
+
+   Configuration & Knowledge Management                                                                        12%
+
+
+   Governance, Risk & Responsible Use                                                                          15%
+
+
+   Troubleshooting & Optimization                                                                              10%
+
+
+
+
+          Developer – Foundations                   CCDV-F · 53 items
+
+
+   Agents & Workflows                                                                                     14.7%
+
+
+   Applications & Integration                                                                             33.1%
+
+
+   Claude Code                                                                                                3.1%
+
+
+   Eval, Testing & Debugging                                                                                  2.6%
+
+
+   Model Selection & Optimization                                                                         16.8%
+
+
+   Prompt & Context Engineering                                                                           11.0%
+
+
+   Security & Safety                                                                                          8.1%
+
+
+   Tools & MCPs                                                                                           10.6%
+
+
+   Note the shape: Applications & Integration is a third of the exam. Model selection and agents come next.
+   Claude Code and eval are small but still tested.
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                          P RIT ISH ANA ND. COM · 03
+   EXAM BLUEPRINTS · ARCHITECT
+
+
+The two Architect exams, side by
+side
+Foundations is hands-on build skill (agents, tools, Claude Code). Professional
+widens the lens to whole-solution design, governance, and stakeholders.
+
+          Architect – Foundations                   CCAR-F · 60 items · scenario-based
+
+
+   Agentic Architecture & Orchestration                                                                    27%
+
+
+   Tool Design & MCP Integration                                                                           18%
+
+
+   Claude Code Configuration & Workflows                                                                   20%
+
+
+   Prompt Engineering & Structured Output                                                                  20%
+
+
+   Context Management & Reliability                                                                        15%
+
+
+   Delivered as 4 scenarios drawn from a bank of 6 (customer-support agent , Claude Code, multi-agent research,
+   developer productivity, CI/CD, structured extraction).
+
+
+
+
+          Architect – Professional                  CCAR-P · 63 items
+
+
+   Solution Design & Architecture                                                                          17%
+
+
+   Models, Prompting & Context Engineering                                                                 13%
+
+
+   Integration                                                                                             19%
+
+
+   Evaluation, Testing & Optimization                                                                      16%
+
+
+   Governance, Safety & Risk Management                                                                    14%
+
+
+   Stakeholder Comms & Lifecycle                                                                           14%
+
+
+   Developer Productivity & Enablement                                                                      7%
+
+
+   Recommended: 3+ years in systems architecture, 6+ months hands-on with Claude in production. No hard
+   prerequisite.
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                        P RIT ISH ANA ND. COM · 04
+     CCAO-F · ASSOCIATE – FOUNDATIONS
+                                                                                                       $99
+     4-Week Study Plan                                                                                   EXAM FEE
+
+
+
+
+IT EM S                          TI M E                       PAS S                         FOR
+   60                               120 min                     720 / 1000                      Non-
+                                                                                                technical
+
+Built for professionals who use Claude as a productivity tool: operations, marketing, PM, education,
+comms. No code, no API. The heaviest-weighted domain is Output Evaluation & Validation (21%), so
+spend real time there.
+
+
+  W1
+   LEARN       Foundations of prompting & evaluation
+                  Anthropic Partner Academy: Associate prep courses, front to back
+                  Practice structured prompting and task decomposition on real work tasks
+                  Study output evaluation: spotting hallucinations, fabricated citations, bias (21% of the exam)
+
+
+
+  W2
+   BUILD
+               Products, models & workflows
+                  Differentiate Haiku / Sonnet / Opus and match model to cost, speed, quality
+                  Configure a Claude Project with instructions and knowledge sources
+                  Connect a data source (Google Drive, Gmail) and manage uploaded knowledge
+
+
+
+  W3           Governance & responsible use
+   APPLY
+
+                  Practice data-sensitivity judgment: anonymize PII before uploads
+                  Map appropriate vs inappropriate use cases against an AI policy
+                  Redesign one existing workflow to integrate Claude end to end
+
+
+
+  W4
+   TEST        Troubleshoot & mock exam
+                  Diagnose and fix underperforming prompts; iterate from feedback
+                  Re-read the exam guide blueprint, self-score each objective
+                  Sit the sample questions; time yourself against 120 minutes
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                             P RIT ISH ANA ND. COM · 05
+     CCDV-F · DEVELOPER – FOUNDATIONS
+                                                                                                        $125
+     4-Week Study Plan                                                                                      EXAM FEE
+
+
+
+
+IT EM S                          TI M E                       PAS S                          FOR
+
+   53                               120 min                      720 / 1000                       Engineers
+
+For engineers with 1–5 years in software and 6+ months on Claude, fluent in Python/TypeScript and
+REST. Weight your prep toward Applications & Integration (33%) and Model Selection &
+Optimization (17%).
+
+
+  W1
+    API        Claude API mechanics & software foundations
+                  Master the Messages API: messages, tools, streaming, vision, thinking, caching
+                  Realtime vs Batch API tradeoffs (batch = 50% cost, up to 24h window)
+                  Applications & Integration is 33% of the exam: this is week one for a reason
+
+
+
+  W2
+  AGENTS
+               Agents, workflows & the Agent SDK
+                  Build an agentic loop: inspect stop_reason, handle tool_use vs end_turn
+                  Workflow vs agent decision criteria; manager/subagent patterns
+                  Hooks for deterministic actions; managed vs self-hosted deployment
+
+
+
+  W3           Tools, MCP, prompt & context engineering
+   TOOLS
+
+                  Write tool schemas and function-calling configs; build a simple MCP server
+                  Tradeoffs: built-in tools vs custom tools vs Skills vs MCPs
+                  Context engineering: prevent drift and bloat, prune tool output, compaction
+
+
+
+  W4
+  SECURE       Security, model selection & mock exam
+                  Prompt injection defense: isolate untrusted input, least-privilege guardrails via hooks
+                  Model tiers, token budgeting, prompt caching for cost control (16.8%)
+                  Sit sample questions; review evals and trace-based debugging
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                                P RIT ISH ANA ND. COM · 06
+     CCAR-F / CCAR-P · ARCHITECT
+                                                                                              $125/$175
+     4-Week Study Plan                                                                          FOUNDATIONS / PRO
+
+
+
+
+IT EM S                          TI M E                       PAS S                           FOR MAT
+   60 / 63                          120 min                      720 / 1000                        Scenario
+
+Foundations is scenario-based hands-on build skill. Take it first, then layer the Professional-only scope
+in week 4. The plan below carries you through both.
+
+
+  W1
+   AGENT       Agentic architecture & orchestration
+                  Coordinator-subagent (hub-and-spoke); isolated subagent context via the Task tool
+                  Programmatic enforcement (hooks, prerequisite gates) vs prompt-based guidance
+                  27% of Foundations: the single biggest domain, start here
+
+
+
+  W2
+   TOOLS
+               Tool design, MCP & Claude Code config
+                  Tool descriptions as the primary selection signal; split vs consolidate tools
+                  CLAUDE.md hierarchy, .claude/rules/ glob scoping, skills with context: fork
+                  Plan mode vs direct execution; CI/CD with -p and --output-format json
+
+
+
+  W3           Prompting, structured output & reliability
+  OUTPUT
+
+                  tool_use + JSON schema for guaranteed structure; nullable fields to stop hallucination
+                  Few-shot for ambiguous cases; explicit criteria to cut false positives
+                  Context: case-facts blocks, lost-in-the-middle, scratchpad files, /compact
+
+
+
+  W4
+    PRO        Professional-tier scope + mock exam
+                  Professional adds: Integration (19%), Governance & Risk (14%), Stakeholder & Lifecycle (14%)
+                  RAG pipeline design, accuracy-latency tradeoffs, compliance (GDPR/HIPAA/FedRAMP)
+                  Work all scenario samples; for Pro, practice architectural decision write-ups
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                                 P RIT ISH ANA ND. COM · 07
+   CONCEPT NOTES · TECHNICAL TRACKS
+
+
+The concepts the exams keep
+circling back to
+Six ideas show up again and again across the Developer and Architect blueprints. If
+these are second nature, most scenario questions answer themselves.
+
+
+         Agentic Loop             CORE                     Multi-Agent           ORCH
+
+
+      Send request → inspect stop_reason → run           Hub-and-spoke: coordinator routes all inter-
+      tool → append result → repeat                      subagent traffic
+      Continue while tool_use , stop on end_turn         Subagents do NOT inherit parent context , pass
+      Anti-pattern: parsing natural-language text to     it explicitly in the prompt
+      decide when to stop                                Spawn via Task tool; parallel = multiple Task
+                                                         calls in one turn
+
+
+
+
+         Tools & MCP            INTEG                      Structured Output                   PROMPT
+
+
+      Tool descriptions are the main selection signal,    tool_use + JSON schema = guaranteed
+      write them richly                                  syntax-valid output
+      Too many tools (18 vs 4-5) degrades selection,     tool_choice : auto / any / forced named tool
+      scope tools per role                               Nullable fields stop the model fabricating
+       .mcp.json project scope vs                        values to fill required ones
+       ~/.claude.json user scope
+
+
+
+
+         Context & Reliability                CTX          Cost & Model Tiers                 OPT
+
+
+      Lost-in-the-middle: models weight start & end,     Haiku / Sonnet / Opus: match to cost , latency,
+      not the middle                                     capability
+      Extract case-facts (amounts, IDs, dates) into a    Batch API: ~50% cheaper, up to 24h window, no
+      persistent block                                   latency SLA
+      Trim verbose tool output before it accumulates;    Prompt caching reuses a stable prefix, cuts cost
+      use /compact                                       and time-to-first-token
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                      P RIT ISH ANA ND. COM · 08
+   CONCEPT NOTES · JUDGMENT & ASSOCIATE
+
+
+Judgment calls the exams love to
+test
+Beyond mechanics, the exams reward good decisions: when to escalate, when to
+enforce, when to distrust output. These patterns recur across all four guides.
+
+
+         Escalation Judgment                    ALL             Deterministic vs
+                                                                                                            ARCH
+                                                                Probabilistic
+      Escalate on: explicit human request , policy
+      gap/ambiguity, no progress                              Financial / identity steps need programmatic
+                                                              gates, not prompt requests
+      Sentiment and self-reported confidence are
+                                                              Hooks (PostToolUse, interception) give
+      unreliable escalation triggers
+                                                              guaranteed compliance
+      Multiple record matches → ask for another
+                                                              Prompt instructions have a non-zero failure rate,
+      identifier, don't guess
+                                                              fine for guidance only
+
+
+
+
+         Evaluation & Debugging                       EVAL      Security & Safety               SEC
+
+
+      Confident-but-wrong after a doc refresh →               Prompt injection: isolate untrusted content ,
+      suspect retrieval/indexing first                        least-privilege tools
+      Independent review instance beats self-review           Never expose destructive tools a role doesn't
+      (no reasoning baggage)                                  need (remove, don't guard)
+      Split big reviews: per-file passes + one cross-file     Keep secrets in env vars ( ${GITHUB_TOKEN} ),
+      integration pass                                        never in configs committed to git
+
+
+
+
+         Associate Essentials                  CCAO-F           Claude Code Config                 CCAR-F
+
+
+      Always validate cited facts/citations against           Project commands in .claude/commands/
+      the source, models hallucinate them                     (shared via git)
+      Match model tier to the task; don't default to           .claude/rules/ with glob paths: for path-
+      the most expensive one                                  scoped conventions
+      Anonymize regulated PII before uploading, per           Plan mode for architectural / multi-file; direct
+      policy                                                  execution for scoped fixes
+
+
+
+
+     Exam-day mechanics (all four)
+     Government photo ID, name must match exactly. Proctored online or at a Pearson VUE center.
+     Workspace clear of notes, phones, second monitors. You may reschedule up to 24h before; inside 24h
+     forfeits the fee. Cancel/reschedule and accommodations go through Pearson VUE.
+
+
+
+
+TH E CLAU DE CER TIF IC A TI O N S TA R TE R K IT                                        P RIT ISH ANA ND. COM · 09
+        NOW    GO    EARN      IT
+
+
+
+
+Your next
+three moves
+
+
+
+01 Pick your track
+      Use the decision table on page 2. Most people start at Foundations for their role.
+
+
+02 Run     the 4-week plan
+   Pair it with the free prep courses on the Anthropic Partner Academy. Study to the
+      domain weights.
+
+
+03 Register when exams open
+      Exams go live July 13, 2026 via the Partner Academy and Pearson VUE.
+
+
+
+
+   Official sources
+   Program & registration: anthropic-partners.skilljar.com · Not a partner yet? claude.com/partners ·
+   Each exam has a public exam guide PDF, read it in full before you schedule.
+
+
+
+Compiled by Pritish Anand · AWS Golden Jacket (all 14 certs)
+pritishanand.com · This kit is an independent study aid summarizing publicly published exam
+guides. Not affiliated with or endorsed by Anthropic. Verify all details against the
+official guides.
+

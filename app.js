@@ -1,0 +1,1292 @@
+// Study Portal Application State
+let state = {
+    activeTab: 'dashboard',
+    streakCount: 3,
+    studyTasks: {},      // Checked tasks in Study Plan (taskId: boolean)
+    bookmarks: {},       // Bookmarked cards (questionId: boolean)
+    mastered: {},        // Mastered cards (questionId: boolean)
+    grades: {},          // Grades for questions (questionId: score 1/3/5)
+    examScores: [],      // History of mock exam scores (numbers)
+    
+    // Flashcard State
+    filteredCards: [],
+    currentCardIndex: 0,
+    isFlipped: false,
+    flashcardMode: 'flip', // 'flip', 'recall', or 'mcq'
+    flashcardMcqAnswered: false,
+    flashcardMcqSelection: null,
+    
+    // Mock Exam State
+    isExamActive: false,
+    isExamReviewMode: false,
+    examQuestions: [],
+    currentExamIndex: 0,
+    examUserSelections: {}, // (index: selectedChoiceIndex 0-3)
+    examUserGrades: {},     // (index: score 0 or 1)
+    examTimer: null,
+    examTimeRemaining: 0,   // seconds
+    examTotalTime: 0,
+    
+    // Study Partner State
+    chatHistory: [],
+    waitingForQuizResponse: false,
+    activeQuizQuestion: null
+};
+
+// Map question categories to the 5 official domains
+const DOMAIN_MAPPING = {
+    "Prompt Engineering & Formatting": "Prompt Engineering & Structured Output",
+    "API Parameters & Orchestration": "Agentic Architecture & Orchestration",
+    "Tool Use & Function Calling": "Tool Design & MCP Integration",
+    "Context Management & Cost Optimization": "Context Management & Reliability",
+    "MCP, Agentic Workflows & Advanced Architecture": "Agentic Architecture & Orchestration"
+};
+
+// Refined mapping for specific question IDs to align with domain weights
+function getQuestionDomain(question) {
+    const cat = question.category;
+    const qId = question.id;
+    
+    if (cat.startsWith("Building with API: ")) {
+        if (cat.includes("Module 1") || cat.includes("Module 7") || cat.includes("Module 9")) {
+            return "Context Management & Reliability";
+        }
+        if (cat.includes("Module 2") || cat.includes("Module 3") || cat.includes("Module 5") || cat.includes("Module 8")) {
+            return "Prompt Engineering & Structured Output";
+        }
+        if (cat.includes("Module 6") || cat.includes("Module 10")) {
+            return "Tool Design & MCP Integration";
+        }
+        if (cat.includes("Module 11")) {
+            return "Claude Code Configuration & Workflows";
+        }
+        return "Agentic Architecture & Orchestration"; // default for Module 4, 12, etc.
+    }
+    
+    if (cat === "MCP, Agentic Workflows & Advanced Architecture") {
+        if (qId === 85 || qId === 86 || qId === 99) {
+            return "Claude Code Configuration & Workflows";
+        }
+        if (qId === 81 || qId === 82 || qId === 83 || qId === 84 || qId === 94 || qId === 97 || qId === 98) {
+            return "Tool Design & MCP Integration";
+        }
+        return "Agentic Architecture & Orchestration";
+    }
+    
+    return DOMAIN_MAPPING[cat] || "Agentic Architecture & Orchestration";
+}
+
+const DOMAINS_LIST = [
+    "Agentic Architecture & Orchestration",
+    "Claude Code Configuration & Workflows",
+    "Prompt Engineering & Structured Output",
+    "Tool Design & MCP Integration",
+    "Context Management & Reliability"
+];
+
+// Initialize App
+document.addEventListener('DOMContentLoaded', () => {
+    loadLocalStorage();
+    initNavigation();
+    initStudyPlan();
+    initFlashcards();
+    initMockExams();
+    initCheatSheets();
+    initStudyBuddy();
+    
+    updateDashboardStats();
+    
+    // Set active tab to dashboard
+    switchTab('dashboard');
+});
+
+// --- Local Storage Functions ---
+function loadLocalStorage() {
+    state.studyTasks = JSON.parse(localStorage.getItem('study_tasks')) || {};
+    state.bookmarks = JSON.parse(localStorage.getItem('study_bookmarks')) || {};
+    state.mastered = JSON.parse(localStorage.getItem('study_mastered')) || {};
+    state.grades = JSON.parse(localStorage.getItem('study_grades')) || {};
+    state.examScores = JSON.parse(localStorage.getItem('study_exam_scores')) || [];
+    
+    calculateStreak();
+}
+
+function calculateStreak() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const lastVisitStr = localStorage.getItem('study_last_visit');
+    let streak = parseInt(localStorage.getItem('study_streak')) || 0;
+    
+    if (!lastVisitStr) {
+        streak = 1;
+        localStorage.setItem('study_last_visit', today.toISOString());
+        localStorage.setItem('study_streak', streak);
+    } else {
+        const lastVisit = new Date(lastVisitStr);
+        lastVisit.setHours(0, 0, 0, 0);
+        
+        const diffTime = today.getTime() - lastVisit.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays === 1) {
+            streak += 1;
+            localStorage.setItem('study_last_visit', today.toISOString());
+            localStorage.setItem('study_streak', streak);
+        } else if (diffDays > 1) {
+            streak = 1;
+            localStorage.setItem('study_last_visit', today.toISOString());
+            localStorage.setItem('study_streak', streak);
+        } else if (diffDays === 0) {
+            if (streak === 0) streak = 1;
+        }
+    }
+    
+    state.streakCount = streak;
+    document.getElementById('streak-count').textContent = state.streakCount;
+}
+
+function saveToStorage(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+// --- Navigation ---
+function initNavigation() {
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const tabId = item.getAttribute('data-tab');
+            switchTab(tabId);
+        });
+    });
+}
+
+function switchTab(tabId) {
+    if (state.isExamActive && tabId !== 'mockexams') {
+        const leave = confirm("A mock exam is currently active. Leaving this page will cancel your current exam. Are you sure?");
+        if (!leave) return;
+        cancelMockExam();
+    }
+
+    state.activeTab = tabId;
+    
+    // Update active class on nav
+    document.querySelectorAll('.nav-item').forEach(item => {
+        if (item.getAttribute('data-tab') === tabId) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+    });
+    
+    // Show active pane
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+        if (pane.id === tabId) {
+            pane.classList.add('active');
+        } else {
+            pane.classList.remove('active');
+        }
+    });
+    
+    // Update headers
+    const titleEl = document.getElementById('page-title');
+    const subtitleEl = document.getElementById('page-subtitle');
+    
+    switch (tabId) {
+        case 'dashboard':
+            titleEl.textContent = 'Dashboard';
+            subtitleEl.textContent = 'Your Claude Certified Architect Foundations prep center.';
+            updateDashboardStats();
+            break;
+        case 'studyplan':
+            titleEl.textContent = 'Study Plan & Gaps';
+            subtitleEl.textContent = '3-week plan checklists and exam domain gap analysis.';
+            break;
+        case 'flashcards':
+            titleEl.textContent = 'Flashcards & Active Recall';
+            subtitleEl.textContent = 'Study 100 scenario-based architectural questions.';
+            resetFlashcardFilters();
+            break;
+        case 'mockexams':
+            titleEl.textContent = 'Mock Exams';
+            subtitleEl.textContent = 'Simulate timed, scenario-based exam conditions.';
+            break;
+        case 'cheatsheet':
+            titleEl.textContent = 'Cheat Sheets';
+            subtitleEl.textContent = 'Quick reference for key exam primitives and concepts.';
+            break;
+        case 'buddy':
+            titleEl.textContent = 'Study Partner AI';
+            subtitleEl.textContent = 'Ask questions, get explanations, and run mini-quizzes.';
+            break;
+    }
+}
+
+// --- Dashboard Logic ---
+function updateDashboardStats() {
+    const masteredCount = Object.values(state.mastered).filter(Boolean).length;
+    document.getElementById('stats-mastered').textContent = `${masteredCount} / ${EXAM_QUESTIONS.length}`;
+    
+    const totalTasks = 12; // 4 tasks per week * 3 weeks
+    const completedTasks = Object.values(state.studyTasks).filter(Boolean).length;
+    document.getElementById('stats-plan-completed').textContent = `${completedTasks} / ${totalTasks}`;
+    
+    const avgScoreEl = document.getElementById('stats-avg-score');
+    if (state.examScores.length > 0) {
+        const sum = state.examScores.reduce((a, b) => a + b, 0);
+        const avg = Math.round(sum / state.examScores.length);
+        avgScoreEl.textContent = `${avg}%`;
+    } else {
+        avgScoreEl.textContent = '-%';
+    }
+    
+    const bookmarkCount = Object.values(state.bookmarks).filter(Boolean).length;
+    document.getElementById('weak-spots-count').textContent = bookmarkCount;
+    renderWeakSpotsList();
+    
+    // Overall readiness bar calculation
+    const checklistProgress = completedTasks / totalTasks;
+    const flashcardProgress = masteredCount / EXAM_QUESTIONS.length;
+    const overallProgress = Math.round((checklistProgress * 40 + flashcardProgress * 60));
+    
+    document.getElementById('total-progress-percent').textContent = `${overallProgress}%`;
+    document.getElementById('total-progress-fill').style.width = `${overallProgress}%`;
+    
+    // Domain mastery calculations
+    const domainScores = {};
+    const domainCounts = {};
+    
+    DOMAINS_LIST.forEach(d => {
+        domainScores[d] = 0;
+        domainCounts[d] = 0;
+    });
+    
+    EXAM_QUESTIONS.forEach(q => {
+        const d = getQuestionDomain(q);
+        const grade = state.grades[q.id];
+        domainCounts[d]++;
+        if (grade === 5) {
+            domainScores[d] += 100;
+        } else if (grade === 3) {
+            domainScores[d] += 50;
+        }
+    });
+    
+    DOMAINS_LIST.forEach((d, index) => {
+        const count = domainCounts[d];
+        const rawScore = domainScores[d];
+        const mastery = count > 0 ? Math.round(rawScore / count) : 0;
+        
+        const barFill = document.getElementById(`mastery-bar-${index}`);
+        const valText = document.getElementById(`mastery-val-${index}`);
+        if (barFill && valText) {
+            barFill.style.width = `${mastery}%`;
+            valText.textContent = `${mastery}%`;
+            
+            if (mastery >= 85) {
+                barFill.style.backgroundColor = 'var(--success)';
+            } else if (mastery >= 50) {
+                barFill.style.backgroundColor = 'var(--accent-orange)';
+            } else {
+                barFill.style.backgroundColor = 'var(--primary)';
+            }
+        }
+    });
+}
+
+function renderWeakSpotsList() {
+    const container = document.getElementById('weak-spots-list-container');
+    container.innerHTML = '';
+    
+    const activeBookmarks = EXAM_QUESTIONS.filter(q => state.bookmarks[q.id]);
+    
+    if (activeBookmarks.length === 0) {
+        container.innerHTML = `
+            <div style="color: var(--text-dark); text-align: center; font-size: 0.85rem; padding: 20px;">
+                No flagged scenarios! Mark items with 'Needs Review' while studying.
+            </div>
+        `;
+        return;
+    }
+    
+    activeBookmarks.forEach(q => {
+        const item = document.createElement('div');
+        item.className = 'weak-spot-item';
+        
+        let qShort = q.question.substring(0, 50) + '...';
+        
+        item.innerHTML = `
+            <span class="weak-spot-text" title="${q.question}">Q${q.id}: ${qShort}</span>
+            <span class="weak-spot-tag">${q.category.split(' ')[0]}</span>
+        `;
+        
+        item.addEventListener('click', () => {
+            switchTab('flashcards');
+            selectFlashcardById(q.id);
+        });
+        
+        container.appendChild(item);
+    });
+}
+
+// --- Study Plan Logic ---
+function initStudyPlan() {
+    const checkboxes = document.querySelectorAll('.study-plan-checkbox');
+    checkboxes.forEach(cb => {
+        const taskId = cb.getAttribute('data-task-id');
+        cb.checked = !!state.studyTasks[taskId];
+        
+        cb.addEventListener('change', () => {
+            state.studyTasks[taskId] = cb.checked;
+            saveToStorage('study_tasks', state.studyTasks);
+            updateDashboardStats();
+        });
+    });
+}
+
+// --- Flashcards Logic ---
+function populateCategoryFilter() {
+    const filterCat = document.getElementById('card-filter-cat');
+    if (!filterCat) return;
+    
+    const categories = new Set();
+    EXAM_QUESTIONS.forEach(q => {
+        if (q.category) categories.add(q.category);
+    });
+    
+    const sortedCategories = Array.from(categories).sort();
+    filterCat.innerHTML = '<option value="all">All Domains / Modules</option>';
+    
+    sortedCategories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        let cleanText = cat;
+        if (cat.startsWith('Building with API: ')) {
+            cleanText = cat.replace('Building with API: ', 'Course: ');
+        }
+        opt.textContent = cleanText;
+        filterCat.appendChild(opt);
+    });
+}
+
+function initFlashcards() {
+    populateCategoryFilter();
+    const flipper = document.getElementById('card-flipper');
+    const prevBtn = document.getElementById('card-prev-btn');
+    const nextBtn = document.getElementById('card-next-btn');
+    const shuffleBtn = document.getElementById('card-shuffle-btn');
+    const filterCat = document.getElementById('card-filter-cat');
+    const filterStatus = document.getElementById('card-filter-status');
+    const searchInput = document.getElementById('card-search');
+    const flipActionBtn = document.getElementById('card-flip-action-btn');
+    
+    const bookmarkBtn = document.getElementById('card-btn-bookmark');
+    const masterBtn = document.getElementById('card-btn-master');
+    const modeFlipBtn = document.getElementById('mode-flip-btn');
+    const modeRecallBtn = document.getElementById('mode-recall-btn');
+    const modeMcqBtn = document.getElementById('mode-mcq-btn');
+    const recallDraftBox = document.getElementById('active-recall-draft-box');
+    const recallInput = document.getElementById('active-recall-user-input');
+    
+    // Toggle Flipper click
+    flipper.addEventListener('click', () => {
+        // Prevent flipping on main card click when in MCQ mode and not answered
+        if (state.flashcardMode === 'mcq' && !state.flashcardMcqAnswered) {
+            return;
+        }
+        flipCard();
+    });
+    
+    flipActionBtn.addEventListener('click', flipCard);
+    
+    // Navigation
+    prevBtn.addEventListener('click', prevCard);
+    nextBtn.addEventListener('click', nextCard);
+    shuffleBtn.addEventListener('click', shuffleCards);
+    
+    // Filters
+    filterCat.addEventListener('change', filterFlashcards);
+    filterStatus.addEventListener('change', filterFlashcards);
+    searchInput.addEventListener('input', filterFlashcards);
+    
+    // Mode selections
+    modeFlipBtn.addEventListener('click', () => {
+        setFlashcardMode('flip');
+    });
+    
+    modeRecallBtn.addEventListener('click', () => {
+        setFlashcardMode('recall');
+    });
+    
+    modeMcqBtn.addEventListener('click', () => {
+        setFlashcardMode('mcq');
+    });
+    
+    function setFlashcardMode(mode) {
+        modeFlipBtn.classList.remove('active');
+        modeRecallBtn.classList.remove('active');
+        modeMcqBtn.classList.remove('active');
+        
+        state.flashcardMode = mode;
+        
+        if (mode === 'flip') {
+            modeFlipBtn.classList.add('active');
+            recallDraftBox.style.display = 'none';
+            document.getElementById('card-front-options').style.display = 'none';
+            document.getElementById('card-front-hint').style.display = 'block';
+        } else if (mode === 'recall') {
+            modeRecallBtn.classList.add('active');
+            recallDraftBox.style.display = 'flex';
+            document.getElementById('card-front-options').style.display = 'none';
+            document.getElementById('card-front-hint').style.display = 'block';
+            recallInput.value = '';
+        } else if (mode === 'mcq') {
+            modeMcqBtn.classList.add('active');
+            recallDraftBox.style.display = 'none';
+            document.getElementById('card-front-options').style.display = 'flex';
+            document.getElementById('card-front-hint').style.display = 'none';
+            state.flashcardMcqAnswered = false;
+            state.flashcardMcqSelection = null;
+        }
+        
+        state.isFlipped = false;
+        flipper.classList.remove('flipped');
+        renderActiveCard();
+    }
+    
+    // Bookmark and Master click
+    bookmarkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = state.filteredCards[state.currentCardIndex];
+        if (!card) return;
+        state.bookmarks[card.id] = !state.bookmarks[card.id];
+        saveToStorage('study_bookmarks', state.bookmarks);
+        updateCardMetaState(card);
+        updateDashboardStats();
+    });
+    
+    masterBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = state.filteredCards[state.currentCardIndex];
+        if (!card) return;
+        state.mastered[card.id] = !state.mastered[card.id];
+        saveToStorage('study_mastered', state.mastered);
+        updateCardMetaState(card);
+        updateDashboardStats();
+    });
+    
+    // Self grading buttons (card back)
+    document.querySelectorAll('.self-grade-row .grade-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const card = state.filteredCards[state.currentCardIndex];
+            if (!card) return;
+            
+            const score = parseInt(btn.getAttribute('data-grade'));
+            state.grades[card.id] = score;
+            
+            if (score === 5) {
+                state.mastered[card.id] = true;
+                state.bookmarks[card.id] = false;
+            } else if (score === 1) {
+                state.mastered[card.id] = false;
+                state.bookmarks[card.id] = true;
+            }
+            
+            saveToStorage('study_grades', state.grades);
+            saveToStorage('study_mastered', state.mastered);
+            saveToStorage('study_bookmarks', state.bookmarks);
+            
+            updateCardMetaState(card);
+            updateDashboardStats();
+            
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btn.style.transform = '';
+                nextCard();
+            }, 250);
+        });
+    });
+    
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (state.activeTab !== 'flashcards') return;
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+        
+        switch (e.code) {
+            case 'Space':
+                e.preventDefault();
+                if (state.flashcardMode === 'mcq' && !state.flashcardMcqAnswered) return;
+                flipCard();
+                break;
+            case 'ArrowLeft':
+                prevCard();
+                break;
+            case 'ArrowRight':
+                nextCard();
+                break;
+            case 'Digit1':
+                triggerSelfGrade(1);
+                break;
+            case 'Digit3':
+                triggerSelfGrade(3);
+                break;
+            case 'Digit5':
+                triggerSelfGrade(5);
+                break;
+            case 'KeyM':
+                masterBtn.click();
+                break;
+            case 'KeyB':
+                bookmarkBtn.click();
+                break;
+        }
+    });
+}
+
+function resetFlashcardFilters() {
+    document.getElementById('card-filter-cat').value = 'all';
+    document.getElementById('card-filter-status').value = 'all';
+    document.getElementById('card-search').value = '';
+    filterFlashcards();
+}
+
+function filterFlashcards() {
+    const cat = document.getElementById('card-filter-cat').value;
+    const status = document.getElementById('card-filter-status').value;
+    const search = document.getElementById('card-search').value.toLowerCase();
+    
+    state.filteredCards = EXAM_QUESTIONS.filter(q => {
+        if (cat !== 'all' && q.category !== cat) return false;
+        
+        if (status === 'needs-review' && !state.bookmarks[q.id]) return false;
+        if (status === 'mastered' && !state.mastered[q.id]) return false;
+        if (status === 'unseen' && state.mastered[q.id]) return false;
+        
+        if (search) {
+            const inQ = q.question.toLowerCase().includes(search);
+            const inA = q.answer.toLowerCase().includes(search);
+            if (!inQ && !inA) return false;
+        }
+        
+        return true;
+    });
+    
+    state.currentCardIndex = 0;
+    state.isFlipped = false;
+    document.getElementById('card-flipper').classList.remove('flipped');
+    
+    renderActiveCard();
+}
+
+function renderActiveCard() {
+    const flipper = document.getElementById('card-flipper');
+    const indicator = document.getElementById('card-index-indicator');
+    
+    if (state.filteredCards.length === 0) {
+        flipper.style.display = 'none';
+        indicator.textContent = '0 / 0 cards';
+        return;
+    }
+    
+    flipper.style.display = 'block';
+    const card = state.filteredCards[state.currentCardIndex];
+    
+    // Front elements
+    document.getElementById('card-front-category').textContent = card.category;
+    document.getElementById('card-front-id').textContent = `Q${card.id}`;
+    document.getElementById('card-front-question').textContent = card.question;
+    
+    // Back elements
+    document.getElementById('card-back-id').textContent = `Q${card.id}`;
+    document.getElementById('card-back-answer').textContent = card.answer;
+    
+    // Handle MCQ Front options
+    if (state.flashcardMode === 'mcq') {
+        renderFlashcardMcqOptions(card);
+    }
+    
+    updateCardMetaState(card);
+    indicator.textContent = `${state.currentCardIndex + 1} / ${state.filteredCards.length} cards`;
+}
+
+function renderFlashcardMcqOptions(card) {
+    const container = document.getElementById('card-front-options');
+    container.innerHTML = '';
+    container.style.display = 'flex';
+    
+    card.options.forEach((opt, idx) => {
+        const optionEl = document.createElement('div');
+        optionEl.className = 'mcq-option-card';
+        
+        if (state.flashcardMcqAnswered) {
+            optionEl.classList.add('disabled');
+            if (idx === card.correct) {
+                optionEl.classList.add('correct');
+            } else if (idx === state.flashcardMcqSelection) {
+                optionEl.classList.add('incorrect');
+            }
+        }
+        
+        optionEl.innerHTML = `
+            <div class="option-badge">${String.fromCharCode(65 + idx)}</div>
+            <div class="option-text-content">${opt}</div>
+        `;
+        
+        optionEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.flashcardMcqAnswered) return;
+            selectFlashcardMcq(idx, card);
+        });
+        
+        container.appendChild(optionEl);
+    });
+}
+
+function selectFlashcardMcq(index, card) {
+    state.flashcardMcqAnswered = true;
+    state.flashcardMcqSelection = index;
+    
+    const isCorrect = (index === card.correct);
+    
+    // Record grade
+    state.grades[card.id] = isCorrect ? 5 : 1;
+    state.mastered[card.id] = isCorrect;
+    state.bookmarks[card.id] = !isCorrect;
+    
+    saveToStorage('study_grades', state.grades);
+    saveToStorage('study_bookmarks', state.bookmarks);
+    saveToStorage('study_mastered', state.mastered);
+    
+    // Re-render choices to show correct/incorrect styling
+    renderFlashcardMcqOptions(card);
+    updateDashboardStats();
+    
+    // Flip after brief delay to show detailed answer explanation on the back
+    setTimeout(() => {
+        flipCard();
+    }, 1200);
+}
+
+function updateCardMetaState(card) {
+    const bookmarkBtn = document.getElementById('card-btn-bookmark');
+    const masterBtn = document.getElementById('card-btn-master');
+    
+    if (state.bookmarks[card.id]) {
+        bookmarkBtn.classList.add('active');
+        bookmarkBtn.querySelector('span').textContent = 'Flagged';
+    } else {
+        bookmarkBtn.classList.remove('active');
+        bookmarkBtn.querySelector('span').textContent = 'Needs Review';
+    }
+    
+    if (state.mastered[card.id]) {
+        masterBtn.classList.add('active');
+        masterBtn.querySelector('span').textContent = 'Mastered!';
+    } else {
+        masterBtn.classList.remove('active');
+        masterBtn.querySelector('span').textContent = 'Mark Mastered';
+    }
+}
+
+function flipCard() {
+    if (state.filteredCards.length === 0) return;
+    state.isFlipped = !state.isFlipped;
+    const flipper = document.getElementById('card-flipper');
+    if (state.isFlipped) {
+        flipper.classList.add('flipped');
+    } else {
+        flipper.classList.remove('flipped');
+    }
+}
+
+function prevCard() {
+    if (state.filteredCards.length === 0) return;
+    state.isFlipped = false;
+    document.getElementById('card-flipper').classList.remove('flipped');
+    
+    state.flashcardMcqAnswered = false;
+    state.flashcardMcqSelection = null;
+    
+    setTimeout(() => {
+        state.currentCardIndex = (state.currentCardIndex - 1 + state.filteredCards.length) % state.filteredCards.length;
+        renderActiveCard();
+    }, 200);
+}
+
+function nextCard() {
+    if (state.filteredCards.length === 0) return;
+    state.isFlipped = false;
+    document.getElementById('card-flipper').classList.remove('flipped');
+    
+    state.flashcardMcqAnswered = false;
+    state.flashcardMcqSelection = null;
+    
+    setTimeout(() => {
+        state.currentCardIndex = (state.currentCardIndex + 1) % state.filteredCards.length;
+        renderActiveCard();
+    }, 200);
+}
+
+function shuffleCards() {
+    if (state.filteredCards.length <= 1) return;
+    
+    for (let i = state.filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.filteredCards[i], state.filteredCards[j]] = [state.filteredCards[j], state.filteredCards[i]];
+    }
+    
+    state.currentCardIndex = 0;
+    state.isFlipped = false;
+    state.flashcardMcqAnswered = false;
+    state.flashcardMcqSelection = null;
+    
+    document.getElementById('card-flipper').classList.remove('flipped');
+    renderActiveCard();
+}
+
+function selectFlashcardById(id) {
+    const qIndex = EXAM_QUESTIONS.findIndex(q => q.id === id);
+    if (qIndex !== -1) {
+        document.getElementById('card-filter-cat').value = 'all';
+        document.getElementById('card-filter-status').value = 'all';
+        document.getElementById('card-search').value = '';
+        state.filteredCards = [...EXAM_QUESTIONS];
+        
+        state.currentCardIndex = qIndex;
+        state.isFlipped = false;
+        state.flashcardMcqAnswered = false;
+        state.flashcardMcqSelection = null;
+        
+        document.getElementById('card-flipper').classList.remove('flipped');
+        renderActiveCard();
+    }
+}
+
+
+// --- Mock Exams Logic ---
+function initMockExams() {
+    const allBadge = document.getElementById('mock-opt-badge-all');
+    if (allBadge) {
+        allBadge.textContent = `${EXAM_QUESTIONS.length} Items | ${Math.round(EXAM_QUESTIONS.length * 2)} mins`;
+    }
+    const optionCards = document.querySelectorAll('.mock-option-card');
+    const startBtn = document.getElementById('start-mock-btn-action');
+    let selectedMode = '10';
+    
+    optionCards.forEach(card => {
+        card.addEventListener('click', () => {
+            optionCards.forEach(c => c.style.borderColor = '');
+            card.style.borderColor = 'var(--primary)';
+            selectedMode = card.getAttribute('data-mode');
+        });
+    });
+    
+    startBtn.addEventListener('click', () => {
+        let count = selectedMode;
+        if (selectedMode === 'all') {
+            count = EXAM_QUESTIONS.length;
+        } else {
+            count = parseInt(selectedMode);
+        }
+        startMockExam(count);
+    });
+    
+    document.getElementById('mock-prev-btn').addEventListener('click', prevMockQuestion);
+    document.getElementById('mock-next-btn').addEventListener('click', nextMockQuestion);
+    document.getElementById('mock-submit-btn').addEventListener('click', submitMockExam);
+    
+    // Results
+    document.getElementById('results-close-btn').addEventListener('click', () => {
+        document.getElementById('mock-results-screen').style.display = 'none';
+        document.getElementById('mock-start-screen').style.display = 'block';
+        switchTab('dashboard');
+    });
+    document.getElementById('results-retry-btn').addEventListener('click', () => {
+        document.getElementById('mock-results-screen').style.display = 'none';
+        document.getElementById('mock-start-screen').style.display = 'block';
+        switchTab('flashcards');
+        document.getElementById('card-filter-status').value = 'needs-review';
+        filterFlashcards();
+    });
+}
+
+function startMockExam(questionCount) {
+    state.isExamActive = true;
+    state.isExamReviewMode = false;
+    state.examQuestions = [];
+    state.currentExamIndex = 0;
+    state.examUserSelections = {};
+    state.examUserGrades = {};
+    
+    state.examTotalTime = questionCount * 120;
+    state.examTimeRemaining = state.examTotalTime;
+    
+    const shuffled = [...EXAM_QUESTIONS].sort(() => 0.5 - Math.random());
+    state.examQuestions = shuffled.slice(0, questionCount);
+    
+    document.getElementById('mock-start-screen').style.display = 'none';
+    document.getElementById('mock-results-screen').style.display = 'none';
+    document.getElementById('mock-active-screen').style.display = 'grid';
+    
+    renderMockQuestionMap();
+    renderMockQuestion();
+    startMockTimer();
+}
+
+function renderMockQuestionMap() {
+    const grid = document.getElementById('mock-q-nav-grid');
+    grid.innerHTML = '';
+    
+    state.examQuestions.forEach((q, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'q-nav-dot';
+        dot.id = `mock-dot-${idx}`;
+        dot.textContent = idx + 1;
+        
+        if (state.isExamReviewMode) {
+            const selected = state.examUserSelections[idx];
+            const isCorrect = (selected === q.correct);
+            
+            if (isCorrect) {
+                dot.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
+                dot.style.borderColor = 'var(--success)';
+                dot.style.color = 'var(--success)';
+            } else {
+                dot.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                dot.style.borderColor = 'var(--danger)';
+                dot.style.color = 'var(--danger)';
+            }
+        }
+        
+        dot.addEventListener('click', () => {
+            state.currentExamIndex = idx;
+            renderMockQuestion();
+        });
+        
+        grid.appendChild(dot);
+    });
+}
+
+function renderMockQuestion() {
+    const idx = state.currentExamIndex;
+    const q = state.examQuestions[idx];
+    
+    document.getElementById('mock-q-category').textContent = q.category;
+    document.getElementById('mock-q-num-label').textContent = `Question ${idx + 1} of ${state.examQuestions.length}`;
+    document.getElementById('mock-q-text').textContent = q.question;
+    
+    // Render Choices
+    const choicesGrid = document.getElementById('mock-choices-grid');
+    choicesGrid.innerHTML = '';
+    
+    q.options.forEach((opt, choiceIdx) => {
+        const optionEl = document.createElement('div');
+        optionEl.className = 'mcq-option-card';
+        
+        const isSelected = (state.examUserSelections[idx] === choiceIdx);
+        if (isSelected) optionEl.classList.add('selected');
+        
+        if (state.isExamReviewMode) {
+            optionEl.classList.add('disabled');
+            if (choiceIdx === q.correct) {
+                optionEl.classList.add('correct');
+            } else if (isSelected) {
+                optionEl.classList.add('incorrect');
+            }
+        }
+        
+        optionEl.innerHTML = `
+            <div class="option-badge">${String.fromCharCode(65 + choiceIdx)}</div>
+            <div class="option-text-content">${opt}</div>
+        `;
+        
+        if (!state.isExamReviewMode) {
+            optionEl.addEventListener('click', () => {
+                state.examUserSelections[idx] = choiceIdx;
+                document.getElementById(`mock-dot-${idx}`).classList.add('graded');
+                renderMockQuestion();
+            });
+        }
+        
+        choicesGrid.appendChild(optionEl);
+    });
+    
+    // Graded Explanation Review Block
+    const gradingBlock = document.getElementById('mock-grading-block');
+    const reviewStatusEl = document.getElementById('mock-choice-review-status');
+    
+    if (state.isExamReviewMode) {
+        gradingBlock.style.display = 'block';
+        document.getElementById('mock-correct-answer').textContent = q.answer;
+        
+        const selected = state.examUserSelections[idx];
+        const isCorrect = (selected === q.correct);
+        
+        if (selected === undefined) {
+            reviewStatusEl.textContent = "Skipped: You did not select an option.";
+            reviewStatusEl.style.backgroundColor = 'rgba(245, 158, 11, 0.15)';
+            reviewStatusEl.style.color = 'var(--accent-orange)';
+        } else if (isCorrect) {
+            reviewStatusEl.textContent = `Correct: You selected Option ${String.fromCharCode(65 + selected)}.`;
+            reviewStatusEl.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
+            reviewStatusEl.style.color = 'var(--success)';
+        } else {
+            reviewStatusEl.textContent = `Incorrect: You selected Option ${String.fromCharCode(65 + selected)}. The correct option is ${String.fromCharCode(65 + q.correct)}.`;
+            reviewStatusEl.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+            reviewStatusEl.style.color = 'var(--danger)';
+        }
+    } else {
+        gradingBlock.style.display = 'none';
+    }
+    
+    // Highlight sidebar active question
+    document.querySelectorAll('.q-nav-dot').forEach((dot, dotIdx) => {
+        dot.classList.remove('active');
+        if (dotIdx === idx) dot.classList.add('active');
+        
+        if (!state.isExamReviewMode) {
+            if (state.examUserSelections[dotIdx] !== undefined) {
+                dot.classList.add('graded');
+            } else {
+                dot.classList.remove('graded');
+            }
+        }
+    });
+    
+    document.getElementById('mock-prev-btn').disabled = (idx === 0);
+}
+
+function prevMockQuestion() {
+    if (state.currentExamIndex > 0) {
+        state.currentExamIndex--;
+        renderMockQuestion();
+    }
+}
+
+function nextMockQuestion() {
+    if (state.currentExamIndex < state.examQuestions.length - 1) {
+        state.currentExamIndex++;
+        renderMockQuestion();
+    }
+}
+
+function startMockTimer() {
+    clearInterval(state.examTimer);
+    
+    const displayEl = document.getElementById('mock-timer-value');
+    const timerBox = document.getElementById('mock-timer');
+    timerBox.classList.remove('warning');
+    
+    state.examTimer = setInterval(() => {
+        state.examTimeRemaining--;
+        
+        const mins = Math.floor(state.examTimeRemaining / 60);
+        const secs = state.examTimeRemaining % 60;
+        displayEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        
+        if (state.examTimeRemaining < (state.examTotalTime * 0.1)) {
+            timerBox.classList.add('warning');
+        }
+        
+        if (state.examTimeRemaining <= 0) {
+            clearInterval(state.examTimer);
+            alert("Time is up! The mock exam will be submitted automatically.");
+            submitMockExam();
+        }
+    }, 1000);
+}
+
+function submitMockExam() {
+    clearInterval(state.examTimer);
+    state.isExamActive = false;
+    
+    let totalQuestions = state.examQuestions.length;
+    let earnedPoints = 0;
+    
+    const scoreByDomain = {};
+    const countByDomain = {};
+    DOMAINS_LIST.forEach(d => {
+        scoreByDomain[d] = 0;
+        countByDomain[d] = 0;
+    });
+    
+    state.examQuestions.forEach((q, idx) => {
+        const domain = getQuestionDomain(q);
+        const selected = state.examUserSelections[idx];
+        const isCorrect = (selected === q.correct);
+        const gradeValue = isCorrect ? 1 : 0;
+        
+        earnedPoints += gradeValue;
+        countByDomain[domain]++;
+        scoreByDomain[domain] += gradeValue;
+        
+        // Log to global statistics
+        state.grades[q.id] = isCorrect ? 5 : 1;
+        state.mastered[q.id] = isCorrect;
+        state.bookmarks[q.id] = !isCorrect;
+    });
+    
+    saveToStorage('study_grades', state.grades);
+    saveToStorage('study_bookmarks', state.bookmarks);
+    saveToStorage('study_mastered', state.mastered);
+    
+    const finalScorePercent = Math.round((earnedPoints / totalQuestions) * 100);
+    const passScore = 72;
+    const passed = (finalScorePercent >= passScore);
+    
+    state.examScores.push(finalScorePercent);
+    saveToStorage('study_exam_scores', state.examScores);
+    
+    // Switch to Results UI
+    document.getElementById('mock-active-screen').style.display = 'none';
+    document.getElementById('mock-results-screen').style.display = 'block';
+    
+    const strokeDash = 440;
+    const offset = strokeDash - (strokeDash * finalScorePercent) / 100;
+    document.getElementById('score-ring').style.strokeDashoffset = offset;
+    document.getElementById('results-score-percent').textContent = `${finalScorePercent}%`;
+    
+    const badgeEl = document.getElementById('results-pass-fail');
+    badgeEl.textContent = passed ? "EXAM PASSED" : "EXAM FAILED";
+    badgeEl.className = passed ? "pass-fail-text pass" : "pass-fail-text fail";
+    
+    document.getElementById('results-summary-text').textContent = `You scored ${earnedPoints} out of ${totalQuestions} points (${finalScorePercent}%). The official Architect exam passing score is ~720 / 1000 (72%).`;
+    
+    const breakdownContainer = document.getElementById('results-domain-breakdown');
+    breakdownContainer.innerHTML = '';
+    
+    DOMAINS_LIST.forEach(d => {
+        const total = countByDomain[d];
+        const earned = scoreByDomain[d];
+        if (total === 0) return;
+        const percent = Math.round((earned / total) * 100);
+        
+        const row = document.createElement('div');
+        row.className = 'domain-item';
+        row.innerHTML = `
+            <div class="domain-header">
+                <span class="domain-name" style="font-size: 0.85rem;">${d}</span>
+                <span class="domain-weight-tag" style="background: rgba(255,255,255,0.02);">${percent}% (${earned}/${total})</span>
+            </div>
+            <div class="domain-progress-row">
+                <div class="domain-progress-bar" style="height: 6px;">
+                    <div class="domain-progress-fill" style="width: ${percent}%; background-color: ${percent >= 72 ? 'var(--success)' : 'var(--danger)'};"></div>
+                </div>
+            </div>
+        `;
+        breakdownContainer.appendChild(row);
+    });
+    
+    // Add custom "Review Exam Questions" button to results
+    const reviewBtn = document.createElement('button');
+    reviewBtn.className = 'primary-btn';
+    reviewBtn.style.width = 'auto';
+    reviewBtn.style.padding = '12px 24px';
+    reviewBtn.innerHTML = '🔍 Review All Exam Questions';
+    reviewBtn.addEventListener('click', () => {
+        enterMockReviewMode();
+    });
+    
+    // Inject review button to Results Screen actions (removing duplicate if exists)
+    const actionContainer = document.querySelector('#mock-results-screen div[style*="justify-content: center"]');
+    const existingReviewBtn = actionContainer.querySelector('.review-questions-trigger');
+    if (existingReviewBtn) existingReviewBtn.remove();
+    reviewBtn.classList.add('review-questions-trigger');
+    actionContainer.insertBefore(reviewBtn, actionContainer.firstChild);
+    
+    updateDashboardStats();
+}
+
+function enterMockReviewMode() {
+    state.isExamReviewMode = true;
+    state.currentExamIndex = 0;
+    
+    document.getElementById('mock-results-screen').style.display = 'none';
+    document.getElementById('mock-active-screen').style.display = 'grid';
+    
+    // Update navigation sidebar to color-code green/red correct/incorrect dots
+    renderMockQuestionMap();
+    
+    // Render first question in review mode
+    renderMockQuestion();
+    
+    // Replace submit button with Return to Results button in sidebar
+    const submitBtn = document.getElementById('mock-submit-btn');
+    submitBtn.textContent = '🔙 Return to Results';
+    submitBtn.onclick = () => {
+        document.getElementById('mock-active-screen').style.display = 'none';
+        document.getElementById('mock-results-screen').style.display = 'block';
+        // restore normal submit action
+        submitBtn.textContent = '🚪 Finish & Submit Exam';
+        submitBtn.onclick = submitMockExam;
+    };
+}
+
+function cancelMockExam() {
+    clearInterval(state.examTimer);
+    state.isExamActive = false;
+    state.isExamReviewMode = false;
+    document.getElementById('mock-active-screen').style.display = 'none';
+    document.getElementById('mock-start-screen').style.display = 'block';
+}
+
+// --- Cheat Sheets Logic ---
+function initCheatSheets() {
+    const csButtons = document.querySelectorAll('.cs-tab-btn');
+    csButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            csButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const targetId = btn.getAttribute('data-cs-section');
+            document.querySelectorAll('.cs-content-block').forEach(block => {
+                if (block.id === targetId) {
+                    block.classList.add('active');
+                } else {
+                    block.classList.remove('active');
+                }
+            });
+        });
+    });
+}
+
+// --- Study Buddy Chat Logic ---
+function initStudyBuddy() {
+    const sendBtn = document.getElementById('buddy-send-btn');
+    const input = document.getElementById('buddy-chat-input');
+    const qpButtons = document.querySelectorAll('.buddy-quick-prompts .qp-btn');
+    
+    sendBtn.addEventListener('click', handleStudyBuddyMessage);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleStudyBuddyMessage();
+    });
+    
+    qpButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const promptText = btn.getAttribute('data-prompt');
+            input.value = promptText;
+            handleStudyBuddyMessage();
+        });
+    });
+}
+
+function appendChatMessage(sender, text) {
+    const container = document.getElementById('buddy-chat-messages');
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${sender}`;
+    bubble.innerHTML = text.replace(/\n/g, '<br>');
+    container.appendChild(bubble);
+    container.scrollTop = container.scrollHeight;
+}
+
+function handleStudyBuddyMessage() {
+    const input = document.getElementById('buddy-chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    appendChatMessage('user', text);
+    input.value = '';
+    
+    setTimeout(() => {
+        const reply = generateStudyBuddyResponse(text);
+        appendChatMessage('buddy', reply);
+    }, 600);
+}
+
+function generateStudyBuddyResponse(msg) {
+    const query = msg.toLowerCase();
+    
+    if (state.waitingForQuizResponse && state.activeQuizQuestion) {
+        state.waitingForQuizResponse = false;
+        const q = state.activeQuizQuestion;
+        state.activeQuizQuestion = null;
+        
+        return `<strong>Official Answer:</strong><br>${q.answer}<br><br>Evaluate how close your draft was! Click <strong>Flashcards</strong> or <strong>Mock Exams</strong> to formally log your grade.`;
+    }
+    
+    if (query.includes('quiz me')) {
+        let matchingQuestions = EXAM_QUESTIONS;
+        
+        if (query.includes('mcp') || query.includes('tool')) {
+            matchingQuestions = EXAM_QUESTIONS.filter(q => q.category.includes('Tool') || q.category.includes('MCP'));
+        } else if (query.includes('prompt') || query.includes('format')) {
+            matchingQuestions = EXAM_QUESTIONS.filter(q => q.category.includes('Prompt'));
+        } else if (query.includes('context') || query.includes('cost')) {
+            matchingQuestions = EXAM_QUESTIONS.filter(q => q.category.includes('Context'));
+        }
+        
+        const q = matchingQuestions[Math.floor(Math.random() * matchingQuestions.length)];
+        state.waitingForQuizResponse = true;
+        state.activeQuizQuestion = q;
+        
+        return `Here is a practice scenario from <strong>${q.category}</strong>:<br><br><strong>Q: ${q.question}</strong><br><br>Draft your plan in your head or type it here, then send a message to reveal the official answer!`;
+    }
+    
+    if (query.includes('pep-talk') || query.includes('encourage') || query.includes('pep talk')) {
+        const peps = [
+            "You got this! You've already built FastAPI, ChromaDB RAG, and LangGraph structures. Translate that real engineering experience into Anthropic's vocabulary and you'll crush this exam!",
+            "Remember, your only real gap is MCP Server primitives, which is super logical once you feel the difference between resources, tools, and prompts. Keep drilling and let's get that Architect cert!",
+            "Study check: You're doing great! Scenario-based exams reward solid architectural intuition. Take a deep breath and keep active-recalling!"
+        ];
+        return peps[Math.floor(Math.random() * peps.length)];
+    }
+    
+    if (query.includes('prompt caching') || query.includes('ttl') || query.includes('caching')) {
+        return `💡 <strong>Prompt Caching Cheat Sheet:</strong><br>
+        • <strong>Minimum size:</strong> 1,024 tokens for Claude 3.5 Sonnet, 2,048 for Claude 3 Opus, 4,096 for Claude 3 Haiku.<br>
+        • <strong>TTL:</strong> Ephemeral caches have a 5-minute TTL that resets upon cache hits.<br>
+        • <strong>What to cache:</strong> Large static system prompts, database schemas, API tool definitions, large reference manuals.<br>
+        • <strong>Anti-pattern:</strong> Caching dynamic user queries at the end of the prompt (they change every turn, wasting tokens).`;
+    }
+    
+    if (query.includes('context bleeding') || query.includes('few-shot')) {
+        return `💉 <strong>Few-Shot Context Bleeding:</strong><br>
+        • <strong>Failure Mode:</strong> Claude mistakes text inside your few-shot examples for the actual user prompt context.<br>
+        • <strong>Fix:</strong> Wrap each example in distinct XML tags, like <code>&lt;example&gt;</code>, and wrap the final user prompt in distinct <code>&lt;user_input&gt;</code> tags. This cleanly separates instruction guides from actual query data.`;
+    }
+    
+    if (query.includes('conversational text') || query.includes('introductory') || query.includes('pre-filling')) {
+        return `💬 <strong>Bypassing Conversational Filler:</strong><br>
+        • <strong>Failure Mode:</strong> Claude adds introductory sentences before outputting JSON schemas (e.g. \"Here is your JSON...\").<br>
+        • <strong>Architectural Fix:</strong> Implement Assistant Pre-filling. Pass an initial message under the <code>'assistant'</code> role containing only the <code>'{'</code> character. This forces the model to bypass conversational fluff and output structural data immediately.`;
+    }
+    
+    if (query.includes('mcp') || query.includes('model context protocol')) {
+        return `🔌 <strong>Model Context Protocol (MCP) Key Points:</strong><br>
+        • <strong>Client:</strong> AI application managing connections and API loops.<br>
+        • <strong>Server:</strong> Exposes Resources (read-only logs, files, schemas), Prompts (parameter templates), and Tools (executable write/delete scripts).<br>
+        • <strong>Authorization:</strong> MCP Servers are passive. The MCP Client must explicitly prompt the user for human-in-the-loop (HITL) approval before executing tools.`;
+    }
+    
+    if (query.includes('agent skills') || query.includes('skills')) {
+        return `🛠️ <strong>Agent Skills Key Primitives:</strong><br>
+        • <strong>Definition:</strong> Markdown files (SKILL.md) that teach Claude Code how to perform tasks automatically.<br>
+        • <strong>Allowed Tools:</strong> Metadata field that limits Claude's tool execution (e.g. <code>allowed-tools: Read, Grep, Glob, Bash</code>) for security-sensitive read-only actions.<br>
+        • <strong>Location:</strong> Personal (<code>~/.claude/skills</code>) follow you globally; Project (<code>.claude/skills</code>) committed and shared in Git.<br>
+        • <strong>Priority Hierarchy:</strong> Enterprise &rarr; Personal &rarr; Project &rarr; Plugins.<br>
+        • <strong>Progressive Disclosure:</strong> Keep SKILL.md under 500 lines. Place details in <code>references/</code>, <code>scripts/</code>, and <code>assets/</code> folders. Link to scripts and instruct Claude to <i>run</i> them rather than <i>read</i> them to save tokens.`;
+    }
+    
+    const searchMatches = EXAM_QUESTIONS.filter(q => {
+        return q.question.toLowerCase().includes(query) || q.answer.toLowerCase().includes(query);
+    });
+    
+    if (searchMatches.length > 0) {
+        const match = searchMatches[0];
+        return `I found a matching scenario question (<strong>Q${match.id} - ${match.category}</strong>):<br><br>
+        <strong>Question:</strong> ${match.question}<br><br>
+        <strong>Answer:</strong> ${match.answer}<br><br>
+        Let me know if you want me to explain any terms in this answer!`;
+    }
+    
+    return "I'm here as your study partner! Ask me questions about MCP, Caching, Context Bleeding, Assistant Pre-filling, or type <strong>'Quiz me'</strong> to test your knowledge.";
+}
+
+// Wire dash buttons
+document.getElementById('dash-drill-btn').addEventListener('click', () => {
+    switchTab('flashcards');
+});
+document.getElementById('dash-mock-btn').addEventListener('click', () => {
+    switchTab('mockexams');
+});
