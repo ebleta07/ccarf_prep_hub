@@ -76,6 +76,19 @@ function getQuestionDomain(question) {
     return DOMAIN_MAPPING[cat] || "Agentic Architecture & Orchestration";
 }
 
+// Answer text mixes formatting tags (<strong>, <br>) with literal XML tag names
+// the card is teaching (<thinking>, <user_input>, ...). Escape everything, then
+// re-enable only the formatting tags so the literal ones stay visible.
+const ANSWER_FORMAT_TAGS = /&lt;(\/?(?:strong|em|b|i|u|code|br))\s*\/?&gt;/gi;
+
+function renderAnswer(el, text) {
+    const escaped = String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    el.innerHTML = escaped.replace(ANSWER_FORMAT_TAGS, '<$1>');
+}
+
 const DOMAINS_LIST = [
     "Agentic Architecture & Orchestration",
     "Claude Code Configuration & Workflows",
@@ -603,7 +616,7 @@ function renderActiveCard() {
     
     // Back elements
     document.getElementById('card-back-id').textContent = `Q${card.id}`;
-    document.getElementById('card-back-answer').textContent = card.answer;
+    renderAnswer(document.getElementById('card-back-answer'), card.answer);
     
     // Handle MCQ Front options
     if (state.flashcardMode === 'mcq') {
@@ -922,7 +935,7 @@ function renderMockQuestion() {
     
     if (state.isExamReviewMode) {
         gradingBlock.style.display = 'block';
-        document.getElementById('mock-correct-answer').textContent = q.answer;
+        renderAnswer(document.getElementById('mock-correct-answer'), q.answer);
         
         const selected = state.examUserSelections[idx];
         const isCorrect = (selected === q.correct);

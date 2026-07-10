@@ -3,14 +3,14 @@
     "id": 1,
     "category": "Prompt Engineering & Formatting",
     "question": "A developer is building a backend service that relies on Claude to extract data. The application fails because Claude occasionally adds introductory text before the JSON payload. Which architectural pattern resolves this?",
-    "answer": "Implement Assistant Pre-filling by passing a message with the 'assistant' role containing only a '{' character. This forces the model to bypass conversational filler and begin structured output immediately.",
+    "answer": "Use structured outputs: pass a JSON schema via 'output_config.format' in the API request. This constrains generation itself, so the response is guaranteed to match the schema and no preamble text is possible. Assistant pre-filling with a '{' character was the older workaround, but it only reduced the likelihood of filler rather than eliminating it - and on current models (Fable 5, Opus 4.6 through 4.8, Sonnet 4.6 and 5) a prefilled final assistant turn returns a 400 error. System prompt instructions reduce filler but never guarantee its absence.",
     "options": [
       "Implement System Prompt guidelines instructing Claude to avoid conversational filler.",
       "Implement Assistant Pre-filling by passing a message with the 'assistant' role containing only a '{' character.",
       "Wrap the input in XML tags to restrict conversational output.",
-      "Use JSON schema validation in the API request configuration."
+      "Use structured outputs: pass a JSON schema via 'output_config.format' in the API request."
     ],
-    "correct": 1
+    "correct": 3
   },
   {
     "id": 2,
@@ -1534,13 +1534,13 @@
   {
     "id": 207,
     "category": "Building with API: Module 2 \u2014 Conversations & Message Formatting",
-    "question": "A developer wants Claude's response to build directly on a partial string they've already written. Which technique fits?",
-    "answer": "<strong>Correct Option: B</strong><br><br>Prefilling the assistant turn lets you seed the start of Claude's response, and it continues from there.",
+    "question": "A developer ends the `messages` array with an `assistant` message containing partial text, expecting Claude to continue from it. What happens on current Claude models?",
+    "answer": "<strong>Correct Option: B</strong><br><br>Prefilling the final assistant turn returns a 400 error on Fable 5, Opus 4.6/4.7/4.8, and Sonnet 4.6/5. Assistant messages earlier in the conversation - few-shot examples, for instance - remain valid; only a trailing assistant turn is rejected. To control response format, use structured outputs (`output_config.format`) or a system prompt instruction.",
     "options": [
-      "Adding a second system prompt",
-      "Prefilling the assistant turn with the partial text",
-      "Setting `temperature` to 0",
-      "Using the `stop_sequences` parameter"
+      "Claude continues from the partial text, skipping any conversational preamble",
+      "The request returns a 400 error - prefilling the final assistant turn is no longer supported",
+      "The partial text is silently dropped and Claude starts a fresh response",
+      "The partial text is reinterpreted as an additional system instruction"
     ],
     "correct": 1
   },
