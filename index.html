@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Certified Architect (Foundations) Study Companion</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 22h20L12 2zm0 3.99L18.47 19H5.53L12 5.99z" fill="#FFF"/>
+                        <circle cx="12" cy="14" r="2.5" fill="#FFF"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="logo-text">CLAUDE CERT</div>
+                    <div class="logo-sub">Architect Foundations</div>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <li class="nav-item active" data-tab="dashboard">
+                    <button>
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path>
+                        </svg>
+                        Dashboard
+                    </button>
+                </li>
+                <li class="nav-item" data-tab="studyplan">
+                    <button>
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        Study Plan & Gaps
+                    </button>
+                </li>
+                <li class="nav-item" data-tab="flashcards">
+                    <button>
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        Flashcards & Recall
+                    </button>
+                </li>
+                <li class="nav-item" data-tab="mockexams">
+                    <button>
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        Mock Exams
+                    </button>
+                </li>
+                <li class="nav-item" data-tab="cheatsheet">
+                    <button>
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        Cheat Sheets
+                    </button>
+                </li>
+                <li class="nav-item" data-tab="buddy">
+                    <button>
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        Study Partner
+                    </button>
+                </li>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="progress-header">
+                    <span class="progress-title">Overall Prep Progress</span>
+                    <span class="progress-percent" id="total-progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="total-progress-fill"></div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content Pane -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title-container">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-subtitle">Your Claude Certified Architect Foundations prep center.</p>
+                </div>
+                <div class="top-header-actions">
+                    <div class="streak-badge">
+                        <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span id="streak-count">3</span> Day Streak
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Tab Panes Content -->
+            <div class="tab-panes">
+                
+                <!-- Dashboard Tab -->
+                <div class="tab-pane active" id="dashboard">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stats-mastered">0 / 100</span>
+                                <span class="stat-label">Scenarios Mastered</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon secondary">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stats-plan-completed">0 / 12</span>
+                                <span class="stat-label">Study Tasks Completed</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stats-avg-score">-%</span>
+                                <span class="stat-label">Mock Exam Avg Score</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="columns-layout">
+                        <!-- Left Column: Domain Weights & Mastery -->
+                        <div class="card-container">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z"></path>
+                                        <path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
+                                    </svg>
+                                    Exam Domain Weights & Your Mastery
+                                </h3>
+                            </div>
+                            <div class="domain-list">
+                                <div class="domain-item" data-domain="Agentic Architecture & Orchestration">
+                                    <div class="domain-header">
+                                        <span class="domain-name">Agentic Architecture & Orchestration</span>
+                                        <span class="domain-weight-tag">Weight: 27%</span>
+                                    </div>
+                                    <div class="domain-progress-row">
+                                        <div class="domain-progress-bar">
+                                            <div class="domain-progress-fill" style="width: 0%;" id="mastery-bar-0"></div>
+                                        </div>
+                                        <span class="domain-mastery-text" id="mastery-val-0">0%</span>
+                                    </div>
+                                </div>
+                                <div class="domain-item" data-domain="Claude Code Configuration & Workflows">
+                                    <div class="domain-header">
+                                        <span class="domain-name">Claude Code Configuration & Workflows</span>
+                                        <span class="domain-weight-tag">Weight: 20%</span>
+                                    </div>
+                                    <div class="domain-progress-row">
+                                        <div class="domain-progress-bar">
+                                            <div class="domain-progress-fill" style="width: 0%;" id="mastery-bar-1"></div>
+                                        </div>
+                                        <span class="domain-mastery-text" id="mastery-val-1">0%</span>
+                                    </div>
+                                </div>
+                                <div class="domain-item" data-domain="Prompt Engineering & Structured Output">
+                                    <div class="domain-header">
+                                        <span class="domain-name">Prompt Engineering & Structured Output</span>
+                                        <span class="domain-weight-tag">Weight: 20%</span>
+                                    </div>
+                                    <div class="domain-progress-row">
+                                        <div class="domain-progress-bar">
+                                            <div class="domain-progress-fill" style="width: 0%;" id="mastery-bar-2"></div>
+                                        </div>
+                                        <span class="domain-mastery-text" id="mastery-val-2">0%</span>
+                                    </div>
+                                </div>
+                                <div class="domain-item" data-domain="Tool Design & MCP Integration">
+                                    <div class="domain-header">
+                                        <span class="domain-name">Tool Design & MCP Integration</span>
+                                        <span class="domain-weight-tag">Weight: 18%</span>
+                                    </div>
+                                    <div class="domain-progress-row">
+                                        <div class="domain-progress-bar">
+                                            <div class="domain-progress-fill" style="width: 0%;" id="mastery-bar-3"></div>
+                                        </div>
+                                        <span class="domain-mastery-text" id="mastery-val-3">0%</span>
+                                    </div>
+                                </div>
+                                <div class="domain-item" data-domain="Context Management & Reliability">
+                                    <div class="domain-header">
+                                        <span class="domain-name">Context Management & Reliability</span>
+                                        <span class="domain-weight-tag">Weight: 15%</span>
+                                    </div>
+                                    <div class="domain-progress-row">
+                                        <div class="domain-progress-bar">
+                                            <div class="domain-progress-fill" style="width: 0%;" id="mastery-bar-4"></div>
+                                        </div>
+                                        <span class="domain-mastery-text" id="mastery-val-4">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column: Quick Prep Action Panel & Weak Spots -->
+                        <div class="action-box">
+                            <div class="card-container">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                        Quick Drill
+                                    </h3>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 12px;">
+                                    <button class="primary-btn" id="dash-drill-btn">
+                                        <span>⚡ Drill Flashcards Now</span>
+                                    </button>
+                                    <button class="secondary-btn" id="dash-mock-btn">
+                                        <span>📝 Take Quick Mock Quiz</span>
+                                    </button>
+                                    <a class="secondary-btn" href="https://anthropic-partners.skilljar.com" target="_blank" style="text-decoration: none; text-align: center;">
+                                        <span>🔗 Skilljar Academy Link</span>
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div class="card-container">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                        </svg>
+                                        Needs Review (<span id="weak-spots-count">0</span>)
+                                    </h3>
+                                </div>
+                                <div class="weak-spots-list" id="weak-spots-list-container">
+                                    <div style="color: var(--text-dark); text-align: center; font-size: 0.85rem; padding: 20px;">
+                                        No flagged scenarios! Mark items with 'Needs Review' while studying.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Study Plan Tab -->
+                <div class="tab-pane" id="studyplan">
+                    <div class="columns-layout">
+                        <!-- Roadmap timeline checklist -->
+                        <div class="weeks-roadmap">
+                            <div class="week-block">
+                                <div class="week-title-row">
+                                    <span class="week-num">Week 1</span>
+                                    <span class="week-topic">Model Context Protocol (MCP) & Claude Code</span>
+                                </div>
+                                <div class="checklist">
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t1">
+                                        <span class="check-text"><strong>Intro to MCP:</strong> Complete Skilljar course. Understand resources, prompts, and tools primitives.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t2">
+                                        <span class="check-text"><strong>MCP Advanced Topics:</strong> Study server-client architectures, local logs, and environment configurations.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t3">
+                                        <span class="check-text"><strong>Claude Code in Action:</strong> Complete the course. Review CLAUDE.md conventions and skill-authoring files.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t4">
+                                        <span class="check-text"><strong>Hands-on:</strong> Convert an existing custom n8n/Gent integration into a standard MCP server.</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="week-block">
+                                <div class="week-title-row">
+                                    <span class="week-num">Week 2</span>
+                                    <span class="week-topic">Prompts, Output & Context Management</span>
+                                </div>
+                                <div class="checklist">
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t1">
+                                        <span class="check-text"><strong>Structured Output:</strong> Review JSON schema constraints, tool choice configuration, and nullable fields.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t2">
+                                        <span class="check-text"><strong>Prompt Optimization:</strong> XML tags structure, pre-filling assistant responses, and positive vs negative constraints.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t3">
+                                        <span class="check-text"><strong>Context & Cost:</strong> Study prompt caching mechanics (minimum sizes, 5-minute TTL, usage tokens) and RAG chunking.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t4">
+                                        <span class="check-text"><strong>Postmortem Framing:</strong> Reframe the AUTHORITY_TIER2 bypass postmortem into a formal architectural scenario.</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="week-block">
+                                <div class="week-title-row">
+                                    <span class="week-num">Week 3</span>
+                                    <span class="week-topic">Mock Timing & Scenario Drills</span>
+                                </div>
+                                <div class="checklist">
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t1">
+                                        <span class="check-text"><strong>Scenario Drilling:</strong> Run daily sets of 20 randomized scenarios using the Study Buddy interface.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t2">
+                                        <span class="check-text"><strong>Timed Mock Exam:</strong> Simulate the 60-question, 120-minute exam on this dashboard under closed conditions.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t3">
+                                        <span class="check-text"><strong>Target Score:</strong> Review details for weak domains until mastery averages are above 85%.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t4">
+                                        <span class="check-text"><strong>Exam Registration:</strong> Register on Pearson VUE via the Skilljar partner network link and sit the exam.</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Gap Analysis side card -->
+                        <div class="card-container">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                    Study Gap Analysis
+                                </h3>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+                                Based on your historical project evidence (LangGraph, FastAPI, ChromaDB) and the official exam blueprint:
+                            </p>
+                            <table class="gaps-table">
+                                <thead>
+                                    <tr>
+                                        <th>Domain Topic</th>
+                                        <th>Gap</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Agentic Orchestration (27%)</td>
+                                        <td><span class="gap-badge low">Low Gap</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Claude Code Config (20%)</td>
+                                        <td><span class="gap-badge medium">Medium</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Prompt & Output (20%)</td>
+                                        <td><span class="gap-badge low">Low-Med</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tool & MCP Integration (18%)</td>
+                                        <td><span class="gap-badge high">Highest Gap</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Context & Reliability (15%)</td>
+                                        <td><span class="gap-badge low">Low Gap</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="margin-top: 20px; background: rgba(99, 102, 241, 0.05); padding: 12px; border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.1); font-size: 0.8rem; line-height: 1.4; color: #a5b4fc;">
+                                💡 <strong>Mastery Tip:</strong> Dedicate real focus to <strong>Tool Design & MCP</strong> (resources, client vs server) and <strong>Claude Code skill conventions</strong>, as you have built things organically but need to match Anthropic's formal specifications.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Flashcards & Recall Tab -->
+                <div class="tab-pane" id="flashcards">
+                    <div class="flashcards-layout">
+                        <!-- Filter panel -->
+                        <div class="filters-bar">
+                            <select class="filter-select" id="card-filter-cat">
+                                <option value="all">All Domains</option>
+                                <option value="Prompt Engineering & Formatting">Prompt Engineering & Formatting</option>
+                                <option value="API Parameters & Orchestration">API & Orchestration</option>
+                                <option value="Tool Use & Function Calling">Tool Use & Function Calling</option>
+                                <option value="Context Management & Cost Optimization">Context & Cost Optimization</option>
+                                <option value="MCP, Agentic Workflows & Advanced Architecture">MCP & Advanced Architecture</option>
+                            </select>
+                            <select class="filter-select" id="card-filter-status">
+                                <option value="all">All Cards</option>
+                                <option value="needs-review">Needs Review</option>
+                                <option value="mastered">Mastered</option>
+                                <option value="unseen">Unmastered</option>
+                            </select>
+                            <input type="text" class="search-input" id="card-search" placeholder="Search scenarios (e.g., pre-filling, 429, retry)...">
+                            <button class="secondary-btn" id="card-shuffle-btn" style="width: auto; padding: 8px 12px;">🔀 Shuffle</button>
+                        </div>
+                        
+                        <!-- Toggle Mode -->
+                        <div style="display: flex; gap: 8px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 20px; padding: 4px; align-self: flex-start; flex-wrap: wrap;">
+                            <button class="cs-tab-btn active" id="mode-flip-btn" style="font-size: 0.8rem; padding: 4px 12px;">🎴 Flashcard Flip Mode</button>
+                            <button class="cs-tab-btn" id="mode-recall-btn" style="font-size: 0.8rem; padding: 4px 12px;">✍️ Active Recall Draft Mode</button>
+                            <button class="cs-tab-btn" id="mode-mcq-btn" style="font-size: 0.8rem; padding: 4px 12px;">🔘 Multiple Choice MCQ Mode</button>
+                        </div>
+                        
+                        <!-- Active recall prompt drafting box -->
+                        <div class="active-recall-box" id="active-recall-draft-box" style="display: none;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Draft your architectural answer before flipping to compare:</div>
+                            <textarea class="recall-textarea" id="active-recall-user-input" placeholder="Type your notes or solution here..."></textarea>
+                        </div>
+                        
+                        <!-- 3D Flipping Card Container -->
+                        <div class="card-view-wrapper" id="card-flipper">
+                            <div class="flashcard-3d">
+                                <!-- FRONT -->
+                                <div class="card-face front" style="justify-content: flex-start; gap: 16px; overflow-y: auto;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-shrink: 0;">
+                                        <span class="card-cat-badge" id="card-front-category">Category</span>
+                                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark);" id="card-front-id">Q1</span>
+                                    </div>
+                                    <div class="card-question-text" id="card-front-question" style="margin: auto 0; text-align: left; font-size: 1.15rem;">
+                                        Loading scenario question...
+                                    </div>
+                                    <!-- MCQ Options inside Flashcard Front -->
+                                    <div class="flashcard-mcq-options" id="card-front-options" style="display: none; margin-top: 10px; width: 100%;">
+                                        <!-- Dynamic MCQ Options -->
+                                    </div>
+                                    <div class="card-hint" id="card-front-hint" style="margin-top: auto; flex-shrink: 0;">
+                                        💡 Click card to reveal the architectural answer
+                                    </div>
+                                </div>
+                                
+                                <!-- BACK -->
+                                <div class="card-face back">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px;">
+                                        <div class="card-answer-title">Official Architectural Answer</div>
+                                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark);" id="card-back-id">Q1</span>
+                                    </div>
+                                    <div class="card-answer-text" id="card-back-answer">
+                                        Loading answer...
+                                    </div>
+                                    
+                                    <div class="back-card-actions">
+                                        <!-- Self Grading Buttons (always visible on back for active recall tracking) -->
+                                        <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; font-weight: 600;">Rate your understanding or draft comparison:</div>
+                                        <div class="self-grade-row">
+                                            <button class="grade-btn incorrect" data-grade="1">Wrong (1)</button>
+                                            <button class="grade-btn partial" data-grade="3">Partially Correct (3)</button>
+                                            <button class="grade-btn correct" data-grade="5">Correct / Got It (5)</button>
+                                        </div>
+                                        
+                                        <!-- Bookmark/Flag Actions -->
+                                        <div class="mastery-tag-actions">
+                                            <button class="bookmark-btn" id="card-btn-bookmark">
+                                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:14px; height:14px;">
+                                                    <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                                                </svg>
+                                                <span>Needs Review</span>
+                                            </button>
+                                            <button class="mastered-btn" id="card-btn-master">
+                                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:14px; height:14px;">
+                                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                <span>Mark Mastered</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Navigation Controls -->
+                        <div class="card-nav">
+                            <div class="card-nav-controls">
+                                <button class="nav-circle-btn" id="card-prev-btn">
+                                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 19l-7-7 7-7"></path>
+                                    </svg>
+                                </button>
+                                <button class="nav-circle-btn" id="card-next-btn">
+                                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <span class="card-index-indicator" id="card-index-indicator">0 / 0 cards matched</span>
+                            <button class="secondary-btn" id="card-flip-action-btn" style="width: auto; padding: 10px 18px;">🔄 Flip Card</button>
+                        </div>
+                        
+                        <!-- Keyboard Shortcuts Guide -->
+                        <div style="font-size: 0.75rem; color: var(--text-dark); display: flex; gap: 16px; margin-top: 10px;">
+                            <span>Space: Flip</span>
+                            <span>← / →: Prev / Next</span>
+                            <span>1, 3, 5: Grade Card</span>
+                            <span>M: Master</span>
+                            <span>B: Bookmark</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mock Exams Tab -->
+                <div class="tab-pane" id="mockexams">
+                    <!-- Start Quiz Screen -->
+                    <div id="mock-start-screen" class="mock-welcome-card card-container">
+                        <div class="stat-icon primary" style="margin: 0 auto 20px;">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="mock-welcome-title">Standard Timed Exam Practice</h2>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5;">
+                            Practice under simulated exam conditions. Questions are randomly pulled from the complete question bank (which dynamically shuffles and draws from all available scenario databases and course modules). Select the correct option for each question; the system will automatically score your exam and analyze your domain performance upon submission.
+                        </p>
+                        
+                        <div class="mock-options-grid">
+                            <div class="mock-option-card" data-mode="10">
+                                <div class="mock-opt-info">
+                                    <h4>Quick Drill</h4>
+                                    <p>10 random scenarios. Perfect for quick reviews.</p>
+                                </div>
+                                <span class="mock-opt-badge">10 Items | 20 mins</span>
+                            </div>
+                            <div class="mock-option-card" data-mode="30">
+                                <div class="mock-opt-info">
+                                    <h4>Standard Prep Drill</h4>
+                                    <p>30 scenarios. Balanced domain weights representation.</p>
+                                </div>
+                                <span class="mock-opt-badge">30 Items | 60 mins</span>
+                            </div>
+                            <div class="mock-option-card" data-mode="60">
+                                <div class="mock-opt-info">
+                                    <h4>Full Mock Exam</h4>
+                                    <p>60 scenarios. Mimics the actual exam length and time constraints.</p>
+                                </div>
+                                <span class="mock-opt-badge">60 Items | 120 mins</span>
+                            </div>
+                            <div class="mock-option-card" data-mode="all">
+                                <div class="mock-opt-info">
+                                    <h4>Complete Database Drill</h4>
+                                    <p>All available scenarios in the database. Shuffled ultimate check.</p>
+                                </div>
+                                <span class="mock-opt-badge" id="mock-opt-badge-all">All Items</span>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: center; gap: 16px; margin-top: 10px;">
+                            <button class="primary-btn" id="start-mock-btn-action" style="width: auto; padding: 12px 30px;">🚀 Start Timed Mock Session</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Active Quiz Screen -->
+                    <div id="mock-active-screen" class="mock-active-layout" style="display: none;">
+                        <!-- Left Panel: Current Question & choices -->
+                        <div class="card-container" style="display: flex; flex-direction: column; gap: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; flex-shrink: 0;">
+                                <span class="card-cat-badge" id="mock-q-category">Category</span>
+                                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark);" id="mock-q-num-label">Question 1 of 10</span>
+                            </div>
+                            
+                            <div class="card-question-text" id="mock-q-text" style="font-size: 1.25rem; min-height: 80px; text-align: left; margin: 0; flex-shrink: 0;">
+                                Question scenario text goes here...
+                            </div>
+                            
+                            <!-- MCQ Choices Grid -->
+                            <div class="mock-mcq-choices" id="mock-choices-grid">
+                                <!-- Dynamic choices -->
+                            </div>
+                            
+                            <!-- Question grading block (initially collapsed, shown in review mode) -->
+                            <div id="mock-grading-block" style="display: none; border-top: 1px solid var(--border-color); padding-top: 20px; animation: fadeIn 0.3s ease;">
+                                <div class="card-answer-title">Official Architectural Explanation</div>
+                                <div id="mock-correct-answer" style="font-size: 1rem; line-height: 1.6; color: #a5b4fc; background: rgba(99, 102, 241, 0.05); padding: 16px; border-radius: 10px; border: 1px solid rgba(99, 102, 241, 0.15); margin-bottom: 16px;">
+                                    Correct answer text...
+                                </div>
+                                <div id="mock-choice-review-status" style="font-size: 0.95rem; font-weight: 600; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px;"></div>
+                            </div>
+                            
+                            <!-- Control Buttons -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 16px; flex-shrink: 0;">
+                                <button class="secondary-btn" id="mock-reveal-btn" style="width: auto; padding: 10px 24px; display: none;">👁️ Check Answer</button>
+                                <div style="display: flex; gap: 10px; margin-left: auto;">
+                                    <button class="secondary-btn" id="mock-prev-btn" style="width: auto; padding: 10px 16px;">← Back</button>
+                                    <button class="primary-btn" id="mock-next-btn" style="width: auto; padding: 10px 16px;">Next / Skip →</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Panel: Timer & Navigator -->
+                        <div class="mock-sidebar-card">
+                            <div class="timer-box" id="mock-timer">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span id="mock-timer-value">120:00</span>
+                            </div>
+                            
+                            <div class="card-container" style="flex-grow: 1;">
+                                <div class="card-header" style="margin-bottom: 12px; padding-bottom: 8px;">
+                                    <h3 class="card-title" style="font-size: 0.95rem;">Question Map</h3>
+                                </div>
+                                <div class="question-nav-grid" id="mock-q-nav-grid">
+                                    <!-- Dynamic dots -->
+                                </div>
+                                <div style="margin-top: 20px;">
+                                    <button class="grade-btn incorrect" id="mock-submit-btn" style="width: 100%; padding: 12px; font-size: 0.85rem;">🚪 Finish & Submit Exam</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Results Screen -->
+                    <div id="mock-results-screen" class="mock-results-card card-container" style="display: none;">
+                        <h2 class="mock-welcome-title">Exam Results & Feedback</h2>
+                        
+                        <div class="score-circle-wrapper">
+                            <svg class="score-svg" width="160" height="160">
+                                <circle class="score-circle-bg" cx="80" cy="80" r="70"></circle>
+                                <circle class="score-circle-val" id="score-ring" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440"></circle>
+                            </svg>
+                            <div class="score-center-text">
+                                <div class="score-val" id="results-score-percent">0%</div>
+                                <div class="score-label">Final Score</div>
+                            </div>
+                        </div>
+                        
+                        <div class="pass-fail-text" id="results-pass-fail">PASS</div>
+                        
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.5;" id="results-summary-text">
+                            You scored 45 out of 60 points. Minimum passing score is ~72% (720/1000).
+                        </p>
+                        
+                        <div class="card-container" style="background: rgba(255, 255, 255, 0.01); border-color: rgba(255, 255, 255, 0.05); margin-bottom: 24px; text-align: left;">
+                            <h4 style="color: white; font-family: var(--font-heading); margin-bottom: 12px; font-weight: 600;">Domain Performance Breakdown:</h4>
+                            <div class="domain-list" id="results-domain-breakdown">
+                                <!-- Dynamic breakdown progress bars -->
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 16px; justify-content: center;">
+                            <button class="primary-btn" id="results-retry-btn" style="width: auto; padding: 12px 24px;">🔄 Review Weak Spots</button>
+                            <button class="secondary-btn" id="results-close-btn" style="width: auto; padding: 12px 24px;">🚪 Return to Dashboard</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cheat Sheets Tab -->
+                <div class="tab-pane" id="cheatsheet">
+                    <div class="cheatsheet-tabs" style="flex-wrap: wrap; gap: 8px;">
+                        <button class="cs-tab-btn active" data-cs-section="cs-core">💡 Core Concepts</button>
+                        <button class="cs-tab-btn" data-cs-section="cs-judgment">⚖️ Judgment Calls</button>
+                        <button class="cs-tab-btn" data-cs-section="cs-mcp">🔌 MCP & Tools Primitives</button>
+                        <button class="cs-tab-btn" data-cs-section="cs-skills">🛠️ Agent Skills</button>
+                    </div>
+                    
+                    <!-- Section: Core Concepts -->
+                    <div class="cs-content-block active" id="cs-core">
+                        <div class="cs-grid">
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Agentic Loop <span>Core</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">Sequence: Send request &rarr; inspect <code>stop_reason</code> &rarr; run tool locally &rarr; append tool_result in user message &rarr; repeat.</li>
+                                    <li class="cs-list-item">Loop Condition: Continue while <code>stop_reason == 'tool_use'</code>, stop when <code>end_turn</code>.</li>
+                                    <li class="cs-list-item">Anti-pattern: Parsing natural-language text to determine when to stop instead of relying on the API structured <code>stop_reason</code> token.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Multi-Agent Orchestration <span>Orch</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">Hub-and-spoke: A central coordinator agent handles routing traffic between specialized worker subagents.</li>
+                                    <li class="cs-list-item">Context Isolation: Subagents do NOT inherit parent context automatically. All context (files, histories) must be passed explicitly in their prompts.</li>
+                                    <li class="cs-list-item">Parallel Execution: Spawn subagents using a <code>Task</code> tool. Run multiple calls in parallel within a single LLM turn.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Structured Output <span>Prompt</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">Guaranteed Syntax: Use <code>tool_use</code> combined with JSON Schema to force syntax-valid, structurally guaranteed outputs.</li>
+                                    <li class="cs-list-item">Tool Choice Parameter: Use <code>auto</code> (model decides), <code>any</code> (must use some tool), or <code>tool</code> (forces a specific named tool).</li>
+                                    <li class="cs-list-item">Nullability: Provide nullable/optional properties in the JSON Schema to stop the model from fabricating values to fill required fields when information is absent.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Cost & Model Tiers <span>Opt</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">Model Matching: Haiku (high-speed routing, boolean checks), Sonnet (complex development/reasoning), Opus (advanced evaluation, planning).</li>
+                                    <li class="cs-list-item">Batch API: Offers 50% discount for asynchronous jobs running within a 24-hour SLA.</li>
+                                    <li class="cs-list-item">Asymmetric Pricing: Output tokens are substantially more expensive than input tokens. Minimize conversational output where possible.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section: Judgment Calls -->
+                    <div class="cs-content-block" id="cs-judgment">
+                        <div class="cs-grid">
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Escalation Judgment <span>All Tracks</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">When to Escalate: Escalate immediately on explicit human requests, clear policy gaps/ambiguity, or zero progress after multiple loops.</li>
+                                    <li class="cs-list-item">Unreliable Indicators: Model self-reported confidence and emotional sentiment analysis are highly unreliable escalation triggers.</li>
+                                    <li class="cs-list-item">Ambigious Records: If database returns multiple matches, ask the user for another identifier rather than guessing the record.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Deterministic vs Probabilistic <span>Arch</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">Programmatic Gates: Financial, billing, or identity verification steps need programmatic gates/validators, not prompt instructions.</li>
+                                    <li class="cs-list-item">Compliance Interception: Use system hooks (like <code>PostToolUse</code> interception) to guarantee compliance rules before tool results return.</li>
+                                    <li class="cs-list-item">Prompt Reliability: Textual instructions in a prompt have a non-zero failure rate; save them for guidance, not hard constraints.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Evaluation & Debugging <span>Eval</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">RAG Failures: Confident-but-wrong answers immediately after a database/doc refresh point to retrieval or indexing failures first.</li>
+                                    <li class="cs-list-item">LLM-as-a-Judge: Separate review instances (independent models) beat self-review loops because they lack reasoning/context baggage.</li>
+                                    <li class="cs-list-item">Large Reviews: Split code reviews into per-file analysis passes, followed by a single cross-file integration review.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Security & Safety <span>Sec</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item">Prompt Injection: Isolate untrusted user content within specific XML tags (e.g. <code>&lt;user_input&gt;</code>) and instruct the system prompt to treat tags strictly as data.</li>
+                                    <li class="cs-list-item">Least Privilege: Never expose dangerous or destructive tools a specific role does not need. Remove the tool schema from payload entirely.</li>
+                                    <li class="cs-list-item">Secrets Storage: Store secret keys (like GitHub/AWS tokens) in environment variables of the tool execution server, never in files committed to repository config files.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section: MCP Primitives -->
+                    <div class="cs-content-block" id="cs-mcp">
+                        <div class="cs-grid" style="grid-template-columns: 1fr;">
+                            <div class="cs-card">
+                                <h4 class="cs-card-title" style="font-size: 1.2rem;">Model Context Protocol (MCP) Standards</h4>
+                                <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+                                    MCP is an open standard that decouples models from data integration. Instead of writing custom API wrappers for every agent tool, developers implement a standard MCP Client and Server interface.
+                                </p>
+                                
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 16px;">
+                                    <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 8px;">
+                                        <h5 style="color: white; font-weight: 600; margin-bottom: 8px;">1. Resources 🔌</h5>
+                                        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                                            <strong>Definition:</strong> Passive, read-only data sources exposed by the server. Like database schemas, file contents, or log streams.<br>
+                                            <strong>Usage:</strong> The client can inspect list of resources and retrieve contents. Decouples context from prompting.
+                                        </p>
+                                    </div>
+                                    <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 8px;">
+                                        <h5 style="color: white; font-weight: 600; margin-bottom: 8px;">2. Prompts 📝</h5>
+                                        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                                            <strong>Definition:</strong> Reusable, parameterized template scripts hosted on the server (e.g. 'explain_logs', 'refactor_component').<br>
+                                            <strong>Usage:</strong> Allows clients to fetch standardized prompt guidelines dynamically without hardcoding.
+                                        </p>
+                                    </div>
+                                    <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); padding: 16px; border-radius: 8px;">
+                                        <h5 style="color: white; font-weight: 600; margin-bottom: 8px;">3. Tools 🛠️</h5>
+                                        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                                            <strong>Definition:</strong> Active, state-changing executable code blocks (e.g. 'write_file', 'query_db', 'restart_service').<br>
+                                            <strong>Usage:</strong> Requires explicit human-in-the-loop authorization on the client side before execution.
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 20px;">
+                                    <h5 style="color: white; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Example: MCP Config Schema (.mcp.json / claude_desktop_config.json)</h5>
+                                    <div class="cs-code">{
+  "mcpServers": {
+    "postgres-db": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "--connection-string", "postgresql://localhost/prod"],
+      "env": {
+        "DB_PASS": "secure_pass_here"
+      }
+    },
+    "local-filesystem": {
+      "command": "node",
+      "args": ["/path/to/fs/server.js", "/home/ebleta/Scripts"]
+    }
+  }
+}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section: Agent Skills -->
+                    <div class="cs-content-block" id="cs-skills">
+                        <div class="cs-grid">
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">What are Skills? <span>Concept</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Definition:</strong> Reusable markdown files containing instructions that teach Claude Code how to handle specific tasks automatically.</li>
+                                    <li class="cs-list-item"><strong>Discovery:</strong> Claude Code loads only the <code>name</code> and <code>description</code> metadata at startup. The full skill content is only loaded when a match triggers and the user confirms.</li>
+                                    <li class="cs-list-item"><strong>Caches:</strong> Avoids bloating the conversation context window compared to <code>CLAUDE.md</code> (which loads on every single turn).</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Where Skills Live <span>Directories</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Personal Skills:</strong> Stored in <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code>. These are personal settings that apply globally across all repository folders on your computer.</li>
+                                    <li class="cs-list-item"><strong>Project Skills:</strong> Stored in <code>.claude/skills/&lt;skill-name&gt;/SKILL.md</code>. Committed to version control and shared with anyone who clones the repository.</li>
+                                    <li class="cs-list-item"><strong>Priority Order:</strong> When skill names conflict, priority is: <code>Enterprise</code> &rarr; <code>Personal</code> &rarr; <code>Project</code> &rarr; <code>Plugins</code>.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Skill Metadata &amp; Allowed Tools <span>Config</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Frontmatter:</strong> Required fields: <code>name</code>, <code>description</code>. Optional: <code>allowed-tools</code>, <code>model</code>.</li>
+                                    <li class="cs-list-item"><strong>allowed-tools:</strong> Restricts which terminal/editor tools Claude is allowed to execute when the skill is active (e.g. <code>allowed-tools: Read, Grep, Glob, Bash</code>). Excellent for enforcing safety and read-only guardrails.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Progressive Disclosure <span>Best Practices</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Rule of 500:</strong> Keep <code>SKILL.md</code> under 500 lines. Organize complex resources across subdirectories: <code>references/</code>, <code>scripts/</code>, and <code>assets/</code>.</li>
+                                    <li class="cs-list-item"><strong>Executable Scripts:</strong> Tell Claude to <i>run</i> scripts in the <code>scripts/</code> folder rather than <i>reading</i> them. Only the script execution output consumes context tokens, keeping the session efficient.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Study Partner Chat Tab -->
+                <div class="tab-pane" id="buddy">
+                    <div class="buddy-chat-container">
+                        <div class="buddy-header">
+                            <div class="buddy-avatar">C</div>
+                            <div class="buddy-name-box">
+                                <h4>Claude Study Partner</h4>
+                                <p>Active Companion</p>
+                            </div>
+                        </div>
+                        
+                        <div class="buddy-messages" id="buddy-chat-messages">
+                            <div class="chat-bubble buddy">
+                                Hey there! I'm your Claude Certified Architect study partner. I have fully indexed the 100 scenario questions, your customized study plan, and the starter kit concepts. 
+                                <br><br>
+                                How can I help you study today? You can type a question, or click one of the quick study prompts below!
+                            </div>
+                        </div>
+                        
+                        <!-- Quick prompt shortcuts -->
+                        <div class="buddy-quick-prompts">
+                            <button class="qp-btn" data-prompt="Quiz me on Tool Design &amp; MCP">❓ Quiz me on MCP</button>
+                            <button class="qp-btn" data-prompt="Explain Agent Skills structure and rules">🛠️ Explain Agent Skills</button>
+                            <button class="qp-btn" data-prompt="Explain Prompt Caching rules (TTL, size)">💾 Explain Prompt Caching</button>
+                            <button class="qp-btn" data-prompt="Give me a few-shot context bleeding example">💉 Context Bleeding example</button>
+                            <button class="qp-btn" data-prompt="How do I resolve introductory conversational text?">💬 Conversational text fix</button>
+                            <button class="qp-btn" data-prompt="Give me an encouragement pep-talk!">🔥 Encouragement Pep-talk</button>
+                        </div>
+                        
+                        <!-- Chat Input bar -->
+                        <div class="buddy-input-area">
+                            <input type="text" class="chat-input" id="buddy-chat-input" placeholder="Ask your study partner (e.g., 'What is temperature 0 used for?' or 'MCP vs Custom tool')...">
+                            <button class="send-chat-btn" id="buddy-send-btn">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+    
+    <!-- Load Questions Dataset first -->
+    <script src="questions.js"></script>
+    <!-- Load Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
