@@ -1519,7 +1519,7 @@
     "correct": 1
   },
   {
-    "id": 201,
+    "id": 118,
     "category": "Building with API: Module 1 \u2014 API Fundamentals & Authentication",
     "question": "Which header is required on every direct Messages API request to specify the API version you're targeting?",
     "answer": "<strong>Correct Option: B</strong><br><br>`anthropic-version` is required on every direct API request. `anthropic-beta` is only needed for opting into specific beta features.",
@@ -1532,7 +1532,7 @@
     "correct": 1
   },
   {
-    "id": 202,
+    "id": 119,
     "category": "Building with API: Module 1 \u2014 API Fundamentals & Authentication",
     "question": "Your API key was accidentally committed to a public GitHub repo. What is the correct immediate response?",
     "answer": "<strong>Correct Option: A</strong><br><br>Rotate/revoke immediately in the Console. Anything else leaves the exposed key valid and usable by anyone who saw the commit history.",
@@ -1545,7 +1545,7 @@
     "correct": 0
   },
   {
-    "id": 203,
+    "id": 120,
     "category": "Building with API: Module 1 \u2014 API Fundamentals & Authentication",
     "question": "A request to the Messages API is rejected with a 401 error. What is the most likely cause?",
     "answer": "<strong>Correct Option: B</strong><br><br>401 is an authentication error: missing/invalid/expired key. Token or model errors return different codes (400/404-style validation errors).",
@@ -1558,7 +1558,7 @@
     "correct": 1
   },
   {
-    "id": 204,
+    "id": 121,
     "category": "Building with API: Module 2 \u2014 Conversations & Message Formatting",
     "question": "Which of the following is NOT a required field in a basic Messages API request?",
     "answer": "<strong>Correct Option: D</strong><br><br>`model`, `max_tokens`, and `messages` are required. `temperature` is optional and defaults if omitted.",
@@ -1571,7 +1571,7 @@
     "correct": 3
   },
   {
-    "id": 205,
+    "id": 122,
     "category": "Building with API: Module 2 \u2014 Conversations & Message Formatting",
     "question": "In a multi-turn conversation, how does the Claude API maintain context between turns?",
     "answer": "<strong>Correct Option: B</strong><br><br>The API is stateless between calls; the client is responsible for resending the full message history each time. There's no server-side session memory in the standard Messages API.",
@@ -1584,7 +1584,7 @@
     "correct": 1
   },
   {
-    "id": 206,
+    "id": 123,
     "category": "Building with API: Module 2 \u2014 Conversations & Message Formatting",
     "question": "What happens if two consecutive messages in the `messages` array have the same `role`?",
     "answer": "<strong>Correct Option: B</strong><br><br>Roles must alternate between `user` and `assistant`; consecutive same-role messages are invalid in most cases.",
@@ -1597,7 +1597,7 @@
     "correct": 1
   },
   {
-    "id": 207,
+    "id": 124,
     "category": "Building with API: Module 2 \u2014 Conversations & Message Formatting",
     "question": "A developer wants Claude's response to build directly on a partial string they've already written. Which technique fits?",
     "answer": "<strong>Correct Option: B</strong><br><br>Prefilling the assistant turn lets you seed the start of Claude's response, and it continues from there.",
@@ -1610,7 +1610,7 @@
     "correct": 1
   },
   {
-    "id": 208,
+    "id": 125,
     "category": "Building with API: Module 2 \u2014 Conversations & Message Formatting",
     "question": "Which content type can appear inside a single `user` message's `content` array alongside text?",
     "answer": "<strong>Correct Option: A</strong><br><br>A single message's content array can mix text, image, and document blocks.",
@@ -1623,7 +1623,7 @@
     "correct": 0
   },
   {
-    "id": 209,
+    "id": 126,
     "category": "Building with API: Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output",
     "question": "What is the effect of setting `stop_sequences` in a request?",
     "answer": "<strong>Correct Option: B</strong><br><br>`stop_sequences` halts generation the moment one of the specified strings would be produced.",
@@ -1636,7 +1636,7 @@
     "correct": 1
   },
   {
-    "id": 210,
+    "id": 127,
     "category": "Building with API: Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output",
     "question": "Where does the system prompt go in a Messages API request?",
     "answer": "<strong>Correct Option: B</strong><br><br>System prompts use a dedicated top-level `system` parameter, separate from the `messages` array.",
@@ -1649,7 +1649,7 @@
     "correct": 1
   },
   {
-    "id": 211,
+    "id": 128,
     "category": "Building with API: Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output",
     "question": "A production support bot needs consistent, low-variance answers to policy questions. What temperature setting best fits?",
     "answer": "<strong>Correct Option: B</strong><br><br>Low temperature (near 0) minimizes variance \u2014 appropriate for consistent, policy-driven answers.",
@@ -1662,7 +1662,7 @@
     "correct": 1
   },
   {
-    "id": 212,
+    "id": 129,
     "category": "Building with API: Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output",
     "question": "What is the primary purpose of enabling streaming on a Messages API request?",
     "answer": "<strong>Correct Option: B</strong><br><br>Streaming delivers partial output incrementally rather than waiting for the full response to complete.",
@@ -1675,7 +1675,7 @@
     "correct": 1
   },
   {
-    "id": 213,
+    "id": 130,
     "category": "Building with API: Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output",
     "question": "In streaming mode, which event signals that a content block (e.g., a tool call or text block) has finished?",
     "answer": "<strong>Correct Option: B</strong><br><br>`content_block_stop` marks the end of an individual content block; `message_stop` marks the end of the whole message.",
@@ -1688,7 +1688,7 @@
     "correct": 1
   },
   {
-    "id": 214,
+    "id": 131,
     "category": "Building with API: Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output",
     "question": "Which of the following correctly describes `output_config.format` (structured outputs)?",
     "answer": "<strong>Correct Option: B</strong><br><br>Structured outputs constrain generation itself (not a post-hoc rewrite), guaranteeing schema-valid output.",
@@ -1701,7 +1701,7 @@
     "correct": 1
   },
   {
-    "id": 215,
+    "id": 132,
     "category": "Building with API: Module 4 \u2014 Prompt Evaluation & Testing Workflows",
     "question": "Structured outputs (`output_config.format`) cannot currently be combined with which other feature in the same request?",
     "answer": "<strong>Correct Option: C</strong><br><br>Citations and structured outputs are explicitly incompatible in the same request \u2014 combining them returns a 400 error, since citations need interleaved citation blocks that strict JSON schemas don't accommodate.",
@@ -1714,7 +1714,7 @@
     "correct": 2
   },
   {
-    "id": 216,
+    "id": 133,
     "category": "Building with API: Module 4 \u2014 Prompt Evaluation & Testing Workflows",
     "question": "What is the primary purpose of building a test dataset before deploying a prompt to production?",
     "answer": "<strong>Correct Option: B</strong><br><br>Eval datasets exist to measure real-world reliability before the prompt affects users, not to reduce cost or fine-tune anything.",
@@ -1727,7 +1727,7 @@
     "correct": 1
   },
   {
-    "id": 217,
+    "id": 134,
     "category": "Building with API: Module 4 \u2014 Prompt Evaluation & Testing Workflows",
     "question": "In an automated grading (eval) pipeline, what is a common pattern for scoring free-text model outputs against expected answers?",
     "answer": "<strong>Correct Option: B</strong><br><br>\"LLM-as-judge\" \u2014 a second Claude call grading output against a rubric \u2014 is a standard automated-grading pattern for free-text responses.",
@@ -1740,7 +1740,7 @@
     "correct": 1
   },
   {
-    "id": 218,
+    "id": 135,
     "category": "Building with API: Module 4 \u2014 Prompt Evaluation & Testing Workflows",
     "question": "Why is it risky to evaluate a prompt using only a handful of hand-picked \"easy\" examples?",
     "answer": "<strong>Correct Option: B</strong><br><br>Small, easy sample sets hide edge-case and adversarial failures that show up in real production traffic.",
@@ -1753,7 +1753,7 @@
     "correct": 1
   },
   {
-    "id": 219,
+    "id": 136,
     "category": "Building with API: Module 4 \u2014 Prompt Evaluation & Testing Workflows",
     "question": "What's a reasonable strategy for generating a larger, more diverse eval dataset when you only have a handful of real examples?",
     "answer": "<strong>Correct Option: B</strong><br><br>Using Claude to generate diverse synthetic variations, then human-spot-checking, is a practical way to scale a small seed set.",
@@ -1766,7 +1766,7 @@
     "correct": 1
   },
   {
-    "id": 220,
+    "id": 137,
     "category": "Building with API: Module 5 \u2014 Prompt Engineering Techniques",
     "question": "A prompt scores well on your eval set but underperforms in production. What's the most likely explanation?",
     "answer": "<strong>Correct Option: A</strong><br><br>A mismatch between what the eval set represents and real usage is the most common cause of this gap.",
@@ -1779,7 +1779,7 @@
     "correct": 0
   },
   {
-    "id": 221,
+    "id": 138,
     "category": "Building with API: Module 5 \u2014 Prompt Engineering Techniques",
     "question": "What is the primary benefit of using XML tags (e.g., `<document>`, `<instructions>`) to structure a prompt?",
     "answer": "<strong>Correct Option: B</strong><br><br>XML tags create clear structural boundaries, reducing ambiguity about what's instruction vs. content vs. example.",
@@ -1792,7 +1792,7 @@
     "correct": 1
   },
   {
-    "id": 222,
+    "id": 139,
     "category": "Building with API: Module 5 \u2014 Prompt Engineering Techniques",
     "question": "What is \"multishot prompting\"?",
     "answer": "<strong>Correct Option: B</strong><br><br>Multishot = providing multiple example input/output pairs in the prompt itself to demonstrate the desired pattern.",
@@ -1805,7 +1805,7 @@
     "correct": 1
   },
   {
-    "id": 223,
+    "id": 140,
     "category": "Building with API: Module 5 \u2014 Prompt Engineering Techniques",
     "question": "Which practice best describes giving Claude a \"role\" via the system prompt?",
     "answer": "<strong>Correct Option: A</strong><br><br>System-prompt role assignment shapes tone, framing, and focus \u2014 it has no bearing on API permissions or tool access.",
@@ -1818,7 +1818,7 @@
     "correct": 0
   },
   {
-    "id": 224,
+    "id": 141,
     "category": "Building with API: Module 5 \u2014 Prompt Engineering Techniques",
     "question": "A prompt asks Claude to \"be helpful with the following task\" with no further detail, and results are inconsistent. What's the most likely fix?",
     "answer": "<strong>Correct Option: B</strong><br><br>Vague instructions are the classic cause of inconsistent output; specificity is the fix, not sampling parameters or model size.",
@@ -1831,7 +1831,7 @@
     "correct": 1
   },
   {
-    "id": 225,
+    "id": 142,
     "category": "Building with API: Module 5 \u2014 Prompt Engineering Techniques",
     "question": "What is \"chain of thought\" prompting primarily used to improve?",
     "answer": "<strong>Correct Option: B</strong><br><br>Chain-of-thought reasoning primarily helps with complex, multi-step reasoning tasks.",
@@ -1844,7 +1844,7 @@
     "correct": 1
   },
   {
-    "id": 226,
+    "id": 143,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "When chaining multiple complex prompts together (breaking one large task into sequential sub-prompts), what is the main advantage?",
     "answer": "<strong>Correct Option: B</strong><br><br>Chaining lets you validate/checkpoint between steps and gives each sub-prompt focused, undiluted attention \u2014 it doesn't inherently reduce cost or calls.",
@@ -1857,7 +1857,7 @@
     "correct": 1
   },
   {
-    "id": 227,
+    "id": 144,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "What determines whether Claude actually calls a tool during a request?",
     "answer": "<strong>Correct Option: A</strong><br><br>Tool calls are a model decision based on the request and the tool's description \u2014 not automatic or forced by default.",
@@ -1870,7 +1870,7 @@
     "correct": 0
   },
   {
-    "id": 228,
+    "id": 145,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "What's the difference between a client tool and a server tool?",
     "answer": "<strong>Correct Option: B</strong><br><br>Client tools run in your application's code; server tools (web search, code execution, etc.) run on Anthropic's infrastructure.",
@@ -1883,7 +1883,7 @@
     "correct": 1
   },
   {
-    "id": 229,
+    "id": 146,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "In parallel tool use, what happens when Claude's response includes multiple `tool_use` blocks in a single turn?",
     "answer": "<strong>Correct Option: B</strong><br><br>Your application is responsible for executing every `tool_use` block returned and sending back all corresponding results.",
@@ -1896,7 +1896,7 @@
     "correct": 1
   },
   {
-    "id": 230,
+    "id": 147,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "What is the main benefit of the Message Batches API compared to standard synchronous requests?",
     "answer": "<strong>Correct Option: B</strong><br><br>The core benefit of the Batch API is the 50% cost discount for asynchronous, non-latency-sensitive workloads.",
@@ -1909,7 +1909,7 @@
     "correct": 1
   },
   {
-    "id": 231,
+    "id": 148,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "Roughly how long is batch request/response data retained after batch creation?",
     "answer": "<strong>Correct Option: C</strong><br><br>Batch data is retained for up to 29 days after creation.",
@@ -1922,7 +1922,7 @@
     "correct": 2
   },
   {
-    "id": 232,
+    "id": 149,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "A developer wants Claude to answer questions using live, current information from the internet. Which built-in feature fits directly, without building custom infrastructure?",
     "answer": "<strong>Correct Option: B</strong><br><br>The web search tool is Anthropic's built-in server tool for live, current web information \u2014 no custom infra needed.",
@@ -1935,7 +1935,7 @@
     "correct": 1
   },
   {
-    "id": 233,
+    "id": 150,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
     "question": "What happens if the web search tool hits a rate limit or similar issue mid-request?",
     "answer": "<strong>Correct Option: B</strong><br><br>Errors from the web search tool still come back as a 200 response, with the error detail nested in the tool result content block.",
@@ -1948,7 +1948,7 @@
     "correct": 1
   },
   {
-    "id": 234,
+    "id": 151,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "Why might a developer choose `strict: true` (strict tool use) when defining a tool?",
     "answer": "<strong>Correct Option: A</strong><br><br>`strict: true` guarantees the tool call's arguments conform exactly to the declared schema via grammar-constrained sampling.",
@@ -1961,7 +1961,7 @@
     "correct": 0
   },
   {
-    "id": 235,
+    "id": 152,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "In a RAG pipeline, why is document chunking necessary at all?",
     "answer": "<strong>Correct Option: B</strong><br><br>Retrieval systems rank and compare chunks; overly large chunks blur relevance signals and hurt precision.",
@@ -1974,7 +1974,7 @@
     "correct": 1
   },
   {
-    "id": 236,
+    "id": 153,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "What do embeddings represent in a retrieval system?",
     "answer": "<strong>Correct Option: B</strong><br><br>Embeddings are vector representations positioning semantically similar text closer together in vector space.",
@@ -1987,7 +1987,7 @@
     "correct": 1
   },
   {
-    "id": 237,
+    "id": 154,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "What is BM25, in the context of a RAG system?",
     "answer": "<strong>Correct Option: B</strong><br><br>BM25 is a classic lexical/keyword ranking algorithm, commonly paired with embeddings in hybrid search.",
@@ -2000,7 +2000,7 @@
     "correct": 1
   },
   {
-    "id": 238,
+    "id": 155,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "Why do many production RAG systems combine embeddings-based (semantic) search with BM25 (lexical) search?",
     "answer": "<strong>Correct Option: B</strong><br><br>Hybrid search combines semantic recall (concepts) with lexical precision (exact terms), improving overall retrieval quality.",
@@ -2013,7 +2013,7 @@
     "correct": 1
   },
   {
-    "id": 239,
+    "id": 156,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "What problem does \"contextual retrieval\" (prepending chunk-specific explanatory context before embedding) primarily solve?",
     "answer": "<strong>Correct Option: B</strong><br><br>Contextual retrieval solves the \"chunk loses surrounding context\" problem by prepending explanatory context before embedding, improving retrieval accuracy on ambiguous or context-dependent chunks.",
@@ -2026,7 +2026,7 @@
     "correct": 1
   },
   {
-    "id": 240,
+    "id": 157,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "Which Claude API feature is specifically designed to bring \"natural citations\" to custom RAG applications without needing a document-based workaround?",
     "answer": "<strong>Correct Option: A</strong><br><br>The `search_result` content block type is purpose-built to bring natural, automatic citation quality to custom RAG pipelines.",
@@ -2039,7 +2039,7 @@
     "correct": 0
   },
   {
-    "id": 241,
+    "id": 158,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
     "question": "A RAG pipeline retrieves the top 3 chunks for a query and passes them to Claude. What's a key risk if the retrieval step returns irrelevant chunks?",
     "answer": "<strong>Correct Option: B</strong><br><br>Irrelevant retrieved context is a classic cause of confidently-wrong, ungrounded answers (\"hallucination via bad context\").",
@@ -2052,7 +2052,7 @@
     "correct": 1
   },
   {
-    "id": 242,
+    "id": 159,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "In a RAG architecture, where does the actual document retrieval step (vector search, BM25, etc.) run?",
     "answer": "<strong>Correct Option: B</strong><br><br>Retrieval logic lives in your own application/infrastructure; Claude receives the retrieved content as input (the exception being the hosted web search server tool, which runs retrieval on Anthropic's side).",
@@ -2065,7 +2065,7 @@
     "correct": 1
   },
   {
-    "id": 243,
+    "id": 160,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "What is extended thinking best suited for?",
     "answer": "<strong>Correct Option: B</strong><br><br>Extended thinking is intended for complex, multi-step reasoning tasks like math, coding, and analysis \u2014 not simple lookups.",
@@ -2078,7 +2078,7 @@
     "correct": 1
   },
   {
-    "id": 244,
+    "id": 161,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "How are thinking blocks generally handled with prompt caching on current-generation models (e.g., Sonnet 5)?",
     "answer": "<strong>Correct Option: B</strong><br><br>Thinking blocks can't be marked with `cache_control` directly but are cached automatically alongside surrounding content when passed back during tool use.",
@@ -2091,7 +2091,7 @@
     "correct": 1
   },
   {
-    "id": 245,
+    "id": 162,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "What happens to prompt caching if you toggle extended thinking on/off mid-conversation?",
     "answer": "<strong>Correct Option: B</strong><br><br>Toggling thinking on/off changes the message structure and invalidates previously cached prompt prefixes tied to messages content.",
@@ -2104,7 +2104,7 @@
     "correct": 1
   },
   {
-    "id": 246,
+    "id": 163,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "When Claude analyzes an uploaded image, what is the underlying mechanism?",
     "answer": "<strong>Correct Option: B</strong><br><br>Images are passed as native content blocks (base64 or URL) directly to Claude's multimodal capability \u2014 no separate captioning step.",
@@ -2117,7 +2117,7 @@
     "correct": 1
   },
   {
-    "id": 247,
+    "id": 164,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "For a scanned PDF that is essentially an image with no extractable text layer, what limitation applies to citations?",
     "answer": "<strong>Correct Option: B</strong><br><br>Since image-based citations aren't supported yet, a scanned PDF with no extractable text layer has nothing to chunk into citable sentences.",
@@ -2130,7 +2130,7 @@
     "correct": 1
   },
   {
-    "id": 248,
+    "id": 165,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "What is a key cost advantage of the citations feature compared to just prompting Claude to output quoted text manually?",
     "answer": "<strong>Correct Option: B</strong><br><br>`cited_text` is free from an output-token standpoint, and also doesn't re-count as input tokens on later turns \u2014 a real efficiency win over manually prompting for quotes.",
@@ -2143,7 +2143,7 @@
     "correct": 1
   },
   {
-    "id": 249,
+    "id": 166,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
     "question": "Which combination is explicitly disallowed by the API and returns a 400 error?",
     "answer": "<strong>Correct Option: A</strong><br><br>Citations + structured outputs together return a 400 error \u2014 they're explicitly incompatible.",
@@ -2156,7 +2156,7 @@
     "correct": 0
   },
   {
-    "id": 250,
+    "id": 167,
     "category": "Building with API: Module 9 \u2014 Prompt Caching",
     "question": "What are the three ways a document can be supplied for citations?",
     "answer": "<strong>Correct Option: A</strong><br><br>Base64, plain text, or a URL/Files-API reference are the three supported ways to provide a document for citations.",
@@ -2169,7 +2169,7 @@
     "correct": 0
   },
   {
-    "id": 251,
+    "id": 168,
     "category": "Building with API: Module 9 \u2014 Prompt Caching",
     "question": "What is required to enable prompt caching on a request?",
     "answer": "<strong>Correct Option: B</strong><br><br>At least one `cache_control` breakpoint must be set on cacheable content to enable caching for that request.",
@@ -2182,7 +2182,7 @@
     "correct": 1
   },
   {
-    "id": 252,
+    "id": 169,
     "category": "Building with API: Module 9 \u2014 Prompt Caching",
     "question": "According to current published pricing structure, how do cache writes and cache hits compare to standard input token pricing?",
     "answer": "<strong>Correct Option: B</strong><br><br>Cache writes run about 25% above base input pricing; cache hits run about 10% of base input pricing \u2014 the source of the large cost savings.",
@@ -2195,7 +2195,7 @@
     "correct": 1
   },
   {
-    "id": 253,
+    "id": 170,
     "category": "Building with API: Module 9 \u2014 Prompt Caching",
     "question": "Where should cached content be placed within a prompt for best performance?",
     "answer": "<strong>Correct Option: B</strong><br><br>Cacheable, stable content belongs at the start of the prompt, with variable content (timestamps, per-request specifics) after it.",
@@ -2208,7 +2208,7 @@
     "correct": 1
   },
   {
-    "id": 254,
+    "id": 171,
     "category": "Building with API: Module 9 \u2014 Prompt Caching",
     "question": "Which of the following is most likely to invalidate an existing prompt cache?",
     "answer": "<strong>Correct Option: B</strong><br><br>Changing `tool_choice`, or adding/removing images anywhere in the prompt, are documented cache-invalidating changes.",
@@ -2221,7 +2221,7 @@
     "correct": 1
   },
   {
-    "id": 255,
+    "id": 172,
     "category": "Building with API: Module 9 \u2014 Prompt Caching",
     "question": "For agentic tool-use loops with many sequential API calls, why is prompt caching particularly valuable?",
     "answer": "<strong>Correct Option: B</strong><br><br>Agentic loops repeatedly reuse a large, unchanged prefix (system prompt + tool defs + history); caching avoids reprocessing that prefix on every iteration.",
@@ -2234,7 +2234,7 @@
     "correct": 1
   },
   {
-    "id": 256,
+    "id": 173,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "In a Batch API workload with shared context across requests, what's a recommended strategy to improve cache hit rates?",
     "answer": "<strong>Correct Option: A</strong><br><br>Since batches can run past 5 minutes, using the 1-hour TTL improves the odds of a cache hit surviving until the next related request.",
@@ -2247,7 +2247,7 @@
     "correct": 0
   },
   {
-    "id": 257,
+    "id": 174,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "What problem was MCP designed to solve?",
     "answer": "<strong>Correct Option: B</strong><br><br>MCP's stated purpose is replacing fragmented one-off integrations with a single open standard for connecting AI to tools/data.",
@@ -2260,7 +2260,7 @@
     "correct": 1
   },
   {
-    "id": 258,
+    "id": 175,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "In MCP's architecture, what is the relationship between an MCP server and an MCP client?",
     "answer": "<strong>Correct Option: A</strong><br><br>Server and client are the two ends of the same connection \u2014 servers expose capabilities, clients (like an AI app) consume them. Either side can be hosted anywhere.",
@@ -2273,7 +2273,7 @@
     "correct": 0
   },
   {
-    "id": 259,
+    "id": 176,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "Using the Claude API's built-in MCP connector (the `mcp_servers` parameter), which transport/deployment model is supported?",
     "answer": "<strong>Correct Option: B</strong><br><br>The built-in `mcp_servers` connector parameter supports remote, URL-accessible servers over SSE or Streamable HTTP \u2014 not local stdio processes directly.",
@@ -2286,7 +2286,7 @@
     "correct": 1
   },
   {
-    "id": 260,
+    "id": 177,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "Of the full MCP specification's capabilities (tools, resources, prompts), which does the Claude API's built-in MCP connector currently support?",
     "answer": "<strong>Correct Option: B</strong><br><br>Of the full MCP spec (tools, resources, prompts), the API's built-in connector currently supports tool calls only; resources/prompts need a full MCP client/SDK setup.",
@@ -2299,7 +2299,7 @@
     "correct": 1
   },
   {
-    "id": 261,
+    "id": 178,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "How does a developer authenticate to an MCP server that requires OAuth through the MCP connector?",
     "answer": "<strong>Correct Option: B</strong><br><br>You obtain the OAuth access token yourself beforehand and pass it via `authorization_token` \u2014 the API doesn't run the OAuth flow for you.",
@@ -2312,7 +2312,7 @@
     "correct": 1
   },
   {
-    "id": 262,
+    "id": 179,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "What is the purpose of the `tool_configuration` object (with `allowed_tools`) in an MCP server definition?",
     "answer": "<strong>Correct Option: B</strong><br><br>`tool_configuration`/`allowed_tools` lets you allowlist which specific tools from a connected server Claude may use.",
@@ -2325,7 +2325,7 @@
     "correct": 1
   },
   {
-    "id": 263,
+    "id": 180,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
     "question": "Why might a large number of connected MCP servers cause a practical problem for an agent, independent of anything Claude itself does wrong?",
     "answer": "<strong>Correct Option: B</strong><br><br>Every connected server's tool definitions consume context window space; this adds up fast with many servers/tools.",
@@ -2338,7 +2338,7 @@
     "correct": 1
   },
   {
-    "id": 264,
+    "id": 181,
     "category": "Building with API: Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use",
     "question": "What is a reasonable mitigation for the context-bloat problem in Q63?",
     "answer": "<strong>Correct Option: B</strong><br><br>Deferred loading (tool search) keeps only tool names in context upfront, expanding full definitions only when Claude actually needs them.",
@@ -2351,7 +2351,7 @@
     "correct": 1
   },
   {
-    "id": 265,
+    "id": 182,
     "category": "Building with API: Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use",
     "question": "What best describes Claude Code?",
     "answer": "<strong>Correct Option: B</strong><br><br>Claude Code is an agentic coding tool operating directly in a developer's real project/environment, including via CLI.",
@@ -2364,7 +2364,7 @@
     "correct": 1
   },
   {
-    "id": 266,
+    "id": 183,
     "category": "Building with API: Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use",
     "question": "How does Claude Code typically connect to external tools like issue trackers or CI systems?",
     "answer": "<strong>Correct Option: A</strong><br><br>Claude Code connects to external systems (issue trackers, CI, databases) through MCP.",
@@ -2377,7 +2377,7 @@
     "correct": 0
   },
   {
-    "id": 267,
+    "id": 184,
     "category": "Building with API: Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use",
     "question": "Where is data (screenshots, keystrokes, files) processed and stored when using the computer use tool?",
     "answer": "<strong>Correct Option: B</strong><br><br>Computer use is architected so screenshots/actions are captured and stored in your own environment; Anthropic processes them in real time as part of the API call, not as permanent storage on Anthropic's side.",
@@ -2390,7 +2390,7 @@
     "correct": 1
   },
   {
-    "id": 268,
+    "id": 185,
     "category": "Building with API: Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use",
     "question": "What is the \"agent loop\" in the context of computer use?",
     "answer": "<strong>Correct Option: B</strong><br><br>The agent loop is the application-side cycle: send action \u2192 get result \u2192 return result to Claude \u2192 repeat.",
@@ -2403,7 +2403,7 @@
     "correct": 1
   },
   {
-    "id": 269,
+    "id": 186,
     "category": "Building with API: Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use",
     "question": "Computer use is described as a ______ tool.",
     "answer": "<strong>Correct Option: B</strong><br><br>Computer use is a client-side tool \u2014 your application executes the actual mouse/keyboard/screenshot operations.",
@@ -2416,7 +2416,7 @@
     "correct": 1
   },
   {
-    "id": 270,
+    "id": 187,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "Why might a developer combine the computer use tool with the bash tool and text editor tool in the same `tools` array?",
     "answer": "<strong>Correct Option: B</strong><br><br>Combining tools gives the agent multiple complementary interaction surfaces (GUI + shell + file editing) for a single broader task.",
@@ -2429,7 +2429,7 @@
     "correct": 1
   },
   {
-    "id": 271,
+    "id": 188,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "In an agentic workflow using the \"routing\" pattern, what happens first?",
     "answer": "<strong>Correct Option: B</strong><br><br>Routing starts with a classification step that sends input down the most appropriate specialized path.",
@@ -2442,7 +2442,7 @@
     "correct": 1
   },
   {
-    "id": 272,
+    "id": 189,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "What distinguishes the \"parallelization\" workflow pattern from simple sequential prompting?",
     "answer": "<strong>Correct Option: A</strong><br><br>Parallelization runs independent subtasks concurrently, then aggregates \u2014 distinct from strictly sequential prompting.",
@@ -2455,7 +2455,7 @@
     "correct": 0
   },
   {
-    "id": 273,
+    "id": 190,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "In a \"prompt chaining\" workflow, what is a key benefit of validating output between each link in the chain?",
     "answer": "<strong>Correct Option: B</strong><br><br>Validating between chain links catches problems before they compound into later steps.",
@@ -2468,7 +2468,7 @@
     "correct": 1
   },
   {
-    "id": 274,
+    "id": 191,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "An orchestrator-workers pattern (a central agent delegating subtasks to specialized sub-agents) is best suited for which kind of task?",
     "answer": "<strong>Correct Option: B</strong><br><br>Orchestrator-workers architectures shine when subtasks can't be fully predicted upfront and need dynamic delegation.",
@@ -2481,7 +2481,7 @@
     "correct": 1
   },
   {
-    "id": 275,
+    "id": 192,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "What is a common failure mode in multi-agent systems where one agent's flawed output is passed to the next agent unchecked?",
     "answer": "<strong>Correct Option: A</strong><br><br>Cascading/compounding errors are the classic multi-agent failure mode when outputs pass downstream unchecked.",
@@ -2494,7 +2494,7 @@
     "correct": 0
   },
   {
-    "id": 276,
+    "id": 193,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "When deciding between a single-agent-with-tools design versus a multi-agent orchestration design, what's a reasonable guiding principle?",
     "answer": "<strong>Correct Option: B</strong><br><br>Start simple; add multi-agent orchestration only when a single agent genuinely can't cover the task's scope \u2014 over-engineering with unnecessary orchestration is a common real-world mistake.",
@@ -2507,7 +2507,7 @@
     "correct": 1
   },
   {
-    "id": 277,
+    "id": 194,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "An engineer is building a dynamic backend router in Python that forwards incoming customer requests to Claude using the official Anthropic SDK. The system prompt is determined dynamically based on the topic. The engineer writes the following helper function: ```python def call_claude(messages, system_prompt=None): response = client.messages.create( model=\"claude-3-5-sonnet\", max_tokens=1000, messages=messages, system=system_prompt ) return response.content[0].text ``` During testing, when a request is made without a specialized topic (causing `system_prompt` to resolve to `None`), the application crashes. What is the root cause of this failure and the architecturally sound fix?",
     "answer": "<strong>Correct Option: B</strong><br><br>Claude's API does not accept `system=None`. Passing `None` causes a validation crash; system prompts must be conditionally added or passed only when they contain valid string parameters.",
@@ -2520,7 +2520,7 @@
     "correct": 1
   },
   {
-    "id": 278,
+    "id": 195,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "A credit scoring agent is responsible for parsing a credit report PDF, extracting specific variables, and outputting a structured JSON block containing these variables. To minimize financial risk, the extraction must be highly accurate, repeatable, and completely deterministic across multiple runs of the identical document. Which of the following represents the optimal temperature setting for this architecture?",
     "answer": "<strong>Correct Option: C</strong><br><br>For deterministic extraction tasks (like structured credit-report JSON), `temperature=0.0` ensures the model consistently selects the highest-probability token, guaranteeing repeatability and minimizing variance.",
@@ -2533,7 +2533,7 @@
     "correct": 2
   },
   {
-    "id": 279,
+    "id": 196,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "You are reviewing a front-end React architecture built by a junior developer for a customer chat portal. You discover that the application imports the Anthropic SDK and initializes the client directly in the browser using `const client = new Anthropic({ apiKey: process.env.REACT_APP_ANTHROPIC_KEY });`. The developer argues this is acceptable because the API key is secured inside an environment variable file (`.env`). As an architect, how should you critique this setup?",
     "answer": "<strong>Correct Option: B</strong><br><br>Front-end environment variables (such as React `REACT_APP_` variables) are bundled in plain text inside the client deployment files. Initialization must occur on a secure backend server to prevent exposing API credentials.",
@@ -2546,7 +2546,7 @@
     "correct": 1
   },
   {
-    "id": 280,
+    "id": 197,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "An application is implementing real-time streaming with Claude to eliminate the 10-30 second latency gap during chat interactions. The backend is parsing raw Server-Sent Events (SSE) from the `client.messages.create(stream=True)` stream loop. Which specific event type contains the actual chunks of text that the application must intercept and continuously forward to the user interface?",
     "answer": "<strong>Correct Option: C</strong><br><br>The actual generated text payloads are continuously emitted inside the `ContentBlockDelta` stream events.",
@@ -2559,7 +2559,7 @@
     "correct": 2
   },
   {
-    "id": 281,
+    "id": 198,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "You are designing an interactive support system. A user initiates a session by asking: \"What is quantum computing?\" and gets a definition. They immediately follow up in the UI with: \"Can you summarize that in one sentence?\" Because the Anthropic API is completely stateless, how must your application's middleware handle this follow-up request to ensure Claude correctly interprets \"that\"?",
     "answer": "<strong>Correct Option: B</strong><br><br>The Claude API is entirely stateless. To enable multi-turn continuity, the application's middleware must manage conversation history as an alternating user/assistant message list and resend the complete history with every API call.",
@@ -2572,7 +2572,7 @@
     "correct": 1
   },
   {
-    "id": 282,
+    "id": 199,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "Production data shows that in 12% of cases, your agent skips `get_customer` entirely and calls `lookup_order` using only the customer's stated name, occasionally leading to misidentified accounts and incorrect refunds. What change would most effectively address this reliability issue?",
     "answer": "<strong>Correct Option: A</strong><br><br>When a specific tool sequence is required for critical business logic (like verifying customer identity before processing refunds), programmatic enforcement provides deterministic guarantees that prompt-based approaches cannot. Options B and C rely on probabilistic LLM compliance, which is insufficient when errors have financial consequences. Option D addresses tool availability rather than tool ordering, which is not the actual problem.",
@@ -2585,7 +2585,7 @@
     "correct": 0
   },
   {
-    "id": 283,
+    "id": 200,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "Production logs show the agent frequently calls `get_customer` when users ask about orders (e.g., \"check my order #12345\"), instead of calling `lookup_order`. Both tools have minimal descriptions (\"Retrieves customer information\" / \"Retrieves order details\") and accept similar identifier formats. What's the most effective first step to improve tool selection reliability?",
     "answer": "<strong>Correct Option: B</strong><br><br>Tool descriptions are the primary mechanism LLMs use for tool selection. When descriptions are minimal, models lack the context to differentiate between similar tools. Option B directly addresses this root cause with a low-effort, high-leverage fix. Few-shot examples (A) add token overhead without fixing the underlying issue. A routing layer (C) is over-engineered and bypasses the LLM's natural language understanding. Consolidating tools (D) is a valid architectural choice but requires more effort than a \"first step\" warrants when the immediate problem is inadequate descriptions.",
@@ -2598,7 +2598,7 @@
     "correct": 1
   },
   {
-    "id": 284,
+    "id": 201,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "Your agent achieves 55% first-contact resolution, well below the 80% target. Logs show it escalates straightforward cases (standard damage replacements with photo evidence) while attempting to autonomously handle complex situations requiring policy exceptions. What's the most effective way to improve escalation calibration?",
     "answer": "<strong>Correct Option: A</strong><br><br>Adding explicit escalation criteria with few-shot examples directly addresses the root cause: unclear decision boundaries. This is the proportionate first response before adding infrastructure. Option B fails because LLM self-reported confidence is poorly calibrated\u2014the agent is already incorrectly confident on hard cases. Option C is over-engineered, requiring labeled data and ML infrastructure when prompt optimization hasn't been tried. Option D solves a different problem entirely; sentiment doesn't correlate with case complexity, which is the actual issue.",
@@ -2611,7 +2611,7 @@
     "correct": 0
   },
   {
-    "id": 285,
+    "id": 202,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "You want to create a custom `/review` slash command that runs your team's standard code review checklist. This command should be available to every developer when they clone or pull the repository. Where should you create this command file?",
     "answer": "<strong>Correct Option: A</strong><br><br>Project-scoped custom slash commands should be stored in the `.claude/commands/` directory within the repository. These commands are version-controlled and automatically available to all developers when they clone or pull the repo. Option B (`~/.claude/commands/`) is for personal commands that aren't shared via version control. Option C (`CLAUDE.md`) is for project instructions and context, not command definitions. Option D describes a configuration mechanism that doesn't exist in Claude Code.",
@@ -2624,7 +2624,7 @@
     "correct": 0
   },
   {
-    "id": 286,
+    "id": 203,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "You've been assigned to restructure the team's monolithic application into microservices. This will involve changes across dozens of files and requires decisions about service boundaries and module dependencies. Which approach should you take?",
     "answer": "<strong>Correct Option: A</strong><br><br>Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, and architectural decisions\u2014exactly what monolith-to-microservices restructuring requires. It enables safe codebase exploration and design before committing to changes. Option B risks costly rework when dependencies are discovered late. Option C assumes you already know the right structure without exploring the code. Option D ignores that the complexity is already stated in the requirements, not something that might emerge later.",
@@ -2637,7 +2637,7 @@
     "correct": 0
   },
   {
-    "id": 287,
+    "id": 204,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "Your codebase has distinct areas with different coding conventions: React components use functional style with hooks, API handlers use async/await with specific error handling, and database models follow a repository pattern. Test files are spread throughout the codebase alongside the code they test (e.g., `Button.test.tsx` next to `Button.tsx`), and you want all tests to follow the same conventions regardless of location. What's the most maintainable way to ensure Claude automatically applies the correct conventions when generating code?",
     "answer": "<strong>Correct Option: A</strong><br><br>Option A is correct because `.claude/rules/` with glob patterns (e.g., `**/*.test.tsx`) allows conventions to be automatically applied based on file paths regardless of directory location, essential for test files spread throughout the codebase. Option B relies on inference rather than explicit matching, making it unreliable. Option C requires manual skill invocation or relies on Claude choosing to load them, contradicting the need for deterministic \"automatic\" application based on file paths. Option D can't easily handle files spread across many directories since `CLAUDE.md` files are directory-bound.",
@@ -2650,7 +2650,7 @@
     "correct": 0
   },
   {
-    "id": 288,
+    "id": 205,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "After running the system on the topic \"impact of AI on creative industries,\" you observe that each subagent completes successfully: the web search agent finds relevant articles, the document analysis agent summarizes papers correctly, and the synthesis agent produces coherent output. However, the final reports cover only visual arts, completely missing music, writing, and film production. When you examine the coordinator's logs, you see it decomposed the topic into three subtasks: \"AI in digital art creation,\" \"AI in graphic design,\" and \"AI in photography.\" What is the most likely root cause?",
     "answer": "<strong>Correct Option: B</strong><br><br>The coordinator's logs reveal the root cause directly: it decomposed \"creative industries\" into only visual arts subtasks (digital art, graphic design, photography), completely omitting music, writing, and film. The subagents executed their assigned tasks correctly\u2014the problem is what they were assigned. Options A, C, and D incorrectly blame downstream agents that are working correctly within their assigned scope.",
@@ -2663,7 +2663,7 @@
     "correct": 1
   },
   {
-    "id": 289,
+    "id": 206,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "The web search subagent times out while researching a complex topic. You need to design how this failure information flows back to the coordinator agent. Which error propagation approach best enables intelligent recovery?",
     "answer": "<strong>Correct Option: A</strong><br><br>Structured error context gives the coordinator the information it needs to make intelligent recovery decisions\u2014whether to retry with a modified query, try an alternative approach, or proceed with partial results. Option B's generic status hides valuable context from the coordinator, preventing informed decisions. Option C suppresses the error by marking failure as success, which prevents any recovery and risks incomplete research outputs. Option D terminates the entire workflow unnecessarily when recovery strategies could succeed.",
@@ -2676,7 +2676,7 @@
     "correct": 0
   },
   {
-    "id": 290,
+    "id": 207,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "During testing, you observe that the synthesis agent frequently needs to verify specific claims while combining findings. Currently, when verification is needed, the synthesis agent returns control to the coordinator, which invokes the web search agent, then re-invokes synthesis with results. This adds 2-3 round trips per task and increases latency by 40%. Your evaluation shows that 85% of these verifications are simple fact-checks (dates, names, statistics) while 15% require deeper investigation. What's the most effective approach to reduce overhead while maintaining system reliability?",
     "answer": "<strong>Correct Option: A</strong><br><br>Option A applies the principle of least privilege by giving the synthesis agent only what it needs for the 85% common case (simple fact verification) while preserving the existing coordination pattern for complex cases. Option B's batching approach creates blocking dependencies since synthesis steps may depend on earlier verified facts. Option C over-provisions the synthesis agent, violating separation of concerns. Option D relies on speculative caching that cannot reliably predict what the synthesis agent will need to verify.",
@@ -2689,7 +2689,7 @@
     "correct": 0
   },
   {
-    "id": 291,
+    "id": 208,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "Your pipeline script runs claude \"Analyze this pull request for security issues\" but the job hangs indefinitely. Logs indicate Claude Code is waiting for interactive input. What's the correct approach to run Claude Code in an automated pipeline?",
     "answer": "<strong>Correct Option: A</strong><br><br>The `-p` (or `--print`) flag is the documented way to run Claude Code in non-interactive mode. It processes the prompt, outputs the result to stdout, and exits without waiting for user input\u2014exactly what CI/CD pipelines require. The other options reference non-existent features (`CLAUDE_HEADLESS` environment variable, `--batch` flag) or use Unix workarounds that don't properly address Claude Code's command syntax.",
@@ -2702,7 +2702,7 @@
     "correct": 0
   },
   {
-    "id": 292,
+    "id": 209,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "Your team wants to reduce API costs for automated analysis. Currently, real-time Claude calls power two workflows: (1) a blocking pre-merge check that must complete before developers can merge, and (2) a technical debt report generated overnight for review the next morning. Your manager proposes switching both to the Message Batches API for its 50% cost savings. How should you evaluate this proposal?",
     "answer": "<strong>Correct Option: A</strong><br><br>The Message Batches API offers 50% cost savings but has processing times up to 24 hours with no guaranteed latency SLA. This makes it unsuitable for blocking pre-merge checks where developers wait for results, but ideal for overnight batch jobs like technical debt reports. Option B is wrong because relying on \"often faster\" completion isn't acceptable for blocking workflows. Option C reflects a misconception\u2014batch results can be correlated using `custom_id` fields. Option D adds unnecessary complexity when the simpler solution is matching each API to its appropriate use case.",
@@ -2715,7 +2715,7 @@
     "correct": 0
   },
   {
-    "id": 293,
+    "id": 210,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "A pull request modifies 14 files across the stock tracking module. Your single-pass review analyzing all files together produces inconsistent results: detailed feedback for some files but superficial comments for others, obvious bugs missed, and contradictory feedback\u2014flagging a pattern as problematic in one file while approving identical code elsewhere in the same PR. How should you restructure the review?",
     "answer": "<strong>Correct Option: A</strong><br><br>Splitting reviews into focused passes directly addresses the root cause: attention dilution when processing many files at once. File-by-file analysis ensures consistent depth, while a separate integration pass catches cross-file issues. Option B shifts burden to developers without improving the system. Option C misunderstands that larger context windows don't solve attention quality issues. Option D would actually suppress detection of real bugs by requiring consensus on issues that may only be caught intermittently.",
@@ -2728,7 +2728,7 @@
     "correct": 0
   },
   {
-    "id": 294,
+    "id": 211,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "An enterprise agent designed using the Claude Agent SDK must integrate with heterogeneous backend databases. One backend returns Unix timestamps (as integers), another returns ISO 8601 string datetimes, and a legacy mainframe returns custom Julian date objects. Passing these un-normalized raw tool outputs to Claude causes reasoning degradation and incorrect multi-step calculations. What is the most architecturally robust way to handle this data normalization?",
     "answer": "<strong>Correct Option: B</strong><br><br>A `PostToolUse` SDK hook operates programmatically to normalize heterogeneous data styles into a consistent structure prior to being processed by the agent. This reduces cognitive load on the LLM and prevents downstream logic failures. Options A and D rely on expensive and error-prone probabilistic prompt conversions.",
@@ -2741,7 +2741,7 @@
     "correct": 1
   },
   {
-    "id": 295,
+    "id": 212,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "A debugging agent is exploring how to refactor a slow SQL database query. It has loaded a detailed codebase map into its context. The agent wants to test two divergent, conflicting architectural paths\u2014one adding a multi-column composite index, and another restructuring the query logic as a Common Table Expression (CTE)\u2014without the verbose exploration of one path polluting or corrupting the context baseline of the other. Which feature of the Claude Agent SDK is designed to support this scenario?",
     "answer": "<strong>Correct Option: B</strong><br><br>`fork_session` is designed to create parallel, isolated exploration branches from a single baseline. This prevents divergent, verbose discovery traces from filling and degrading the shared session context window.",
@@ -2754,7 +2754,7 @@
     "correct": 1
   },
   {
-    "id": 296,
+    "id": 213,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
     "question": "A researcher agent is compiling a multi-source market report. Two highly credible research sources provide contradictory statistical percentages for the market share of a key competitor (Source A claims 45%, while Source B claims 32%). How should the synthesis agent handle this contradiction to preserve information provenance and represent the inherent uncertainty?",
     "answer": "<strong>Correct Option: C</strong><br><br>Preserving information provenance and handling conflicting statistics requires capturing both data points along with full claim-source mapping, dates, and qualifiers, rather than arbitrarily picking one or removing the conflict.",
@@ -2767,7 +2767,7 @@
     "correct": 2
   },
   {
-    "id": 301,
+    "id": 214,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "What is the recommended FIRST step when a Claude Code skill isn't working as expected?",
     "answer": "Run the agent skills validator tool first. It catches structural problems (like missing SKILL.md, bad YAML frontmatter, or incorrect directory layout) before you waste time debugging semantic or runtime issues.",
@@ -2780,7 +2780,7 @@
     "correct": 1
   },
   {
-    "id": 302,
+    "id": 215,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "A developer's skill exists and passes validation, but Claude never activates it. According to the Troubleshooting lesson, what is 'almost always' the root cause?",
     "answer": "The skill description in the SKILL.md frontmatter doesn't have enough semantic overlap with how the user actually phrases their requests. The fix is to check the description against real request phrasings and add trigger keywords.",
@@ -2793,7 +2793,7 @@
     "correct": 1
   },
   {
-    "id": 303,
+    "id": 216,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "A skill doesn't appear when a developer asks Claude 'what skills are available?' Which two structural requirements should they check first?",
     "answer": "1) The SKILL.md file must be inside a named subdirectory \u2014 not placed directly at the skills root. 2) The file must be named exactly 'SKILL.md' (all-caps SKILL, lowercase .md extension).",
@@ -2806,7 +2806,7 @@
     "correct": 1
   },
   {
-    "id": 304,
+    "id": 217,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "What terminal command can a developer run to see detailed skill loading errors and diagnose why a skill isn't being discovered?",
     "answer": "Running 'claude --debug' shows loading errors. Developers should look for messages mentioning their skill name in the debug output to identify the exact problem.",
@@ -2819,7 +2819,7 @@
     "correct": 1
   },
   {
-    "id": 305,
+    "id": 218,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "Claude keeps using the wrong skill when a developer makes a request. What does the Troubleshooting lesson say is the cause and the fix?",
     "answer": "The skill descriptions are too similar to each other, causing semantic confusion. The fix is to make each skill's description more distinct and specific to prevent overlap.",
@@ -2832,7 +2832,7 @@
     "correct": 1
   },
   {
-    "id": 306,
+    "id": 219,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "A developer has a personal skill named 'code-review', but it's always being ignored. They discover an enterprise-managed skill with the same name. What are the two recommended options?",
     "answer": "1) Rename the personal skill to something more distinct (the easier path). 2) Talk to the admin about the enterprise skill. Enterprise skills always take priority over personal skills due to the hierarchy: Enterprise > Personal > Project > Plugin.",
@@ -2845,7 +2845,7 @@
     "correct": 1
   },
   {
-    "id": 307,
+    "id": 220,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "A skill loads successfully but fails during execution with a 'permission denied' error on a helper script. What is the fix?",
     "answer": "Scripts referenced by a skill need execute permission. Run 'chmod +x' on the script file to grant execute permission.",
@@ -2858,7 +2858,7 @@
     "correct": 1
   },
   {
-    "id": 308,
+    "id": 221,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "Which of the following is NOT listed in the Troubleshooting lesson's Quick Checklist as a common skill problem category?",
     "answer": "The six categories in the quick checklist are: Not triggering, Not loading, Wrong skill used, Being shadowed (priority), Plugin skills missing, and Runtime failure. 'Token limit exceeded' is not one of them.",
@@ -2871,7 +2871,7 @@
     "correct": 2
   },
   {
-    "id": 309,
+    "id": 222,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "A skill uses a Python package (e.g., 'requests') that isn't installed on the developer's machine. The skill loads but crashes at runtime. What does the lesson recommend?",
     "answer": "If a skill uses external packages, they must be installed on the system. The lesson also recommends adding dependency information to the skill description so Claude knows what's needed and can help the user install them.",
@@ -2884,7 +2884,7 @@
     "correct": 1
   },
   {
-    "id": 310,
+    "id": 223,
     "category": "Course: Agent Skills \u2014 Troubleshooting",
     "question": "What should a developer do when plugin skills don't appear after installation?",
     "answer": "Clear the cache, restart Claude Code, and reinstall the plugin. If skills still don't appear, use the validator tool to check if the plugin's internal skill structure is correct.",
@@ -2897,7 +2897,7 @@
     "correct": 1
   },
   {
-    "id": 311,
+    "id": 224,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "What is the fundamental difference between CLAUDE.md and Agent Skills in terms of when they are loaded into context?",
     "answer": "CLAUDE.md loads into every conversation automatically and is always present. Skills load on demand \u2014 only when Claude semantically matches a user request to a skill's description.",
@@ -2910,7 +2910,7 @@
     "correct": 1
   },
   {
-    "id": 312,
+    "id": 225,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "A team wants to enforce 'TypeScript strict mode' across their entire project so Claude always uses it. According to the lesson, where should this instruction go?",
     "answer": "CLAUDE.md is the correct place for always-on project-wide standards and constraints like TypeScript strict mode. It loads into every conversation, ensuring Claude always respects it.",
@@ -2923,7 +2923,7 @@
     "correct": 1
   },
   {
-    "id": 313,
+    "id": 226,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "A developer has a detailed 300-line PR review checklist. Should this be in CLAUDE.md or in a Skill? Why?",
     "answer": "It should be in a Skill. A PR review checklist is task-specific knowledge that's only relevant when the developer asks for a code review. Putting it in CLAUDE.md would clutter every conversation unnecessarily.",
@@ -2936,7 +2936,7 @@
     "correct": 1
   },
   {
-    "id": 314,
+    "id": 227,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "How do Agent Skills differ from Subagents in terms of execution context?",
     "answer": "Skills add knowledge to your CURRENT conversation \u2014 their instructions join the existing context. Subagents run in a SEPARATE, isolated execution context \u2014 they receive a task, work independently, and return results without sharing the main conversation's context.",
@@ -2949,7 +2949,7 @@
     "correct": 1
   },
   {
-    "id": 315,
+    "id": 228,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "When should a developer use a Subagent instead of a Skill?",
     "answer": "Use Subagents when you want to delegate a task to a separate execution context, need different tool access than the main conversation, or want isolation between delegated work and your main context.",
@@ -2962,7 +2962,7 @@
     "correct": 1
   },
   {
-    "id": 316,
+    "id": 229,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "What is the key distinction between Hooks and Skills in terms of their activation mechanism?",
     "answer": "Hooks are EVENT-driven \u2014 they fire on specific events like file saves or tool calls. Skills are REQUEST-driven \u2014 they activate based on what the user is asking about.",
@@ -2975,7 +2975,7 @@
     "correct": 1
   },
   {
-    "id": 317,
+    "id": 230,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "Which Claude Code feature should be used to automatically run a linter every time Claude saves a file?",
     "answer": "Hooks are the correct choice. They are event-driven and can be configured to fire on specific events like file saves, making them ideal for automated side effects of Claude's actions.",
@@ -2988,7 +2988,7 @@
     "correct": 2
   },
   {
-    "id": 318,
+    "id": 231,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "According to the lesson, what role do MCP servers play compared to Skills?",
     "answer": "MCP servers provide external tools and integrations \u2014 they are an entirely different category from Skills. Skills add knowledge and expertise, while MCP servers connect Claude to external capabilities.",
@@ -3001,7 +3001,7 @@
     "correct": 1
   },
   {
-    "id": 319,
+    "id": 232,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "A team is designing their Claude Code customization. They need: (1) always-on coding standards, (2) a detailed migration checklist loaded only when relevant, (3) automatic test execution on file save, (4) delegated security audit tasks, and (5) integration with Jira. Which combination of features matches these requirements?",
     "answer": "(1) CLAUDE.md for always-on standards, (2) Skill for the on-demand migration checklist, (3) Hook for auto-testing on file save, (4) Subagent for isolated security audit delegation, (5) MCP server for Jira integration.",
@@ -3014,7 +3014,7 @@
     "correct": 1
   },
   {
-    "id": 320,
+    "id": 233,
     "category": "Course: Agent Skills \u2014 Skills vs Features",
     "question": "The lesson warns against a specific anti-pattern when customizing Claude Code. What is it?",
     "answer": "Don't force everything into skills (or any single feature) when another option fits better. Each feature handles its own specialty \u2014 CLAUDE.md for always-on rules, Skills for on-demand expertise, Hooks for events, Subagents for isolation, MCP for external tools. Combine them instead.",
