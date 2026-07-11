@@ -3519,5 +3519,590 @@ const EXAM_QUESTIONS = [
       "Starting fresh every time is always the safer and preferred choice regardless of context validity."
     ],
     "correct": 0
+  },
+  {
+    "id": 272,
+    "category": "Tool Design & MCP Integration",
+    "question": "A support agent has two tools: check_status (description: \"Gets status\") and get_details (description: \"Gets details\"). Production logs show the agent frequently calls the wrong one for a given request, alternating unpredictably even for near-identical phrasing. What's the most likely explanation?",
+    "answer": "Tool descriptions are the primary mechanism Claude uses to select between tools; with descriptions this minimal, there isn't enough information to reliably differentiate when each tool applies, so selection becomes effectively arbitrary.",
+    "options": [
+      "Tool descriptions are the primary selection mechanism, and these are too minimal to differentiate reliably.",
+      "The agent's temperature setting is too high and needs to be lowered.",
+      "The two tools should be merged into a single tool immediately.",
+      "The system prompt needs an explicit routing table mapping phrases to tools."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 273,
+    "category": "Tool Design & MCP Integration",
+    "question": "A tool's description says \"Looks up a customer account.\" It doesn't specify whether it accepts an email, a customer ID, or a phone number, or what happens if multiple accounts match. The agent's calls to this tool fail unpredictably depending on which identifier format the customer happened to provide. What should the description include to fix this?",
+    "answer": "The description should specify the input formats it accepts, example queries, and edge cases such as multiple-match or no-match scenarios \u2014 boundary information the current description omits entirely, leaving the model to guess.",
+    "options": [
+      "The tool should be renamed to something more descriptive.",
+      "The tool should reject any input that isn't a customer ID.",
+      "Input formats it accepts, example queries, and edge cases like multiple or no matches.",
+      "A confirmation step should be added before every call to this tool."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 274,
+    "category": "Tool Design & MCP Integration",
+    "question": "Two tools exist: summarize_document (description: \"Summarizes a document\") and extract_key_points (description: \"Extracts key points from a document\"). The agent calls one seemingly at random for requests that could reasonably fit either. What is the underlying issue?",
+    "answer": "The two descriptions overlap heavily in what they claim to do, giving the model no clear basis for choosing between them \u2014 ambiguous or overlapping descriptions are a direct cause of tool misrouting.",
+    "options": [
+      "The agent should be restricted to only one of the two tools.",
+      "The two tools should always be called together to cover both cases.",
+      "The document input format needs to be standardized first.",
+      "The descriptions overlap heavily, giving the model no clear basis for choosing between them."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 275,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team adds a well-written, specific description to their search_web tool. Despite this, the agent starts calling search_web for almost every request, including ones with no need for external information, ever since the team added a system prompt line saying \"Always search for the most current information before answering.\" What's the root cause?",
+    "answer": "The system prompt's wording is keyword-sensitive and is overriding the well-written tool description, creating an unintended association that pulls the agent toward search_web regardless of whether the request actually needs it.",
+    "options": [
+      "The tool should be renamed to reduce its prominence.",
+      "The system prompt's keyword-sensitive wording is overriding the well-written tool description.",
+      "tool_choice should be set to \"auto\" to reduce over-triggering.",
+      "search_web's description needs to be made even more specific than it already is."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 276,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer is rewriting a vague tool description and wants to follow best practice for what makes a tool description effective. Which approach is correct?",
+    "answer": "Clearly differentiate the tool's purpose, expected inputs and outputs, and specifically when to use it versus similar alternative tools \u2014 a description should answer both what a tool does and when Claude should reach for it over other options.",
+    "options": [
+      "Keep the description as short as possible to save context tokens.",
+      "Focus the description entirely on the tool's internal implementation details.",
+      "Differentiate purpose, inputs/outputs, and when to use it versus similar tools.",
+      "List every possible input parameter exhaustively, regardless of relevance to selection."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 277,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team has two tools, analyze_content and analyze_document, with nearly identical descriptions. They decide analyze_content is really meant only for content pulled from the web, distinct from documents. What's the recommended fix?",
+    "answer": "Rename analyze_content to something like extract_web_results with a web-specific description, so the two tools' purposes no longer overlap and each has a distinct, clear scope that reduces confusion.",
+    "options": [
+      "Rename analyze_content to something web-specific, like extract_web_results, with a matching description.",
+      "Keep both names as-is, but add a comment in the code explaining the difference.",
+      "Delete analyze_content and only keep analyze_document.",
+      "Combine both tools' functionality into whichever one is called first."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 278,
+    "category": "Tool Design & MCP Integration",
+    "question": "A single analyze_document tool currently handles data extraction, summarization, and claim verification all in one, controlled by an internal mode parameter the agent frequently sets incorrectly. What's the recommended fix?",
+    "answer": "Split the generic tool into purpose-specific tools with defined input/output contracts \u2014 for example, extract_data_points, summarize_content, and verify_claim_against_source \u2014 so each has a clear, unambiguous role instead of relying on a mode parameter.",
+    "options": [
+      "Split the generic tool into purpose-specific tools, each with a defined input/output contract.",
+      "Restrict the mode parameter to only two possible values instead of three.",
+      "Add clearer documentation for the mode parameter's valid values.",
+      "Have the agent always default to the most commonly used mode."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 279,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team has invested heavily in writing precise, well-differentiated tool descriptions, but tool selection is still inconsistent. Before concluding the descriptions themselves need more work, what should they check first?",
+    "answer": "Review the system prompt for keyword-sensitive instructions that might be creating unintended tool associations and overriding otherwise well-written tool descriptions \u2014 the problem may not be the descriptions at all.",
+    "options": [
+      "Reduce the number of tools available to the agent.",
+      "Switch to a model with stronger tool-use capabilities.",
+      "Immediately rewrite all tool descriptions to be even more detailed.",
+      "Review the system prompt for keyword-sensitive wording that might override the tool descriptions."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 280,
+    "category": "Tool Design & MCP Integration",
+    "question": "An MCP tool encounters a failure but returns its response the same way it would return a success, with no distinguishing marker, just different text content. The agent sometimes treats the failure text as if it were valid data. What MCP mechanism should the tool use instead?",
+    "answer": "The MCP isError flag pattern, which explicitly marks a tool response as a failure rather than relying on the agent to infer failure from the content of the response text alone.",
+    "options": [
+      "The response should include the word \"ERROR\" in all capital letters at the start of the text.",
+      "The MCP isError flag pattern, which explicitly marks the response as a failure.",
+      "The tool should return an HTTP 500 status code instead of a normal response.",
+      "The tool should throw an unhandled exception that terminates the agent loop."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 281,
+    "category": "Tool Design & MCP Integration",
+    "question": "A tool encounters four different kinds of failures across its lifetime: a temporary network timeout, an input that doesn't match the required schema, a refund request that violates company policy, and a request from an agent lacking sufficient access rights. Should these all be reported to the agent the same way?",
+    "answer": "No \u2014 these represent distinct error categories (transient, validation, business, and permission errors respectively), and distinguishing between them lets the agent make an appropriate response for each, rather than treating every failure identically.",
+    "options": [
+      "Yes, all failures should return the same generic error message for consistency.",
+      "Only permission errors need distinct handling; the other three can be merged.",
+      "No, these are distinct categories (transient, validation, business, permission) needing distinct handling.",
+      "The distinction only matters for logging purposes, not for what the agent sees."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 282,
+    "category": "Tool Design & MCP Integration",
+    "question": "Every failure in a system returns the exact same message: \"Operation failed.\" Production logs show the agent responds to transient network timeouts the same way it responds to permanent policy violations \u2014 sometimes retrying a request that will never succeed, sometimes giving up on one that would have worked on retry. What's the underlying problem?",
+    "answer": "Uniform, generic error responses hide the information the agent needs to make an appropriate recovery decision \u2014 without knowing whether a failure is retryable, the agent can't distinguish between a case worth retrying and one that never will be.",
+    "options": [
+      "Uniform generic errors hide the information needed to distinguish retryable from non-retryable failures.",
+      "The agent's retry logic needs a longer backoff delay.",
+      "The tool should stop returning errors and instead return empty results on any failure.",
+      "A separate classifier should be trained to distinguish failure types after the fact."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 283,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent retries every failed tool call exactly three times before giving up, including calls that failed because the requested resource simply doesn't exist and will never succeed no matter how many times it's retried. What should the tool's error response include to prevent this waste?",
+    "answer": "Structured metadata indicating whether the error is retryable, so the agent can skip retrying errors that are fundamentally non-retryable instead of wasting attempts on failures that can't be resolved by simply trying again.",
+    "options": [
+      "A shorter default retry count, regardless of error type.",
+      "Structured metadata indicating whether the specific error is retryable.",
+      "A longer backoff delay between retry attempts.",
+      "An automatic fallback to a different tool after any failure."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 284,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer is designing the error response format for a new MCP tool and wants the agent to be able to make good recovery decisions automatically. What should the structured error response include?",
+    "answer": "An errorCategory field (such as transient, validation, or permission), an isRetryable boolean, and a human-readable description \u2014 giving the agent both the classification needed for automated decisions and enough context to explain the failure if needed.",
+    "options": [
+      "A stack trace from the tool's internal implementation.",
+      "A single free-text error message with no additional structure.",
+      "An errorCategory field, an isRetryable boolean, and a human-readable description.",
+      "Just an HTTP-style numeric status code, since that's a well-understood standard."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 285,
+    "category": "Tool Design & MCP Integration",
+    "question": "A refund tool rejects a request because it violates a business policy (the refund window has expired). The agent, seeing a generic failure, keeps retrying the exact same request. What should the tool's error response look like for this kind of failure?",
+    "answer": "The error response should include a retriable: false flag along with a customer-friendly explanation of the business rule violation, so the agent knows not to retry and can communicate the actual reason to the customer.",
+    "options": [
+      "The tool should silently accept the request anyway rather than reject it.",
+      "The agent should be blocked from calling this tool a second time in the same conversation.",
+      "The error should be returned as a successful response with a warning message.",
+      "A retriable: false flag along with a customer-friendly explanation of the violation."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 286,
+    "category": "Tool Design & MCP Integration",
+    "question": "A subagent encounters a transient timeout mid-task and immediately propagates the failure all the way up to the coordinator, halting the entire multi-agent workflow, even though a simple retry would likely have resolved it. What's the better pattern?",
+    "answer": "The subagent should attempt local recovery for transient failures itself, and only propagate to the coordinator errors it genuinely cannot resolve locally, along with partial results and what was attempted \u2014 reserving coordinator involvement for failures that actually need it.",
+    "options": [
+      "The coordinator should poll each subagent's health status continuously to catch errors early.",
+      "Attempt local recovery first, and only propagate genuinely unresolvable errors to the coordinator.",
+      "All errors, regardless of type, should always be propagated to the coordinator for consistency.",
+      "The subagent should retry indefinitely until the transient error resolves itself."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 287,
+    "category": "Tool Design & MCP Integration",
+    "question": "A search tool returns the exact same response shape whether a query legitimately found zero matching results or whether the search backend was actually unreachable. The agent sometimes reports \"no results found\" to a user when the real issue was a backend outage. What should the tool's error handling distinguish?",
+    "answer": "Access failures (like a backend being unreachable, which may warrant a retry) from valid empty results (a successful query that legitimately found nothing) \u2014 conflating these leads the agent to misreport outages as simple non-matches.",
+    "options": [
+      "Whether the user asking the question is a first-time or returning customer.",
+      "Access failures (needing a retry decision) from valid empty results (a successful query, no matches).",
+      "Whether the query took longer than a fixed timeout threshold.",
+      "Whether the query included any special characters."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 288,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent is given access to 18 different tools \"just in case they're useful,\" even though any given task typically only needs 3 or 4 of them. Tool selection reliability drops noticeably compared to an earlier version of the agent that had a smaller toolset. What principle explains this?",
+    "answer": "Giving an agent access to too many tools degrades tool selection reliability by increasing decision complexity \u2014 more available options, most of them irrelevant to any given task, make it harder for the model to consistently pick the right one.",
+    "options": [
+      "The tools need to be reordered alphabetically for better selection.",
+      "Each tool needs a longer, more detailed description to compensate.",
+      "Too many available tools increases decision complexity and degrades selection reliability.",
+      "The agent's context window is too small to hold 18 tool descriptions."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 289,
+    "category": "Tool Design & MCP Integration",
+    "question": "A synthesis subagent, whose role is purely to combine and write up findings from other agents, is also given access to a web-search tool \"in case it needs it.\" It occasionally attempts its own web searches mid-synthesis, producing inconsistent results compared to using the dedicated search subagent's findings. What's the issue?",
+    "answer": "Agents given tools outside their specialization tend to misuse them \u2014 the synthesis agent having web-search access encourages behavior outside its intended role, undermining the separation of concerns the multi-agent design was built around.",
+    "options": [
+      "The web-search tool's description needs to specify it's only for the search subagent.",
+      "The synthesis agent's model should be upgraded to handle the additional responsibility.",
+      "Agents given tools outside their specialization tend to misuse them.",
+      "Web search results should be cached to prevent redundant searches."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 290,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team is designing tool access for a five-agent pipeline and debating whether to give every agent access to every tool for flexibility, or to scope each agent's tools tightly to its role. Which approach does best practice favor, and why?",
+    "answer": "Scoped tool access \u2014 giving each agent only the tools needed for its specific role, with limited cross-role tools reserved for specific high-frequency needs \u2014 rather than broad access for flexibility, which increases the risk of misuse and selection errors.",
+    "options": [
+      "Broad access initially, narrowed only if a specific problem is observed in production.",
+      "Scoped access, but only for agents built on smaller models.",
+      "Broad access for every agent, since flexibility outweighs the selection-reliability cost.",
+      "Scoped tool access per role, with limited cross-role tools for specific high-frequency needs."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 291,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer needs to understand the difference between the three tool_choice configuration options before deciding which fits their use case. Which statement correctly describes the distinction?",
+    "answer": "\"auto\" lets the model choose whether to call a tool at all or return conversational text instead; \"any\" forces the model to call some tool but lets it pick which one; forced selection (naming a specific tool) requires that exact tool to be called.",
+    "options": [
+      "\"any\" allows text-only responses, while \"auto\" always forces a tool call.",
+      "\"auto\" and \"any\" behave identically; only forced selection differs from the other two.",
+      "\"auto\" allows text or a tool call; \"any\" forces some tool call; forced selection names a specific tool.",
+      "Forced selection is only available for built-in tools, not custom MCP tools."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 292,
+    "category": "Tool Design & MCP Integration",
+    "question": "A document-analysis subagent's tool access currently includes several tools genuinely meant for the web-search subagent's role, \"just in case they overlap.\" How should this be corrected?",
+    "answer": "Restrict each subagent's tool set to only those tools relevant to its own role, preventing the cross-specialization misuse that comes from an agent having access to tools outside what its role actually requires.",
+    "options": [
+      "Restrict each subagent's tools to only what's relevant to its own role.",
+      "Merge the document-analysis and web-search subagents into one combined agent.",
+      "Leave the overlapping tools in place but document which agent should prefer which tool.",
+      "Add a coordinator-level check that vetoes any tool call made by the wrong subagent after the fact."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 293,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent has access to a general-purpose fetch_url tool that can retrieve content from any URL, including ones it shouldn't be accessing. The team wants to constrain this without removing the underlying capability entirely. What's the recommended pattern?",
+    "answer": "Replace the generic tool with a more constrained alternative \u2014 for example, a load_document tool that validates document URLs before fetching \u2014 narrowing the tool's scope to what's actually needed rather than leaving an unconstrained general-purpose tool available.",
+    "options": [
+      "Require manual approval for every single fetch_url call, regardless of the URL.",
+      "Keep fetch_url as-is but add a warning to its description about appropriate use.",
+      "Remove fetch_url entirely with no replacement capability.",
+      "Replace the generic tool with a constrained alternative that validates URLs before fetching."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 294,
+    "category": "Tool Design & MCP Integration",
+    "question": "A synthesis agent frequently needs to do simple fact-checks (dates, names, statistics) while combining findings, but currently has to route every single verification back through the coordinator to the web-search agent, adding significant latency for what are usually trivial checks. What's the recommended fix?",
+    "answer": "Give the synthesis agent a scoped tool for the specific high-frequency need \u2014 such as a limited verify_fact tool \u2014 while still routing genuinely complex verifications through the coordinator to the web-search agent as before.",
+    "options": [
+      "Batch all verification needs and send them to the coordinator once at the very end.",
+      "Give the synthesis agent a scoped verify_fact tool for the common case, keeping the coordinator route for complex cases.",
+      "Give the synthesis agent full access to all web-search tools so it never needs the coordinator.",
+      "Have the web-search agent proactively cache extra context it thinks might be needed later."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 295,
+    "category": "Tool Design & MCP Integration",
+    "question": "An extraction pipeline needs extract_metadata to run before any enrichment tools are called, since enrichment depends on metadata already being present. The agent doesn't reliably call them in this order on its own. What configuration enforces this?",
+    "answer": "Use tool_choice with forced selection (specifying extract_metadata by name) to ensure that specific tool is called first, then process the subsequent enrichment steps in follow-up turns once metadata is available.",
+    "options": [
+      "Combine extract_metadata and the enrichment tools into a single tool call.",
+      "Set tool_choice to \"any\" so the model is guaranteed to call some tool first.",
+      "Rely on the tool descriptions alone to imply the correct calling order.",
+      "Use forced tool_choice naming extract_metadata to ensure it runs first."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 296,
+    "category": "Tool Design & MCP Integration",
+    "question": "A data-extraction pipeline needs Claude to always call one of several available extraction tools, never simply respond with conversational text, but the document type isn't known in advance so no single tool can be forced by name. What configuration fits?",
+    "answer": "Set tool_choice to \"any,\" which guarantees the model calls some tool rather than returning conversational text, while still letting it choose which of the available extraction tools fits the document, since the specific type isn't known ahead of time.",
+    "options": [
+      "Set tool_choice to \"any\" so a tool call is guaranteed but the specific tool remains flexible.",
+      "Remove the option to return text entirely from the model's configuration.",
+      "Set tool_choice to \"auto\" and add a strong system prompt instruction to always call a tool.",
+      "Force a specific tool by name and validate the result afterward."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 297,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team wants a Jira MCP server available to every developer who clones the repository, but an individual developer also wants to experiment with a personal, unreleased MCP server just for themselves. Where should each be configured?",
+    "answer": "The shared Jira server belongs in the project-level .mcp.json, so it's version-controlled and available to the whole team; the personal experimental server belongs in the user-level ~/.claude.json, so it stays private to that developer.",
+    "options": [
+      "Both should go in .mcp.json, since project-level configuration always takes priority.",
+      "MCP server scope is determined automatically based on the server's name.",
+      "Shared server in project-level .mcp.json; personal server in user-level ~/.claude.json.",
+      "Both should go in ~/.claude.json, since MCP servers are inherently personal by design."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 298,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team needs to configure a GitHub-connected MCP server in their project-level .mcp.json, which is committed to version control, without exposing the team's actual GitHub token in the repository. What mechanism addresses this?",
+    "answer": "Environment variable expansion, such as referencing ${GITHUB_TOKEN} in .mcp.json rather than a literal token value \u2014 the actual secret lives in each developer's local environment, never in the committed configuration file itself.",
+    "options": [
+      "Store the token as a comment in the .mcp.json file so it's visible but not parsed.",
+      "Encrypt the token and commit the encrypted version to the repository.",
+      "Use a separate, ungitignored credentials.json file alongside .mcp.json.",
+      "Environment variable expansion, referencing ${GITHUB_TOKEN} instead of a literal value."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 299,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer has three MCP servers configured \u2014 one for Jira, one for a database, and one for documentation search \u2014 and wonders whether the agent needs to be told explicitly which server to check for a given task. What's actually true about how these tools become available?",
+    "answer": "Tools from all configured MCP servers are discovered at connection time and become available to the agent simultaneously \u2014 the agent doesn't need to be told which server to check; it selects among all currently available tools based on the request.",
+    "options": [
+      "The agent must be told which server to query in each individual prompt.",
+      "MCP servers are checked in the order they're listed in .mcp.json, stopping at the first match.",
+      "Only one MCP server can be actively connected at a time.",
+      "Tools from all configured servers are discovered at connection time and available simultaneously."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 300,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent working with a large issue tracker repeatedly makes several exploratory tool calls just to figure out what issue categories and statuses even exist, before it can address the actual request. What MCP mechanism reduces this overhead?",
+    "answer": "MCP resources, which can expose a content catalog \u2014 such as a summary of issue categories, statuses, or a documentation hierarchy \u2014 directly to the agent, giving it visibility into what's available without requiring exploratory tool calls.",
+    "options": [
+      "A more detailed tool description explaining the possible categories and statuses.",
+      "A larger context window so exploratory calls are less costly.",
+      "MCP resources, exposing a content catalog directly instead of requiring exploratory calls.",
+      "A caching layer that stores the results of prior exploratory calls."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 301,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team is setting up their project's .mcp.json for the first time to include a shared internal API server that every team member's agent should be able to use, authenticated with a token that's different for each developer's account. What's the correct configuration approach?",
+    "answer": "Configure the server in the project-scoped .mcp.json with the authentication token referenced via environment variable expansion, so the server itself is shared and version-controlled while each developer's actual token remains local to their own environment.",
+    "options": [
+      "Shared server in project-scoped .mcp.json, with the token referenced via environment variable expansion.",
+      "Configure the server in .mcp.json with a single shared token used by the whole team.",
+      "Configure the server separately in each developer's ~/.claude.json with their own token hardcoded in.",
+      "Configure the server without any authentication and restrict it at the network level instead."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 302,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer wants to try out a new, unstable MCP server they built themselves, without affecting their teammates' setups or committing anything to the shared repository configuration. Where should this go?",
+    "answer": "The user-scoped ~/.claude.json, which keeps personal or experimental MCP servers private to that individual developer and separate from the project-level configuration the whole team shares.",
+    "options": [
+      "Anthropic's hosted MCP registry, until it's ready for team use.",
+      "The project-scoped .mcp.json, marked with an \"experimental\" flag.",
+      "A separate branch of the repository dedicated to experimental configuration.",
+      "The user-scoped ~/.claude.json, keeping it private and separate from the shared project config."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 303,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team connects a powerful MCP server offering rich code-search capabilities well beyond the built-in Grep tool, but the agent keeps defaulting to Grep instead, missing out on the MCP tool's more capable features. What's the likely fix?",
+    "answer": "Enhance the MCP tool's description to explain its capabilities and outputs in more detail \u2014 a vague or under-described MCP tool will lose out to a familiar built-in tool like Grep, even when objectively more capable, if its description doesn't make that advantage clear.",
+    "options": [
+      "Enhance the MCP tool's description to explain its capabilities and outputs in more detail.",
+      "Disable the Grep tool entirely to force use of the MCP alternative.",
+      "Increase the MCP server's response speed to make it more attractive to use.",
+      "Add a system prompt instruction explicitly naming the MCP tool as preferred."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 304,
+    "category": "Tool Design & MCP Integration",
+    "question": "A team needs to integrate with Jira and is deciding whether to build a custom MCP server from scratch or adopt an existing, well-maintained community MCP server for Jira. What's the recommended default choice for a standard integration like this?",
+    "answer": "Choose the existing community MCP server for standard integrations like Jira, reserving custom server implementations for genuinely team-specific workflows that an off-the-shelf server doesn't cover.",
+    "options": [
+      "The existing community server, reserving custom builds for genuinely team-specific workflows.",
+      "Use the community server only as a temporary placeholder until a custom one is built.",
+      "The choice doesn't matter, since MCP servers are functionally interchangeable regardless of source.",
+      "Always build custom servers, since community servers can't be fully trusted."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 305,
+    "category": "Tool Design & MCP Integration",
+    "question": "A documentation-heavy MCP server exposes dozens of individual tools, one per document category, requiring the agent to guess which tool covers a given topic before it can even start searching. What alternative design would reduce this friction?",
+    "answer": "Expose the documentation hierarchy as an MCP resource \u2014 a content catalog the agent can inspect directly \u2014 rather than forcing it to discover the available categories indirectly through trial-and-error tool calls.",
+    "options": [
+      "Reduce the number of document categories to simplify the tool set.",
+      "Expose the documentation hierarchy as an MCP resource the agent can inspect directly.",
+      "Add a top-level \"list categories\" tool that must be called before any other tool.",
+      "Consolidate all the category-specific tools into a single tool with a category parameter."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 306,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer notices that after connecting a new MCP server, the agent begins occasionally calling tools from that new server even for tasks unrelated to what the server was added for, alongside tools from the servers already configured. Is this expected behavior?",
+    "answer": "Yes \u2014 tools from every configured MCP server are available to the agent simultaneously once connected, so the model may reach for any of them based on its judgment of relevance, not just the server most recently added or the one the developer had in mind for a specific task.",
+    "options": [
+      "Yes, tools from every connected server are simultaneously available and selectable by the model.",
+      "Yes, but only because tool_choice was left at its default \"any\" setting.",
+      "No, this indicates a misconfiguration where server scoping wasn't applied correctly.",
+      "No, only the most recently connected server's tools should be active at a time."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 307,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent needs to find every place in a large codebase where a particular function is called, based on searching for the function's name across file contents. Which built-in tool fits this task?",
+    "answer": "Grep, which searches file contents for patterns like function names, error messages, or import statements \u2014 exactly the kind of content-based search needed to find every call site of a specific function.",
+    "options": [
+      "Grep, which searches file contents for patterns like function names.",
+      "Glob, since it can match files by pattern.",
+      "Bash, using a manually written shell script.",
+      "Read, applied to every file in the codebase sequentially."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 308,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent needs to find every test file in a codebase, where test files follow the naming convention *.test.tsx regardless of which directory they live in. Which built-in tool fits this task?",
+    "answer": "Glob, which matches file paths by name or extension pattern \u2014 exactly suited to finding files like **/*.test.tsx based on their naming convention rather than their content.",
+    "options": [
+      "Read, applied to the entire project directory tree.",
+      "Edit, used to locate files before modifying them.",
+      "Glob, which matches file paths by name or extension pattern.",
+      "Grep, searching file contents for the word \"test.\""
+    ],
+    "correct": 2
+  },
+  {
+    "id": 309,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer wants to change a single line in a large configuration file, leaving the rest of the file completely untouched. Which built-in tool is best suited for this targeted change, and why?",
+    "answer": "Edit, which is designed for targeted modifications using unique text matching \u2014 it changes only the specific matched text rather than requiring the full file to be read and rewritten, unlike Read followed by Write.",
+    "options": [
+      "Bash, using a command-line text-replacement utility.",
+      "Edit, designed for targeted modifications using unique text matching.",
+      "Grep, to first locate the exact line before modifying it.",
+      "Read followed by Write, since that guarantees the rest of the file stays identical."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 310,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent attempts to use Edit to change a specific line, but the target text appears identically in three different places in the file, so Edit can't determine which occurrence is intended and fails. What's the correct fallback?",
+    "answer": "Fall back to Read followed by Write \u2014 loading the full file contents, then writing back the modified version \u2014 since Edit specifically requires the anchor text to be unique, and Read+Write can handle a full-file rewrite even when the target text isn't unique.",
+    "options": [
+      "Fall back to Read followed by Write to handle the full-file rewrite reliably.",
+      "Use Grep to first delete the duplicate occurrences of the text.",
+      "Retry Edit repeatedly until it succeeds by chance.",
+      "Switch to Bash to make the change with a shell command instead."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 311,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent is asked to find where a specific error message string, exactly as it appears in a bug report, originates in the codebase. Which built-in tool is the right starting point?",
+    "answer": "Grep, since it searches file contents for patterns like specific strings or error messages \u2014 the fastest way to locate exactly where that error message text originates in the source.",
+    "options": [
+      "Write, to add a marker comment near suspected locations.",
+      "Glob, using the error message text as a file-naming pattern.",
+      "Read, opening files one at a time starting from the project root.",
+      "Grep, since it searches file contents for specific strings like error messages."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 312,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent needs to identify every configuration file in a project, where configuration files are inconsistently named but all end in .config.json regardless of their location in the directory tree. Which tool fits, and why not Grep?",
+    "answer": "Glob fits, since the task is about matching file names by pattern (**/*.config.json) rather than searching file contents \u2014 Grep would be the wrong choice since there's no specific text content being searched for, only a naming pattern.",
+    "options": [
+      "Bash, using a hardcoded list of expected file paths.",
+      "Grep, searching for the word \"config\" inside every file.",
+      "Read, scanning the entire project to find matching files manually.",
+      "Glob, since this is a file-naming pattern match, not a content search."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 313,
+    "category": "Tool Design & MCP Integration",
+    "question": "A developer describes their preferred workflow for a file where Edit consistently fails due to repeated boilerplate text throughout the file, and they don't want to keep retrying. What is the recommended fallback approach, described as a specific two-step sequence?",
+    "answer": "Use Read to load the full file's contents first, then use Write to save the modified version back \u2014 this reliable two-step fallback works even when Edit's requirement for unique anchor text can't be satisfied due to repeated content.",
+    "options": [
+      "Use Glob to isolate just the relevant section of the file before editing.",
+      "Read to load the full file, then Write to save the modified version back.",
+      "Use Grep first to identify all repeated instances, then Edit each one by line number.",
+      "Use Bash to apply a regex-based find-and-replace across the whole file."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 314,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent is dropped into an unfamiliar, large codebase and asked to understand how a particular feature works before making any changes. What's the recommended approach for building this understanding efficiently, rather than reading every file upfront?",
+    "answer": "Start with Grep to find entry points related to the feature, then use Read to follow imports and trace flows from there \u2014 building understanding incrementally based on what's actually relevant, rather than reading the entire codebase upfront.",
+    "options": [
+      "Use Read to open every file in the codebase before doing anything else.",
+      "Start with Grep to find entry points, then Read to follow imports and trace flows.",
+      "Use Bash to generate a full dependency graph before starting any investigation.",
+      "Use Glob to list every file in the codebase and read them in alphabetical order."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 315,
+    "category": "Tool Design & MCP Integration",
+    "question": "A function is re-exported under several different names across multiple wrapper modules in a codebase, and an agent needs to find every place it's actually used, not just where the original name appears. What approach correctly handles this?",
+    "answer": "First identify all the exported names the function is re-exported under across the wrapper modules, then search for each of those names individually across the codebase \u2014 a single search for the original name alone would miss usages that go through a re-exported alias.",
+    "options": [
+      "Rename all the wrapper exports to match the original name before searching.",
+      "Identify all re-exported names first, then search for each one individually across the codebase.",
+      "Use Glob to find all wrapper module files and read them entirely.",
+      "Search only for the function's original definition name, since re-exports always resolve the same way."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 316,
+    "category": "Tool Design & MCP Integration",
+    "question": "An agent needs to run the project's existing test suite and check whether all tests pass before proceeding with a refactor. Which built-in tool is appropriate for this step, and why not Grep or Glob?",
+    "answer": "Bash, since running the test suite is an execution task, not a content-search or file-pattern-matching task \u2014 Grep and Glob are suited to locating text or files, not to invoking and observing the results of running a command.",
+    "options": [
+      "Glob, matching test files by their *.test.* naming pattern before running them individually.",
+      "Read, opening the test suite's configuration file to check its settings.",
+      "Bash, since running a test suite is an execution task, not a search or pattern-matching task.",
+      "Grep, searching the test files for the word \"pass.\""
+    ],
+    "correct": 2
   }
 ];
