@@ -1184,8 +1184,9 @@ function renderExamHistory() {
     if (!section || !list) return;
     
     if (!state.examAttempts) state.examAttempts = [];
+    if (!state.examScores) state.examScores = [];
     
-    if (state.examAttempts.length === 0) {
+    if (state.examAttempts.length === 0 && state.examScores.length === 0) {
         section.style.display = 'none';
         return;
     }
@@ -1193,15 +1194,92 @@ function renderExamHistory() {
     section.style.display = 'block';
     list.innerHTML = '';
     
-    // Sort so newest attempt is displayed first
-    [...state.examAttempts].reverse().forEach((attempt, revIdx) => {
-        const idx = state.examAttempts.length - 1 - revIdx; // original index
+    const modernRows = [...state.examAttempts].reverse().map((attempt, revIdx) => {
+        const idx = state.examAttempts.length - 1 - revIdx;
         const passed = attempt.score >= 72;
         const dateStr = attempt.dateStr || new Date(attempt.timestamp).toLocaleString();
         
-        const row = document.createElement('div');
-        row.className = 'history-item-row';
-        row.style.cssText = `
+        return {
+            timestamp: attempt.timestamp || (Date.now() - (revIdx * 1000)),
+            html: `
+                <div style="display: flex; flex-direction: column; gap: 4px; text-align: left;">
+                    <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">${dateStr}</span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">${attempt.totalQuestions} Questions • Score: ${attempt.earnedPoints}/${attempt.totalQuestions} (${attempt.score}%)</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge ${passed ? 'badge-success' : 'badge-danger'}" style="
+                        font-size: 0.75rem; 
+                        font-weight: 700; 
+                        padding: 4px 8px; 
+                        border-radius: 4px;
+                        background: ${passed ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)'};
+                        color: ${passed ? 'var(--success)' : 'var(--danger)'};
+                        border: 1px solid ${passed ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'};
+                    ">${passed ? 'PASSED' : 'FAILED'}</span>
+                    <button class="primary-btn review-past-btn" data-index="${idx}" style="
+                        padding: 6px 12px;
+                        font-size: 0.8rem;
+                        border-radius: 6px;
+                        background: var(--primary);
+                        border: none;
+                        cursor: pointer;
+                        width: auto;
+                        color: white;
+                    ">🔍 Review</button>
+                </div>
+            `,
+            isLegacy: false,
+            idx: idx
+        };
+    });
+    
+    const legacyRows = [];
+    if (state.examScores.length > state.examAttempts.length) {
+        const diff = state.examScores.length - state.examAttempts.length;
+        for (let i = 0; i < diff; i++) {
+            const score = state.examScores[i];
+            const passed = score >= 72;
+            legacyRows.push({
+                timestamp: 0 - i,
+                html: `
+                    <div style="display: flex; flex-direction: column; gap: 4px; text-align: left;">
+                        <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">Legacy Attempt ${i + 1}</span>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Score: ${score}% • Detailed question review unavailable</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="badge ${passed ? 'badge-success' : 'badge-danger'}" style="
+                            font-size: 0.75rem; 
+                            font-weight: 700; 
+                            padding: 4px 8px; 
+                            border-radius: 4px;
+                            background: ${passed ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)'};
+                            color: ${passed ? 'var(--success)' : 'var(--danger)'};
+                            border: 1px solid ${passed ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'};
+                        ">${passed ? 'PASSED' : 'FAILED'}</span>
+                        <button class="primary-btn" disabled style="
+                            padding: 6px 12px;
+                            font-size: 0.8rem;
+                            border-radius: 6px;
+                            background: rgba(255, 255, 255, 0.05);
+                            border: 1px solid var(--border-color);
+                            cursor: not-allowed;
+                            width: auto;
+                            color: var(--text-muted);
+                        ">🔒 Review Locked</button>
+                    </div>
+                `,
+                isLegacy: true
+            });
+        }
+    }
+    
+    // Sort chronologically (newest first - modern rows first, then legacy)
+    const allRows = [...modernRows, ...legacyRows];
+    
+    allRows.forEach(row => {
+        const item = document.createElement('div');
+        item.className = 'history-item-row';
+        item.style.cssText = `
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1211,42 +1289,15 @@ function renderExamHistory() {
             border-radius: 8px;
             transition: all 0.2s ease;
         `;
+        item.innerHTML = row.html;
         
-        row.innerHTML = `
-            <div style="display: flex; flex-direction: column; gap: 4px; text-align: left;">
-                <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">${dateStr}</span>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">${attempt.totalQuestions} Questions • Score: ${attempt.earnedPoints}/${attempt.totalQuestions} (${attempt.score}%)</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <span class="badge ${passed ? 'badge-success' : 'badge-danger'}" style="
-                    font-size: 0.75rem; 
-                    font-weight: 700; 
-                    padding: 4px 8px; 
-                    border-radius: 4px;
-                    background: ${passed ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)'};
-                    color: ${passed ? 'var(--success)' : 'var(--danger)'};
-                    border: 1px solid ${passed ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'};
-                ">${passed ? 'PASSED' : 'FAILED'}</span>
-                <button class="primary-btn review-past-btn" data-index="${idx}" style="
-                    padding: 6px 12px;
-                    font-size: 0.8rem;
-                    border-radius: 6px;
-                    background: var(--primary);
-                    border: none;
-                    cursor: pointer;
-                    width: auto;
-                    color: white;
-                ">🔍 Review</button>
-            </div>
-        `;
+        if (!row.isLegacy) {
+            item.querySelector('.review-past-btn').addEventListener('click', () => {
+                loadAndReviewAttempt(row.idx);
+            });
+        }
         
-        // Add click listener
-        row.querySelector('.review-past-btn').addEventListener('click', (e) => {
-            const attemptIdx = parseInt(e.currentTarget.getAttribute('data-index'));
-            loadAndReviewAttempt(attemptIdx);
-        });
-        
-        list.appendChild(row);
+        list.appendChild(item);
     });
 }
 
