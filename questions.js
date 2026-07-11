@@ -768,12 +768,14 @@ const EXAM_QUESTIONS = [
   },
   {
     "id": 60,
-    "category": "Context Management & Cost Optimization",
-    "question": "True or False: When Claude decides to use a tool, Anthropic's servers securely execute the API call to the third-party service.",
-    "answer": "False. Claude only generates the required JSON arguments. The actual execution of the tool/ API call is always handled locally by the developer's application code.",
+    "category": "Agentic Architecture & Orchestration",
+    "question": "A developer is unclear on who actually executes a tool call in the Claude API's tool use flow. When Claude decides to use a tool, what actually happens?",
+    "answer": "Claude only generates the structured JSON arguments for the requested tool call (a tool_use block) \u2014 the developer's own application code is responsible for actually executing the corresponding action and returning the result back to Claude.",
     "options": [
-      "True",
-      "False. Claude only generates the required JSON arguments. The actual execution is always handled locally by the developer's application code."
+      "Anthropic's servers execute the tool call directly against the target service.",
+      "Claude only generates the JSON arguments; the developer's application executes the action.",
+      "Claude executes the tool call itself and reports the result within the same response.",
+      "Execution is split: Claude handles read operations, the application handles write operations."
     ],
     "correct": 1
   },
@@ -4104,5 +4106,1721 @@ const EXAM_QUESTIONS = [
       "Grep, searching the test files for the word \"pass.\""
     ],
     "correct": 2
+  },
+  {
+    "id": 317,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A new team member joins a project and complains that Claude Code isn't following the team's established coding conventions, even though a teammate insists the conventions are documented in CLAUDE.md. Investigation reveals the conventions are actually in the teammate's ~/.claude/CLAUDE.md, not the project's. What's the issue?",
+    "answer": "User-level CLAUDE.md settings apply only to that individual user and are not shared with teammates via version control \u2014 the conventions need to be in the project-level CLAUDE.md to reach every team member.",
+    "options": [
+      "CLAUDE.md files require a restart of Claude Code to take effect for new team members.",
+      "The new team member needs to manually copy the teammate's CLAUDE.md into their own home directory.",
+      "The conventions should be moved into a .claude/skills/ file instead.",
+      "User-level CLAUDE.md isn't shared via version control; the conventions belong in project-level CLAUDE.md."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 318,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A large monorepo has a single, sprawling 2,000-line CLAUDE.md covering conventions for a dozen different packages, and most developers only ever work in one or two packages but still load the entire file every session. What mechanism keeps CLAUDE.md modular here?",
+    "answer": "The @import syntax, which lets CLAUDE.md reference external files so each package's maintainers can selectively include only the standards files relevant to their own package, rather than loading one monolithic file for everyone.",
+    "options": [
+      "The @import syntax, letting each package selectively include only its relevant standards files.",
+      "Reducing the file to bullet points only, without prose explanations.",
+      "Moving the entire file into a single skill that loads on demand.",
+      "Splitting the file into a separate CLAUDE.md per package with no cross-references."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 319,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team's CLAUDE.md has grown unwieldy, mixing testing conventions, API design standards, and deployment procedures all in one file, making it hard to maintain or review changes to any single topic area. What's the recommended restructuring?",
+    "answer": "Split the large CLAUDE.md into focused, topic-specific files inside .claude/rules/ \u2014 for example testing.md, api-conventions.md, and deployment.md \u2014 as an alternative to one monolithic file.",
+    "options": [
+      "Move all content into a single skill with progressive disclosure.",
+      "Delete CLAUDE.md and rely entirely on the /memory command instead.",
+      "Convert the entire CLAUDE.md into a series of custom slash commands.",
+      "Split into focused, topic-specific files inside .claude/rules/."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 320,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team has conventions specific to their /frontend directory that should only apply when editing frontend files, but currently those conventions are duplicated at the top of the root CLAUDE.md and confusingly apply everywhere, including backend work. What's the correct fix?",
+    "answer": "Move the frontend-specific conventions into a directory-level CLAUDE.md placed inside the /frontend subdirectory itself, so they apply only when working within that directory rather than being loaded for every task.",
+    "options": [
+      "Move the conventions into a project-scoped slash command instead.",
+      "Add a comment in the root CLAUDE.md clarifying the conventions are frontend-only.",
+      "Move the conventions into a directory-level CLAUDE.md inside /frontend.",
+      "Split the conventions into a separate personal CLAUDE.md for frontend developers."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 321,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A monorepo maintainer for the \"payments\" package wants their package's CLAUDE.md to include the company-wide security standards file plus their own package-specific conventions, but not the unrelated conventions used by the \"marketing-site\" package. How should this be structured?",
+    "answer": "Use @import in the payments package's CLAUDE.md to selectively reference the shared security standards file relevant to their domain, alongside their own package-specific content, rather than pulling in every standards file company-wide.",
+    "options": [
+      "Copy the security standards content directly into the payments package's CLAUDE.md.",
+      "Reference all company-wide standards files via @import, then instruct Claude to ignore the irrelevant ones.",
+      "Ask the marketing-site maintainers to remove their conventions from the shared standards.",
+      "Use @import to selectively reference only the relevant shared standards file."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 322,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer suspects Claude Code is behaving inconsistently across sessions because different memory files are being loaded depending on which directory they're working in, but isn't sure exactly which files are actually in effect. What should they do to check?",
+    "answer": "Use the /memory command to verify exactly which memory files are currently loaded, which helps diagnose inconsistent behavior across sessions by showing what's actually in effect rather than guessing based on the file hierarchy alone.",
+    "options": [
+      "Restart Claude Code and compare behavior before and after.",
+      "Manually search the filesystem for every CLAUDE.md file in the project.",
+      "Use the /memory command to verify exactly which memory files are currently loaded.",
+      "Ask Claude directly what instructions it's following and trust its self-report."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 323,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team has conventions that apply to every file within a specific subdirectory, with no exceptions and no need for more granular file-type matching within that subdirectory. What's a reasonable, straightforward way to scope these conventions?",
+    "answer": "A directory-level CLAUDE.md placed inside that specific subdirectory \u2014 since the conventions apply uniformly to everything within that directory with no further granularity needed, a directory-scoped CLAUDE.md is a direct, simple fit.",
+    "options": [
+      "A path-specific rule in .claude/rules/ with a glob pattern matching every file in the directory.",
+      "A directory-level CLAUDE.md placed inside that specific subdirectory.",
+      "A custom slash command that developers must remember to invoke.",
+      "A user-level CLAUDE.md customized per developer."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 324,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer is setting up project-level CLAUDE.md for a new repository and is unsure whether it needs to go inside a .claude/ directory or can simply sit at the project root. What's accurate here?",
+    "answer": "Project-level CLAUDE.md can be placed either directly at the project root or inside .claude/CLAUDE.md \u2014 both are valid locations for project-level configuration, unlike user-level configuration which specifically lives in the user's home directory.",
+    "options": [
+      "Project-level CLAUDE.md can be at either the project root or inside .claude/CLAUDE.md.",
+      "Project-level CLAUDE.md must always be at the root; a .claude/CLAUDE.md file is ignored.",
+      "Project-level CLAUDE.md must always be inside .claude/CLAUDE.md; a root-level file is ignored.",
+      "The location doesn't matter as long as the file is named CLAUDE.md, at any depth."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 325,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer creates a personal /standup slash command that formats their daily standup notes in a way only they use \u2014 no one else on the team wants or needs it. Where should this command live?",
+    "answer": "~/.claude/commands/, since this is a personal command not meant to be shared via version control \u2014 placing it in the project's .claude/commands/ would make it available to every teammate who clones the repo.",
+    "options": [
+      "The command should be defined directly inside CLAUDE.md rather than as a slash command.",
+      "~/.claude/commands/, since it's personal and not meant to be shared.",
+      ".claude/commands/, since all commands should be version-controlled by default.",
+      "A new personal .claude/commands/ subfolder inside the project repository."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 326,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer is building a skill that performs a verbose, multi-step codebase analysis, produces a lot of intermediate exploratory output, and should not leave all of that exploratory noise sitting in the main conversation once it's done. Which frontmatter option addresses this specifically?",
+    "answer": "context: fork, which runs the skill in an isolated sub-agent context \u2014 the skill's verbose intermediate output stays contained there rather than polluting the main conversation, with only the final result surfacing back.",
+    "options": [
+      "A longer, more detailed description field explaining the skill's verbosity.",
+      "argument-hint, prompting the developer for required parameters.",
+      "context: fork, running the skill in an isolated sub-agent context.",
+      "allowed-tools, restricted to read-only tools for the skill."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 327,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer wants a personalized variant of the team's shared \"code-review\" project skill, with slightly different preferences, but doesn't want to modify the shared version everyone else relies on or accidentally shadow it for others. What's the recommended approach?",
+    "answer": "Create a personal variant in ~/.claude/skills/ with a different name from the shared project skill \u2014 this avoids both modifying the shared team version and creating a naming conflict that could shadow the project skill for others.",
+    "options": [
+      "Rename the shared project skill to reflect the developer's preferences.",
+      "Modify the shared .claude/skills/code-review directly and rely on git to track it as personal.",
+      "Create a personal variant in ~/.claude/skills/ with a different name.",
+      "Ask each teammate to individually opt out of the shared skill in their own settings."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 328,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team wants a /deploy-checklist slash command that walks through their standard pre-deployment checklist, available to everyone who works on the repository without any individual setup step. Where and how should this be created?",
+    "answer": "In .claude/commands/ within the project repository, so it's version-controlled and automatically available to every developer who clones or pulls the repo \u2014 no individual setup required.",
+    "options": [
+      "In .claude/commands/ within the project repository.",
+      "In ~/.claude/commands/ on the team lead's machine, shared informally.",
+      "Inside CLAUDE.md as a documented but manually-typed procedure.",
+      "As a shared shell script referenced from the team's README."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 329,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A skill is used to brainstorm several alternative implementation approaches before a developer picks one, generating a lot of exploratory back-and-forth that isn't useful to keep in the main working context once a decision is made. Which frontmatter setting fits, and why?",
+    "answer": "context: fork, since it runs the skill's exploratory brainstorming in an isolated sub-agent context \u2014 this keeps the noisy back-and-forth out of the main conversation, surfacing back only what's actually useful for the decision.",
+    "options": [
+      "context: fork, keeping the exploratory brainstorming isolated from the main conversation.",
+      "argument-hint, to prompt for which approaches to consider.",
+      "A shorter SKILL.md to reduce the exploratory content's footprint.",
+      "allowed-tools set to exclude write operations, since brainstorming shouldn't modify files."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 330,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A skill is designed to only analyze and summarize a codebase \u2014 it should never modify any files, even accidentally, no matter how its instructions are phrased. What frontmatter configuration guarantees this?",
+    "answer": "Configure allowed-tools in the skill's frontmatter to limit it to read-only tools such as Read, Grep, and Glob, which restricts what Claude can do while the skill is active regardless of how its instructions might otherwise be interpreted.",
+    "options": [
+      "Use argument-hint to require explicit confirmation before any action.",
+      "Add a strong instruction in the SKILL.md body saying \"never modify files.\"",
+      "Set context: fork so any accidental modifications stay isolated.",
+      "Configure allowed-tools to limit the skill to read-only tools."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 331,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A skill requires a specific ticket number to function correctly, but developers sometimes invoke it without providing one, causing the skill to either fail or guess incorrectly. What frontmatter option helps address this?",
+    "answer": "argument-hint, which prompts developers for required parameters when they invoke the skill without arguments \u2014 helping ensure the necessary input, like the ticket number, is actually supplied rather than assumed or guessed.",
+    "options": [
+      "argument-hint, prompting for required parameters when invoked without arguments.",
+      "A required field in the skill's description explaining the argument is mandatory.",
+      "context: fork, isolating the skill until a valid argument is detected.",
+      "allowed-tools, restricting which tools the skill can use until an argument is provided."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 332,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team is debating whether their detailed database migration procedure should go into CLAUDE.md or become a skill. The procedure is long, detailed, and only relevant on the rare occasions someone is actually doing a migration. Which fits better, and why?",
+    "answer": "A skill, since it loads on demand only when relevant to the current task \u2014 CLAUDE.md loads into every single conversation regardless of relevance, which would waste context on sessions that have nothing to do with migrations.",
+    "options": [
+      "A skill, since it loads on demand only when relevant to the current task.",
+      "A custom slash command, since it's simpler to set up than a skill.",
+      "CLAUDE.md, since migration procedures are important enough to always be available.",
+      "Both simultaneously, to ensure maximum visibility regardless of relevance."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 333,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer wants to confirm their understanding: are skills subject to the same project-vs-personal scoping distinction as slash commands and CLAUDE.md, or are they handled completely differently?",
+    "answer": "Yes \u2014 skills follow the same project-vs-personal scoping pattern, living in .claude/skills/ for project-scoped, team-shared skills or in the user's personal directory for individual skills, consistent with commands and CLAUDE.md.",
+    "options": [
+      "No, skills can only ever be project-scoped and shared, with no personal-skill equivalent.",
+      "Yes, skills follow the same project-vs-personal scoping pattern as commands and CLAUDE.md.",
+      "No, skills require a separate enterprise-level approval process that commands and CLAUDE.md don't.",
+      "No, skills are configured exclusively through the Anthropic Partner Academy, not local directories."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 334,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team has strict conventions for how Terraform infrastructure files should be written, but those conventions are irrelevant and distracting when Claude is working on the application's frontend code. How should these Terraform-specific conventions be configured so they only apply when relevant?",
+    "answer": "Create a .claude/rules/ file with YAML frontmatter specifying a paths field with a glob pattern like terraform/**/*, so the rule loads only when editing files matching that pattern rather than being present for every task.",
+    "options": [
+      "A .claude/rules/ file with a paths glob pattern like terraform/**/*.",
+      "Adding the conventions to root CLAUDE.md with a note that they're Terraform-specific.",
+      "A custom slash command that must be manually invoked before working on Terraform files.",
+      "A directory-level CLAUDE.md inside the terraform folder instead."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 335,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team adopts path-specific rules for several different file types across their codebase, and notices their context usage drops noticeably compared to when the same conventions lived in one large always-loaded CLAUDE.md. Why does this happen?",
+    "answer": "Path-scoped rules only load into context when a matching file is actually being edited, rather than being present in every session regardless of relevance \u2014 this reduces the irrelevant context and token usage from a monolithic, always-loaded CLAUDE.md.",
+    "options": [
+      "Path-specific rules automatically compress their content before loading.",
+      "The team simply wrote shorter rules than what was previously in CLAUDE.md.",
+      "Path-scoped rules only load when a matching file is actually being edited.",
+      "Path-specific rules are stored more efficiently on disk than CLAUDE.md files."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 336,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team wants all test files to follow the same conventions, but test files are spread throughout the codebase, sitting alongside the code they test rather than being isolated in one dedicated test directory. Why would directory-level CLAUDE.md files struggle here, and what's the better fit?",
+    "answer": "Directory-level CLAUDE.md files are tied to specific directories, but test files aren't confined to one directory \u2014 a path-specific rule using a glob pattern like **/*.test.tsx can apply consistently based on file naming regardless of which directory the file lives in.",
+    "options": [
+      "A single project-level CLAUDE.md listing every test file individually.",
+      "A path-specific rule with a glob pattern like **/*.test.tsx, applying regardless of directory.",
+      "Directory-level CLAUDE.md files would work fine; add one to every directory with a test file.",
+      "A custom slash command that developers run manually before writing any test."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 337,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team wants API route handler files to follow a specific error-handling convention, but this convention shouldn't apply to any other part of the codebase, including other backend files that aren't route handlers. How should this be scoped?",
+    "answer": "A .claude/rules/ file with YAML frontmatter specifying a paths glob pattern matching only the route handler files, such as src/api/**/*, so the convention loads only for those specific files rather than the broader backend codebase.",
+    "options": [
+      "A project-level CLAUDE.md section specifically calling out route handlers by name.",
+      "A directory-level CLAUDE.md placed at the root of the entire backend directory.",
+      "A skill that must be manually invoked before writing any route handler.",
+      "A .claude/rules/ file with a paths glob pattern matching only the route handler files."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 338,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team's styling conventions should apply to every CSS module file in the project (*.module.css), no matter which feature folder it lives in, and they want to avoid maintaining a separate rule file per feature folder as new folders are added over time. What glob-based approach handles this without ongoing maintenance?",
+    "answer": "A single .claude/rules/ file with a paths glob pattern like **/*.module.css, which automatically matches CSS module files anywhere in the project, including new feature folders added later, without per-folder maintenance.",
+    "options": [
+      "A directory-level CLAUDE.md added manually to each new feature folder as it's created.",
+      "A single .claude/rules/ file with a paths glob pattern like **/*.module.css.",
+      "A single rule file listing every current feature folder's path explicitly.",
+      "A skill invoked manually whenever a new CSS module file is created."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 339,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer is deciding, in general, whether a new set of conventions should become a directory-level CLAUDE.md or a path-specific rule in .claude/rules/. What should drive that choice?",
+    "answer": "If the conventions apply to files defined by type or naming pattern spread across many directories, a path-specific rule with a glob pattern is the better fit; if they apply uniformly to everything within one specific directory, a directory-level CLAUDE.md is the simpler, direct choice.",
+    "options": [
+      "Base the choice only on how many total files are affected, regardless of distribution.",
+      "Whether the conventions span many directories by file type, or apply uniformly within one directory.",
+      "Always prefer path-specific rules, since they're the newer and more powerful mechanism.",
+      "Always prefer directory-level CLAUDE.md, since it requires no YAML frontmatter to configure."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 340,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer is planning to migrate a project's state management library from one framework to another, a change that will touch dozens of files and requires deciding on a consistent new pattern before any file is actually changed. What approach fits?",
+    "answer": "Enter plan mode to explore the codebase's current usage patterns, understand the scope of the migration, and design an implementation approach before making changes \u2014 exactly the large-scale, multi-file, architecturally significant task plan mode is designed for.",
+    "options": [
+      "Use direct execution with a comprehensive upfront specification of every file's change.",
+      "Start with direct execution on the first file and let the pattern emerge as you go.",
+      "Begin in direct execution mode and switch to plan mode only if complexity turns out higher.",
+      "Enter plan mode to explore usage patterns and design an approach before changing anything."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 341,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer needs to add a single null-check to one function where the bug is already clearly understood from a stack trace, with no ambiguity about what the fix should be. Which approach is appropriate, and why not the alternative?",
+    "answer": "Direct execution, since this is a simple, well-scoped change with a clear fix already understood \u2014 plan mode's exploration and design phase would add unnecessary overhead for a task this straightforward.",
+    "options": [
+      "Plan mode, since any production bug fix warrants careful upfront planning regardless of scope.",
+      "Direct execution, since the change is simple, well-scoped, and already clearly understood.",
+      "Direct execution, but only after first drafting a written plan manually.",
+      "Plan mode, to be safe, since the stack trace could be misleading."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 342,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A multi-phase task requires extensive codebase discovery early on \u2014 reading dozens of files to understand the current architecture \u2014 before any implementation begins. Left unmanaged, this discovery phase risks filling the context window before implementation even starts. What addresses this?",
+    "answer": "Use the Explore subagent to isolate the verbose discovery phase, returning a summary to the main conversation rather than filling the primary context window with every file read and detail encountered.",
+    "options": [
+      "Reduce max_tokens for the discovery phase to force more concise exploration.",
+      "Use /compact partway through discovery to make room for the rest.",
+      "Use fork_session to run discovery as a completely separate, disconnected effort.",
+      "Use the Explore subagent to isolate the discovery phase and return a summary."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 343,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer wants to migrate their project to a new testing library. They're unsure of the best approach and want to explore options first, but once a specific approach is chosen, the file-by-file changes are fairly mechanical and well-understood. What workflow fits this two-phase situation?",
+    "answer": "Combine plan mode for the investigation and design phase \u2014 exploring the codebase and deciding on the migration approach \u2014 with direct execution once the planned approach is settled and the remaining work is mechanical.",
+    "options": [
+      "Use direct execution for the entire migration, since it's rarely architecturally significant.",
+      "Plan mode for investigation and design, then direct execution once the approach is settled.",
+      "Alternate between plan mode and direct execution on every single file change.",
+      "Use plan mode for the entire migration, including every mechanical file change."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 344,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team needs to add caching to a slow API endpoint, and there are several genuinely different valid ways to do it \u2014 in-memory caching, a dedicated caching layer, or response-level HTTP caching \u2014 each with different infrastructure implications. What does needing to choose between multiple valid approaches suggest about which mode to use?",
+    "answer": "Plan mode is well suited here, since the task involves multiple valid approaches with different tradeoffs \u2014 its exploration and design phase helps surface and weigh those options before committing to file changes, rather than committing to one approach by default.",
+    "options": [
+      "Direct execution, since caching strategies rarely have meaningful tradeoffs worth exploring.",
+      "Direct execution, implementing the simplest option first and adjusting only if insufficient.",
+      "Plan mode, since the task involves multiple valid approaches with real tradeoffs to weigh.",
+      "Plan mode, but only if the team can't decide among themselves beforehand."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 345,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer hesitates before a moderately sized change \u2014 updating a validation function used in about 10 places \u2014 worried that touching multiple files means it should go through plan mode. But the change itself is a single, well-understood, mechanical update with no architectural decisions involved. What should guide the decision here?",
+    "answer": "The number of files touched alone isn't the deciding factor \u2014 what matters is whether the task involves architectural decisions, multiple valid approaches, or genuine ambiguity; a well-understood, mechanical change with a clear single outcome fits direct execution even across multiple locations.",
+    "options": [
+      "Any change touching more than a handful of files should default to plan mode regardless of nature.",
+      "Direct execution should be avoided entirely whenever a change isn't confined to a single file.",
+      "Plan mode should be used here specifically because 10 is a large number of edit locations.",
+      "Whether the task involves architectural decisions or ambiguity, not just the number of files touched."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 346,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A large refactoring task has several distinct phases: exploration, planning, implementation, and verification. The team wants the main conversation to stay focused on high-level coordination without getting bogged down by the verbose output generated during exploration specifically. What pattern addresses this?",
+    "answer": "Delegate the verbose exploration phase to the Explore subagent, which isolates that phase's discovery output and returns a concise summary \u2014 keeping the main conversation focused on high-level coordination across the remaining phases.",
+    "options": [
+      "Use a separate Claude Code session for each of the four phases, restarting between each.",
+      "Delegate exploration to the Explore subagent, which returns a concise summary.",
+      "Increase the context window size to accommodate the exploration output without isolation.",
+      "Compress the entire refactoring task into a single phase to avoid the issue."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 347,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team skipped plan mode for a significant restructuring effort, jumping straight into direct execution. Partway through, they discovered a dependency they hadn't accounted for, requiring them to undo and redo a substantial portion of already-completed work. What would plan mode have provided that direct execution didn't?",
+    "answer": "Plan mode enables safe codebase exploration and design before committing to any actual changes, which would have surfaced the unaccounted-for dependency during the design phase \u2014 preventing the costly rework from discovering it only after changes were underway.",
+    "options": [
+      "Safe exploration and design before committing to changes, surfacing the dependency early.",
+      "Plan mode guarantees zero rework on any task, regardless of its complexity.",
+      "Direct execution should have included more frequent commits to make rework easier.",
+      "Plan mode would have automatically detected the dependency without any human involvement."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 348,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer asks Claude to \"reformat this data consistently\" via a prose description, but results vary noticeably each time depending on subtle wording differences in how the request is phrased. What's the most effective way to communicate the expected transformation reliably?",
+    "answer": "Provide 2-3 concrete input/output examples demonstrating exactly the expected transformation \u2014 concrete examples communicate expected transformations more reliably than prose descriptions alone, which are prone to inconsistent interpretation.",
+    "options": [
+      "Rewrite the prose description using more formal, technical language.",
+      "Ask Claude to first explain its interpretation of \"consistently\" before proceeding.",
+      "Provide 2-3 concrete input/output examples demonstrating the expected transformation.",
+      "Reduce the request to a single word, like \"reformat,\" to minimize ambiguity."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 349,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer wants Claude to implement a moderately complex parsing function correctly, including handling several edge cases they care about. What iterative approach helps ensure progressive improvement toward a correct implementation?",
+    "answer": "Write a test suite first covering the expected behavior, edge cases, and performance requirements, then iterate by sharing test failures with Claude to guide progressive improvement \u2014 rather than describing requirements in prose alone.",
+    "options": [
+      "Request the most detailed prose specification possible before any code is written.",
+      "Ask Claude to write its own tests after the implementation is complete, then trust those as sufficient.",
+      "Provide only the happy-path requirement and let edge cases surface organically in production.",
+      "Write a test suite first, then iterate by sharing test failures to guide improvement."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 350,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer needs to implement a caching layer but hasn't fully thought through considerations like invalidation strategy or failure modes for an unfamiliar domain. What technique helps surface these considerations before implementation begins?",
+    "answer": "The interview pattern \u2014 having Claude ask clarifying questions to surface considerations the developer may not have anticipated, such as cache invalidation strategy or failure modes, before any implementation work starts.",
+    "options": [
+      "The interview pattern, having Claude ask clarifying questions before implementation starts.",
+      "Writing an exhaustive specification document before involving Claude at all.",
+      "Having Claude research the topic independently and present a report before implementing.",
+      "Asking Claude to implement the simplest possible version first, then improving iteratively."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 351,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A code review surfaces two problems: a validation bug and a related type error directly caused by the same root issue, and a separate, entirely unrelated formatting inconsistency elsewhere in the file. How should these be communicated to Claude for fixing?",
+    "answer": "Address the interacting validation bug and type error together in a single detailed message, since fixing them separately risks one fix interfering with the other, while the unrelated formatting issue can be handled as a separate, independent fix.",
+    "options": [
+      "Fix the formatting issue first, since it's simplest, before addressing the other two.",
+      "Fix all three issues in three completely separate messages, regardless of whether they interact.",
+      "Fix the two interacting issues together in one message; handle the unrelated issue separately.",
+      "Combine all three issues into a single message regardless of whether they're related."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 352,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A code review agent needs to distinguish between an acceptable code pattern and a genuine issue in cases that are inherently ambiguous and depend on team-specific judgment calls that aren't written down anywhere. How can a developer effectively communicate this judgment to Claude?",
+    "answer": "Provide 2-4 targeted few-shot examples for the ambiguous scenarios, showing the reasoning for why one action was chosen over plausible alternatives \u2014 this helps Claude generalize the underlying judgment to similar novel cases.",
+    "options": [
+      "Instruct Claude to always flag anything even slightly unusual as a potential issue, to be safe.",
+      "Provide 2-4 targeted few-shot examples showing the reasoning behind each judgment call.",
+      "Disable review for any pattern that has ever previously been ambiguous.",
+      "Write an exhaustive rulebook attempting to cover every possible ambiguous case explicitly."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 353,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A data migration script Claude wrote handles most records correctly but silently produces incorrect output for records containing null values in a specific field, a case the original prose requirements never explicitly mentioned. What's the most effective way to get this fixed reliably?",
+    "answer": "Provide a specific test case with example input containing the null value and the expected correct output for that case \u2014 a concrete test case communicates exactly what correct handling looks like far more reliably than describing the edge case in prose.",
+    "options": [
+      "Add a general instruction to \"handle all edge cases carefully\" to the prompt.",
+      "Ask Claude to search the codebase for similar null-handling examples to infer the pattern.",
+      "Provide a specific test case with the null-value input and the expected correct output.",
+      "Remove the problematic field from the migration entirely to avoid the issue."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 354,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer notices that fixing a race condition in one part of an async pipeline would also require adjusting error-handling logic elsewhere in the same pipeline, since the two are tightly coupled \u2014 fixing one without the other would leave the system in an inconsistent state. How should this be communicated?",
+    "answer": "Address both the race condition and the related error-handling adjustment together in a single detailed message, since the two interact directly \u2014 fixing them sequentially in isolation risks leaving the system inconsistent partway through.",
+    "options": [
+      "Fix the race condition first in isolation, then handle the error-handling adjustment as a separate follow-up.",
+      "Address both interacting changes together in a single detailed message.",
+      "Ask Claude to choose which of the two issues to prioritize on its own.",
+      "Address neither issue until a full pipeline redesign can be scheduled."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 355,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A developer wants Claude to design a rate-limiting system for a public API but hasn't yet decided on important tradeoffs like whether limits should be per-user, per-IP, or both, or how limit violations should be communicated to clients. What technique helps surface these decisions collaboratively before implementation?",
+    "answer": "The interview pattern, having Claude ask questions about the unresolved design considerations \u2014 such as the rate-limiting scope and violation-handling behavior \u2014 so these get decided deliberately before implementation.",
+    "options": [
+      "The interview pattern, having Claude ask questions about the unresolved design considerations.",
+      "Have Claude implement a default, reasonable-seeming version first and adjust based on feedback.",
+      "Skip the design discussion and let the test suite reveal any missing considerations later.",
+      "Research industry-standard rate-limiting practices independently before consulting the developer at all."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 356,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "After writing a test suite and getting Claude to implement a function, one specific test case still fails after the first implementation attempt. What's the recommended next step to drive progressive improvement toward a correct implementation?",
+    "answer": "Share the specific test failure with Claude to guide the next iteration \u2014 showing exactly which case failed and how lets Claude correct the specific gap, which is the core mechanic of test-driven iterative refinement.",
+    "options": [
+      "Remove the failing test case, since one out of many passing is likely sufficient.",
+      "Rewrite the entire implementation from scratch without referencing the specific failure.",
+      "Ask Claude to explain in prose why the test might be failing without providing the failure output.",
+      "Share the specific test failure with Claude to guide the next iteration."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 357,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A CI pipeline step runs claude \"Review this diff for potential bugs\" as part of an automated build, but the job hangs and eventually times out. Logs show Claude Code is waiting for interactive input that will never come in an automated environment. What single change fixes this?",
+    "answer": "Add the -p (or --print) flag to run Claude Code in non-interactive mode \u2014 it processes the prompt, outputs the result to stdout, and exits without waiting for user input, exactly what an automated pipeline needs.",
+    "options": [
+      "Pipe an empty string into the command as simulated user input.",
+      "Add a --ci flag to signal the automated environment.",
+      "Add the -p (or --print) flag to run in non-interactive mode.",
+      "Increase the pipeline step's timeout duration to eventually get past the wait."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 358,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team wants their CI-invoked Claude Code code review to post findings as individual inline comments on specific lines of a pull request, which requires machine-parseable output rather than a prose paragraph. What CLI configuration produces this?",
+    "answer": "Use --output-format json together with --json-schema to produce machine-parseable structured findings, which the CI pipeline can then parse and use to post as individual inline PR comments.",
+    "options": [
+      "--output-format json together with --json-schema for machine-parseable findings.",
+      "Use the -p flag alone, since non-interactive mode implies structured output by default.",
+      "Ask Claude in the prompt to format its response as JSON, without any CLI flags.",
+      "Use a separate JSON-conversion script to post-process Claude's prose output."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 359,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A CI-invoked Claude Code review consistently misses issues that violate the team's specific testing standards and fixture conventions, even though a human reviewer familiar with those standards would catch them immediately. What's missing from the CI setup?",
+    "answer": "CLAUDE.md should document the project's testing standards, fixture conventions, and review criteria, since CLAUDE.md is the mechanism for providing this kind of project context to CI-invoked Claude Code.",
+    "options": [
+      "CLAUDE.md should document the project's testing standards and fixture conventions.",
+      "The review prompt needs to be lengthened with every possible edge case spelled out inline.",
+      "The CI pipeline needs to run on a more powerful compute instance.",
+      "A separate configuration file outside Claude Code's normal conventions needs to be created for CI."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 360,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team has the same Claude Code session both write a new feature's implementation and then immediately review that implementation for issues, within the same continuous session. The review consistently misses subtle problems that an independent reviewer catches. Why does this happen?",
+    "answer": "The same session retains reasoning context from generation, making it less likely to question its own prior decisions \u2014 an independent review instance, without that carried-over reasoning context, is more effective at catching subtle issues.",
+    "options": [
+      "The generating session should be instructed more explicitly to be self-critical during review.",
+      "The session simply needs a longer context window to review its own work thoroughly.",
+      "The same session retains reasoning context from generation, making it less likely to question its own decisions.",
+      "The review step needs to run with a higher-capability model than the generation step."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 361,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A CI-invoked review runs again after new commits are pushed to an already-reviewed pull request, and it re-flags the exact same issues that were already reported and left unaddressed from the previous run, cluttering the PR with duplicate comments. What should the CI setup include to prevent this?",
+    "answer": "Include the prior review findings in context when re-running the review, and instruct Claude to report only new or still-unaddressed issues \u2014 avoiding re-surfacing the same findings as duplicate comments on every subsequent run.",
+    "options": [
+      "Disable review entirely after the first run on any given pull request.",
+      "Reduce the review's scope to only the files changed in the most recent commit.",
+      "Delete all previous comments before each new review run so nothing carries forward.",
+      "Include prior review findings in context and report only new or still-unaddressed issues."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 362,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A CI-invoked Claude Code step is asked to generate additional tests for a module, but it repeatedly suggests tests that are nearly identical to ones that already exist in the test suite, wasting review time on redundant suggestions. What should be included in context to fix this?",
+    "answer": "Provide the existing test files in context so test generation is aware of what's already covered, avoiding suggestions of duplicate scenarios that are already handled by the existing test suite.",
+    "options": [
+      "Ask Claude to first summarize the existing test suite in prose before generating new tests.",
+      "Provide the existing test files in context so generation avoids duplicate scenarios.",
+      "Reduce the scope of test generation to one function at a time.",
+      "Instruct Claude to only suggest tests for functions with zero existing coverage."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 363,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "CI-generated tests technically pass but are frequently low-value \u2014 testing trivial getters, for example, rather than meaningful edge cases or business logic \u2014 and the team wants to improve generation quality without reviewing every single suggestion manually. What's the recommended fix?",
+    "answer": "Document testing standards, what counts as a valuable test criterion, and available fixtures in CLAUDE.md \u2014 giving CI-invoked Claude Code the context needed to generate higher-value tests rather than defaulting to trivial coverage.",
+    "options": [
+      "Set a minimum code-coverage percentage threshold as the primary quality signal.",
+      "Have a human write all test cases and use Claude only to implement the test bodies.",
+      "Document testing standards and valuable test criteria in CLAUDE.md.",
+      "Run test generation twice and keep only the tests that appear in both runs."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 364,
+    "category": "Claude Code Configuration & Workflows",
+    "question": "A team's CI code-review integration currently just prints Claude's full response as plain text into the CI logs, requiring a human to manually read through the logs to find anything actionable. They want structured, per-issue findings suitable for automated posting instead. What combination of CLI flags addresses this specifically?",
+    "answer": "-p to run non-interactively in the pipeline, combined with --output-format json and --json-schema to enforce machine-parseable structured output \u2014 together these let the pipeline run automatically and produce output suitable for programmatic posting.",
+    "options": [
+      "A third-party log-parsing tool applied after the fact to Claude's plain-text CI output.",
+      "--output-format json alone, without -p, since -p only affects whether the pipeline hangs.",
+      "-p alone, since non-interactive mode is sufficient to guarantee structured output.",
+      "-p combined with --output-format json and --json-schema together."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 365,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A code review agent's prompt says \"check that comments are accurate,\" but it inconsistently flags things \u2014 sometimes missing clear cases where a comment contradicts the code, sometimes flagging harmless stylistic comment choices as issues. What's the most effective fix?",
+    "answer": "Replace the vague instruction with explicit criteria \u2014 for example, \"flag comments only when the claimed behavior contradicts the actual code behavior\" \u2014 since specific, explicit criteria produce far more consistent results than a general instruction.",
+    "options": [
+      "Switch to a larger, more capable model to improve judgment.",
+      "Add a confidence threshold and only report flags above 90% confidence.",
+      "Lower the temperature to reduce variance in what gets flagged.",
+      "Replace the vague instruction with explicit, specific criteria for what counts as a flag."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 366,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team adds \"only report high-confidence findings\" and \"be conservative\" to their review agent's prompt, hoping to reduce false positives. False positive rates don't meaningfully improve. Why does this kind of instruction typically fail to help?",
+    "answer": "General instructions like \"be conservative\" or \"only report high-confidence findings\" don't give the model concrete criteria to apply \u2014 they fail to improve precision the way specific, categorical criteria defining exactly which issues to report do.",
+    "options": [
+      "General instructions like this don't give the model concrete, actionable criteria to apply.",
+      "The instructions need to be repeated multiple times in the prompt for emphasis.",
+      "\"Conservative\" and \"high-confidence\" need to be defined as numeric thresholds instead of words.",
+      "The model needs additional few-shot examples of what \"conservative\" looks like first."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 367,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A code review agent has excellent precision on security issues but a high false-positive rate on style suggestions. Developers have started ignoring the agent's output entirely, including its accurate security findings. What does this illustrate?",
+    "answer": "High false-positive rates in one category undermine developer trust in the tool overall, including in categories where it's actually accurate \u2014 a single unreliable category can poison confidence in the whole system, not just itself.",
+    "options": [
+      "High false positives in one category undermine trust in the tool overall, not just that category.",
+      "The style suggestions category should be made more verbose to justify its inclusion.",
+      "False positive rate has no meaningful relationship to trust in accurate findings elsewhere.",
+      "Developers should be trained to only read the security findings and ignore the rest."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 368,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team wants their review agent to flag genuine bugs and security issues but explicitly skip minor style preferences and highly local, team-specific patterns that aren't really problems. How should this distinction be built into the prompt?",
+    "answer": "Write specific review criteria that explicitly define which issues to report (such as bugs and security concerns) versus which to skip (such as minor style and local patterns), rather than relying on the model's own confidence-based filtering.",
+    "options": [
+      "Write specific criteria explicitly defining which issues to report versus which to skip.",
+      "Report everything the model notices, then let a human filter for relevance afterward.",
+      "Restrict the agent's tools so it physically can't flag style issues.",
+      "Rely on the model's self-reported confidence score to decide what to report."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 369,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "One specific finding category in a review agent has a persistently high false-positive rate that the team hasn't yet fixed through prompt refinement, and it's actively damaging trust in the tool's other, accurate categories. What's a reasonable interim step while the underlying prompt is improved?",
+    "answer": "Temporarily disable the high false-positive category to restore developer trust in the tool's other, accurate categories, while continuing to improve the prompt for that specific category before re-enabling it.",
+    "options": [
+      "Increase the category's flagging threshold to the maximum setting without further prompt changes.",
+      "Temporarily disable the high false-positive category while continuing to improve it.",
+      "Permanently remove the category rather than attempting to improve it further.",
+      "Leave the category enabled but add a disclaimer noting it's unreliable."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 370,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A review agent's findings are technically accurate but inconsistently labeled \u2014 the same underlying kind of issue sometimes gets marked \"critical\" and sometimes \"minor,\" with no clear pattern the team can identify. What fixes this inconsistency?",
+    "answer": "Define explicit severity criteria with concrete code examples illustrating each severity level, so the model has a consistent, concrete reference for what distinguishes \"critical\" from \"minor\" rather than making an ungrounded judgment call each time.",
+    "options": [
+      "Remove severity labels entirely and report all findings at a single flat priority.",
+      "Define explicit severity criteria with concrete code examples for each level.",
+      "Increase the number of severity levels to allow finer-grained distinctions.",
+      "Have a human manually re-label every finding after the fact."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 371,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team has written detailed prose instructions describing the exact output format they want from an extraction task, but results still vary in structure from run to run. What technique is most effective for achieving consistently formatted output when detailed instructions alone haven't worked?",
+    "answer": "Few-shot examples, which are the most effective technique for achieving consistently formatted, actionable output when detailed prose instructions alone produce inconsistent results \u2014 showing the desired format tends to work better than describing it.",
+    "options": [
+      "Split the extraction task into multiple smaller sequential prompts.",
+      "Rewrite the prose instructions to be even more detailed and exhaustive.",
+      "Few-shot examples, showing the desired output format rather than just describing it.",
+      "Lower the temperature to zero to force deterministic output."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 372,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A tool-selection agent handles clear-cut requests fine but is inconsistent on genuinely ambiguous ones, where reasonable people might choose different tools. What's an effective way to improve consistency specifically on the ambiguous cases?",
+    "answer": "Few-shot examples that demonstrate how to handle the ambiguous cases specifically \u2014 showing the reasoning for a chosen action in unclear situations helps the model generalize appropriate judgment to similar ambiguous cases.",
+    "options": [
+      "Increase the number of available tools so ambiguous requests have more precise matches.",
+      "Add a fallback rule that always defaults to the first tool listed when a request is ambiguous.",
+      "Few-shot examples demonstrating reasoning for the ambiguous cases specifically.",
+      "Remove the ambiguous cases from consideration entirely by narrowing what the agent handles."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 373,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer worries that adding few-shot examples will make the model simply pattern-match to the exact examples given, failing on genuinely new situations that don't closely resemble any of the examples. Is this concern well-founded?",
+    "answer": "Not generally \u2014 well-designed few-shot examples, especially ones that show the reasoning behind a choice rather than just the input-output pair, help the model generalize the underlying judgment to novel patterns, not just match the specific examples provided.",
+    "options": [
+      "No, but only because the model ignores few-shot examples for genuinely novel inputs anyway.",
+      "Not generally; well-designed examples showing reasoning help generalization, not just matching.",
+      "Yes, few-shot examples should be avoided whenever novel situations are expected.",
+      "Yes, but only if fewer than five examples are provided."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 374,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction system pulls measurements from documents, but source documents describe quantities informally and inconsistently \u2014 sometimes \"about 2 cups,\" sometimes \"16 oz,\" sometimes just \"a lot.\" The model sometimes fabricates a specific number where the source was genuinely vague. What helps reduce this?",
+    "answer": "Few-shot examples showing correct handling of the varied, informal ways measurements appear in source documents \u2014 including examples of when the source is genuinely vague and shouldn't be converted into a fabricated precise number.",
+    "options": [
+      "Increase the model's context window so it can see more of the surrounding document.",
+      "Ask the model to always convert informal measurements to a standard unit regardless of clarity.",
+      "Restrict the extraction schema to only accept numeric values, rejecting anything else.",
+      "Few-shot examples showing correct handling of varied and genuinely vague measurement phrasing."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 375,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer is building few-shot examples for a tool-selection agent's ambiguous cases and wants to know how many examples to include and what they should actually contain to be effective.",
+    "answer": "Create 2-4 targeted examples specifically for the ambiguous scenarios, and include the reasoning for why one action was chosen over plausible alternatives \u2014 not just the input and chosen output, but why that choice was made over other reasonable options.",
+    "options": [
+      "As many examples as possible, covering every conceivable scenario exhaustively.",
+      "Only the chosen output for each example, without any reasoning, to keep the prompt concise.",
+      "A single, highly detailed example rather than several targeted ones.",
+      "2-4 targeted examples including the reasoning for why one action was chosen over alternatives."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 376,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A code review agent's findings need to consistently include a location, the issue description, a severity level, and a suggested fix, but its outputs are currently inconsistent in which of these fields get included. What's an effective way to enforce this specific structure through examples?",
+    "answer": "Include few-shot examples that demonstrate the specific desired output format \u2014 showing location, issue, severity, and suggested fix together in each example \u2014 which reliably achieves output consistency better than describing the format requirement in prose alone.",
+    "options": [
+      "List the four required fields as a bulleted checklist in the system prompt without examples.",
+      "Reduce the number of required fields to make the format easier to follow consistently.",
+      "Validate the output against a schema and reject any response missing a field, prompting a retry.",
+      "Few-shot examples demonstrating the full desired output format together in each example."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 377,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A code review agent frequently flags a specific coding pattern as an issue, even though that pattern is actually an accepted, intentional convention on this particular team. What's an effective way to teach this specific distinction?",
+    "answer": "Provide few-shot examples that specifically distinguish this acceptable pattern from genuine issues that superficially resemble it \u2014 showing both the acceptable version and a genuinely problematic variant helps the model generalize the distinction while still catching real issues.",
+    "options": [
+      "Remove the reviewing agent's ability to flag this category of issue entirely.",
+      "Instruct the agent to never flag this specific pattern under any circumstances.",
+      "Few-shot examples distinguishing the acceptable pattern from genuinely similar-looking issues.",
+      "Add a comment directly in the codebase near every instance of the accepted pattern."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 378,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction system handles academic papers with a standard bibliography section well, but struggles with documents that use inline citations embedded directly in the text with no separate bibliography, missing or misattributing sources in that format. What helps?",
+    "answer": "Few-shot examples demonstrating correct extraction from documents with varied structures, including examples specifically covering inline-citation formats alongside bibliography-based ones, so the model has seen how to handle both structural patterns correctly.",
+    "options": [
+      "Increase the extraction schema's required fields to force more thorough source parsing.",
+      "Few-shot examples covering both inline-citation and bibliography-based document structures.",
+      "Reject any document that doesn't use a standard bibliography format.",
+      "Convert all documents to a bibliography format before extraction begins."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 379,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction pipeline is producing fabricated values for fields that genuinely aren't present in some source documents, rather than correctly leaving those fields empty. What kind of few-shot example specifically helps address this?",
+    "answer": "Few-shot examples showing correct extraction from documents where certain fields are genuinely absent, demonstrating that the correct output is an empty or null value rather than a fabricated placeholder \u2014 directly targeting the empty/null extraction failure mode.",
+    "options": [
+      "Examples showing only successfully populated fields, so the model learns the ideal case thoroughly.",
+      "A stricter schema that makes every field mandatory, forcing the model to always provide something.",
+      "Few-shot examples showing that missing fields should correctly extract as empty or null.",
+      "A longer system prompt instruction warning against fabrication, without examples."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 380,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team currently asks Claude to \"respond only in valid JSON matching this format\" as a plain instruction in the prompt, but occasionally still receives malformed JSON or extra conversational text wrapped around it. What's the more reliable approach?",
+    "answer": "Use tool_use with a JSON schema as an input parameter, rather than instructing the model to produce JSON as plain text \u2014 this is the most reliable approach for guaranteed schema-compliant structured output, eliminating the syntax errors plain-text instruction can still produce.",
+    "options": [
+      "Lower the temperature to reduce the chance of extraneous text.",
+      "Add a stricter instruction emphasizing \"ONLY valid JSON, nothing else\" in capital letters.",
+      "Post-process the response with a JSON-repair library to fix malformed output.",
+      "Use tool_use with a JSON schema as an input parameter instead of a plain-text instruction."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 381,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer building a structured-extraction pipeline needs to choose the right tool_choice setting where they know the document requires extraction but don't know in advance which of several extraction schemas fits until they see the document. Which setting actually fits, and why not the others?",
+    "answer": "\"any\" fits, since it guarantees the model calls some tool \u2014 meaning some extraction schema \u2014 rather than returning conversational text, while still letting the model choose which specific extraction tool fits once it has seen the document.",
+    "options": [
+      "None of the three settings meaningfully differ for this use case.",
+      "\"any,\" which guarantees a tool call while still letting the model pick the fitting schema.",
+      "\"auto,\" since it gives the model maximum flexibility to decide whether extraction is needed at all.",
+      "Forced selection of a single specific tool, decided ahead of time regardless of the document."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 382,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A financial-data extraction pipeline using tool_use with a strict JSON schema reliably produces syntactically valid JSON every time, but a specific extraction has line items that don't actually sum to the stated total \u2014 a real, human-catchable error that passed through untouched. What does this illustrate about strict schemas?",
+    "answer": "Strict JSON schemas via tool use eliminate syntax errors \u2014 guaranteeing the output structurally matches the schema \u2014 but they do not prevent semantic errors, like values that are individually well-formed but collectively inconsistent, such as line items not summing to the total.",
+    "options": [
+      "The schema needs an additional field explicitly validating that line items sum to the total.",
+      "Strict mode should be disabled since it isn't preventing this kind of error.",
+      "The extraction should be run twice and the results averaged to catch inconsistencies.",
+      "Strict schemas eliminate syntax errors but not semantic errors like values that don't logically add up."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 383,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer designing an extraction schema for a document-classification field is deciding how to handle categories that don't fit any of the predefined enum values they've anticipated, without either forcing an inaccurate fit or leaving the field unconstrained. What pattern addresses this?",
+    "answer": "Use an enum field with an \"other\" value paired with a free-text detail string, so genuinely unanticipated categories can still be captured accurately via the detail field rather than being forced into an inaccurate predefined category or left unconstrained.",
+    "options": [
+      "An enum with an \"other\" value paired with a free-text detail string.",
+      "Reject any document whose category doesn't match one of the predefined enum values.",
+      "Add every conceivable category to the enum list in advance, no matter how unlikely.",
+      "Make the category field a fully free-text string with no enum constraint at all."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 384,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer wants Claude to extract structured invoice data reliably, with the extracted data itself being the actual usable output of the interaction, not just a conversational summary. How should this be set up using tool use?",
+    "answer": "Define an extraction tool whose input parameters are specified by a JSON schema describing the invoice fields, then extract the structured data directly from the resulting tool_use response \u2014 the schema-defined tool call itself becomes the mechanism for producing the output.",
+    "options": [
+      "Define an extraction tool with a JSON schema, then extract data from the resulting tool_use response.",
+      "Use extended thinking to have Claude reason through the extraction before responding in prose.",
+      "Define the tool with no schema and validate the free-form response afterward.",
+      "Ask Claude to describe the invoice data conversationally, then manually parse the prose response."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 385,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A pipeline has three different extraction schemas for three different document types, but incoming documents aren't pre-labeled, so the correct schema isn't known until Claude has actually assessed the document's content. What tool_choice setting guarantees structured output is always produced in this situation?",
+    "answer": "tool_choice: \"any,\" which guarantees the model calls one of the available extraction tools rather than responding with plain text, while still allowing it to select which of the three schemas actually fits based on its assessment of the document.",
+    "options": [
+      "tool_choice: \"any,\" guaranteeing a call while leaving schema selection to the model.",
+      "A single unified schema covering all three document types with entirely optional fields.",
+      "tool_choice: \"auto,\" since it allows the most natural document assessment before deciding.",
+      "Forcing all three tools to be called simultaneously, then discarding the two irrelevant results."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 386,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction pipeline needs the raw metadata extraction to complete and be available before any enrichment logic runs, but the model doesn't reliably call the metadata tool first on its own. How should this be enforced?",
+    "answer": "Use tool_choice with forced selection, naming the metadata extraction tool specifically, to guarantee it's called first \u2014 then handle the enrichment steps in follow-up turns once the metadata is confirmed available.",
+    "options": [
+      "Force tool_choice to name the metadata extraction tool specifically, ensuring it runs first.",
+      "Combine the metadata extraction and enrichment logic into a single tool.",
+      "Add a prompt instruction stating the calling order explicitly and trust the model to follow it.",
+      "Set tool_choice to \"any\" so some tool call is guaranteed, regardless of which one."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 387,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction schema marks every field as required, and for documents genuinely missing some of that information, the model fabricates plausible-sounding values rather than leaving anything blank. What schema design change addresses this directly?",
+    "answer": "Design the fields that may genuinely be absent from source documents as optional or nullable, rather than required \u2014 this removes the pressure on the model to fabricate a value just to satisfy a required field when the source information simply isn't present.",
+    "options": [
+      "Add a validation step after extraction to detect and flag likely-fabricated values.",
+      "Keep all fields required, but add a prompt instruction against fabrication.",
+      "Design fields that may genuinely be absent as optional or nullable rather than required.",
+      "Reduce the schema to only include fields that are always guaranteed to be present in every document."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 388,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction pipeline's schema strictly defines a date field's expected format, but source documents express dates inconsistently \u2014 some as \"March 3, 2026,\" others as \"03/03/2026,\" others as \"2026-03-03.\" What should accompany the strict schema to handle this?",
+    "answer": "Include format normalization rules in the prompt alongside the strict output schema, explicitly instructing how to convert the various source date formats into the single format the schema expects, rather than relying on the schema constraint alone.",
+    "options": [
+      "Run a separate date-parsing tool after extraction to reformat the field.",
+      "Make the date field a free-text string instead of a strictly formatted one.",
+      "Reject any document whose dates aren't already in the schema's exact expected format.",
+      "Include format normalization rules in the prompt alongside the strict schema."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 389,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction schema for a document's sentiment classification forces a choice between \"positive\" and \"negative,\" but some source documents are genuinely neutral or contain mixed sentiment that doesn't fit either option, and the model is forced to pick one somewhat arbitrarily. What schema change addresses this?",
+    "answer": "Add an enum value like \"unclear\" (or \"neutral\"/\"mixed,\" as appropriate) to explicitly represent genuinely ambiguous cases, rather than forcing the model to arbitrarily pick between two options that don't actually fit the source content.",
+    "options": [
+      "Remove the sentiment field from the schema entirely, since it's proving unreliable.",
+      "Add an enum value like \"unclear\" to explicitly represent genuinely ambiguous cases.",
+      "Keep only the two original options, since sentiment is fundamentally binary.",
+      "Require a numeric confidence score alongside the binary choice instead of adding new categories."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 390,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer is building a simple feature that just needs Claude to answer a single yes/no question about a document, with no further structured data required. Is defining a full tool_use schema necessary here, or is it overkill?",
+    "answer": "For a genuinely simple case like a single yes/no answer with no further structured data, a full tool_use schema is likely unnecessary overhead \u2014 tool_use with JSON schemas is most valuable when guaranteed structural compliance actually matters, such as multi-field structured extraction.",
+    "options": [
+      "It's likely unnecessary overhead for a case this simple; schemas matter most for multi-field extraction.",
+      "The complexity of the schema should always match the complexity of the source document.",
+      "A full tool_use schema should always be used for any interaction with an expected answer shape.",
+      "Structured output should never be used for questions with a small number of possible answers."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 391,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction fails schema validation, and the pipeline simply resends the exact same request unchanged, hoping for a different result. The retry produces the identical invalid output every time. What's the correct retry pattern?",
+    "answer": "Append the specific validation error to the prompt on retry, including what specifically failed and why, so the model has concrete information to guide its correction \u2014 resending the identical request gives the model nothing new to act on.",
+    "options": [
+      "Append the specific validation error to the prompt on retry to guide correction.",
+      "Switch to a different, larger model for the retry attempt only.",
+      "Retry with a completely different, simplified version of the schema.",
+      "Increase the temperature on the retry attempt to introduce more variation."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 392,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An extraction pipeline keeps retrying a specific field extraction with error feedback, but the field's information genuinely isn't present anywhere in the source document \u2014 no amount of retrying will make it appear. What should happen instead of continuing to retry?",
+    "answer": "Recognize that retries are ineffective when the required information is simply absent from the source document, as opposed to being a format or structural error \u2014 the field should be left null or flagged for human review rather than retried indefinitely.",
+    "options": [
+      "Continue retrying with increasingly explicit prompts until the model eventually produces a value.",
+      "Increase max_tokens to give the model more room to search for the missing information.",
+      "Recognize retries are ineffective for genuinely absent information; leave it null or flag for review.",
+      "Retry using a different extraction schema that doesn't require the field."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 393,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A code review agent's findings are sometimes dismissed by developers as not actually being issues, but the team has no systematic way to understand which kinds of findings get dismissed most often, making it hard to know what to improve. What addition to the structured findings would help?",
+    "answer": "Add a detected_pattern field to each structured finding, recording what specific code construct triggered it \u2014 this enables systematic analysis of which patterns correlate with dismissals over time, rather than relying on anecdotal impressions.",
+    "options": [
+      "Remove findings that have ever been dismissed once from future consideration entirely.",
+      "Require developers to write a justification every time they dismiss a finding.",
+      "A detected_pattern field recording what specific code construct triggered each finding.",
+      "Add a confidence score to each finding instead of a pattern field."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 394,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer is trying to understand the difference between two categories of validation errors: one where the JSON itself is malformed, and one where the JSON is well-formed but the actual values don't make logical sense together, like a subtotal and line items that don't add up. Which category does tool use directly eliminate, and which does it not?",
+    "answer": "Tool use with a strict JSON schema eliminates syntax errors \u2014 malformed JSON \u2014 but does not eliminate semantic validation errors, like values that don't logically sum or fields placed inconsistently, since those require checking content and relationships, not just structural conformance.",
+    "options": [
+      "Neither category is affected by whether tool use is used, since both depend entirely on prompt wording.",
+      "Tool use eliminates semantic errors but not syntax errors, since syntax requires separate parsing logic.",
+      "Tool use eliminates both categories equally, since strict schemas guarantee overall correctness.",
+      "Tool use eliminates syntax errors but not semantic errors requiring content-level checks."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 395,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer is designing the retry mechanism for a validation-failure case and wants the follow-up request to give the model everything it needs to self-correct effectively. What should that follow-up request include?",
+    "answer": "The original source document, the failed extraction attempt, and the specific validation errors that occurred \u2014 giving the model the full context of what it produced, what was expected, and exactly how the two diverged, rather than a bare instruction to try again.",
+    "options": [
+      "Only the original document, on the assumption a fresh attempt is more reliable than referencing the failure.",
+      "A simplified version of the schema with fewer required fields, to make success more likely.",
+      "Only the specific validation errors, without re-including the original document or the failed attempt.",
+      "The original document, the failed attempt, and the specific validation errors, all together."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 396,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer is triaging a batch of validation failures and needs to quickly decide which ones are worth an automated retry versus which should be routed straight to human review without wasting a retry attempt. What distinction should guide this triage?",
+    "answer": "Format or structural mismatches are good candidates for retry, since the model can plausibly self-correct given error feedback \u2014 but failures caused by information genuinely absent from the source document should skip retry and go straight to human review, since retrying won't resolve an absence.",
+    "options": [
+      "All validation failures should be retried at least once before any human review, regardless of cause.",
+      "Failures should be routed to human review only if they've failed validation more than three times.",
+      "Format mismatches are worth retrying; genuinely absent information should skip straight to human review.",
+      "Triage should be based on how many fields failed, not the type of failure."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 397,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "An invoice-extraction pipeline needs to catch cases where the invoice's individually listed line items don't actually add up to the total the invoice claims, a semantic inconsistency that a strict schema alone won't catch. What extraction pattern helps surface this?",
+    "answer": "Extract a \"calculated_total\" (derived by summing the line items) alongside the invoice's own \"stated_total,\" and flag a discrepancy when they don't match \u2014 surfacing the semantic inconsistency directly in the structured output.",
+    "options": [
+      "Trust the invoice's stated_total exclusively and skip calculating a separate total.",
+      "Extract a calculated_total alongside the stated_total and flag any discrepancy between them.",
+      "Round both totals to the nearest whole number before comparing them.",
+      "Reject any invoice where line items exist, requiring a single pre-summed total field instead."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 398,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A document-extraction pipeline occasionally encounters source documents with internally inconsistent data \u2014 for example, two different sections of the same document stating different values for what should be the same figure. The current schema just picks one value silently, hiding the inconsistency downstream. What schema addition addresses this?",
+    "answer": "Add a conflict_detected boolean field to the schema, which the model sets when it encounters inconsistent source data, so the inconsistency is surfaced explicitly rather than being silently resolved by picking one value.",
+    "options": [
+      "Reject the entire document whenever any internal inconsistency is detected.",
+      "Average the two conflicting values together as the extracted result.",
+      "Always take the first occurring value in the document and discard the rest silently, as currently done.",
+      "Add a conflict_detected boolean field that surfaces inconsistent source data explicitly."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 399,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team is evaluating the Message Batches API for a new workload and wants an accurate understanding of its core tradeoffs before deciding whether it fits. What's an accurate summary of what the Batch API offers?",
+    "answer": "Roughly 50% cost savings compared to standard synchronous requests, with results available once processing completes or after 24 hours, whichever comes first \u2014 but with no guaranteed latency SLA for how quickly any individual batch will complete within that window.",
+    "options": [
+      "About 50% cost savings, results within a 24-hour window, but no guaranteed latency SLA.",
+      "Unlimited free processing for workloads under a certain size.",
+      "Required for any request involving more than a handful of documents.",
+      "Guaranteed results within 1 hour in exchange for a 50% cost premium."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 400,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team is deciding whether to route their pre-merge CI check, which developers actively wait on before merging, through the Message Batches API to save on cost. Is this an appropriate use of batch processing?",
+    "answer": "No \u2014 batch processing is appropriate for non-blocking, latency-tolerant workloads like overnight reports or weekly audits, but inappropriate for blocking workflows like a pre-merge check developers actively wait on, since batch offers no guaranteed latency SLA.",
+    "options": [
+      "No, batch is inappropriate for blocking workflows since it offers no guaranteed latency SLA.",
+      "Yes, since the 50% cost savings outweighs the latency uncertainty for any workload.",
+      "Yes, as long as a short timeout is added to fall back to synchronous calls if the batch is slow.",
+      "No, but only because pre-merge checks specifically are disallowed from using the Batch API entirely."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 401,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team wants to move their multi-step agentic tool-calling workflow \u2014 where the agent calls a tool, receives a result, and calls another tool based on that result, all within one task \u2014 to the Message Batches API for the cost savings. Does this workflow fit the Batch API as-is?",
+    "answer": "No \u2014 the Batch API does not support multi-turn tool calling within a single request, meaning it can't execute a tool mid-request and return results back into the same request the way a synchronous agentic loop can.",
+    "options": [
+      "Yes, as long as all the tools involved are custom MCP tools rather than built-in ones.",
+      "No, but only for workflows involving more than two sequential tool calls.",
+      "No, the Batch API doesn't support multi-turn tool calling within a single request.",
+      "Yes, since the Batch API automatically detects and unrolls multi-turn tool calls into separate items."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 402,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team submits a batch of 200 document-extraction requests and needs a reliable way to match each returned result back to the specific document it came from, since results may not come back in the same order they were submitted. What mechanism handles this?",
+    "answer": "The custom_id field, which correlates each batch request with its corresponding response \u2014 assigning a unique custom_id per document at submission time lets the team reliably match results back regardless of the order responses actually arrive in.",
+    "options": [
+      "Batch results are automatically grouped by document type rather than by individual request.",
+      "A separate polling endpoint must be queried individually for each document to retrieve its result.",
+      "The custom_id field, which correlates each request with its corresponding response.",
+      "Results are always returned in the exact same order they were submitted, so no mechanism is needed."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 403,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team runs two distinct workloads: a real-time customer-facing chat feature, and a nightly report summarizing the day's support tickets for the next morning. They're deciding which, if either, should move to the Batch API. What's the correct match?",
+    "answer": "The nightly report is a good fit for the Batch API, since it's non-blocking and latency-tolerant \u2014 it just needs to be ready by morning. The real-time chat should stay on the standard synchronous API, since it requires immediate responses that batch's uncertain timing can't guarantee.",
+    "options": [
+      "Both workloads should move to the Batch API, since cost savings apply regardless of latency needs.",
+      "Neither should move to the Batch API, since batch is only appropriate for very large workloads.",
+      "The nightly report fits Batch; the real-time chat stays on the synchronous API.",
+      "The real-time chat should move to Batch, and the nightly report should stay synchronous."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 404,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team needs to guarantee their downstream system receives fresh batch results within 30 hours of any given event, and they know batch processing can take up to 24 hours. How often should they submit new batches to reliably meet this 30-hour guarantee?",
+    "answer": "Roughly every 4 hours \u2014 since the batch can take up to 24 hours to process, submitting every 4 hours ensures even a batch submitted right after the previous window closes still completes well within the 30-hour guarantee.",
+    "options": [
+      "Every 30 hours, matching the SLA period exactly.",
+      "Roughly every 4 hours, accounting for the worst-case 24-hour processing time.",
+      "Every 24 hours, matching the batch processing window exactly.",
+      "Submission frequency doesn't affect whether the 30-hour SLA is met."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 405,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A batch of 500 document-extraction requests completes, but 12 documents failed because they exceeded the context limit for a single request. What's the recommended way to handle this rather than resubmitting the entire batch?",
+    "answer": "Identify the 12 failed documents by their custom_id, and resubmit only those, with an appropriate modification such as chunking the oversized documents \u2014 rather than wastefully resubmitting all 500 documents including the 488 that already succeeded.",
+    "options": [
+      "Discard the 12 failed documents permanently, since they represent a small fraction of the batch.",
+      "Identify the failed documents by custom_id and resubmit only those, with modifications.",
+      "Resubmit the entire batch of 500 documents unchanged and hope the failures resolve.",
+      "Switch the entire batch to the synchronous API for all future submissions to avoid failures."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 406,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team is about to submit a batch of 5,000 documents for extraction using a prompt they haven't fully tested, hoping to iterate on the prompt based on how the full batch performs. Is this a sound approach?",
+    "answer": "Not ideal \u2014 it's better to refine the prompt on a smaller sample set first to maximize first-pass success before batch-processing the full volume, since testing on the full batch risks a poor first-pass success rate and costly iterative resubmission at scale.",
+    "options": [
+      "No, but only because the Batch API caps the maximum number of documents per batch below 5,000.",
+      "Yes, since prompt performance on a small sample doesn't reliably predict performance at scale anyway.",
+      "Yes, since the Batch API's cost savings make large-scale trial and error economically reasonable.",
+      "Not ideal; refining the prompt on a smaller sample first maximizes first-pass success at scale."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 407,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer has the same Claude Code session both implement a feature and immediately review its own implementation for bugs within that same continuous session. The review consistently misses issues that a fresh reviewer would catch. Why?",
+    "answer": "The model retains reasoning context from generation within the same session, making it less likely to question its own prior decisions \u2014 having already reasoned its way to a solution, it tends not to second-guess that same reasoning when reviewing its own output.",
+    "options": [
+      "The review step needs to be run with a more capable model than the implementation step.",
+      "The model retains reasoning context from generation, making it less likely to question its own decisions.",
+      "Self-review is equally effective as independent review, and the issue must lie elsewhere.",
+      "The same session lacks sufficient context window space to perform a thorough review."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 408,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team tries adding an explicit instruction \u2014 \"now critically review your own work for mistakes\" \u2014 to the same session that just generated the code, hoping this closes the self-review gap without needing a separate reviewing instance. Does this fully solve the problem?",
+    "answer": "Not as effectively as using an independent review instance \u2014 even with an explicit self-review instruction or extended thinking applied to the same session, an independent instance without the generator's carried-over reasoning context is more effective at catching subtle issues.",
+    "options": [
+      "Yes, an explicit self-review instruction fully closes the gap with independent review.",
+      "Yes, but only if extended thinking is also enabled alongside the instruction.",
+      "Not as effectively as an independent instance without the generator's carried-over reasoning context.",
+      "No, and no technique can meaningfully improve self-review reliability in any configuration."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 409,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A single-pass review of a 20-file pull request produces uneven depth of feedback and misses a bug pattern in one file that's flagged correctly in another. What multi-pass architecture addresses both the uneven depth and the missed cross-file inconsistency?",
+    "answer": "Split the review into focused per-file passes for local issues, plus a separate cross-file integration pass examining how the files interact and checking for inconsistent handling of the same pattern across files \u2014 addressing both problems with two distinct, focused passes.",
+    "options": [
+      "Focused per-file passes for local issues, plus a separate cross-file integration pass.",
+      "Split the review by issue type instead of by file, running a separate pass for each category.",
+      "Run the same single-pass review multiple times and average the results together.",
+      "Increase the model's context window so all 20 files receive equal attention in one pass."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 410,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team wants to genuinely close the self-review gap for their code-generation pipeline, not just add an instruction to the same session. What architecture actually achieves this?",
+    "answer": "Use a second, independent Claude instance \u2014 a fresh session with no carried-over reasoning context from the code that was generated \u2014 specifically to review the generated code, rather than having the generating session review its own output.",
+    "options": [
+      "Add an extended-thinking pass to the same generating session before it finalizes its response.",
+      "A second, independent Claude instance with no carried-over reasoning context, dedicated to review.",
+      "Have the same session pause, wait several minutes, then review its own output.",
+      "Increase the generating session's temperature specifically during the review portion of its response."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 411,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A developer wants to understand specifically why splitting a large review into per-file and integration passes helps, beyond just \"it's more organized.\" What's the actual mechanism?",
+    "answer": "A single pass across many files dilutes the model's attention across all of them at once, leading to uneven depth; splitting into per-file passes gives each file dedicated, undiluted attention, while a separate integration pass specifically handles cross-file concerns a per-file pass alone wouldn't catch.",
+    "options": [
+      "Splitting the review reduces the total number of tokens the model needs to process overall.",
+      "Splitting avoids attention dilution: each file gets undiluted focus, plus a dedicated cross-file pass.",
+      "Splitting the review allows a different, cheaper model to be used for each individual file.",
+      "Splitting the review is primarily about producing shorter, more digestible output for human readers."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 412,
+    "category": "Prompt Engineering & Structured Output",
+    "question": "A team wants their review pipeline to route only the findings the model is genuinely less certain about to a human reviewer, rather than sending every single finding for human review regardless of how confident the model actually is. What pattern supports this?",
+    "answer": "Run a verification pass where the model self-reports a confidence level alongside each finding, enabling calibrated review routing \u2014 lower-confidence findings can be routed to human review, while higher-confidence findings proceed without adding unnecessary review load.",
+    "options": [
+      "Skip human review entirely once a verification pass has run, regardless of confidence levels.",
+      "Route every single finding to human review regardless of confidence, to ensure nothing is missed.",
+      "Have the model decide on its own, without reporting confidence, which findings need human review.",
+      "A verification pass with self-reported confidence per finding, enabling calibrated routing."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 413,
+    "category": "Context Management & Reliability",
+    "question": "A long customer support conversation gets progressively summarized as it grows, and by the tenth turn, a summary reads \"customer discussed a billing issue and some dates,\" losing the actual dollar amount, the specific dates in question, and what the customer was explicitly promised. What's the risk being illustrated here?",
+    "answer": "Progressive summarization risks condensing critical numerical values, percentages, dates, and customer-stated expectations into vague, unusable summaries \u2014 the details that matter get lost exactly when the history containing them gets compressed away.",
+    "options": [
+      "The customer should be asked to restate their issue periodically to refresh the details.",
+      "The conversation should never be summarized at all, regardless of length.",
+      "The summarization step needs to run more frequently, not less.",
+      "Progressive summarization risks condensing critical numbers and dates into vague, unusable summaries."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 414,
+    "category": "Context Management & Reliability",
+    "question": "An agent processing a long document reliably picks up on details from the very beginning and the very end, but frequently misses a critical finding that was stated clearly in the middle of the document. What effect does this illustrate?",
+    "answer": "The \"lost in the middle\" effect \u2014 models reliably process information at the beginning and end of long inputs but may omit findings from middle sections, even when stated just as clearly as content at the edges.",
+    "options": [
+      "The \"lost in the middle\" effect, where content in the middle of long inputs is more likely omitted.",
+      "The finding in the middle was ambiguously worded compared to the beginning and end.",
+      "The document exceeded the model's maximum context window entirely.",
+      "The model's temperature setting caused it to skip over less salient content randomly."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 415,
+    "category": "Context Management & Reliability",
+    "question": "An order-lookup tool returns 40+ fields per call, but only about 5 of those fields are ever actually relevant to resolving a typical customer issue. After several tool calls, the accumulated tool results are consuming a large share of the context window relative to how useful they actually are. What does this illustrate?",
+    "answer": "Tool results accumulate in context and consume tokens disproportionately to their actual relevance \u2014 a tool returning far more fields than typically needed means most of what's accumulating isn't pulling its weight, crowding out more important information.",
+    "options": [
+      "The model should be instructed to summarize each tool result immediately after receiving it.",
+      "The context window needs to be increased to accommodate the tool's full output.",
+      "The tool should be called less frequently throughout the conversation.",
+      "Tool results accumulate in context disproportionately to their actual relevance."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 416,
+    "category": "Context Management & Reliability",
+    "question": "A multi-turn customer support conversation involves several transactional details \u2014 order amounts, dates, statuses \u2014 that get restated and slightly reworded across turns as the conversation gets summarized, occasionally introducing small inconsistencies in the numbers by later turns. What pattern prevents this drift?",
+    "answer": "Extract the transactional facts into a persistent \"case facts\" block included in each prompt, kept outside the summarized history \u2014 this keeps the critical numbers stable and accurate rather than subject to drift through repeated summarization.",
+    "options": [
+      "Ask the customer to confirm each fact again before it's used in any response.",
+      "Store the facts in a separate database queried fresh on every single turn, outside of context entirely.",
+      "Increase the frequency of summarization so facts are refreshed more often.",
+      "Extract transactional facts into a persistent \"case facts\" block kept outside the summarized history."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 417,
+    "category": "Context Management & Reliability",
+    "question": "A team notices their agent's context window fills up much faster than expected, largely because full raw tool outputs \u2014 many with fields irrelevant to the current task \u2014 are being appended to history after every single call. What's the recommended fix, applied before the results even enter context?",
+    "answer": "Trim verbose tool outputs to only the relevant fields before they accumulate in context \u2014 keeping only the return-relevant fields from an order lookup rather than all 40+ fields the tool returns, reducing the disproportionate token cost of irrelevant data.",
+    "options": [
+      "Reduce max_tokens on the model's responses to compensate for the larger context usage.",
+      "Call tools less frequently throughout the conversation regardless of need.",
+      "Switch to a model with a smaller native context window to force more careful usage.",
+      "Trim verbose tool outputs to only the relevant fields before they enter context."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 418,
+    "category": "Context Management & Reliability",
+    "question": "A long aggregated research input includes findings scattered without much structure \u2014 some important, some minor, mixed together with no clear organization \u2014 and the model's final synthesis inconsistently reflects the most important findings. What organizational change would help mitigate this?",
+    "answer": "Place key findings summaries at the beginning of the aggregated input, and organize the remaining detailed results with explicit section headers \u2014 this helps mitigate position effects where content buried in a long, unstructured input is more likely underweighted.",
+    "options": [
+      "Repeat the most important findings multiple times throughout the input.",
+      "Randomize the order of findings so no position is systematically favored.",
+      "Reduce the total volume of findings included, regardless of position.",
+      "Place key findings at the beginning and organize the rest with explicit section headers."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 419,
+    "category": "Context Management & Reliability",
+    "question": "A downstream synthesis agent has a much smaller context budget than the upstream research agents feeding into it, but those upstream agents currently pass along their full verbose reasoning chains and raw content, quickly overwhelming the synthesis agent's available context. What should change?",
+    "answer": "Modify the upstream agents to return structured data \u2014 key facts, citations, relevance scores \u2014 instead of verbose content and full reasoning chains, when the downstream agent receiving that output has a limited context budget.",
+    "options": [
+      "Increase the downstream synthesis agent's context budget to match the upstream agents.",
+      "Modify upstream agents to return structured data instead of verbose reasoning chains.",
+      "Reduce the number of upstream agents feeding into the synthesis step.",
+      "Have the downstream agent summarize the verbose input itself before proceeding with synthesis."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 420,
+    "category": "Context Management & Reliability",
+    "question": "A support agent is being tuned for when it should escalate to a human. Which combination of situations genuinely warrants escalation, as opposed to simply indicating higher complexity?",
+    "answer": "A customer explicitly requesting a human, a policy exception or genuine gap where policy doesn't address the specific situation, and cases where the agent is unable to make meaningful progress \u2014 these are the appropriate triggers, distinct from complexity alone.",
+    "options": [
+      "Escalate only when the agent's own self-reported confidence drops below a fixed threshold.",
+      "Explicit customer requests, genuine policy gaps, and inability to make meaningful progress.",
+      "Escalate whenever the customer's message contains any negative-sounding language.",
+      "Escalate whenever a conversation exceeds five total turns, regardless of content."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 421,
+    "category": "Context Management & Reliability",
+    "question": "One customer says \"I want to speak to a human right now\" about a straightforward issue the agent could easily resolve itself. Another customer describes the same straightforward issue without requesting a human at all. Should these two cases be handled the same way?",
+    "answer": "No \u2014 the customer who explicitly demands a human should be escalated immediately without first attempting investigation, honoring their stated preference, while the customer who didn't request a human can be offered resolution directly.",
+    "options": [
+      "Yes, both should be offered resolution first, since the underlying issue is straightforward in both cases.",
+      "No; honor the explicit request immediately, while offering resolution to the customer who didn't ask.",
+      "No, but the customer requesting a human should be told to wait for resolution attempts anyway.",
+      "Yes, both should be escalated immediately, since the underlying issue is the same in both cases."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 422,
+    "category": "Context Management & Reliability",
+    "question": "A team implements automatic escalation whenever sentiment analysis detects strong negative language, or whenever the agent's self-reported confidence drops below a threshold, assuming these correlate well with genuine case complexity. Do these make reliable escalation signals?",
+    "answer": "No \u2014 sentiment-based escalation and self-reported confidence scores are both unreliable proxies for actual case complexity; a frustrated customer can have a simple issue, and an agent can be confidently wrong on a hard case.",
+    "options": [
+      "Sentiment analysis is reliable, but self-reported confidence is not.",
+      "Self-reported confidence is reliable, but sentiment analysis is not.",
+      "Yes, both are strong, validated proxies for complexity and should be the primary triggers.",
+      "No, neither sentiment nor self-reported confidence reliably tracks actual case complexity."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 423,
+    "category": "Context Management & Reliability",
+    "question": "A customer lookup tool returns three different accounts that could plausibly match the identifying information provided. The agent picks the account with the most recent activity, assuming that's most likely correct, and proceeds with that guess. What's the issue with this approach?",
+    "answer": "When multiple matches are returned, the agent should ask the customer for additional identifiers to clarify which account is correct, rather than guessing based on a heuristic like recency \u2014 picking based on a heuristic risks acting on the wrong customer's account.",
+    "options": [
+      "The agent should proceed with all three matching accounts simultaneously and merge the results.",
+      "The agent should escalate to a human immediately any time more than one match is returned.",
+      "The agent should ask for additional identifiers instead of guessing based on a heuristic.",
+      "The agent should pick the account alphabetically by name to ensure consistent, repeatable behavior."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 424,
+    "category": "Context Management & Reliability",
+    "question": "A customer asks for a price match against a competitor's listing. The company's policy explicitly addresses price matching against their own site's other listings, but says nothing about matching a competitor's price. How should the agent handle this policy silence?",
+    "answer": "Escalate, since the policy is silent on this specific situation \u2014 competitor price matching isn't addressed by policy that only covers own-site adjustments, and escalation is warranted for genuine policy gaps, not just complex-but-covered cases.",
+    "options": [
+      "Approve the request, since declining might upset the customer more than approving it would cost.",
+      "Deny the request outright, since it isn't explicitly permitted by any stated policy.",
+      "Escalate, since the policy is genuinely silent on this specific situation.",
+      "Apply the own-site price-matching policy by analogy, since it's the closest related rule available."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 425,
+    "category": "Context Management & Reliability",
+    "question": "A team wants their agent's escalation behavior to be more consistent and predictable rather than an emergent, hard-to-explain pattern. What's the recommended way to build this into the system prompt?",
+    "answer": "Add explicit escalation criteria to the system prompt, along with few-shot examples demonstrating when to escalate versus resolve autonomously \u2014 concrete criteria plus examples produce more consistent, predictable escalation behavior than leaving the judgment implicit.",
+    "options": [
+      "Rely on the model's general judgment without any explicit criteria.",
+      "Restrict the agent's tools so escalation becomes the only available action in ambiguous cases.",
+      "Explicit escalation criteria in the system prompt, paired with few-shot examples.",
+      "Add a single blanket instruction to \"escalate whenever uncertain,\" without further detail."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 426,
+    "category": "Context Management & Reliability",
+    "question": "A subagent hits a failure mid-task and reports back to the coordinator with nothing more than the word \"failed.\" The coordinator has no way to decide whether to retry, try an alternative, or proceed with partial results, and ends up making an uninformed default choice every time. What should the subagent's error report include instead?",
+    "answer": "Structured error context including the failure type, what was attempted, any partial results, and potential alternative approaches \u2014 giving the coordinator the information it needs to make an intelligent recovery decision, rather than defaulting blindly.",
+    "options": [
+      "A numeric error code the coordinator can look up in a separate reference table.",
+      "A retry count indicating how many times the subagent already attempted the task internally.",
+      "Structured error context: failure type, what was attempted, partial results, and alternatives.",
+      "A timestamp indicating exactly when the failure occurred."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 427,
+    "category": "Context Management & Reliability",
+    "question": "A search subagent returns the exact same \"no results\" response whether a query legitimately found nothing or whether the search backend was actually unreachable at the time. The coordinator sometimes reports \"nothing was found\" when the real issue was an outage. What should the error reporting distinguish?",
+    "answer": "Access failures \u2014 such as a backend being unreachable, which may warrant a retry \u2014 from valid empty results, which represent a successful query that legitimately found no matches; conflating the two leads to misreporting outages as simple non-matches.",
+    "options": [
+      "Whether the search covered internal or external sources.",
+      "Access failures (warranting a retry) from valid empty results (a successful query, no matches).",
+      "Whether the query took longer than a fixed timeout threshold to complete.",
+      "Whether the query was issued by the coordinator directly or by a subagent on its behalf."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 428,
+    "category": "Context Management & Reliability",
+    "question": "A team debates two extreme approaches to handling subagent failures: silently treating every failure as a successful empty result so the pipeline never visibly breaks, versus immediately terminating the entire multi-agent workflow the moment any single subagent fails. What's wrong with both approaches?",
+    "answer": "Both are anti-patterns \u2014 silently suppressing errors hides real failures behind an apparent success, while terminating the entire workflow on any single failure is unnecessarily disruptive when the system could often recover or proceed with partial results.",
+    "options": [
+      "Both are anti-patterns: one hides real failures, the other is unnecessarily disruptive.",
+      "Both approaches are equally valid, and the choice should simply depend on team preference.",
+      "Full termination is the better of the two approaches, since it guarantees no incomplete result is returned.",
+      "Silent suppression is the better of the two approaches, since it keeps the pipeline running regardless."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 429,
+    "category": "Context Management & Reliability",
+    "question": "A document-analysis subagent hits a transient timeout partway through processing several documents. It has already successfully processed most of them before the timeout occurred. What's the recommended way for it to report this to the coordinator?",
+    "answer": "Attempt local recovery for the transient failure first; if it genuinely can't resolve it, propagate to the coordinator including what was attempted, the partial results already obtained, and the nature of the unresolved failure \u2014 rather than discarding partial progress or propagating by default.",
+    "options": [
+      "Silently retry indefinitely without ever reporting to the coordinator, regardless of outcome.",
+      "Propagate the failure to the coordinator immediately, discarding the partial results obtained so far.",
+      "Attempt local recovery first, then propagate with partial results and what was attempted if unresolved.",
+      "Report only the final failure with no information about what was already successfully completed."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 430,
+    "category": "Context Management & Reliability",
+    "question": "A multi-agent research pipeline experiences a partial failure \u2014 one of several source categories couldn't be searched due to an outage \u2014 but proceeds with what it did successfully gather. The final report reads as if it comprehensively covered the topic, with no indication an entire category was unavailable. What's missing from the final output?",
+    "answer": "Coverage annotations indicating which findings are well-supported versus which topic areas have gaps due to unavailable sources \u2014 the synthesis should be honest about what it couldn't cover, rather than presenting partial coverage as comprehensive.",
+    "options": [
+      "The report should note only that \"some technical issues occurred\" without specifying what was affected.",
+      "The report should be withheld entirely until the outage is resolved and missing sources can be searched.",
+      "The report should simply omit the topic area affected by the outage entirely, without any mention of it.",
+      "Coverage annotations indicating which areas have gaps due to unavailable sources."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 431,
+    "category": "Context Management & Reliability",
+    "question": "A developer notices that in a very long Claude Code session exploring a large codebase, later answers start referencing \"typical patterns you'd usually see\" rather than the specific classes and files the session had actually already discovered earlier in the same conversation. What does this illustrate?",
+    "answer": "Context degradation in extended sessions \u2014 as sessions get very long, models can start giving less grounded, more generic answers, drifting toward typical patterns rather than the specific details established earlier in that same session.",
+    "options": [
+      "The codebase itself must have genuinely inconsistent patterns that the model is accurately reporting.",
+      "The developer's questions became less specific as the session progressed, causing vaguer answers.",
+      "The model's temperature setting increased partway through the session.",
+      "Context degradation in extended sessions, drifting toward generic answers over specific ones."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 432,
+    "category": "Context Management & Reliability",
+    "question": "A long investigation session risks losing track of specific findings from earlier in the exploration as the session continues and context degrades. What mechanism helps preserve those findings reliably across the length of the session?",
+    "answer": "Scratchpad files, where the agent records key findings as it discovers them and can reference back to those files for subsequent questions \u2014 this counteracts context degradation with a durable, explicit record rather than relying on conversation context alone.",
+    "options": [
+      "Reducing the length of the investigation by narrowing its scope upfront.",
+      "Scratchpad files that record key findings and can be referenced for subsequent questions.",
+      "Increasing the session's context window to accommodate the full investigation without any external record.",
+      "Asking the developer to periodically restate earlier findings back to the agent."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 433,
+    "category": "Context Management & Reliability",
+    "question": "A large refactoring effort needs extensive file-by-file exploration to understand dependencies, but the team wants the main coordinating conversation to stay focused on high-level decisions rather than being filled with every file read during that exploration. What pattern addresses this?",
+    "answer": "Spawn subagents to investigate specific questions (such as \"find all test files\" or \"trace this dependency chain\") while the main agent preserves high-level coordination \u2014 isolating the verbose exploration output in the subagent's own context.",
+    "options": [
+      "Reduce the scope of exploration to only the files that are certain to be relevant, decided upfront.",
+      "Spawn subagents to investigate specific questions while the main agent preserves high-level coordination.",
+      "Use /compact immediately before exploration begins, rather than during or after.",
+      "Have the main agent perform all exploration itself, but summarize its own findings after every file."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 434,
+    "category": "Context Management & Reliability",
+    "question": "A long-running multi-agent process could potentially be interrupted partway through \u2014 a crash, a timeout, a restart \u2014 and the team wants to be able to resume from where it left off rather than starting the entire process over from scratch. What pattern supports this?",
+    "answer": "Structured state persistence for crash recovery, where each agent exports its state to a known location, and the coordinator loads a manifest of that exported state on resume \u2014 allowing the process to pick back up rather than repeating completed work.",
+    "options": [
+      "Restart the entire multi-agent process from scratch after any interruption, regardless of progress made.",
+      "Structured state persistence: each agent exports state, and the coordinator loads a manifest on resume.",
+      "Rely on --resume alone, without any explicit state export, to recover the exact prior state automatically.",
+      "Increase the process's timeout duration to reduce the likelihood of an interruption occurring at all."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 435,
+    "category": "Context Management & Reliability",
+    "question": "A long exploration session's context has filled up considerably with verbose discovery output, and the developer wants to continue the session without losing the session's overall progress or having to start over. What command addresses this specifically?",
+    "answer": "/compact, which reduces context usage during extended exploration sessions when context fills with verbose discovery output \u2014 allowing the session to continue with a more manageable context footprint rather than requiring a full restart.",
+    "options": [
+      "--resume, to restart the session from a previous checkpoint.",
+      "fork_session, to branch off a fresh copy of the current context.",
+      "/memory, to check which files are currently loaded into context.",
+      "/compact, reducing context usage while preserving the session's progress."
+    ],
+    "correct": 3
+  },
+  {
+    "id": 436,
+    "category": "Context Management & Reliability",
+    "question": "A multi-phase investigation has a first exploration phase that produces substantial findings, followed by a second phase where new subagents are spawned to dig deeper based on those findings. If the second phase's subagents are spawned with no summary of what the first phase discovered, what problem results, and what's the fix?",
+    "answer": "The second-phase subagents would have no awareness of the first phase's findings, since subagents don't automatically inherit context \u2014 the fix is to summarize the key findings from the first phase and inject that summary into the second phase's subagents' initial context.",
+    "options": [
+      "The second phase should be skipped if the first phase's findings seem sufficiently complete.",
+      "Summarize the first phase's key findings and inject that summary into the second phase's initial context.",
+      "The two phases should be merged into a single phase to avoid the context-passing issue entirely.",
+      "The second-phase subagents will automatically retrieve the first phase's findings from the coordinator's context."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 437,
+    "category": "Context Management & Reliability",
+    "question": "An extraction system reports 97% overall accuracy, which looks excellent at a glance. A closer look reveals accuracy on one specific, less common document type is actually only 60%, but that document type is rare enough that it barely moves the overall aggregate number. What does this illustrate?",
+    "answer": "Aggregate accuracy metrics can mask poor performance on specific document types or fields \u2014 a strong overall number can hide a real, significant weakness in a less common segment, since that segment's poor performance gets diluted by everything else performing well.",
+    "options": [
+      "The 97% figure must be a measurement error, since real systems don't have this much variance.",
+      "A 97% aggregate is already sufficient evidence the system is production-ready without further segmentation.",
+      "Aggregate accuracy metrics can mask poor performance on specific document types or fields.",
+      "The rare document type should simply be excluded from future accuracy reporting entirely."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 438,
+    "category": "Context Management & Reliability",
+    "question": "A team wants an ongoing, reliable way to measure their extraction system's real-world error rate, including catching novel kinds of errors that haven't shown up before, rather than relying only on cases that happen to get manually reported by users. What sampling approach supports this?",
+    "answer": "Stratified random sampling of extractions \u2014 including high-confidence ones \u2014 for ongoing error rate measurement and detection of novel error patterns; sampling only user-reported cases would miss errors that never get reported.",
+    "options": [
+      "Stratified random sampling of extractions, including high-confidence ones, for ongoing measurement.",
+      "Rely exclusively on user-reported errors, since those represent real-world impact directly.",
+      "Sample only from the most recently processed batch, on the assumption recent data is most representative.",
+      "Sample only the extractions that received the lowest confidence scores, since those are most likely to contain errors."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 439,
+    "category": "Context Management & Reliability",
+    "question": "A model outputs a confidence score alongside each extracted field, but the team hasn't verified whether a \"confidence: 0.9\" actually corresponds to roughly 90% real-world accuracy for that field, or whether the number is more arbitrary than that. What should be done before relying on these scores to route review attention?",
+    "answer": "Calibrate the field-level confidence scores using a labeled validation set \u2014 checking whether the model's stated confidence values actually correspond to real accuracy rates \u2014 before using those scores to make review-routing decisions.",
+    "options": [
+      "Discard confidence scores entirely and route every extraction to human review as a safer default.",
+      "Round all confidence scores to either 0 or 1 to remove ambiguity about their meaning.",
+      "Calibrate the confidence scores against a labeled validation set before using them to route review.",
+      "Trust the raw confidence scores as-is, since models are generally well-calibrated by default."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 440,
+    "category": "Context Management & Reliability",
+    "question": "A team wants to reduce the amount of human review their extraction pipeline requires, to save on reviewer time. Before making that reduction, what should they verify?",
+    "answer": "Analyze accuracy by document type and field to verify consistent performance across all segments \u2014 reducing human review before confirming this risks quietly degrading quality on a specific segment that performs worse than the aggregate number suggests.",
+    "options": [
+      "Analyze accuracy by document type and field to verify consistent performance across segments.",
+      "Simply reduce the review volume gradually and monitor complaints as the primary safety signal.",
+      "Base the reduction decision solely on how much reviewer time it would save, independent of accuracy.",
+      "Reduce human review only for the document types that were most recently added to the pipeline."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 441,
+    "category": "Context Management & Reliability",
+    "question": "A team's extraction pipeline has limited human reviewer capacity and needs to prioritize which extractions actually get that limited attention, rather than reviewing everything or reviewing an arbitrary subset. What should drive this prioritization?",
+    "answer": "Route extractions with low model confidence, or with ambiguous or contradictory source documents, to human review \u2014 prioritizing limited reviewer capacity toward the cases genuinely most likely to contain errors.",
+    "options": [
+      "Prioritize extractions from the largest source documents, since they involve the most content.",
+      "Distribute review attention evenly across all extractions regardless of confidence or ambiguity.",
+      "Route low-confidence or ambiguous/contradictory extractions to human review first.",
+      "Prioritize the most recently processed extractions, since they're most likely to reflect current behavior."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 442,
+    "category": "Context Management & Reliability",
+    "question": "A team is deciding whether to fully automate processing for extractions the model reports as high-confidence, removing human review from that category entirely. What should happen before making that decision?",
+    "answer": "Validate accuracy specifically for the high-confidence segment, broken down by document type and field, before automating it away from human review \u2014 a high aggregate confidence score doesn't guarantee uniformly high accuracy across every type and field within that segment.",
+    "options": [
+      "Validate accuracy for the high-confidence segment, broken down by document type and field, first.",
+      "Automate all segments simultaneously, low and high confidence alike, to simplify the pipeline.",
+      "Automate the high-confidence segment immediately, since the model's own confidence signal is sufficient.",
+      "Keep human review in place indefinitely regardless of confidence level, since automation is always too risky."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 443,
+    "category": "Context Management & Reliability",
+    "question": "A multi-agent research pipeline produces a final report with several factual claims, but none of them are attributed to a specific source \u2014 the attribution existed in an earlier stage's findings but disappeared somewhere during the summarization steps between stages. What's the underlying issue?",
+    "answer": "Source attribution gets lost during summarization when findings are compressed without preserving the claim-source mappings \u2014 the connection between a claim and where it came from needs to be explicitly carried through each summarization step, or it silently disappears.",
+    "options": [
+      "Attribution loss is an unavoidable tradeoff of any summarization step, regardless of design.",
+      "The synthesis agent needs a larger context window to retain the attributions.",
+      "Attribution gets lost during summarization when claim-source mappings aren't explicitly preserved.",
+      "The original sources must not have included proper citations in the first place."
+    ],
+    "correct": 2
+  },
+  {
+    "id": 444,
+    "category": "Context Management & Reliability",
+    "question": "A team wants to redesign their pipeline so that source attribution genuinely survives all the way through to the final report, rather than being lost along the way. What should the intermediate agents' output structure look like?",
+    "answer": "Subagents should output structured claim-source mappings \u2014 source URLs, document names, and relevant excerpts \u2014 that the downstream synthesis agent is required to preserve and merge when combining findings, rather than passing along unstructured prose.",
+    "options": [
+      "Subagents should include citations only in a separate appendix, disconnected from the claims themselves.",
+      "Subagents output structured claim-source mappings that synthesis is required to preserve and merge.",
+      "Citations should only be added at the very end, after the full report has already been written.",
+      "The synthesis agent should re-derive attribution itself by re-searching for each claim's likely source."
+    ],
+    "correct": 1
+  },
+  {
+    "id": 445,
+    "category": "Context Management & Reliability",
+    "question": "Two credible sources report different figures for the same statistic \u2014 differing estimates of a market's size. The synthesis agent currently just picks one value and presents it as if there were no disagreement at all. What's the recommended approach instead?",
+    "answer": "Annotate the conflict with source attribution for each differing value, rather than arbitrarily selecting one source's figure and presenting it as the single, undisputed answer \u2014 preserving genuine uncertainty and letting the reader see both figures and their sources.",
+    "options": [
+      "Annotate the conflict with source attribution for each differing value.",
+      "Average the two conflicting figures together and present the average as the reported value.",
+      "Always prefer whichever source's figure is quantitatively larger, on the assumption it's more comprehensive.",
+      "Discard both figures and omit the statistic from the report entirely."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 446,
+    "category": "Context Management & Reliability",
+    "question": "Two sources report different figures for the same statistic, but on closer inspection, one source is simply older and the value has genuinely changed over time \u2014 it's not really a contradiction, just outdated versus current data. Without dates attached, how would this likely get misinterpreted?",
+    "answer": "Without requiring publication or collection dates in the structured outputs, a synthesis agent might misinterpret this temporal difference as a genuine contradiction between sources, when it's actually just outdated versus current data.",
+    "options": [
+      "It could be misread as a genuine contradiction rather than outdated versus current data.",
+      "The synthesis agent would correctly identify this as outdated data using contextual clues alone.",
+      "The older source should simply be excluded from the synthesis entirely, regardless of the actual change.",
+      "This kind of temporal difference doesn't require any special handling beyond standard conflict annotation."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 447,
+    "category": "Context Management & Reliability",
+    "question": "A synthesis report converts every type of finding \u2014 financial figures, narrative news updates, and structured technical specifications \u2014 into the same uniform bulleted-list format, regardless of what the content actually is. Readers find the financial data especially hard to parse in this format. What's the recommended approach instead?",
+    "answer": "Render different content types appropriately for what they actually are \u2014 financial data as tables, news as prose, technical findings as structured lists \u2014 rather than converting everything into one uniform format that doesn't suit every type of content equally well.",
+    "options": [
+      "Render each content type appropriately: tables for financial data, prose for news, lists for technical findings.",
+      "Convert every content type into prose, since prose is the most universally readable format for any content.",
+      "Convert every content type into a single master table, since tables are more scannable than prose.",
+      "Keep the uniform bulleted format, but simply make the financial figures bold for emphasis."
+    ],
+    "correct": 0
+  },
+  {
+    "id": 448,
+    "category": "Context Management & Reliability",
+    "question": "A team is redesigning their subagent output schema to prevent the kind of temporal misinterpretation described earlier, where conflicting statistics were actually just outdated versus current data. What specific field should be added to prevent this going forward?",
+    "answer": "Require subagents to include a publication or data-collection date field in their structured outputs for every claim or statistic they report \u2014 enabling downstream synthesis to correctly interpret temporal differences rather than misreading them as contradictions.",
+    "options": [
+      "A publication or data-collection date field attached to every claim or statistic reported.",
+      "A word count for each source, to gauge how thorough it is.",
+      "The search query that led to each source, for audit purposes.",
+      "A ranking of sources by overall credibility rather than by date."
+    ],
+    "correct": 0
   }
 ];
