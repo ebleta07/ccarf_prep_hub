@@ -621,6 +621,27 @@ function renderActiveCard() {
     document.getElementById('card-back-id').textContent = `Q${card.id}`;
     renderAnswer(document.getElementById('card-back-answer'), card.answer);
     
+    // Dynamically adjust card container height based on mode and text length
+    if (state.flashcardMode === 'mcq') {
+        const questionLength = card.question.length;
+        if (questionLength > 300) {
+            flipper.style.height = '580px';
+        } else if (questionLength > 180) {
+            flipper.style.height = '520px';
+        } else {
+            flipper.style.height = '460px';
+        }
+    } else {
+        const questionLength = card.question.length;
+        if (questionLength > 300) {
+            flipper.style.height = '440px';
+        } else if (questionLength > 180) {
+            flipper.style.height = '400px';
+        } else {
+            flipper.style.height = '380px';
+        }
+    }
+    
     // Handle MCQ Front options
     if (state.flashcardMode === 'mcq') {
         renderFlashcardMcqOptions(card);

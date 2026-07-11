@@ -768,6 +768,7 @@ body {
     height: 380px;
     perspective: 1500px;
     cursor: pointer;
+    transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .flashcard-3d {
