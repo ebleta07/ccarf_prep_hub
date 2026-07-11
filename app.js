@@ -217,7 +217,7 @@ function switchTab(tabId) {
             break;
         case 'studyplan':
             titleEl.textContent = 'Study Plan & Gaps';
-            subtitleEl.textContent = '3-week plan checklists and exam domain gap analysis.';
+            subtitleEl.textContent = 'Hands-on preparation exercises and exam domain gap analysis.';
             break;
         case 'flashcards':
             titleEl.textContent = 'Flashcards & Active Recall';
@@ -244,7 +244,7 @@ function updateDashboardStats() {
     const masteredCount = Object.values(state.mastered).filter(Boolean).length;
     document.getElementById('stats-mastered').textContent = `${masteredCount} / ${EXAM_QUESTIONS.length}`;
     
-    const totalTasks = 12; // 4 tasks per week * 3 weeks
+    const totalTasks = 16; // 4 tasks per exercise * 4 exercises
     const completedTasks = Object.values(state.studyTasks).filter(Boolean).length;
     document.getElementById('stats-plan-completed').textContent = `${completedTasks} / ${totalTasks}`;
     

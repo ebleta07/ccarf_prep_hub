@@ -271,75 +271,112 @@
                         <div class="weeks-roadmap">
                             <div class="week-block">
                                 <div class="week-title-row">
-                                    <span class="week-num">Week 1</span>
-                                    <span class="week-topic">Model Context Protocol (MCP) & Claude Code</span>
+                                    <span class="week-num" style="background: linear-gradient(135deg, #a5b4fc, #6366f1); color: #0f172a; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Exercise 1</span>
+                                    <span class="week-topic">Multi-Tool Agent with Escalation Logic</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin: 6px 0 12px 0; font-style: italic; border-left: 2px solid #6366f1; padding-left: 8px;">
+                                    <strong>Reinforces:</strong> Agentic Architecture (D1), Tool Design & MCP (D2), Reliability & Context (D5)
                                 </div>
                                 <div class="checklist">
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t1">
-                                        <span class="check-text"><strong>Intro to MCP:</strong> Complete Skilljar course. Understand resources, prompts, and tools primitives.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex1_t1">
+                                        <span class="check-text"><strong>Tool Selection Boundaries:</strong> Define 3-4 MCP tools with detailed boundaries and parameter types to prevent model selection confusion between similar tools.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t2">
-                                        <span class="check-text"><strong>MCP Advanced Topics:</strong> Study server-client architectures, local logs, and environment configurations.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex1_t2">
+                                        <span class="check-text"><strong>Agentic Loop Control:</strong> Implement loop control flow checking <code>stop_reason</code> programmatically for <code>tool_use</code> and <code>end_turn</code> stops.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t3">
-                                        <span class="check-text"><strong>Claude Code in Action:</strong> Complete the course. Review CLAUDE.md conventions and skill-authoring files.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex1_t3">
+                                        <span class="check-text"><strong>Structured Tool Errors:</strong> Include <code>errorCategory</code>, <code>isRetryable</code>, and human descriptions to handle transient issues and business errors.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w1_t4">
-                                        <span class="check-text"><strong>Hands-on:</strong> Convert an existing custom n8n/Gent integration into a standard MCP server.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex1_t4">
+                                        <span class="check-text"><strong>Deterministic Escalation:</strong> Implement programmatic hooks or prerequisite gates to block policy-violating actions and redirect to human handoff.</span>
                                     </label>
                                 </div>
                             </div>
                             
                             <div class="week-block">
                                 <div class="week-title-row">
-                                    <span class="week-num">Week 2</span>
-                                    <span class="week-topic">Prompts, Output & Context Management</span>
+                                    <span class="week-num" style="background: linear-gradient(135deg, #f472b6, #ec4899); color: #0f172a; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Exercise 2</span>
+                                    <span class="week-topic">Configure Claude Code for Team Workflows</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin: 6px 0 12px 0; font-style: italic; border-left: 2px solid #ec4899; padding-left: 8px;">
+                                    <strong>Reinforces:</strong> Claude Code Configuration & Workflows (D3), Tool Design & MCP (D2)
                                 </div>
                                 <div class="checklist">
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t1">
-                                        <span class="check-text"><strong>Structured Output:</strong> Review JSON schema constraints, tool choice configuration, and nullable fields.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex2_t1">
+                                        <span class="check-text"><strong>CLAUDE.md Hierarchy:</strong> Establish root-level CLAUDE.md guidelines and standards that consistently govern developer contexts project-wide.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t2">
-                                        <span class="check-text"><strong>Prompt Optimization:</strong> XML tags structure, pre-filling assistant responses, and positive vs negative constraints.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex2_t2">
+                                        <span class="check-text"><strong>Path-Scoped Rules:</strong> Define <code>.claude/rules/</code> using YAML frontmatter glob patterns (e.g. <code>paths: ["src/api/**/*"]</code>) to dynamically load conventions.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t3">
-                                        <span class="check-text"><strong>Context & Cost:</strong> Study prompt caching mechanics (minimum sizes, 5-minute TTL, usage tokens) and RAG chunking.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex2_t3">
+                                        <span class="check-text"><strong>Context Isolation & Skills:</strong> Create a project-scoped skill in <code>.claude/skills/</code> with <code>context: fork</code> and restricted tools to isolate workflows.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w2_t4">
-                                        <span class="check-text"><strong>Postmortem Framing:</strong> Reframe the AUTHORITY_TIER2 bypass postmortem into a formal architectural scenario.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex2_t4">
+                                        <span class="check-text"><strong>Dual MCP Server Integration:</strong> Configure <code>.mcp.json</code> with credential env expansion alongside personal local settings in <code>~/.claude.json</code>.</span>
                                     </label>
                                 </div>
                             </div>
                             
                             <div class="week-block">
                                 <div class="week-title-row">
-                                    <span class="week-num">Week 3</span>
-                                    <span class="week-topic">Mock Timing & Scenario Drills</span>
+                                    <span class="week-num" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Exercise 3</span>
+                                    <span class="week-topic">Build Structured Data Extraction Pipelines</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin: 6px 0 12px 0; font-style: italic; border-left: 2px solid #f59e0b; padding-left: 8px;">
+                                    <strong>Reinforces:</strong> Prompt Engineering & Structured Output (D4), Reliability & Context (D5)
                                 </div>
                                 <div class="checklist">
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t1">
-                                        <span class="check-text"><strong>Scenario Drilling:</strong> Run daily sets of 20 randomized scenarios using the Study Buddy interface.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex3_t1">
+                                        <span class="check-text"><strong>Complex JSON Schema:</strong> Design tool schemas containing nullable fields and enums with "other" detail patterns to avoid model fabrication.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t2">
-                                        <span class="check-text"><strong>Timed Mock Exam:</strong> Simulate the 60-question, 120-minute exam on this dashboard under closed conditions.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex3_t2">
+                                        <span class="check-text"><strong>Validation-Retry Loop:</strong> Implement retry logic catching Pydantic or schema validation errors and feeding trace details back to Claude.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t3">
-                                        <span class="check-text"><strong>Target Score:</strong> Review details for weak domains until mastery averages are above 85%.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex3_t3">
+                                        <span class="check-text"><strong>XML Few-Shot Grounding:</strong> Leverage examples of varied formats (inline citations, structured tables) to ensure extraction grounding.</span>
                                     </label>
                                     <label class="check-item">
-                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="w3_t4">
-                                        <span class="check-text"><strong>Exam Registration:</strong> Register on Pearson VUE via the Skilljar partner network link and sit the exam.</span>
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex3_t4">
+                                        <span class="check-text"><strong>Message Batches API:</strong> Orchestrate bulk processing of 100+ documents via Message Batches API, tracking statuses via <code>custom_id</code>.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="week-block">
+                                <div class="week-title-row">
+                                    <span class="week-num" style="background: linear-gradient(135deg, #34d399, #10b981); color: #0f172a; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Exercise 4</span>
+                                    <span class="week-topic">Design and Debug Multi-Agent Research Pipelines</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin: 6px 0 12px 0; font-style: italic; border-left: 2px solid #10b981; padding-left: 8px;">
+                                    <strong>Reinforces:</strong> Agentic Architecture (D1), Tool Design & MCP (D2), Reliability & Context (D5)
+                                </div>
+                                <div class="checklist">
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex4_t1">
+                                        <span class="check-text"><strong>Coordinator-Subagent Loop:</strong> Set up a hub-and-spoke coordinator using the <code>Task</code> tool (ensuring allowedTools has <code>"Task"</code>) with isolated context.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex4_t2">
+                                        <span class="check-text"><strong>Parallel Subagent Launch:</strong> Optimize latencies by instructing the coordinator to emit multiple parallel <code>Task</code> tool calls in a single turn.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex4_t3">
+                                        <span class="check-text"><strong>Attribution & Conflict Resolution:</strong> Structure subagent metadata outputs to preserve provenance (URLs, publication dates) during synthesis.</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" class="study-plan-checkbox" data-task-id="ex4_t4">
+                                        <span class="check-text"><strong>Subagent Error Propagation:</strong> Return structured error details (partial results, attempted queries) to allow coordinator graceful recovery.</span>
                                     </label>
                                 </div>
                             </div>
