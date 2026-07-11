@@ -1560,7 +1560,7 @@
   {
     "id": 204,
     "category": "Building with API: Module 2 \u2014 Conversations & Message Formatting",
-    "question": "Which of the following is NOT a required field in a basic Messages API request? --- ## Module 2 \u2014 Conversations & Message Formatting (Q5\u20139)",
+    "question": "Which of the following is NOT a required field in a basic Messages API request?",
     "answer": "<strong>Correct Option: D</strong><br><br>`model`, `max_tokens`, and `messages` are required. `temperature` is optional and defaults if omitted.",
     "options": [
       "`model`",
@@ -1625,7 +1625,7 @@
   {
     "id": 209,
     "category": "Building with API: Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output",
-    "question": "What is the effect of setting `stop_sequences` in a request? --- ## Module 3 \u2014 System Prompts, Temperature, Streaming, Structured Output (Q10\u201315)",
+    "question": "What is the effect of setting `stop_sequences` in a request?",
     "answer": "<strong>Correct Option: B</strong><br><br>`stop_sequences` halts generation the moment one of the specified strings would be produced.",
     "options": [
       "It limits the number of output tokens regardless of content",
@@ -1703,7 +1703,7 @@
   {
     "id": 215,
     "category": "Building with API: Module 4 \u2014 Prompt Evaluation & Testing Workflows",
-    "question": "Structured outputs (`output_config.format`) cannot currently be combined with which other feature in the same request? --- ## Module 4 \u2014 Prompt Evaluation & Testing Workflows (Q16\u201320)",
+    "question": "Structured outputs (`output_config.format`) cannot currently be combined with which other feature in the same request?",
     "answer": "<strong>Correct Option: C</strong><br><br>Citations and structured outputs are explicitly incompatible in the same request \u2014 combining them returns a 400 error, since citations need interleaved citation blocks that strict JSON schemas don't accommodate.",
     "options": [
       "Prompt caching",
@@ -1768,7 +1768,7 @@
   {
     "id": 220,
     "category": "Building with API: Module 5 \u2014 Prompt Engineering Techniques",
-    "question": "A prompt scores well on your eval set but underperforms in production. What's the most likely explanation? --- ## Module 5 \u2014 Prompt Engineering Techniques (Q21\u201326)",
+    "question": "A prompt scores well on your eval set but underperforms in production. What's the most likely explanation?",
     "answer": "<strong>Correct Option: A</strong><br><br>A mismatch between what the eval set represents and real usage is the most common cause of this gap.",
     "options": [
       "The eval set doesn't represent the actual distribution of real user inputs",
@@ -1846,7 +1846,7 @@
   {
     "id": 226,
     "category": "Building with API: Module 6 \u2014 Tool Use, Batch Operations, Web Search",
-    "question": "When chaining multiple complex prompts together (breaking one large task into sequential sub-prompts), what is the main advantage? --- ## Module 6 \u2014 Tool Use, Batch Operations, Web Search (Q27\u201334)",
+    "question": "When chaining multiple complex prompts together (breaking one large task into sequential sub-prompts), what is the main advantage?",
     "answer": "<strong>Correct Option: B</strong><br><br>Chaining lets you validate/checkpoint between steps and gives each sub-prompt focused, undiluted attention \u2014 it doesn't inherently reduce cost or calls.",
     "options": [
       "It always reduces total token cost",
@@ -1950,7 +1950,7 @@
   {
     "id": 234,
     "category": "Building with API: Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
-    "question": "Why might a developer choose `strict: true` (strict tool use) when defining a tool? --- ## Module 7 \u2014 RAG: Chunking, Embeddings, BM25, Contextual Retrieval (Q35\u201342)",
+    "question": "Why might a developer choose `strict: true` (strict tool use) when defining a tool?",
     "answer": "<strong>Correct Option: A</strong><br><br>`strict: true` guarantees the tool call's arguments conform exactly to the declared schema via grammar-constrained sampling.",
     "options": [
       "To guarantee the tool call's input matches the tool's schema exactly, preventing malformed arguments",
@@ -2054,7 +2054,7 @@
   {
     "id": 242,
     "category": "Building with API: Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations",
-    "question": "In a RAG architecture, where does the actual document retrieval step (vector search, BM25, etc.) run? --- ## Module 8 \u2014 Extended Thinking, Vision, PDF Processing, Citations (Q43\u201350)",
+    "question": "In a RAG architecture, where does the actual document retrieval step (vector search, BM25, etc.) run?",
     "answer": "<strong>Correct Option: B</strong><br><br>Retrieval logic lives in your own application/infrastructure; Claude receives the retrieved content as input (the exception being the hosted web search server tool, which runs retrieval on Anthropic's side).",
     "options": [
       "Inside the Claude API itself, automatically",
@@ -2158,7 +2158,7 @@
   {
     "id": 250,
     "category": "Building with API: Module 9 \u2014 Prompt Caching",
-    "question": "What are the three ways a document can be supplied for citations? --- ## Module 9 \u2014 Prompt Caching (Q51\u201356)",
+    "question": "What are the three ways a document can be supplied for citations?",
     "answer": "<strong>Correct Option: A</strong><br><br>Base64, plain text, or a URL/Files-API reference are the three supported ways to provide a document for citations.",
     "options": [
       "Base64, plain text, or URL/file reference (via Files API `file_id`)",
@@ -2236,7 +2236,7 @@
   {
     "id": 256,
     "category": "Building with API: Module 10 \u2014 Model Context Protocol: Servers & Clients",
-    "question": "In a Batch API workload with shared context across requests, what's a recommended strategy to improve cache hit rates? --- ## Module 10 \u2014 Model Context Protocol: Servers & Clients (Q57\u201364)",
+    "question": "In a Batch API workload with shared context across requests, what's a recommended strategy to improve cache hit rates?",
     "answer": "<strong>Correct Option: A</strong><br><br>Since batches can run past 5 minutes, using the 1-hour TTL improves the odds of a cache hit surviving until the next related request.",
     "options": [
       "Use the 1-hour cache TTL rather than the default 5-minute TTL, since batches can take longer than 5 minutes to process",
@@ -2340,7 +2340,7 @@
   {
     "id": 264,
     "category": "Building with API: Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use",
-    "question": "What is a reasonable mitigation for the context-bloat problem in Q63? --- ## Module 11 \u2014 Anthropic Apps: Claude Code & Computer Use (Q65\u201370)",
+    "question": "What is a reasonable mitigation for the context-bloat problem in Q63?",
     "answer": "<strong>Correct Option: B</strong><br><br>Deferred loading (tool search) keeps only tool names in context upfront, expanding full definitions only when Claude actually needs them.",
     "options": [
       "Disconnect from MCP entirely",
@@ -2418,7 +2418,7 @@
   {
     "id": 270,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
-    "question": "Why might a developer combine the computer use tool with the bash tool and text editor tool in the same `tools` array? --- ## Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing (Q71\u201376)",
+    "question": "Why might a developer combine the computer use tool with the bash tool and text editor tool in the same `tools` array?",
     "answer": "<strong>Correct Option: B</strong><br><br>Combining tools gives the agent multiple complementary interaction surfaces (GUI + shell + file editing) for a single broader task.",
     "options": [
       "They're mutually exclusive and cannot be combined",
@@ -2756,7 +2756,7 @@
   {
     "id": 296,
     "category": "Building with API: Module 12 \u2014 Agent Architectures: Parallelization, Chaining, Routing",
-    "question": "A researcher agent is compiling a multi-source market report. Two highly credible research sources provide contradictory statistical percentages for the market share of a key competitor (Source A claims 45%, while Source B claims 32%). How should the synthesis agent handle this contradiction to preserve information provenance and represent the inherent uncertainty? ---",
+    "question": "A researcher agent is compiling a multi-source market report. Two highly credible research sources provide contradictory statistical percentages for the market share of a key competitor (Source A claims 45%, while Source B claims 32%). How should the synthesis agent handle this contradiction to preserve information provenance and represent the inherent uncertainty?",
     "answer": "<strong>Correct Option: C</strong><br><br>Preserving information provenance and handling conflicting statistics requires capturing both data points along with full claim-source mapping, dates, and qualifiers, rather than arbitrarily picking one or removing the conflict.",
     "options": [
       "Arbitrarily select the statistic with the more recent publication date and suppress the other.",

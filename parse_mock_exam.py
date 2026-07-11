@@ -94,6 +94,9 @@ def parse_mock_exam(file_path):
             elif d_match:
                 options[3] = d_match.group(1).strip()
             else:
+                # Skip markdown horizontal rules and headers that get grouped into the body
+                if bline.startswith('---') or bline.startswith('#'):
+                    continue
                 question_text_lines.append(bline)
                 
         q_text = ' '.join(question_text_lines).strip()
