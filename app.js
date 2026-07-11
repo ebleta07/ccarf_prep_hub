@@ -846,8 +846,65 @@ function startMockExam(questionCount) {
     state.examTotalTime = questionCount * 120;
     state.examTimeRemaining = state.examTotalTime;
     
-    const shuffled = [...EXAM_QUESTIONS].sort(() => 0.5 - Math.random());
-    state.examQuestions = shuffled.slice(0, questionCount);
+    // Group all available exam questions by domain
+    const grouped = {};
+    DOMAINS_LIST.forEach(d => grouped[d] = []);
+    EXAM_QUESTIONS.forEach(q => {
+        const domain = getQuestionDomain(q);
+        if (grouped[domain]) {
+            grouped[domain].push(q);
+        } else {
+            grouped["Agentic Architecture & Orchestration"].push(q);
+        }
+    });
+    
+    // Define proportional question targets according to official domain weights
+    const targets = {
+        '10': {
+            "Agentic Architecture & Orchestration": 3,
+            "Claude Code Configuration & Workflows": 2,
+            "Prompt Engineering & Structured Output": 2,
+            "Tool Design & MCP Integration": 2,
+            "Context Management & Reliability": 1
+        },
+        '30': {
+            "Agentic Architecture & Orchestration": 8,
+            "Claude Code Configuration & Workflows": 6,
+            "Prompt Engineering & Structured Output": 6,
+            "Tool Design & MCP Integration": 5,
+            "Context Management & Reliability": 5
+        },
+        '60': {
+            "Agentic Architecture & Orchestration": 16,
+            "Claude Code Configuration & Workflows": 12,
+            "Prompt Engineering & Structured Output": 12,
+            "Tool Design & MCP Integration": 11,
+            "Context Management & Reliability": 9
+        }
+    };
+    
+    const domainTargets = targets[String(questionCount)];
+    let selected = [];
+    
+    if (domainTargets) {
+        // Draw proportionally from each domain
+        DOMAINS_LIST.forEach(d => {
+            const targetCount = domainTargets[d] || 0;
+            const domainPool = [...grouped[d]].sort(() => 0.5 - Math.random());
+            const drawn = domainPool.slice(0, targetCount);
+            selected.push(...drawn);
+        });
+        // Shuffle final list so questions from different domains are naturally interspersed
+        selected.sort(() => 0.5 - Math.random());
+    } else {
+        // Fallback or Complete Database mode: simple full random shuffle
+        selected = [...EXAM_QUESTIONS].sort(() => 0.5 - Math.random());
+        if (questionCount !== EXAM_QUESTIONS.length) {
+            selected = selected.slice(0, questionCount);
+        }
+    }
+    
+    state.examQuestions = selected;
     
     document.getElementById('mock-start-screen').style.display = 'none';
     document.getElementById('mock-results-screen').style.display = 'none';
