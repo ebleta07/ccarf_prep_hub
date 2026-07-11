@@ -100,6 +100,9 @@ def parse_mock_exam(file_path):
                 question_text_lines.append(bline)
                 
         q_text = ' '.join(question_text_lines).strip()
+        # Remove (Official Sample Question) indicator and fix any resulting double spacing
+        q_text = q_text.replace("(Official Sample Question)", "").strip()
+        q_text = re.sub(r'\s+', ' ', q_text)
         correct_idx = ord(correct_letter) - 65 # A=0, B=1, C=2, D=3
         
         # Offset IDs to 201-276 to avoid conflicts with 1-112
