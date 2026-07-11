@@ -7,6 +7,7 @@ let state = {
     mastered: {},        // Mastered cards (questionId: boolean)
     grades: {},          // Grades for questions (questionId: score 1/3/5)
     examScores: [],      // History of mock exam scores (numbers)
+    examAttempts: [],    // Full history of detailed mock exam attempts
     
     // Flashcard State
     filteredCards: [],
@@ -124,6 +125,7 @@ function loadLocalStorage() {
     state.mastered = JSON.parse(localStorage.getItem('study_mastered')) || {};
     state.grades = JSON.parse(localStorage.getItem('study_grades')) || {};
     state.examScores = JSON.parse(localStorage.getItem('study_exam_scores')) || [];
+    state.examAttempts = JSON.parse(localStorage.getItem('study_exam_attempts')) || [];
     
     calculateStreak();
 }
@@ -227,6 +229,7 @@ function switchTab(tabId) {
         case 'mockexams':
             titleEl.textContent = 'Mock Exams';
             subtitleEl.textContent = 'Simulate timed, scenario-based exam conditions.';
+            renderExamHistory();
             break;
         case 'cheatsheet':
             titleEl.textContent = 'Cheat Sheets';
@@ -817,15 +820,19 @@ function initMockExams() {
     document.getElementById('results-close-btn').addEventListener('click', () => {
         document.getElementById('mock-results-screen').style.display = 'none';
         document.getElementById('mock-start-screen').style.display = 'block';
+        renderExamHistory();
         switchTab('dashboard');
     });
     document.getElementById('results-retry-btn').addEventListener('click', () => {
         document.getElementById('mock-results-screen').style.display = 'none';
         document.getElementById('mock-start-screen').style.display = 'block';
+        renderExamHistory();
         switchTab('flashcards');
         document.getElementById('card-filter-status').value = 'needs-review';
         filterFlashcards();
     });
+    
+    renderExamHistory();
 }
 
 function startMockExam(questionCount) {
@@ -1055,6 +1062,29 @@ function submitMockExam() {
     state.examScores.push(finalScorePercent);
     saveToStorage('study_exam_scores', state.examScores);
     
+    // Create new detailed attempt
+    const newAttempt = {
+        id: "exam_" + Date.now(),
+        timestamp: Date.now(),
+        dateStr: new Date().toLocaleString('en-US', { 
+            month: 'short', 
+            day: 'numeric', 
+            year: 'numeric',
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: true 
+        }),
+        score: finalScorePercent,
+        earnedPoints: earnedPoints,
+        totalQuestions: totalQuestions,
+        questions: state.examQuestions, // save the actual question subset
+        userSelections: state.examUserSelections
+    };
+    
+    if (!state.examAttempts) state.examAttempts = [];
+    state.examAttempts.push(newAttempt);
+    saveToStorage('study_exam_attempts', state.examAttempts);
+    
     // Switch to Results UI
     document.getElementById('mock-active-screen').style.display = 'none';
     document.getElementById('mock-results-screen').style.display = 'block';
@@ -1146,6 +1176,112 @@ function cancelMockExam() {
     state.isExamReviewMode = false;
     document.getElementById('mock-active-screen').style.display = 'none';
     document.getElementById('mock-start-screen').style.display = 'block';
+}
+
+function renderExamHistory() {
+    const section = document.getElementById('mock-history-section');
+    const list = document.getElementById('mock-history-list');
+    if (!section || !list) return;
+    
+    if (!state.examAttempts) state.examAttempts = [];
+    
+    if (state.examAttempts.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
+    
+    section.style.display = 'block';
+    list.innerHTML = '';
+    
+    // Sort so newest attempt is displayed first
+    [...state.examAttempts].reverse().forEach((attempt, revIdx) => {
+        const idx = state.examAttempts.length - 1 - revIdx; // original index
+        const passed = attempt.score >= 72;
+        const dateStr = attempt.dateStr || new Date(attempt.timestamp).toLocaleString();
+        
+        const row = document.createElement('div');
+        row.className = 'history-item-row';
+        row.style.cssText = `
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        `;
+        
+        row.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 4px; text-align: left;">
+                <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">${dateStr}</span>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">${attempt.totalQuestions} Questions • Score: ${attempt.earnedPoints}/${attempt.totalQuestions} (${attempt.score}%)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="badge ${passed ? 'badge-success' : 'badge-danger'}" style="
+                    font-size: 0.75rem; 
+                    font-weight: 700; 
+                    padding: 4px 8px; 
+                    border-radius: 4px;
+                    background: ${passed ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)'};
+                    color: ${passed ? 'var(--success)' : 'var(--danger)'};
+                    border: 1px solid ${passed ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'};
+                ">${passed ? 'PASSED' : 'FAILED'}</span>
+                <button class="primary-btn review-past-btn" data-index="${idx}" style="
+                    padding: 6px 12px;
+                    font-size: 0.8rem;
+                    border-radius: 6px;
+                    background: var(--primary);
+                    border: none;
+                    cursor: pointer;
+                    width: auto;
+                    color: white;
+                ">🔍 Review</button>
+            </div>
+        `;
+        
+        // Add click listener
+        row.querySelector('.review-past-btn').addEventListener('click', (e) => {
+            const attemptIdx = parseInt(e.currentTarget.getAttribute('data-index'));
+            loadAndReviewAttempt(attemptIdx);
+        });
+        
+        list.appendChild(row);
+    });
+}
+
+function loadAndReviewAttempt(attemptIdx) {
+    const attempt = state.examAttempts[attemptIdx];
+    if (!attempt) return;
+    
+    state.isExamActive = true;
+    state.isExamReviewMode = true;
+    
+    // Load the exact questions, user choices from the saved session
+    state.examQuestions = attempt.questions;
+    state.currentExamIndex = 0;
+    state.examUserSelections = attempt.userSelections || {};
+    
+    document.getElementById('mock-start-screen').style.display = 'none';
+    document.getElementById('mock-results-screen').style.display = 'none';
+    document.getElementById('mock-active-screen').style.display = 'grid';
+    
+    renderMockQuestionMap();
+    renderMockQuestion();
+    
+    // Change sidebar button behavior to Exit Review
+    const submitBtn = document.getElementById('mock-submit-btn');
+    submitBtn.textContent = 'Exit Review Mode';
+    submitBtn.onclick = () => {
+        document.getElementById('mock-active-screen').style.display = 'none';
+        document.getElementById('mock-start-screen').style.display = 'block';
+        state.isExamActive = false;
+        state.isExamReviewMode = false;
+        // restore normal submit action
+        submitBtn.textContent = '🚪 Finish & Submit Exam';
+        submitBtn.onclick = submitMockExam;
+        renderExamHistory();
+    };
 }
 
 // --- Cheat Sheets Logic ---
