@@ -537,8 +537,22 @@ function initFlashcards() {
         e.stopPropagation();
         const card = state.filteredCards[state.currentCardIndex];
         if (!card) return;
-        state.mastered[card.id] = !state.mastered[card.id];
+
+        // Keep `mastered` and `grades` in step. The headline count reads `mastered` while
+        // the domain bars read `grades`, so a button that set one without the other let
+        // the dashboard report a pile of mastered cards and zero domain progress at once.
+        const nowMastered = !state.mastered[card.id];
+        state.mastered[card.id] = nowMastered;
+        if (nowMastered) {
+            state.grades[card.id] = 5;
+            state.bookmarks[card.id] = false;
+        } else {
+            delete state.grades[card.id];
+        }
+
         saveToStorage('study_mastered', state.mastered);
+        saveToStorage('study_grades', state.grades);
+        saveToStorage('study_bookmarks', state.bookmarks);
         updateCardMetaState(card);
         updateDashboardStats();
     });
