@@ -22,7 +22,7 @@ let state = {
     isExamReviewMode: false,
     examQuestions: [],
     currentExamIndex: 0,
-    examUserSelections: {}, // (index: selectedChoiceIndex 0-3)
+    examUserSelections: {}, // index -> choice index, or array of them for multiple-response
     examUserGrades: {},     // (index: score 0 or 1)
     examTimer: null,
     examTimeRemaining: 0,   // seconds
@@ -34,47 +34,70 @@ let state = {
     activeQuizQuestion: null
 };
 
-// Map question categories to the 5 official domains
-const DOMAIN_MAPPING = {
-    "Prompt Engineering & Formatting": "Prompt Engineering & Structured Output",
-    "API Parameters & Orchestration": "Agentic Architecture & Orchestration",
-    "Tool Use & Function Calling": "Tool Design & MCP Integration",
-    "Context Management & Cost Optimization": "Context Management & Reliability",
-    "MCP, Agentic Workflows & Advanced Architecture": "Agentic Architecture & Orchestration"
-};
+// Questions carry their blueprint domain in the data (see questions.json).
+// OUT_OF_SCOPE marks material the exam guide does not test — raw API mechanics
+// (headers, status codes, image encoding, SSE events) and Computer Use. These stay
+// available for study but are never drawn into a mock exam.
+const OUT_OF_SCOPE = "Out of Scope";
 
-// Refined mapping for specific question IDs to align with domain weights
 function getQuestionDomain(question) {
-    const cat = question.category;
-    const qId = question.id;
-    
-    if (cat.startsWith("Building with API: ")) {
-        if (cat.includes("Module 1") || cat.includes("Module 7") || cat.includes("Module 9")) {
-            return "Context Management & Reliability";
-        }
-        if (cat.includes("Module 2") || cat.includes("Module 3") || cat.includes("Module 5") || cat.includes("Module 8")) {
-            return "Prompt Engineering & Structured Output";
-        }
-        if (cat.includes("Module 6") || cat.includes("Module 10")) {
-            return "Tool Design & MCP Integration";
-        }
-        if (cat.includes("Module 11")) {
-            return "Claude Code Configuration & Workflows";
-        }
-        return "Agentic Architecture & Orchestration"; // default for Module 4, 12, etc.
-    }
-    
-    if (cat === "MCP, Agentic Workflows & Advanced Architecture") {
-        if (qId === 85 || qId === 86 || qId === 99) {
-            return "Claude Code Configuration & Workflows";
-        }
-        if (qId === 81 || qId === 82 || qId === 83 || qId === 84 || qId === 94 || qId === 97 || qId === 98) {
-            return "Tool Design & MCP Integration";
-        }
-        return "Agentic Architecture & Orchestration";
-    }
-    
-    return DOMAIN_MAPPING[cat] || "Agentic Architecture & Orchestration";
+    return question.domain || OUT_OF_SCOPE;
+}
+
+// The exam mixes single-answer and multiple-response items. A question is
+// multiple-response when `correct` is an array of option indices; a user's
+// selection is stored the same shape as the question's answer.
+function isMultiResponse(question) {
+    return Array.isArray(question.correct);
+}
+
+function correctIndices(question) {
+    return isMultiResponse(question) ? question.correct : [question.correct];
+}
+
+function selectionIndices(selection) {
+    if (selection === undefined || selection === null) return [];
+    return Array.isArray(selection) ? selection : [selection];
+}
+
+// Multiple-response items are graded all-or-nothing: every correct option and no
+// incorrect one, matching how the exam states "select N".
+function isSelectionCorrect(question, selection) {
+    const want = correctIndices(question);
+    const got = selectionIndices(selection);
+    return got.length === want.length && want.every(i => got.includes(i));
+}
+
+function hasSelection(selection) {
+    return selectionIndices(selection).length > 0;
+}
+
+// "Option C" / "Options A and B" / "Options A, B and D" — pluralized on how many
+// options are actually being named, not on the question's type.
+function describeOptions(indices) {
+    const letters = [...indices].sort((a, b) => a - b)
+        .map(i => String.fromCharCode(65 + i));
+    if (letters.length === 1) return `Option ${letters[0]}`;
+    const list = `${letters.slice(0, -1).join(', ')} and ${letters[letters.length - 1]}`;
+    return `Options ${list}`;
+}
+
+// Toggle for multiple-response, replace for single-answer.
+function applySelection(question, selection, choiceIdx) {
+    if (!isMultiResponse(question)) return choiceIdx;
+    const current = selectionIndices(selection);
+    return current.includes(choiceIdx)
+        ? current.filter(i => i !== choiceIdx)
+        : [...current, choiceIdx];
+}
+
+// "Select 2." banner shown above the options for multiple-response items.
+function renderSelectHint(container, question) {
+    if (!isMultiResponse(question)) return;
+    const hint = document.createElement('div');
+    hint.className = 'select-count-hint';
+    hint.textContent = `Select ${question.correct.length}.`;
+    container.appendChild(hint);
 }
 
 // Answer text mixes formatting tags (<strong>, <br>) with literal XML tag names
@@ -655,41 +678,55 @@ function renderFlashcardMcqOptions(card) {
     const container = document.getElementById('card-front-options');
     container.innerHTML = '';
     container.style.display = 'flex';
-    
+    renderSelectHint(container, card);
+
+    const answers = correctIndices(card);
+    const selected = selectionIndices(state.flashcardMcqSelection);
+
     card.options.forEach((opt, idx) => {
         const optionEl = document.createElement('div');
         optionEl.className = 'mcq-option-card';
-        
+
         if (state.flashcardMcqAnswered) {
             optionEl.classList.add('disabled');
-            if (idx === card.correct) {
+            if (answers.includes(idx)) {
                 optionEl.classList.add('correct');
-            } else if (idx === state.flashcardMcqSelection) {
+            } else if (selected.includes(idx)) {
                 optionEl.classList.add('incorrect');
             }
+        } else if (selected.includes(idx)) {
+            optionEl.classList.add('selected');
         }
-        
+
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + idx)}</div>
             <div class="option-text-content">${opt}</div>
         `;
-        
+
         optionEl.addEventListener('click', (e) => {
             e.stopPropagation();
             if (state.flashcardMcqAnswered) return;
             selectFlashcardMcq(idx, card);
         });
-        
+
         container.appendChild(optionEl);
     });
 }
 
 function selectFlashcardMcq(index, card) {
+    state.flashcardMcqSelection = applySelection(card, state.flashcardMcqSelection, index);
+
+    // Multiple-response cards stay open until the stated number of options is
+    // picked, so the user can revise a choice before committing.
+    const picked = selectionIndices(state.flashcardMcqSelection).length;
+    if (isMultiResponse(card) && picked !== card.correct.length) {
+        renderFlashcardMcqOptions(card);
+        return;
+    }
+
     state.flashcardMcqAnswered = true;
-    state.flashcardMcqSelection = index;
-    
-    const isCorrect = (index === card.correct);
-    
+    const isCorrect = isSelectionCorrect(card, state.flashcardMcqSelection);
+
     // Record grade
     state.grades[card.id] = isCorrect ? 5 : 1;
     state.mastered[card.id] = isCorrect;
@@ -867,16 +904,13 @@ function startMockExam(questionCount) {
     state.examTotalTime = questionCount * 120;
     state.examTimeRemaining = state.examTotalTime;
     
-    // Group all available exam questions by domain
+    // Group exam questions by domain. Out-of-scope questions are skipped entirely
+    // rather than padding a domain the exam would never draw them for.
     const grouped = {};
     DOMAINS_LIST.forEach(d => grouped[d] = []);
     EXAM_QUESTIONS.forEach(q => {
         const domain = getQuestionDomain(q);
-        if (grouped[domain]) {
-            grouped[domain].push(q);
-        } else {
-            grouped["Agentic Architecture & Orchestration"].push(q);
-        }
+        if (grouped[domain]) grouped[domain].push(q);
     });
     
     // Define proportional question targets according to official domain weights
@@ -947,9 +981,8 @@ function renderMockQuestionMap() {
         dot.textContent = idx + 1;
         
         if (state.isExamReviewMode) {
-            const selected = state.examUserSelections[idx];
-            const isCorrect = (selected === q.correct);
-            
+            const isCorrect = isSelectionCorrect(q, state.examUserSelections[idx]);
+
             if (isCorrect) {
                 dot.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
                 dot.style.borderColor = 'var(--success)';
@@ -981,36 +1014,42 @@ function renderMockQuestion() {
     // Render Choices
     const choicesGrid = document.getElementById('mock-choices-grid');
     choicesGrid.innerHTML = '';
-    
+    renderSelectHint(choicesGrid, q);
+
+    const answers = correctIndices(q);
+    const selected = selectionIndices(state.examUserSelections[idx]);
+
     q.options.forEach((opt, choiceIdx) => {
         const optionEl = document.createElement('div');
         optionEl.className = 'mcq-option-card';
-        
-        const isSelected = (state.examUserSelections[idx] === choiceIdx);
+
+        const isSelected = selected.includes(choiceIdx);
         if (isSelected) optionEl.classList.add('selected');
-        
+
         if (state.isExamReviewMode) {
             optionEl.classList.add('disabled');
-            if (choiceIdx === q.correct) {
+            if (answers.includes(choiceIdx)) {
                 optionEl.classList.add('correct');
             } else if (isSelected) {
                 optionEl.classList.add('incorrect');
             }
         }
-        
+
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + choiceIdx)}</div>
             <div class="option-text-content">${opt}</div>
         `;
-        
+
         if (!state.isExamReviewMode) {
             optionEl.addEventListener('click', () => {
-                state.examUserSelections[idx] = choiceIdx;
-                document.getElementById(`mock-dot-${idx}`).classList.add('graded');
+                const next = applySelection(q, state.examUserSelections[idx], choiceIdx);
+                state.examUserSelections[idx] = next;
+                document.getElementById(`mock-dot-${idx}`)
+                    .classList.toggle('graded', hasSelection(next));
                 renderMockQuestion();
             });
         }
-        
+
         choicesGrid.appendChild(optionEl);
     });
     
@@ -1022,19 +1061,19 @@ function renderMockQuestion() {
         gradingBlock.style.display = 'block';
         renderAnswer(document.getElementById('mock-correct-answer'), q.answer);
         
-        const selected = state.examUserSelections[idx];
-        const isCorrect = (selected === q.correct);
-        
-        if (selected === undefined) {
+        const userSelection = state.examUserSelections[idx];
+
+        if (!hasSelection(userSelection)) {
             reviewStatusEl.textContent = "Skipped: You did not select an option.";
             reviewStatusEl.style.backgroundColor = 'rgba(245, 158, 11, 0.15)';
             reviewStatusEl.style.color = 'var(--accent-orange)';
-        } else if (isCorrect) {
-            reviewStatusEl.textContent = `Correct: You selected Option ${String.fromCharCode(65 + selected)}.`;
+        } else if (isSelectionCorrect(q, userSelection)) {
+            reviewStatusEl.textContent = `Correct: You selected ${describeOptions(selectionIndices(userSelection))}.`;
             reviewStatusEl.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
             reviewStatusEl.style.color = 'var(--success)';
         } else {
-            reviewStatusEl.textContent = `Incorrect: You selected Option ${String.fromCharCode(65 + selected)}. The correct option is ${String.fromCharCode(65 + q.correct)}.`;
+            const verb = answers.length > 1 ? 'answers are' : 'answer is';
+            reviewStatusEl.textContent = `Incorrect: You selected ${describeOptions(selectionIndices(userSelection))}. The correct ${verb} ${describeOptions(answers)}.`;
             reviewStatusEl.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
             reviewStatusEl.style.color = 'var(--danger)';
         }
@@ -1048,11 +1087,7 @@ function renderMockQuestion() {
         if (dotIdx === idx) dot.classList.add('active');
         
         if (!state.isExamReviewMode) {
-            if (state.examUserSelections[dotIdx] !== undefined) {
-                dot.classList.add('graded');
-            } else {
-                dot.classList.remove('graded');
-            }
+            dot.classList.toggle('graded', hasSelection(state.examUserSelections[dotIdx]));
         }
     });
     
@@ -1115,10 +1150,9 @@ function submitMockExam() {
     
     state.examQuestions.forEach((q, idx) => {
         const domain = getQuestionDomain(q);
-        const selected = state.examUserSelections[idx];
-        const isCorrect = (selected === q.correct);
+        const isCorrect = isSelectionCorrect(q, state.examUserSelections[idx]);
         const gradeValue = isCorrect ? 1 : 0;
-        
+
         earnedPoints += gradeValue;
         countByDomain[domain]++;
         scoreByDomain[domain] += gradeValue;

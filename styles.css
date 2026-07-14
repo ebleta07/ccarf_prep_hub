@@ -1530,6 +1530,20 @@ body {
 }
 
 /* MCQ Option Card Styling */
+.select-count-hint {
+    align-self: flex-start;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid var(--accent-orange);
+    border-radius: 6px;
+    color: var(--accent-orange);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
 .mcq-option-card {
     display: flex;
     align-items: center;

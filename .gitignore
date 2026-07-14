@@ -4,3 +4,7 @@ __pycache__/
 .vscode/
 .idea/
 .env
+
+# Proprietary certification material. The repo is deployed as a public static site,
+# so anything committed here would be publicly downloadable.
+artifice/
