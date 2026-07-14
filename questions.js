@@ -6137,5 +6137,411 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "A. A strict schema guarantees the shape of the output — every required field present, every type correct — and that is genuinely why the JSON syntax errors are gone. It guarantees nothing about whether the values are right. Line items that do not sum to the total is a semantic error: perfectly valid JSON carrying wrong numbers. Catching it requires validating meaning, and having the model emit both a calculated total and the total it read off the document turns an invisible error into a detectable discrepancy. B is contradicted by the fact that a total is being extracted. C affects whether a tool is called, not the accuracy of its arguments. D proposes more room for a model that is not running out of room."
+  },
+  {
+    "id": 471,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.1",
+    "question": "Your coding agent's loop ends when the assistant's response text contains a phrase like \"I'm done\" or \"task complete\". It occasionally halts halfway through a task, and tracing shows the model had written \"the first step is complete\" while still mid-work. What is the correct termination signal?",
+    "options": [
+      "Continue the loop while stop_reason is \"tool_use\" and terminate when it is \"end_turn\".",
+      "Expand the list of completion phrases and require them to appear at the very end of the message.",
+      "Cap the loop at ten iterations and return whatever the agent has produced by then.",
+      "Instruct the model to emit a JSON field like {\"done\": true} and parse that instead."
+    ],
+    "correct": 0,
+    "answer": "A. The API already tells you whether the model is finished: stop_reason is \"tool_use\" when it wants another tool executed and \"end_turn\" when it has nothing left to do. That signal is structural and free. Matching on natural-language phrases is the named anti-pattern here, and the failure shown is exactly why — \"the first step is complete\" is narration, not a verdict, and no phrase list distinguishes the two reliably, which is why B fails too. C substitutes a guess for a signal and silently truncates real work. D is closer in spirit but still routes the decision through model output that can be forgotten or malformed, when a deterministic field is already in the response."
+  },
+  {
+    "id": 472,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.1",
+    "question": "Claude returns a response with stop_reason \"tool_use\". Your application executes the requested tool. What must the next API request contain?",
+    "options": [
+      "The full conversation so far, including the assistant turn holding the tool_use block, followed by a user turn carrying the matching tool_result.",
+      "Only the tool_result — the assistant's tool_use block does not need to be sent back.",
+      "A fresh conversation containing just the tool result, to keep the context small.",
+      "The original user message with the tool's output appended to it as plain text."
+    ],
+    "correct": 0,
+    "answer": "A. A tool_result is meaningful only as a reply to the tool_use block that requested it — they are paired by id, and the assistant turn carrying that block has to be in the history for the pairing to exist. Dropping it (B) breaks the correspondence. C throws away everything the agent has learned, which is precisely what makes the loop an agent rather than a series of unrelated calls. D degrades a structured result into prose, discarding the linkage and inviting the model to re-request the same tool."
+  },
+  {
+    "id": 473,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.1",
+    "question": "A team caps their agentic loop at five iterations \"to prevent runaway costs.\" Complex tasks now silently return half-finished work with no error. What is the right role for an iteration cap?",
+    "options": [
+      "Termination should be driven by stop_reason; a cap is a safety backstop against runaway loops, not the mechanism that decides when work is done.",
+      "The cap is the right mechanism — raise it to fifty so complex tasks have room to finish.",
+      "Keep the cap at five and instruct the model in the system prompt to complete its work within five iterations.",
+      "Remove the cap entirely; a correctly written agent always terminates on its own."
+    ],
+    "correct": 0,
+    "answer": "A. Using a cap as the primary stopping condition is an anti-pattern because the cap knows nothing about the task — it fires at five whether the agent is finished or halfway through, which is exactly the silent truncation being seen. Let stop_reason decide completion and keep the cap purely as a circuit breaker for pathological loops. B moves the arbitrary number without making it any less arbitrary. C asks the model to plan around a budget it cannot reliably estimate. D removes the backstop entirely, which is how a malfunctioning agent runs up an unbounded bill."
+  },
+  {
+    "id": 474,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.1",
+    "question": "Your support agent routes with a hand-written decision tree: if the message contains \"refund\", call process_refund; if it contains \"where is\", call lookup_order. Customers phrase things unpredictably and routing accuracy has plateaued. What does a model-driven agentic loop offer instead?",
+    "options": [
+      "The model decides which tool to call by reasoning over the full conversation context at each turn, rather than branching on surface keywords.",
+      "It calls every available tool in parallel and lets the model pick the best result afterwards.",
+      "It replaces the specialized tools with one general-purpose tool that handles any request.",
+      "It guarantees each tool is invoked at most once per conversation."
+    ],
+    "correct": 0,
+    "answer": "A. The decision tree is brittle because it matches strings, not meaning: \"I still haven't got the jacket I paid for twice\" contains neither trigger phrase but plainly needs both tools. Model-driven decision-making reads the whole context and chooses accordingly, which is the entire point of the loop. B is wasteful and unsafe — most tools have side effects and should not be fired speculatively. C trades a routing problem for a much harder tool-design problem. D describes a constraint the loop does not impose and would not want."
+  },
+  {
+    "id": 475,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.1",
+    "question": "Which TWO of these are anti-patterns for deciding when an agentic loop should stop?",
+    "options": [
+      "Checking whether the assistant's text contains a completion phrase such as \"done\" or \"finished\".",
+      "Using a fixed iteration cap as the primary stopping mechanism.",
+      "Continuing while stop_reason is \"tool_use\" and stopping when it is \"end_turn\".",
+      "Returning tool results to the model and letting it decide whether further work is needed."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "A and B. Both substitute a proxy for the signal the API already provides. Scanning assistant text for completion words confuses narration with completion — a model describing its progress trips the check. A fixed cap terminates on a count rather than on the state of the work, so it cuts complex tasks short and lets pathological ones run to the limit regardless. C is the correct mechanism, and D is the loop working as designed: the model sees results and reasons about whether it needs more."
+  },
+  {
+    "id": 476,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.1",
+    "question": "To save tokens, your loop sends only the most recent tool result to the model on each turn rather than the accumulated conversation. The agent begins re-requesting tools it already called. Why?",
+    "options": [
+      "Tool results accumulate in the conversation history so the model can reason about what it has already learned; discarding that history erases any record of what has been done.",
+      "The model needs a larger context window to hold multiple tool results at once.",
+      "Tool results expire after one turn and must be re-fetched to stay valid.",
+      "The tool definitions must be re-sent on every request or the model forgets them."
+    ],
+    "correct": 0,
+    "answer": "A. An agent's memory of its own work *is* the conversation history. Each tool result is appended so the next turn can build on it; strip that away and every turn starts blind, so the model re-requests information it already has — the exact symptom described. B misattributes a design error to a capacity limit. C invents an expiry that does not exist. D confuses tool definitions with tool results; the definitions are sent every request regardless, and that is not what is being lost here."
+  },
+  {
+    "id": 477,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.5",
+    "question": "Your agent reaches three backends through MCP tools. One returns Unix epoch timestamps, one ISO 8601 strings, and one numeric status codes. The agent misreads dates and mislabels order status. Where should the normalization happen?",
+    "options": [
+      "In a PostToolUse hook that rewrites each tool's result into one consistent shape before the model ever sees it.",
+      "In the system prompt, describing each backend's format so the model can convert them itself.",
+      "In each tool's description, documenting the format that tool returns.",
+      "In a post-processing step applied to the agent's final answer."
+    ],
+    "correct": 0,
+    "answer": "A. PostToolUse hooks exist for exactly this: intercept a tool result and transform it before the model processes it. Normalizing once, in code, means the model only ever sees one representation and cannot misread it. B and C both ask the model to perform format conversion as an ongoing reasoning task, which it will do correctly most of the time — and \"most of the time\" is how you get intermittently wrong dates. D is too late: the misreading has already propagated into the agent's decisions, and fixing the wording of the final answer does not undo a refund issued against a misparsed date."
+  },
+  {
+    "id": 478,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.5",
+    "question": "A compliance rule states that customer PII must never be sent to the third-party summarization tool. Where do you enforce it?",
+    "options": [
+      "Intercept the outgoing tool call and block or redact it before it executes.",
+      "Add \"never send PII to the summarizer\" to the system prompt, with few-shot examples.",
+      "Inspect the agent's final response and redact any PII before showing it to the user.",
+      "Remove the summarization tool from the agent entirely."
+    ],
+    "correct": 0,
+    "answer": "A. The rule concerns what leaves your system, so it has to be enforced at the boundary where the call goes out. A hook that inspects outgoing tool calls can block or redact deterministically, every time. B is probabilistic: a non-zero failure rate on a compliance rule means eventual disclosure, and the data is gone the moment the call fires. C guards the wrong boundary — the PII already reached the third party; redacting your own output changes nothing. D is effective but throws away the capability rather than governing it."
+  },
+  {
+    "id": 479,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.5",
+    "question": "Your agent must (a) never issue a refund above $500 without human approval, and (b) always see order dates in a single consistent format regardless of which backend returned them. Which TWO hook usages address these requirements?",
+    "options": [
+      "Intercept outgoing process_refund calls, block any above $500, and redirect to the human escalation workflow.",
+      "Use a PostToolUse hook to normalize each backend's date representation before the model reads the result.",
+      "State both rules in the system prompt and reinforce them with few-shot examples.",
+      "Set temperature to 0 so the agent follows both rules deterministically."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "A and B, and they illustrate the two directions a hook can work. Blocking the refund intercepts an *outgoing* call to enforce a rule before it takes effect. Normalizing dates intercepts an *incoming* result to transform it before the model reasons over it. C is the probabilistic approach both requirements are trying to escape — a stated rule is followed most of the time, and on financial operations that is not good enough. D misunderstands temperature: it narrows sampling variance, it does not make instruction-following a guarantee."
+  },
+  {
+    "id": 480,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.5",
+    "question": "A team encodes a business rule in a tool's description — \"do not call this tool for amounts over $500\" — and audits still turn up violations. Why is this happening?",
+    "options": [
+      "A tool description is guidance the model weighs, not a boundary the system enforces; only intercepting the call can guarantee the rule.",
+      "Tool descriptions are truncated before they reach the model, so long rules get cut.",
+      "Tool descriptions are only consulted during tool selection, never during argument construction.",
+      "The rule needs to appear in the system prompt as well as the tool description."
+    ],
+    "correct": 0,
+    "answer": "A. Everything written in a description or a prompt is input to a probabilistic decision. It shifts the model's behaviour; it does not constrain it. A rule that must hold every single time belongs in code that sits between the model and the effect — a hook that inspects the call and refuses it. B invents a truncation that is not the cause. C is not how descriptions work, and even if it were, the rule would still be advisory. D adds a second copy of guidance that is already being ignored, which does not change its nature."
+  },
+  {
+    "id": 481,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.5",
+    "question": "What best captures when to reach for a hook rather than a prompt instruction?",
+    "options": [
+      "When the rule must hold every time — hooks are deterministic, while prompt instructions carry a non-zero failure rate.",
+      "When the rule is long enough that including it would make the system prompt unwieldy.",
+      "When the rule governs write operations; read operations are adequately governed by prompts.",
+      "When you want the agent to be able to explain to the user why an action was refused."
+    ],
+    "correct": 0,
+    "answer": "A. This is the whole distinction. Prompts influence behaviour; hooks enforce it. The question to ask is whether an occasional violation is tolerable. For a style preference, a prompt is fine. For identity verification before a financial operation, or a refund ceiling, or a PII boundary, it is not — and there the guarantee has to come from code. B is about prompt hygiene, not correctness. C draws the line in the wrong place: a read that exfiltrates data needs enforcement just as much as a write. D describes a nice property of good refusal messages, not the criterion for choosing the mechanism."
+  },
+  {
+    "id": 482,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.6",
+    "question": "A 20-file pull request reviewed in a single pass produces shallow feedback on several files and misses a data-flow bug that spans three of them. What decomposition addresses both symptoms?",
+    "options": [
+      "A per-file pass for local issues, plus a separate cross-file integration pass that looks specifically at interactions between them.",
+      "A single pass, but with a much longer and more detailed review prompt.",
+      "Review only the files with the largest diffs, where bugs are most likely.",
+      "Raise max_tokens so the review has room to be thorough on every file."
+    ],
+    "correct": 0,
+    "answer": "A. The two symptoms have two different causes and the split addresses both. Shallow per-file feedback is attention dilution — spreading one pass across twenty files gives each of them a fraction of the model's focus, so a per-file pass restores depth. The missed data-flow bug is invisible at file scope no matter how carefully each file is read, so it needs a pass whose explicit job is cross-file interaction. B leaves one overloaded pass in place. C simply stops reviewing most of the PR. D gives the review room to write more without giving it room to think more carefully about any one file."
+  },
+  {
+    "id": 483,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.6",
+    "question": "Which task calls for dynamic, adaptive decomposition rather than a fixed prompt chain?",
+    "options": [
+      "\"Add comprehensive tests to this legacy codebase\" — the subtasks depend on structure and coverage gaps you can only discover as you go.",
+      "\"Summarize each file, then produce a combined summary\" — the steps are fully known in advance.",
+      "\"Translate this document to French, then proofread the translation.\"",
+      "\"Extract the invoice fields, then validate them against the schema.\""
+    ],
+    "correct": 0,
+    "answer": "A. The distinguishing question is whether you can name the steps before you start. For the legacy-tests task you cannot: which modules matter, where the coverage holes are, and what depends on what are all things the first pass discovers, and the plan has to adapt as it learns them. B, C, and D are all fixed pipelines — the stages are known upfront and each simply feeds the next, which is exactly the shape prompt chaining is for. Using dynamic decomposition on those adds machinery with nothing to decide."
+  },
+  {
+    "id": 484,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.6",
+    "question": "You are decomposing \"add comprehensive tests to a legacy codebase.\" What is the right first move?",
+    "options": [
+      "Map the codebase structure and identify high-impact untested areas, then build a prioritized plan that adapts as dependencies surface.",
+      "Start with the alphabetically first file and write tests for every function in it, then move on.",
+      "Ask the model to produce the complete test suite in a single request.",
+      "Write a fixed number of tests per file, applied uniformly across the repository."
+    ],
+    "correct": 0,
+    "answer": "A. Open-ended work needs an orientation phase before a plan can exist: understand the shape of the system, find where testing would actually buy something, then sequence the work — revising as you discover that one module cannot be tested until another is refactored. B and D both impose an arbitrary ordering that ignores impact entirely, spending equal effort on a trivial helper and the core billing logic. C asks for the entire output in one shot, with no exploration and no room to adapt, and produces exactly the shallow, generic tests the word \"comprehensive\" was meant to rule out."
+  },
+  {
+    "id": 485,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.6",
+    "question": "In a prompt chain, why validate the output between links rather than only at the end?",
+    "options": [
+      "An error in an early link is otherwise carried forward and compounded by every later step, and the eventual failure surfaces far from its cause.",
+      "Validating between links reduces the total number of tokens the chain consumes.",
+      "The API requires each link's output to be validated before it can be used as input.",
+      "It allows each link to run on a smaller, cheaper model."
+    ],
+    "correct": 0,
+    "answer": "A. In a chain, each link's output is the next link's input, so a bad early result is not merely wrong — it is faithfully built upon. By the time something visibly breaks, the symptom sits several steps away from the mistake, which makes it expensive to diagnose and easy to misattribute to the wrong stage. Validating at each boundary catches the error where it happened. B is false; validation adds calls. C invents an API constraint. D is an unrelated optimization that inter-link validation neither enables nor prevents."
+  },
+  {
+    "id": 486,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.6",
+    "question": "Splitting a large multi-file review into per-file passes helps primarily because:",
+    "options": [
+      "Analyzing many files in one pass dilutes attention across them, so each file receives a fraction of the scrutiny it would get alone.",
+      "It reduces the total token cost of the review.",
+      "It allows the individual passes to run on a smaller model.",
+      "It is the only way to stay under the context window limit."
+    ],
+    "correct": 0,
+    "answer": "A. The constraint is attention, not capacity. A model asked to review twenty files at once can physically fit them all, and will still produce noticeably thinner findings on each than if asked about one file at a time — the focus is spread. Splitting restores depth. B is wrong in the other direction: separate passes re-send context and cost more, and that is the price you accept. C is unrelated. D names a limit that is usually not the binding one, which is exactly why teams are surprised when a review that \"fits\" is still shallow."
+  },
+  {
+    "id": 487,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.7",
+    "question": "You analyzed a codebase in a session yesterday, then made substantial changes to three of the files it examined. You want to resume that session and continue. What should you do?",
+    "options": [
+      "Resume, and explicitly tell the agent which files changed so it re-analyzes those rather than trusting its now-stale picture of them.",
+      "Resume and continue — the agent re-reads files automatically whenever it needs them.",
+      "Start a fresh session and re-explore the whole codebase from scratch.",
+      "Resume and ask the agent to re-read every file it previously touched."
+    ],
+    "correct": 0,
+    "answer": "A. A resumed session carries forward the tool results from last time, and the agent treats them as current — it has no way to know the file changed underneath it. Naming the changed files gives it exactly the signal it lacks, and scopes the re-analysis to what actually moved. B assumes a freshness check the agent does not perform; the stale content is already in its context and looks authoritative. C is correct but wasteful, discarding a large body of still-valid analysis to fix three files. D is closer, but re-reading everything it touched spends effort on files that never changed."
+  },
+  {
+    "id": 488,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.7",
+    "question": "You want to compare two refactoring strategies starting from the same completed codebase analysis, without repeating that analysis. Which mechanism fits?",
+    "options": [
+      "fork_session, to branch two independent lines of work from the shared analysis baseline.",
+      "--resume, run the first strategy, then --resume the same session again and run the second.",
+      "Two fresh sessions, each re-analyzing the codebase before proposing a strategy.",
+      "One session, asking for both strategies in a single prompt."
+    ],
+    "correct": 0,
+    "answer": "A. Forking is precisely the divergent-exploration case: one shared prefix of work, two branches that must not contaminate each other. B keeps a single timeline, so the second strategy is proposed by an agent that has already seen and reasoned about the first — the comparison is no longer independent. C pays for the same analysis twice and, worse, may not produce identical baselines to compare against. D collapses the branches into one context where the two strategies influence each other, which is the very thing you are trying to avoid."
+  },
+  {
+    "id": 489,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.7",
+    "question": "A long session's tool results have gone stale — the files they describe have since changed substantially. Is it more reliable to resume that session, or start fresh?",
+    "options": [
+      "Start fresh, injecting a structured summary of the conclusions; resuming carries stale tool results forward and the model treats them as current.",
+      "Resume — the accumulated context is always more valuable than a summary of it.",
+      "Resume, then ask the model to disregard anything it previously read.",
+      "Resume, since starting fresh loses the reasoning that produced the earlier conclusions."
+    ],
+    "correct": 0,
+    "answer": "A. Stale tool results are worse than absent ones: the model cannot tell that a file it \"read\" no longer says what it remembers, so it reasons confidently from a picture of a codebase that no longer exists. A structured summary of the *conclusions* keeps what is still true (what you learned, what you decided) while dropping the raw snapshots that have expired. B assumes context is valuable regardless of accuracy. C asks the model to selectively ignore material sitting in its own context, which is unreliable — the content is still there, still influencing it. D confuses conclusions with the evidence behind them; the summary is how you keep the former without the latter."
+  },
+  {
+    "id": 490,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.7",
+    "question": "How do you continue a specific, named investigation session across working days?",
+    "options": [
+      "--resume <session-name>",
+      "--continue, which reopens whichever session was used most recently.",
+      "fork_session <session-name>, which reopens the named session in place.",
+      "Re-issuing the original prompt; sessions are matched automatically by their opening message."
+    ],
+    "correct": 0,
+    "answer": "A. Naming a session and resuming it by name is what lets several long-running investigations coexist and be picked up individually. B reopens the most recent session, which is convenient but cannot target one of many. C forks — it creates a *new* branch from that session rather than continuing it, which is a different operation with a different purpose. D describes a matching mechanism that does not exist."
+  },
+  {
+    "id": 491,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.3",
+    "question": "Your coordinator's prompt clearly describes delegating research to subagents, but at runtime it never spawns any — it just does the work itself. Its configuration shows allowedTools: [\"Read\", \"Grep\", \"Bash\"]. What is wrong?",
+    "options": [
+      "Spawning subagents happens through the Task tool, so allowedTools must include \"Task\" or the coordinator has no mechanism to delegate.",
+      "The coordinator's system prompt needs stronger, more explicit delegation instructions.",
+      "Subagents must be registered with the runtime before the session begins.",
+      "The coordinator is running on a model too small to perform delegation."
+    ],
+    "correct": 0,
+    "answer": "A. Delegation is not something a model can do by intending to — it is a tool call, and the tool is Task. Omit it from allowedTools and the coordinator has no way to spawn anything, so it does the only thing it can: the work itself. This is a configuration bug wearing the costume of a prompting problem, which is why B is such a tempting dead end — no amount of instruction grants a capability the tool list withholds. C invents a registration step. D blames the model for the absence of a tool."
+  },
+  {
+    "id": 492,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.3",
+    "question": "Your web-search subagent has started editing files in the repository. Where should this be constrained?",
+    "options": [
+      "In its AgentDefinition — restrict the subagent's tool set to the tools its role actually requires.",
+      "In the coordinator's prompt, instructing it to tell search subagents not to edit files.",
+      "In a hook that blocks all Edit and Write calls across the entire system.",
+      "By removing the file-editing tools from every agent, since search is the priority."
+    ],
+    "correct": 0,
+    "answer": "A. Each subagent's AgentDefinition specifies which tools it may use, and scoping that list to the role is the direct fix: a search agent has no business holding an editing tool in the first place. Agents given tools outside their specialization tend to misuse them, and the cure is to not hand them over. B routes a capability question through a prompt instruction, which is advisory. C is far too broad — it would disable legitimate editing by the agents whose job that is. D sacrifices a capability the system needs elsewhere."
+  },
+  {
+    "id": 493,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.3",
+    "question": "Coordinator prompts that spell out step-by-step procedures for their subagents tend to underperform. What should the coordinator specify instead?",
+    "options": [
+      "The research goal and the quality criteria for a good result, leaving the subagent to adapt its approach to what it encounters.",
+      "An exhaustive list of the exact tool calls the subagent should make, in order.",
+      "A strict token budget, so the subagent cannot wander off task.",
+      "The full conversation history, so the subagent can infer the procedure itself."
+    ],
+    "correct": 0,
+    "answer": "A. A subagent's value is that it can adapt to what it finds — prescribing the steps in advance throws that away and reduces it to an expensive way of running a script you already wrote. Telling it what a good outcome looks like, and what standard it must meet, lets it adjust when the first three sources turn out to be dead ends. B is the anti-pattern stated plainly. C constrains effort without communicating purpose. D confuses passing necessary context with dictating procedure, and dumping raw history is a poor substitute for stating the goal."
+  },
+  {
+    "id": 494,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "A customer sends one message raising three separate problems: a damaged item, a duplicate charge, and a shipping-address change. How should the agent handle it?",
+    "options": [
+      "Decompose the message into distinct concerns, investigate each against shared context, then synthesize a single unified resolution.",
+      "Resolve the first concern and ask the customer to open separate tickets for the other two.",
+      "Escalate immediately — a message raising three concerns is beyond the agent's scope.",
+      "Answer all three together in one pass without separating them, to keep the reply conversational."
+    ],
+    "correct": 0,
+    "answer": "A. Multi-concern messages are decomposed, not deflected: split them into their distinct items so each gets a real investigation, run those against the shared context of the same customer and order, then reply once with a resolution covering all three. B pushes the work back onto the customer, which is the outcome first-contact resolution exists to prevent. C escalates on message shape rather than actual difficulty — three straightforward issues are still three straightforward issues. D keeps the concerns tangled together, which is how one of them quietly goes unanswered."
+  },
+  {
+    "id": 495,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "The agent is escalating mid-conversation to a human who has no access to the chat transcript. What must the handoff include?",
+    "options": [
+      "A structured summary: customer identifier, root cause, what the agent has already done, and a recommended next action.",
+      "The complete raw transcript, so that the human misses no detail.",
+      "A short note that the customer is frustrated and wants a person.",
+      "The customer identifier alone — the human can look up everything else."
+    ],
+    "correct": 0,
+    "answer": "A. The human is starting cold, and the handoff is the only bridge. A structured summary gives them what they need to act immediately: who this is, what actually went wrong, what has already been tried (so they do not repeat it), and what the agent believes should happen next. B technically contains the information but buries it, forcing the human to reconstruct the case from scratch — which is the work the handoff was supposed to save. C conveys sentiment and no substance. D makes the human redo the entire investigation the agent just completed."
   }
 ];
