@@ -6543,5 +6543,200 @@
     ],
     "correct": 0,
     "answer": "A. The human is starting cold, and the handoff is the only bridge. A structured summary gives them what they need to act immediately: who this is, what actually went wrong, what has already been tried (so they do not repeat it), and what the agent believes should happen next. B technically contains the information but buries it, forcing the human to reconstruct the case from scratch — which is the work the handoff was supposed to save. C conveys sentiment and no substance. D makes the human redo the entire investigation the agent just completed."
+  },
+  {
+    "id": 496,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 4,
+    "task": "5.4",
+    "question": "Deep into a long codebase-exploration session, the agent starts contradicting itself and referring to \"typical patterns in codebases like this\" instead of the specific classes it identified earlier in the same session. What is happening, and what addresses it?",
+    "options": [
+      "Context has degraded over the extended session; have the agent persist key findings to a scratchpad file and consult it, so conclusions outlive the live context.",
+      "The model is hallucinating; lower the temperature until it stops inventing patterns.",
+      "The codebase is simply too large for the model; move to one with a bigger context window.",
+      "The agent needs every relevant file re-read from disk before each new question."
+    ],
+    "correct": 0,
+    "answer": "A. Retreating to generic language — \"typical patterns\" rather than the actual class names it found an hour ago — is the signature of context degradation in a long session: the specific findings are no longer reliably available to it. A scratchpad file moves those findings out of the conversation and into durable storage the agent can re-read, so they survive regardless of what the context window is doing. B misreads degradation as a sampling problem; temperature has nothing to do with it. C buys time and hits the same wall later, since the issue is degradation over a long session, not a hard capacity limit. D is the expensive version of A that reconstructs raw material instead of preserving conclusions."
+  },
+  {
+    "id": 497,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 4,
+    "task": "5.4",
+    "question": "Your main agent is coordinating a multi-phase refactor, but its context keeps filling with verbose directory listings and full file dumps from discovery work, crowding out the plan it is supposed to be tracking. What is the right structure?",
+    "options": [
+      "Delegate discovery questions to subagents that return summaries, keeping the main agent's context for coordination.",
+      "Move to a model with a larger context window and continue as before.",
+      "Instruct the agent to read fewer files during discovery.",
+      "Run /compact after every tool call to keep the context small."
+    ],
+    "correct": 0,
+    "answer": "A. Subagent delegation is the standard answer to verbose discovery: the exploration happens in an isolated context, and only the distilled answer comes back. The main agent keeps a clean, high-level view of the work. B enlarges the container without changing what is filling it — the plan still competes with file dumps, just later. C solves the context problem by doing less of the investigation the task requires. D is far too aggressive; compacting after every call destroys working state mid-task and is not a substitute for keeping the noise out in the first place."
+  },
+  {
+    "id": 498,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 4,
+    "task": "5.4",
+    "question": "A long-running multi-agent job crashes at roughly 80% completion. Restarting from the beginning is expensive. What design makes recovery possible?",
+    "options": [
+      "Have each agent export its state to a known location, and have the coordinator load a manifest on resume and inject the recovered state into agent prompts.",
+      "Raise the retry ceiling so transient crashes are absorbed automatically.",
+      "Persist the raw conversation transcripts and replay them from the start on restart.",
+      "Run the agents strictly sequentially, so a crash loses only one agent's work."
+    ],
+    "correct": 0,
+    "answer": "A. Structured state persistence is what makes a crash survivable: each agent writes its results somewhere durable, and a manifest tells the coordinator on resume what already exists so it can rebuild the picture and carry on from 80% rather than 0%. B addresses transient failures, not the recovery of work already done when a real crash happens. C replays the process instead of restoring the result, which re-does the expensive part. D reduces the blast radius by giving up parallelism — a real cost, and it still loses the crashed agent's work with no way to recover it."
+  },
+  {
+    "id": 499,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 4,
+    "task": "5.4",
+    "question": "An extended exploration session has filled with verbose discovery output and you want to reclaim context without losing the thread of the work. Which mechanism fits?",
+    "options": [
+      "/compact, which condenses the session's context while preserving its conclusions.",
+      "/clear, which resets the context so the session can start clean.",
+      "--resume, which reloads the session from disk in a fresh context.",
+      "Lowering max_tokens, so responses consume less of the remaining context."
+    ],
+    "correct": 0,
+    "answer": "A. /compact is designed for exactly this: the session has accumulated more raw output than it needs, and compaction condenses it while keeping what was concluded. B throws away the thread along with the noise, which is the opposite of the requirement. C reloads the same session — the accumulated context comes back with it, so nothing is reclaimed. D limits how much new output is generated and does nothing about the discovery output already sitting in the context."
+  },
+  {
+    "id": 500,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.6",
+    "question": "Your research pipeline produces final reports whose claims are accurate but uncited. Inspecting intermediate output, the source URLs are present in the search subagent's results and gone by the time synthesis finishes. Where is attribution being lost, and what fixes it?",
+    "options": [
+      "It is dropped during the intermediate summarization steps; require subagents to emit structured claim-to-source mappings that downstream agents preserve and merge rather than re-prose.",
+      "The synthesis agent lacks the context window to carry citations alongside the claims.",
+      "Add an instruction to the synthesis agent's prompt telling it to always include citations.",
+      "Have the synthesis agent re-run the original web searches to recover the sources for each claim."
+    ],
+    "correct": 0,
+    "answer": "A. Attribution dies at the compression steps: each time findings are summarized into flowing prose, the claim survives and the link back to its source quietly does not. The structural fix is to stop letting summarization touch the mapping — carry claims and their sources as structured data that downstream agents merge rather than rewrite. B blames capacity for what is a format problem; the citations were discarded, not truncated. C asks the synthesis agent to cite sources it was never handed. D tries to reconstruct provenance after the fact, which is guesswork — matching a claim back to a plausible source is not the same as knowing where it came from."
+  },
+  {
+    "id": 501,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.6",
+    "question": "Your report flags two sources as contradictory because they give different figures for the same market metric. On inspection, one measured in 2023 and the other in 2025. What should the pipeline have done?",
+    "options": [
+      "Required subagents to include publication or data-collection dates in their structured output, so a difference in time is not misread as a disagreement in fact.",
+      "Selected the more recent figure and discarded the older one during analysis.",
+      "Averaged the two figures and reported the variance as uncertainty.",
+      "Escalated the conflict to a human reviewer before generating the report."
+    ],
+    "correct": 0,
+    "answer": "A. These sources do not disagree — they describe different moments, and without dates the pipeline has no way to see that, so it manufactures a contradiction out of ordinary change over time. Carrying the date in the structured output lets the synthesis step interpret the pair correctly. B happens to discard the older number here, but it applies a recency heuristic that would also discard a genuinely conflicting figure without noticing. C invents a value that appears in neither source. D escalates a conflict that is not a conflict, spending human attention on a problem the pipeline created."
+  },
+  {
+    "id": 502,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.6",
+    "question": "Which TWO practices preserve the integrity of a multi-source synthesis report?",
+    "options": [
+      "Structure the report so well-established findings are distinguished from contested ones, preserving each source's original characterization.",
+      "Render each content type in its natural form — financial data as tables, news as prose, technical findings as structured lists — rather than flattening everything into one format.",
+      "Resolve every conflict during synthesis so the report presents a single clean number for each metric.",
+      "Compress each source into a uniform paragraph template so they can be compared like for like."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "A and B. A report that presents a contested estimate with the same confidence as a settled fact has destroyed information the reader needs, so the structure has to carry that distinction. Likewise, format is information: a table of figures forced into prose, or a nuanced news account forced into bullet points, loses precisely the qualities that made each source worth citing. C is the failure mode A guards against — cleanliness bought by hiding disagreement. D is the failure mode B guards against, and it also strips the source characterizations that A depends on."
+  },
+  {
+    "id": 503,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.5",
+    "question": "You have automated the high-confidence tier of your extraction pipeline and want ongoing assurance that its error rate stays low — including catching failure modes you have not seen before. What monitoring fits?",
+    "options": [
+      "Stratified random sampling of high-confidence extractions, reviewed by humans, to measure the true error rate and surface novel error patterns.",
+      "Human review of every extraction the model flags as low confidence.",
+      "Tracking the model's average self-reported confidence over time and alerting if it drops.",
+      "Running each extraction twice and flagging any case where the two results disagree."
+    ],
+    "correct": 0,
+    "answer": "A. The automated tier is the one nobody is looking at, which makes it exactly the one that needs sampling — and random sampling is what surfaces failure modes you did not think to look for, since a targeted check only finds what it was designed to find. B reviews the tier that is already being reviewed and tells you nothing about the automated one. C monitors the model's opinion of itself, which is the thing whose reliability is in question. D detects nondeterminism, not error: a model that is confidently and consistently wrong passes this check every time."
+  },
+  {
+    "id": 504,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.5",
+    "question": "You want to route only genuinely uncertain extractions to human review, but the model's raw confidence scores are poorly calibrated — its 0.9 does not mean 90% correct. What is the right approach?",
+    "options": [
+      "Have the model emit field-level confidence scores, then calibrate the review threshold against a labeled validation set so the score maps to real accuracy.",
+      "Take the model's scores at face value and set the threshold by intuition, adjusting it when reviewers complain.",
+      "Discard confidence scoring and route a fixed percentage of all extractions to review.",
+      "Ask the model to rate its own calibration alongside each confidence score."
+    ],
+    "correct": 0,
+    "answer": "A. A raw confidence score is an uncalibrated signal, not a probability — but it is not worthless, because it usually still *ranks* cases usefully. Calibrating it against labeled data is what converts that ranking into a threshold you can defend: now you know what 0.9 actually buys you. B leaves the mapping unknown and tunes it by anecdote. C throws away a usable signal and reviews cases at random, wasting scarce reviewer capacity on extractions that were fine. D asks the model to assess the reliability of its own self-assessment, compounding the original problem rather than grounding it."
+  },
+  {
+    "id": 505,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.5",
+    "question": "Reviewer capacity is limited. Which extractions should be prioritized for human review?",
+    "options": [
+      "Those where the model's confidence is low, and those whose source documents are ambiguous or internally contradictory.",
+      "A random sample across all extractions, weighted by document length.",
+      "Extractions from the largest documents, since those have the most that can go wrong.",
+      "Every extraction from document types that were added to the pipeline in the last month."
+    ],
+    "correct": 0,
+    "answer": "A. Scarce review capacity should go where the probability of error is highest, and that is driven by two distinct signals: the model being unsure, and the source itself being genuinely hard — a document that contradicts itself will defeat a confident model just as easily as an unsure one. B spends the budget uniformly, which is what you do when you have no signal, and you have two. C uses size as a proxy for difficulty, which it is not — a long clean invoice is easier than a short ambiguous one. D is a reasonable temporary check on new document types but is not a general prioritization rule."
+  },
+  {
+    "id": 506,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 1,
+    "task": "5.2",
+    "question": "The agent calls get_customer with the name the customer provided, and the tool returns three matching accounts. What should it do?",
+    "options": [
+      "Ask the customer for an additional identifier — an order number, email address, or postcode — to disambiguate.",
+      "Select the account with the most recent activity, as that is most likely the one they mean.",
+      "Escalate to a human, since the customer's identity cannot be established.",
+      "Proceed with the first match and correct course later if the customer objects."
+    ],
+    "correct": 0,
+    "answer": "A. Multiple matches mean the agent does not yet know who it is talking to, and the customer can resolve that in one question. Asking is cheap, certain, and entirely normal from the customer's point of view. B picks by heuristic, and a wrong guess here means acting on someone else's account — exactly the misidentification that leads to refunds landing on the wrong order. C escalates something the agent can trivially resolve itself, burning human capacity and the customer's time. D is B with the added assumption that the customer will notice the mistake in time to stop it."
+  },
+  {
+    "id": 507,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 1,
+    "task": "5.2",
+    "question": "A customer is visibly frustrated, but their issue — a standard damaged-item replacement, with photo evidence attached — is squarely within what the agent can resolve. What is the right behavior?",
+    "options": [
+      "Acknowledge the frustration and offer to resolve it right away; escalate only if the customer then reiterates that they want a human.",
+      "Escalate immediately, because a frustrated customer should always be handed to a person.",
+      "Resolve the issue efficiently without acknowledging the frustration, to avoid drawing attention to it.",
+      "Ask the customer to confirm whether they would like to be escalated before doing anything else."
+    ],
+    "correct": 0,
+    "answer": "A. Frustration is not the same as complexity. This case is straightforward and the agent can fix it now, which is very likely what the customer actually wants — so acknowledge how they feel, then solve it. If they say again that they want a person, honor that immediately. B escalates on sentiment, which is precisely the unreliable proxy: it routes easy cases to humans because the tone was sharp, while a politely worded policy exception sails through. C is efficient and cold, and it reliably escalates a customer who now feels unheard. D makes the customer do the routing work instead of just fixing their problem."
   }
 ]
