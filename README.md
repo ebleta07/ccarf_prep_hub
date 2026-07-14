@@ -1,74 +1,127 @@
-# Claude Certified Architect Foundations Prep Portal Companion
+# Claude Certified Architect – Foundations: Prep Portal
 
-Welcome to your study prep companion portal codebase! This portal is configured as a fully static, responsive web application that runs inside any modern browser, powered by native storage and synced to production via Vercel.
+A static study portal for the **CCAR-F** exam. No framework, no build step, no dependencies — `index.html` loads `questions.js` and `app.js` as plain script tags, and all progress lives in your browser's `localStorage`.
 
----
+Run it locally by opening `index.html`, or serve it:
 
-## 📁 Codebase Architecture
-
-The project is structured simply and cleanly, requiring no complex framework compilation:
-
-*   **`index.html`**: The entire structure, design system, layouts, cheat sheets, and embedded custom SVG icons.
-*   **`app.js`**: Core state machine (`state`), `localStorage` sync helpers, flashcard logic, and the **Proportional Mock Exam Engine**.
-*   **`questions.js`**: The compiled JavaScript file loaded directly by the browser containing the `EXAM_QUESTIONS` array. **This is what the website displays.**
-*   **`questions.json`**: The raw structured JSON database containing all 233 active scenario-based questions.
-*   **`parse_mock_exam.py`**: Python compiler that reads raw markdown study notes, strips metadata, and compiles clean outputs to both `questions.json` and `questions.js`.
+```bash
+python3 -m http.server 8000    # then visit localhost:8000
+```
 
 ---
 
-## 🔄 How to Modify or Add Questions
+## Codebase
 
-If you want to edit a question typo, tweak an explanation, or add new items, you can use either of these methods:
+| File | Role |
+|---|---|
+| `index.html` | Structure, layouts, cheat sheets, inline SVG icons |
+| `styles.css` | Design system |
+| `app.js` | State machine, `localStorage` sync, flashcards, and the proportional mock exam engine |
+| `questions.js` | **What the browser actually reads.** The question bank wrapped in `const EXAM_QUESTIONS = [...]` |
+| `questions.json` | The same bank as raw JSON — the file you edit |
+| `CLAUDE.md` | Notes for Claude Code, incl. schema invariants and a data-loss trap in the Python scripts |
 
-### Method A: Direct File Edit (Easiest for quick fixes)
-1. Open **`questions.json`** and find the question you want to edit.
-2. Edit the fields (`question`, `options`, `answer`, etc.).
-3. Open **`questions.js`** and make the exact same change (or copy-paste the array from `questions.json` inside `const EXAM_QUESTIONS = <HERE>;`).
-4. Refresh the web page to see your edits instantly.
-
-### Method B: Automated Python Compiler (Best for batch additions)
-1. Add or edit questions inside the source markdown file: 
-   `Building_with_the_Claude_API/build_with_claude_api_mock_exam.md`
-2. Run the compiler from your terminal:
-   ```bash
-   python3 parse_mock_exam.py
-   ```
-3. The script will automatically parse, clean (e.g. remove `(Official Sample Question)` text), and re-compile both `questions.json` and `questions.js` synchronously.
-4. Run the renumbering script to clean up any sequential ID gaps:
-   ```bash
-   python3 scratch/renumber_questions.py
-   ```
+The bank currently holds **470 questions**, of which 16 are marked out of scope (see below).
 
 ---
 
-## 🚀 How to Deploy Your Changes Live to Production
+## The exam blueprint drives everything
 
-Your portal is connected to **Vercel Continuous Integration (CI)**. Any changes pushed to the `main` branch are instantly deployed to production at [arch-cert-practice.vercel.app](https://arch-cert-practice.vercel.app/).
+The authoritative spec is the official exam guide PDF, kept in `artifice/` — **which is gitignored on purpose. See the warning at the bottom.**
 
-To push your changes live:
+The mock exam sampler does not draw randomly. It groups questions by `domain` and draws to the official weights, so every practice exam mirrors the real distribution:
 
-1. Open your terminal in the workspace directory:
-   ```bash
-   cd /home/ebleta/Scripts/claude_test
-   ```
-2. Stage all modifications:
-   ```bash
-   git add .
-   ```
-3. Commit with a clear summary:
-   ```bash
-   git commit -m "feat/style: update study database and sync"
-   ```
-4. Push to GitHub:
-   ```bash
-   git push origin main
-   ```
-5. **Vercel will detect the push and deploy it live in 10-15 seconds!**
+| Domain | Weight | Items on a 60-question exam |
+|---|---|---|
+| Agentic Architecture & Orchestration | 27% | 16 |
+| Claude Code Configuration & Workflows | 20% | 12 |
+| Prompt Engineering & Structured Output | 20% | 12 |
+| Tool Design & MCP Integration | 18% | 11 |
+| Context Management & Reliability | 15% | 9 |
+
+The real exam also frames questions inside 4 scenarios drawn from a bank of 6, so questions carry an optional `scenario` tag.
 
 ---
 
-## 🧠 Key Features Implemented
+## Question schema
 
-*   **Persistent Exam History**: Detailed logs are saved to your browser's private `localStorage` under `study_exam_attempts`.
-*   **Proportional Mock Exam Sampler**: Questions are proportionally drawn to mirror official weight targets (e.g., 20% Claude Code configuration) rather than flat randomness, ensuring full domain coverage.
-*   **Active Review Mode**: You can review completed exams at any time from your history dashboard.
+```jsonc
+{
+  "id": 449,
+  "category": "Tool Design & MCP Integration",  // topic label, used by the browse filter
+  "domain":   "Tool Design & MCP Integration",  // one of the 5 domains, or "Out of Scope"
+  "scenario": 1,          // optional — which of the 6 blueprint scenarios
+  "task": "2.2",          // optional — which task statement it tests
+  "question": "...",
+  "options": ["...", "...", "...", "..."],
+  "correct": [0, 1],      // an int for single-answer; an ARRAY for multiple-response
+  "answer": "..."         // explanation covering why each wrong option fails
+}
+```
+
+Three rules that are easy to break:
+
+1. **`questions.json` and `questions.js` must always match.** Editing one without the other means the site quietly serves stale questions. Change both, every time.
+2. **A question with no `domain` never appears in a mock exam.** Missing or unrecognized values are treated as `Out of Scope`. This fails silently — no error, site still loads.
+3. **`correct` is an int *or* an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `applySelection`, …), which handle both. Multiple-response items are graded all-or-nothing.
+
+`"Out of Scope"` marks material the blueprint doesn't test — raw API mechanics (version headers, 401/429 codes, image encoding, SSE events) and Computer Use. These stay browsable as flashcards but are excluded from exams so the pools reflect what you'll actually be asked.
+
+---
+
+## Adding or editing questions
+
+**Quick fix:** edit `questions.json`, then mirror the identical change into `questions.js` (inside `const EXAM_QUESTIONS = <HERE>;`). Refresh the page.
+
+**⚠️ `parse_mock_exam.py` currently destroys data — do not run it as-is.** It replaces matched questions wholesale rather than merging, which strips the `domain`, `scenario`, and `task` fields from ~76 questions (ids 201–276). Those questions then disappear from every mock exam with no warning. Fix it to merge into the existing dict (and write with `ensure_ascii=False`) before using it again. The scripts in `scratch/` share the same assumption about the old six-field schema.
+
+**Validate after any change to the bank:**
+
+```bash
+node --check app.js
+
+node -e "
+const Q=require('./questions.json'), fs=require('fs');
+const js=JSON.parse(fs.readFileSync('questions.js','utf8').replace(/^const EXAM_QUESTIONS = /,'').replace(/;\s*\$/,''));
+console.log('js/json in sync:', JSON.stringify(js)===JSON.stringify(Q));
+const D=['Agentic Architecture & Orchestration','Claude Code Configuration & Workflows','Prompt Engineering & Structured Output','Tool Design & MCP Integration','Context Management & Reliability'];
+const need={[D[0]]:16,[D[1]]:12,[D[2]]:12,[D[3]]:11,[D[4]]:9};
+const pool={}; D.forEach(d=>pool[d]=0);
+Q.forEach(q=>{ if(pool[q.domain]!==undefined) pool[q.domain]++; });
+D.forEach(d=>console.log(pool[d]>=need[d]?'ok   ':'SHORT', d, pool[d], '/', need[d]));
+"
+```
+
+Every domain pool must hold at least its 60-question quota, or the sampler silently returns a short exam.
+
+---
+
+## Deploying
+
+Vercel deploys automatically from `main`. Pushing goes live at
+[arch-cert-practice.vercel.app](https://arch-cert-practice.vercel.app/) in about 15 seconds — so **`main` is production.**
+
+```bash
+git add <the files you changed>
+git commit -m "..."
+git push origin main
+```
+
+Stage files explicitly. Avoid `git add .` and `git add -A` — see below for why.
+
+---
+
+## ⚠️ A private GitHub repo does NOT make the site private
+
+The GitHub repository is private, but **Vercel publishes the repo's files as a public static site.** Anything you commit becomes downloadable by anyone with the URL. This is not hypothetical — every committed file is served:
+
+```
+$ curl -o /dev/null -w "%{http_code}" https://arch-cert-practice.vercel.app/parse_mock_exam.py
+200
+```
+
+Source files, JSON, everything. Private-on-GitHub protects the *source repo*; it does nothing for the *deployed site*.
+
+This is why **`artifice/` is gitignored**. It holds the proprietary exam guide PDF, and committing it would republish Anthropic's certification material at a public URL. Keep it ignored, keep staging files explicitly, and don't commit anything into the repo you wouldn't hand to a stranger.
+
+Note that `questions.json` is already public by this same mechanism — fine for a personal study tool, just be aware the answer key is served openly.

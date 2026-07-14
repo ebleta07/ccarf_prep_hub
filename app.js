@@ -20,6 +20,7 @@ let state = {
     // Mock Exam State
     isExamActive: false,
     isExamReviewMode: false,
+    reviewReturnTo: null,   // 'results' (reviewing what you just sat) or 'start' (reviewing history)
     examQuestions: [],
     currentExamIndex: 0,
     examUserSelections: {}, // index -> choice index, or array of them for multiple-response
@@ -872,7 +873,10 @@ function initMockExams() {
     
     document.getElementById('mock-prev-btn').addEventListener('click', prevMockQuestion);
     document.getElementById('mock-next-btn').addEventListener('click', nextMockQuestion);
-    document.getElementById('mock-submit-btn').addEventListener('click', submitMockExam);
+    // Single handler that dispatches on state. Do not add an `onclick` alongside this:
+    // onclick and addEventListener are independent channels and would both fire, which
+    // previously caused reviewing an attempt to re-submit and duplicate it in history.
+    document.getElementById('mock-submit-btn').addEventListener('click', handleMockSubmitClick);
     
     // Results
     document.getElementById('results-close-btn').addEventListener('click', () => {
@@ -1135,6 +1139,10 @@ function startMockTimer() {
 }
 
 function submitMockExam() {
+    // Reviewing a past attempt replays already-graded state. Submitting here would
+    // re-record it as a new attempt, which is how history filled with duplicates.
+    if (state.isExamReviewMode) return;
+
     clearInterval(state.examTimer);
     state.isExamActive = false;
     
@@ -1257,37 +1265,66 @@ function submitMockExam() {
     updateDashboardStats();
 }
 
+// The submit button does one of three things depending on where we are. Keeping that
+// choice in one place is what stops review mode from re-submitting the exam.
+function handleMockSubmitClick() {
+    if (state.isExamReviewMode) {
+        exitMockReview();
+    } else {
+        submitMockExam();
+    }
+}
+
+function updateMockSubmitButton() {
+    const submitBtn = document.getElementById('mock-submit-btn');
+    if (!state.isExamReviewMode) {
+        submitBtn.textContent = '🚪 Finish & Submit Exam';
+    } else {
+        submitBtn.textContent = state.reviewReturnTo === 'results'
+            ? '🔙 Return to Results'
+            : 'Exit Review Mode';
+    }
+}
+
+function exitMockReview() {
+    state.isExamReviewMode = false;
+    document.getElementById('mock-active-screen').style.display = 'none';
+
+    if (state.reviewReturnTo === 'results') {
+        document.getElementById('mock-results-screen').style.display = 'block';
+    } else {
+        // Reviewing a past attempt from history — nothing to submit, just go back.
+        state.isExamActive = false;
+        document.getElementById('mock-start-screen').style.display = 'block';
+        renderExamHistory();
+    }
+
+    state.reviewReturnTo = null;
+    updateMockSubmitButton();
+}
+
 function enterMockReviewMode() {
     state.isExamReviewMode = true;
+    state.reviewReturnTo = 'results';
     state.currentExamIndex = 0;
-    
+
     document.getElementById('mock-results-screen').style.display = 'none';
     document.getElementById('mock-active-screen').style.display = 'grid';
-    
+
     // Update navigation sidebar to color-code green/red correct/incorrect dots
     renderMockQuestionMap();
-    
-    // Render first question in review mode
     renderMockQuestion();
-    
-    // Replace submit button with Return to Results button in sidebar
-    const submitBtn = document.getElementById('mock-submit-btn');
-    submitBtn.textContent = '🔙 Return to Results';
-    submitBtn.onclick = () => {
-        document.getElementById('mock-active-screen').style.display = 'none';
-        document.getElementById('mock-results-screen').style.display = 'block';
-        // restore normal submit action
-        submitBtn.textContent = '🚪 Finish & Submit Exam';
-        submitBtn.onclick = submitMockExam;
-    };
+    updateMockSubmitButton();
 }
 
 function cancelMockExam() {
     clearInterval(state.examTimer);
     state.isExamActive = false;
     state.isExamReviewMode = false;
+    state.reviewReturnTo = null;
     document.getElementById('mock-active-screen').style.display = 'none';
     document.getElementById('mock-start-screen').style.display = 'block';
+    updateMockSubmitButton();
 }
 
 function renderExamHistory() {
@@ -1419,32 +1456,21 @@ function loadAndReviewAttempt(attemptIdx) {
     
     state.isExamActive = true;
     state.isExamReviewMode = true;
-    
-    // Load the exact questions, user choices from the saved session
+    state.reviewReturnTo = 'start';
+
+    // Load the exact questions and choices from the saved session. This is a replay of
+    // an already-graded attempt — it must never be re-submitted or re-recorded.
     state.examQuestions = attempt.questions;
     state.currentExamIndex = 0;
     state.examUserSelections = attempt.userSelections || {};
-    
+
     document.getElementById('mock-start-screen').style.display = 'none';
     document.getElementById('mock-results-screen').style.display = 'none';
     document.getElementById('mock-active-screen').style.display = 'grid';
-    
+
     renderMockQuestionMap();
     renderMockQuestion();
-    
-    // Change sidebar button behavior to Exit Review
-    const submitBtn = document.getElementById('mock-submit-btn');
-    submitBtn.textContent = 'Exit Review Mode';
-    submitBtn.onclick = () => {
-        document.getElementById('mock-active-screen').style.display = 'none';
-        document.getElementById('mock-start-screen').style.display = 'block';
-        state.isExamActive = false;
-        state.isExamReviewMode = false;
-        // restore normal submit action
-        submitBtn.textContent = '🚪 Finish & Submit Exam';
-        submitBtn.onclick = submitMockExam;
-        renderExamHistory();
-    };
+    updateMockSubmitButton();
 }
 
 // --- Cheat Sheets Logic ---
