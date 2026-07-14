@@ -5,7 +5,10 @@ let state = {
     studyTasks: {},      // Checked tasks in Study Plan (taskId: boolean)
     bookmarks: {},       // Bookmarked cards (questionId: boolean)
     mastered: {},        // Mastered cards (questionId: boolean)
-    grades: {},          // Grades for questions (questionId: score 1/3/5)
+    grades: {},          // Self-study grades from flashcards (questionId: score 1/3/5)
+    examGrades: {},      // Grades earned under exam conditions (questionId: 5 correct / 1 wrong).
+                         // Kept apart from `grades` because mastery and domain readiness are
+                         // measured on exam performance, not on self-graded flashcard drilling.
     examScores: [],      // History of mock exam scores (numbers)
     examAttempts: [],    // Full history of detailed mock exam attempts
     
@@ -122,6 +125,55 @@ const DOMAINS_LIST = [
     "Context Management & Reliability"
 ];
 
+// Official blueprint weights (exam guide section 4). These drive every mock exam draw.
+const DOMAIN_WEIGHTS = {
+    "Agentic Architecture & Orchestration": 27,
+    "Claude Code Configuration & Workflows": 20,
+    "Prompt Engineering & Structured Output": 20,
+    "Tool Design & MCP Integration": 18,
+    "Context Management & Reliability": 15
+};
+
+// Apportion `total` questions across the five domains by weight.
+//
+// Largest-remainder (Hamilton) apportionment: floor each domain's exact share, then hand
+// the leftover seats to whoever was rounded down hardest. This makes the counts sum to
+// `total` exactly at any size, and every domain is guaranteed at least one question, so a
+// short exam can no longer skip a domain entirely the way a 10-question draw once left
+// Context Management with a single slot or none.
+function getDomainTargets(total) {
+    const exact = DOMAINS_LIST.map(d => ({ domain: d, share: (DOMAIN_WEIGHTS[d] / 100) * total }));
+
+    // Floor, but never below one — every domain appears on every exam.
+    const targets = {};
+    exact.forEach(e => targets[e.domain] = Math.max(1, Math.floor(e.share)));
+
+    let allocated = Object.values(targets).reduce((a, b) => a + b, 0);
+
+    // Hand out the remaining seats by largest fractional remainder.
+    const byRemainder = [...exact].sort((a, b) =>
+        (b.share - Math.floor(b.share)) - (a.share - Math.floor(a.share)));
+    let i = 0;
+    while (allocated < total) {
+        targets[byRemainder[i % byRemainder.length].domain]++;
+        allocated++;
+        i++;
+    }
+
+    // If the minimum-of-one rule overshot (only possible for total < 5), trim the
+    // most over-allocated domains back down.
+    while (allocated > total) {
+        const over = DOMAINS_LIST
+            .filter(d => targets[d] > 1)
+            .sort((a, b) => (targets[b] / DOMAIN_WEIGHTS[b]) - (targets[a] / DOMAIN_WEIGHTS[a]));
+        if (!over.length) break;
+        targets[over[0]]--;
+        allocated--;
+    }
+
+    return targets;
+}
+
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
     loadLocalStorage();
@@ -148,10 +200,29 @@ function loadLocalStorage() {
     state.bookmarks = JSON.parse(localStorage.getItem('study_bookmarks')) || {};
     state.mastered = JSON.parse(localStorage.getItem('study_mastered')) || {};
     state.grades = JSON.parse(localStorage.getItem('study_grades')) || {};
+    state.examGrades = JSON.parse(localStorage.getItem('study_exam_grades')) || {};
     state.examScores = JSON.parse(localStorage.getItem('study_exam_scores')) || [];
     state.examAttempts = JSON.parse(localStorage.getItem('study_exam_attempts')) || [];
-    
+
+    backfillExamGrades();
     calculateStreak();
+}
+
+// Exam grades used to be mixed in with flashcard grades. Rebuild them from the saved
+// attempt history, which records the questions and the answers given, so past exams still
+// count toward domain readiness for anyone upgrading with existing progress.
+function backfillExamGrades() {
+    if (Object.keys(state.examGrades).length > 0) return;
+    if (!state.examAttempts || !state.examAttempts.length) return;
+
+    state.examAttempts.forEach(attempt => {
+        (attempt.questions || []).forEach((q, idx) => {
+            const selection = (attempt.userSelections || {})[idx];
+            if (!hasSelection(selection)) return;
+            state.examGrades[q.id] = isSelectionCorrect(q, selection) ? 5 : 1;
+        });
+    });
+    saveToStorage('study_exam_grades', state.examGrades);
 }
 
 function calculateStreak() {
@@ -272,8 +343,11 @@ function updateDashboardStats() {
     // the bank leaves orphaned entries behind. Count only ids that still exist, or the
     // headline number drifts above what the domain bars can account for.
     const liveIds = new Set(EXAM_QUESTIONS.map(q => q.id));
-    const masteredCount = Object.keys(state.mastered)
-        .filter(id => state.mastered[id] && liveIds.has(Number(id))).length;
+
+    // Mastery means "answered correctly under exam conditions". Flashcard self-grading is
+    // practice, not evidence, so it does not count here.
+    const masteredCount = Object.keys(state.examGrades)
+        .filter(id => state.examGrades[id] === 5 && liveIds.has(Number(id))).length;
     document.getElementById('stats-mastered').textContent = `${masteredCount} / ${EXAM_QUESTIONS.length}`;
     
     const totalTasks = 16; // 4 tasks per exercise * 4 exercises
@@ -322,16 +396,14 @@ function updateDashboardStats() {
     EXAM_QUESTIONS.forEach(q => {
         const d = getQuestionDomain(q);
         if (!(d in domainCounts)) return;
-        const grade = state.grades[q.id];
         domainCounts[d]++;
+
+        // Domain readiness is measured on exam performance only.
+        const grade = state.examGrades[q.id];
         if (grade === undefined) return;
 
         domainAttempted[d]++;
-        if (grade === 5) {
-            domainScores[d] += 100;
-        } else if (grade === 3) {
-            domainScores[d] += 50;
-        }
+        if (grade === 5) domainScores[d] += 100;
     });
 
     DOMAINS_LIST.forEach((d, index) => {
@@ -345,12 +417,12 @@ function updateDashboardStats() {
 
         if (attempted === 0) {
             barFill.style.width = '0%';
-            valText.textContent = `not started · 0/${pool}`;
+            valText.textContent = `not tested · 0/${pool}`;
             return;
         }
 
         barFill.style.width = `${accuracy}%`;
-        valText.textContent = `${accuracy}% · ${attempted}/${pool} seen`;
+        valText.textContent = `${accuracy}% · ${attempted}/${pool} tested`;
 
         if (accuracy >= 85) {
             barFill.style.backgroundColor = 'var(--success)';
@@ -955,42 +1027,31 @@ function startMockExam(questionCount) {
         if (grouped[domain]) grouped[domain].push(q);
     });
     
-    // Define proportional question targets according to official domain weights
-    const targets = {
-        '10': {
-            "Agentic Architecture & Orchestration": 3,
-            "Claude Code Configuration & Workflows": 2,
-            "Prompt Engineering & Structured Output": 2,
-            "Tool Design & MCP Integration": 2,
-            "Context Management & Reliability": 1
-        },
-        '30': {
-            "Agentic Architecture & Orchestration": 8,
-            "Claude Code Configuration & Workflows": 6,
-            "Prompt Engineering & Structured Output": 6,
-            "Tool Design & MCP Integration": 5,
-            "Context Management & Reliability": 5
-        },
-        '60': {
-            "Agentic Architecture & Orchestration": 16,
-            "Claude Code Configuration & Workflows": 12,
-            "Prompt Engineering & Structured Output": 12,
-            "Tool Design & MCP Integration": 11,
-            "Context Management & Reliability": 9
-        }
-    };
-    
-    const domainTargets = targets[String(questionCount)];
+    // Every exam is drawn to the blueprint weights, whatever its size. "Complete
+    // Database" mode is the one exception: it is the whole bank by definition.
+    const isFullBank = questionCount >= EXAM_QUESTIONS.length;
+    const domainTargets = isFullBank ? null : getDomainTargets(questionCount);
     let selected = [];
-    
+
     if (domainTargets) {
-        // Draw proportionally from each domain
+        // Draw each domain's quota. If a pool is ever too small to fill its quota, make
+        // up the shortfall from the other domains rather than returning a short exam.
+        let shortfall = 0;
         DOMAINS_LIST.forEach(d => {
-            const targetCount = domainTargets[d] || 0;
-            const domainPool = [...grouped[d]].sort(() => 0.5 - Math.random());
-            const drawn = domainPool.slice(0, targetCount);
-            selected.push(...drawn);
+            const want = domainTargets[d] || 0;
+            const pool = [...grouped[d]].sort(() => 0.5 - Math.random());
+            selected.push(...pool.slice(0, want));
+            shortfall += Math.max(0, want - pool.length);
         });
+
+        if (shortfall > 0) {
+            const taken = new Set(selected.map(q => q.id));
+            const spare = EXAM_QUESTIONS
+                .filter(q => grouped[getQuestionDomain(q)] && !taken.has(q.id))
+                .sort(() => 0.5 - Math.random());
+            selected.push(...spare.slice(0, shortfall));
+        }
+
         // Shuffle final list so questions from different domains are naturally interspersed
         selected.sort(() => 0.5 - Math.random());
     } else {
@@ -1202,14 +1263,15 @@ function submitMockExam() {
         earnedPoints += gradeValue;
         countByDomain[domain]++;
         scoreByDomain[domain] += gradeValue;
-        
-        // Log to global statistics
-        state.grades[q.id] = isCorrect ? 5 : 1;
+
+        // Exam results are the authoritative record of mastery — this is the only place
+        // examGrades is written. Flashcard self-grading deliberately does not touch it.
+        state.examGrades[q.id] = isCorrect ? 5 : 1;
         state.mastered[q.id] = isCorrect;
         state.bookmarks[q.id] = !isCorrect;
     });
-    
-    saveToStorage('study_grades', state.grades);
+
+    saveToStorage('study_exam_grades', state.examGrades);
     saveToStorage('study_bookmarks', state.bookmarks);
     saveToStorage('study_mastered', state.mastered);
     
