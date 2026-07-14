@@ -36,13 +36,20 @@ The authoritative spec is the official exam guide PDF (kept in the gitignored `a
   "category": "Tool Design & MCP Integration",  // fine-grained topic label, used for the browse filter
   "domain":   "Tool Design & MCP Integration",  // one of the 5 blueprint domains, or "Out of Scope"
   "scenario": 1,          // optional: which of the 6 blueprint scenarios (1-6)
-  "task": "2.2",          // optional: which task statement the item tests
+  "task": "2.2",          // optional: which of the 30 task statements the item tests
   "question": "...",
   "options": ["...", "...", "...", "..."],
   "correct": [0, 1],      // int for single-answer; array for multiple-response
   "answer": "..."         // explanation; says why each wrong option fails
 }
 ```
+
+`task` maps a question to one of the exam guide's 30 task statements (e.g. "2.2",
+"5.6"). ~96% of the bank is tagged; the rest are genuinely off-blueprint-adjacent
+mechanics with no clean fit and are deliberately left untagged. The task's first
+digit must match the question's domain (1→Agentic, 2→Tool Design, 3→Claude Code,
+4→Prompt Eng, 5→Context Mgmt). Use these tags to find under-covered objectives
+before writing new questions — every objective currently has at least 7.
 
 Three invariants that are easy to break:
 
