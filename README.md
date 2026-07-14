@@ -65,7 +65,9 @@ Three rules that are easy to break:
 2. **A question with no `domain` never appears in a mock exam.** Missing or unrecognized values are treated as `Out of Scope`. This fails silently — no error, site still loads.
 3. **`correct` is an int *or* an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `applySelection`, …), which handle both. Multiple-response items are graded all-or-nothing.
 
-`"Out of Scope"` marks material the blueprint doesn't test — raw API mechanics (version headers, 401/429 codes, image encoding, SSE events) and Computer Use. These stay browsable as flashcards but are excluded from exams so the pools reflect what you'll actually be asked.
+**Every question in the bank is on-blueprint.** 59 off-blueprint questions (prompt caching, RAG/embeddings/BM25, token pricing, extended thinking, citations, vision, raw API mechanics, Computer Use — none of which appear in any of the exam's 30 task statements) were deleted rather than hidden, so nothing you study is material the exam won't ask about. They're listed in `excluded_questions.json`, which `parse_mock_exam.py` respects so they can't be re-imported. To bring one back, remove its entry and re-run the importer.
+
+The `"Out of Scope"` domain value still exists in `app.js` as a safety net: a question with a missing or unrecognized `domain` falls back to it and is excluded from exams rather than silently landing in the wrong pool.
 
 ---
 

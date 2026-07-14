@@ -131,9 +131,24 @@ KEY_ORDER = ("id", "category", "domain", "scenario", "task",
              "question", "options", "correct", "answer")
 
 
+EXCLUDED_FILE = "excluded_questions.json"
+
+
 def normalize(text):
     """Question text is the only stable identity a question has, so match on it."""
     return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def load_excluded():
+    """Questions deliberately deleted as off-blueprint.
+
+    Without this the importer would resurrect them: it identifies questions by text,
+    so a deleted question looks like a brand-new one on the next run.
+    """
+    if not os.path.exists(EXCLUDED_FILE):
+        return set()
+    with open(EXCLUDED_FILE, "r", encoding="utf-8") as f:
+        return {key for key, _ in json.load(f).get("questions", [])}
 
 
 def ordered(question):
@@ -179,12 +194,21 @@ def main():
             questions = json.load(f)
 
     by_text = {normalize(q["question"]): q for q in questions}
+    excluded = load_excluded()
     next_id = max((q["id"] for q in questions), default=0) + 1
 
     added, updated, unchanged, skipped, diverged = [], [], [], [], []
+    excluded_hits = 0
 
     for nq in new_questions:
-        existing = by_text.get(normalize(nq["question"]))
+        key = normalize(nq["question"])
+
+        # Deliberately deleted as off-blueprint — do not bring it back.
+        if key not in by_text and key in excluded:
+            excluded_hits += 1
+            continue
+
+        existing = by_text.get(key)
         parsed = {k: v for k, v in nq.items() if k in PARSED_FIELDS}
 
         if existing is None:
@@ -219,6 +243,8 @@ def main():
 
     print(f"  matched existing, identical:  {len(unchanged)}")
     print(f"  new questions appended:       {len(added)}  {added if added else ''}")
+    if excluded_hits:
+        print(f"  skipped (in {EXCLUDED_FILE}, off-blueprint): {excluded_hits}")
     if updated:
         print(f"  existing OVERWRITTEN from markdown: {updated}")
     if diverged:

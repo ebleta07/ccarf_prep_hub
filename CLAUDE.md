@@ -50,9 +50,9 @@ Three invariants that are easy to break:
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
 
-`"Out of Scope"` marks material the blueprint does not test. Judge scope against the **task statements**, not the domain's name — that distinction has already caused one mis-tagging. Domain 5 is called "Context Management & Reliability", which sounds like it covers caching and retrieval, but its task statements are only about conversation context, escalation, error propagation, codebase exploration, human review, and provenance.
+**Every question in the bank is on-blueprint.** Off-blueprint material was deleted, not tagged and hidden, so `domain` is always one of the five. The `"Out of Scope"` value still exists in `app.js` as a safety net — a question with a missing or unrecognized domain falls back to it and is excluded from exams — but nothing in the bank should carry it.
 
-Nothing in the 30 task statements mentions any of these, so they are all Out of Scope:
+Judge scope against the **task statements**, not a domain's name. That distinction has already caused one mis-tagging: Domain 5 is called "Context Management & Reliability", which sounds like it covers caching and retrieval, but its task statements only cover conversation context, escalation, error propagation, codebase exploration, human review, and provenance. Nothing in the 30 task statements mentions any of the following, so **do not add questions on**:
 
 - prompt caching (`cache_control`, TTLs, cache hit rates, cache savings)
 - RAG and retrieval mechanics (chunking, embeddings, BM25, contextual retrieval)
@@ -62,7 +62,7 @@ Nothing in the 30 task statements mentions any of these, so they are all Out of 
 - Computer Use
 - `max_tokens` limits, latency/TTFT, streaming
 
-These stay browsable as flashcards but are never drawn into a mock exam, so the pools reflect the real exam.
+`excluded_questions.json` records the 59 questions deleted on these grounds. `parse_mock_exam.py` consults it and refuses to re-import them — without that, deleting a markdown-sourced question is futile, since the importer identifies questions by text and would treat the deletion as a new question to append. To restore one, delete its entry and re-run the importer.
 
 ## parse_mock_exam.py
 

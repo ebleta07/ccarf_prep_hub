@@ -1,0 +1,241 @@
+{
+  "_comment": "Questions deliberately removed as off-blueprint (the exam guide's 30 task statements do not cover prompt caching, RAG/embeddings/BM25, token pricing, extended thinking, citations, vision, raw API mechanics, or Computer Use). parse_mock_exam.py skips any question whose normalized text appears here, so re-running the importer cannot resurrect them. To bring one back, delete its entry and re-run the importer.",
+  "questions": [
+    [
+      "a cached prompt is used once, and then the application sits idle for 10 minutes. what is the state of the cache for the next request?",
+      "A cached prompt is used once, and then the application sits idle for 10 minutes. What is the state of the cache for the next request?"
+    ],
+    [
+      "a dashboard needs to calculate the exact cost savings from prompt caching. which usage metrics provided in the api response are required?",
+      "A dashboard needs to calculate the exact cost savings from Prompt Caching. Which usage metrics provided in the API response are required?"
+    ],
+    [
+      "a developer applies the 'cache_control' tag to the dynamic user input at the very bottom of the prompt. why is this an anti-pattern?",
+      "A developer applies the 'cache_control' tag to the dynamic user input at the very bottom of the prompt. Why is this an anti-pattern?"
+    ],
+    [
+      "a developer attempts to cache a 500-token system prompt using claude 3.5 sonnet, but the usage logs show 0 cache hits. what is the architectural reason?",
+      "A developer attempts to cache a 500-token system prompt using Claude 3.5 Sonnet, but the usage logs show 0 cache hits. What is the architectural reason?"
+    ],
+    [
+      "a developer's api requests to the claude endpoint are being rejected with a 400 bad request error regarding missing headers. which header is mandatory for all requests?",
+      "A developer's API requests to the Claude endpoint are being rejected with a 400 Bad Request error regarding missing headers. Which header is mandatory for all requests?"
+    ],
+    [
+      "a finance team notes that input token costs double when they enable tools on their chatbot. why does this occur?",
+      "A finance team notes that input token costs double when they enable tools on their chatbot. Why does this occur?"
+    ],
+    [
+      "a knowledge base contains 10 million documents. passing them all to claude is impossible. which architecture solves this?",
+      "A knowledge base contains 10 million documents. Passing them all to Claude is impossible. Which architecture solves this?"
+    ],
+    [
+      "a legal tech company needs to analyze a set of case files totaling 150,000 tokens. which model should they select based strictly on context window constraints?",
+      "A legal tech company needs to analyze a set of case files totaling 150,000 tokens. Which model should they select based strictly on context window constraints?"
+    ],
+    [
+      "a rag pipeline retrieves the top 3 chunks for a query and passes them to claude. what's a key risk if the retrieval step returns irrelevant chunks?",
+      "A RAG pipeline retrieves the top 3 chunks for a query and passes them to Claude. What's a key risk if the retrieval step returns irrelevant chunks?"
+    ],
+    [
+      "a request to the messages api is rejected with a 401 error. what is the most likely cause?",
+      "A request to the Messages API is rejected with a 401 error. What is the most likely cause?"
+    ],
+    [
+      "a user interface requires text to appear on the screen character-by-character as claude generates it, reducing perceived latency. how is this architected?",
+      "A user interface requires text to appear on the screen character-by-character as Claude generates it, reducing perceived latency. How is this architected?"
+    ],
+    [
+      "a user uploads a 4k resolution image (3840x2160) for claude to analyze. the api costs spike dramatically. how should the application optimize this?",
+      "A user uploads a 4K resolution image (3840x2160) for Claude to analyze. The API costs spike dramatically. How should the application optimize this?"
+    ],
+    [
+      "a user wants to ask a question comparing two different charts. how should the api request be structured?",
+      "A user wants to ask a question comparing two different charts. How should the API request be structured?"
+    ],
+    [
+      "according to current published pricing structure, how do cache writes and cache hits compare to standard input token pricing?",
+      "According to current published pricing structure, how do cache writes and cache hits compare to standard input token pricing?"
+    ],
+    [
+      "an agent needs to remember user preferences (like diet restrictions) across sessions spanning weeks. how is this memory architected?",
+      "An agent needs to remember user preferences (like diet restrictions) across sessions spanning weeks. How is this memory architected?"
+    ],
+    [
+      "an application is implementing real-time streaming with claude to eliminate the 10-30 second latency gap during chat interactions. the backend is parsing raw server-sent events (sse) from the `client.messages.create(stream=true)` stream loop. which specific event type contains the actual chunks of text that the application must intercept and continuously forward to the user interface?",
+      "An application is implementing real-time streaming with Claude to eliminate the 10-30 second latency gap during chat interactions. The backend is parsing raw Server-Sent Events (SSE) from the `client.messages.create(stream=True)` stream loop. Which specific event type contains the actual chunks of text that the application must intercept and continuously forward to the user interface?"
+    ],
+    [
+      "an application is optimized for low latency, but users still complain about slow response times for large code generations. what is the primary bottleneck?",
+      "An application is optimized for low latency, but users still complain about slow response times for large code generations. What is the primary bottleneck?"
+    ],
+    [
+      "an application needs claude to write a 15,000-word novel in a single api response. why will this fail?",
+      "An application needs Claude to write a 15,000-word novel in a single API response. Why will this fail?"
+    ],
+    [
+      "an application needs to send a photograph of a receipt to claude for data extraction. how must the image be formatted in the api request payload?",
+      "An application needs to send a photograph of a receipt to Claude for data extraction. How must the image be formatted in the API request payload?"
+    ],
+    [
+      "an application sends the same 50-page employee handbook as context for every user query. which architectural feature should be implemented to reduce costs by up to 90%?",
+      "An application sends the same 50-page employee handbook as context for every user query. Which architectural feature should be implemented to reduce costs by up to 90%?"
+    ],
+    [
+      "an application uses 1,000 input tokens and generates 1,000 output tokens. why is the total cost not simply 2,000 * (flat rate)?",
+      "An application uses 1,000 input tokens and generates 1,000 output tokens. Why is the total cost not simply 2,000 * (flat rate)?"
+    ],
+    [
+      "an enterprise chatbot keeps context by sending the previous 50 messages to claude. as the conversation grows, latency increases linearly. why?",
+      "An enterprise chatbot keeps context by sending the previous 50 messages to Claude. As the conversation grows, latency increases linearly. Why?"
+    ],
+    [
+      "architecturally, how does anthropic's \"computer use\" api capability enable claude to interact with operating system user interfaces?",
+      "Architecturally, how does Anthropic's \"Computer Use\" API capability enable Claude to interact with operating system user interfaces?"
+    ],
+    [
+      "computer use is described as a ______ tool.",
+      "Computer use is described as a ______ tool."
+    ],
+    [
+      "for a scanned pdf that is essentially an image with no extractable text layer, what limitation applies to citations?",
+      "For a scanned PDF that is essentially an image with no extractable text layer, what limitation applies to citations?"
+    ],
+    [
+      "for agentic tool-use loops with many sequential api calls, why is prompt caching particularly valuable?",
+      "For agentic tool-use loops with many sequential API calls, why is prompt caching particularly valuable?"
+    ],
+    [
+      "how are thinking blocks generally handled with prompt caching on current-generation models (e.g., sonnet 5)?",
+      "How are thinking blocks generally handled with prompt caching on current-generation models (e.g., Sonnet 5)?"
+    ],
+    [
+      "how does a developer instruct the anthropic api to cache a specific block of text?",
+      "How does a developer instruct the Anthropic API to cache a specific block of text?"
+    ],
+    [
+      "in a batch api workload with shared context across requests, what's a recommended strategy to improve cache hit rates?",
+      "In a Batch API workload with shared context across requests, what's a recommended strategy to improve cache hit rates?"
+    ],
+    [
+      "in a rag architecture, where does the actual document retrieval step (vector search, bm25, etc.) run?",
+      "In a RAG architecture, where does the actual document retrieval step (vector search, BM25, etc.) run?"
+    ],
+    [
+      "in a rag pipeline, why is document chunking necessary at all?",
+      "In a RAG pipeline, why is document chunking necessary at all?"
+    ],
+    [
+      "in a rag system, documents are split into chunks of exactly 500 characters. claude is struggling to answer questions accurately. what is the architectural flaw?",
+      "In a RAG system, documents are split into chunks of exactly 500 characters. Claude is struggling to answer questions accurately. What is the architectural flaw?"
+    ],
+    [
+      "in a standard rag + caching architecture, which components should be cached, and which should remain dynamic?",
+      "In a standard RAG + Caching architecture, which components should be cached, and which should remain dynamic?"
+    ],
+    [
+      "in streaming mode, which event signals that a content block (e.g., a tool call or text block) has finished?",
+      "In streaming mode, which event signals that a content block (e.g., a tool call or text block) has finished?"
+    ],
+    [
+      "to improve rag retrieval accuracy, you decide to implement \"contextual retrieval\" as detailed by anthropic. how does this technique function?",
+      "To improve RAG retrieval accuracy, you decide to implement \"Contextual Retrieval\" as detailed by Anthropic. How does this technique function?"
+    ],
+    [
+      "what are the three ways a document can be supplied for citations?",
+      "What are the three ways a document can be supplied for citations?"
+    ],
+    [
+      "what do embeddings represent in a retrieval system?",
+      "What do embeddings represent in a retrieval system?"
+    ],
+    [
+      "what happens to prompt caching if you toggle extended thinking on/off mid-conversation?",
+      "What happens to prompt caching if you toggle extended thinking on/off mid-conversation?"
+    ],
+    [
+      "what is a key cost advantage of the citations feature compared to just prompting claude to output quoted text manually?",
+      "What is a key cost advantage of the citations feature compared to just prompting Claude to output quoted text manually?"
+    ],
+    [
+      "what is bm25, in the context of a rag system?",
+      "What is BM25, in the context of a RAG system?"
+    ],
+    [
+      "what is extended thinking best suited for?",
+      "What is extended thinking best suited for?"
+    ],
+    [
+      "what is required to enable prompt caching on a request?",
+      "What is required to enable prompt caching on a request?"
+    ],
+    [
+      "what is the most effective way to optimize the cost of large, repetitive tool schemas passed to claude?",
+      "What is the most effective way to optimize the cost of large, repetitive tool schemas passed to Claude?"
+    ],
+    [
+      "what is the primary purpose of enabling streaming on a messages api request?",
+      "What is the primary purpose of enabling streaming on a Messages API request?"
+    ],
+    [
+      "what problem does \"contextual retrieval\" (prepending chunk-specific explanatory context before embedding) primarily solve?",
+      "What problem does \"contextual retrieval\" (prepending chunk-specific explanatory context before embedding) primarily solve?"
+    ],
+    [
+      "when building a hybrid rag retrieval system combining keyword search and semantic vector search, what algorithms does anthropic recommend to retrieve and merge candidate chunks?",
+      "When building a hybrid RAG retrieval system combining keyword search and semantic vector search, what algorithms does Anthropic recommend to retrieve and merge candidate chunks?"
+    ],
+    [
+      "when claude analyzes an uploaded image, what is the underlying mechanism?",
+      "When Claude analyzes an uploaded image, what is the underlying mechanism?"
+    ],
+    [
+      "where is data (screenshots, keystrokes, files) processed and stored when using the computer use tool?",
+      "Where is data (screenshots, keystrokes, files) processed and stored when using the computer use tool?"
+    ],
+    [
+      "where should cached content be placed within a prompt for best performance?",
+      "Where should cached content be placed within a prompt for best performance?"
+    ],
+    [
+      "which claude api feature is specifically designed to bring \"natural citations\" to custom rag applications without needing a document-based workaround?",
+      "Which Claude API feature is specifically designed to bring \"natural citations\" to custom RAG applications without needing a document-based workaround?"
+    ],
+    [
+      "which combination is explicitly disallowed by the api and returns a 400 error?",
+      "Which combination is explicitly disallowed by the API and returns a 400 error?"
+    ],
+    [
+      "which header is required on every direct messages api request to specify the api version you're targeting?",
+      "Which header is required on every direct Messages API request to specify the API version you're targeting?"
+    ],
+    [
+      "which of the following is most likely to invalidate an existing prompt cache?",
+      "Which of the following is most likely to invalidate an existing prompt cache?"
+    ],
+    [
+      "which of the following is not a required field in a basic messages api request?",
+      "Which of the following is NOT a required field in a basic Messages API request?"
+    ],
+    [
+      "why do many production rag systems combine embeddings-based (semantic) search with bm25 (lexical) search?",
+      "Why do many production RAG systems combine embeddings-based (semantic) search with BM25 (lexical) search?"
+    ],
+    [
+      "why might a developer choose `strict: true` (strict tool use) when defining a tool?",
+      "Why might a developer choose `strict: true` (strict tool use) when defining a tool?"
+    ],
+    [
+      "why might a developer combine the computer use tool with the bash tool and text editor tool in the same `tools` array?",
+      "Why might a developer combine the computer use tool with the bash tool and text editor tool in the same `tools` array?"
+    ],
+    [
+      "you are reviewing a front-end react architecture built by a junior developer for a customer chat portal. you discover that the application imports the anthropic sdk and initializes the client directly in the browser using `const client = new anthropic({ apikey: process.env.react_app_anthropic_key });`. the developer argues this is acceptable because the api key is secured inside an environment variable file (`.env`). as an architect, how should you critique this setup?",
+      "You are reviewing a front-end React architecture built by a junior developer for a customer chat portal. You discover that the application imports the Anthropic SDK and initializes the client directly in the browser using `const client = new Anthropic({ apiKey: process.env.REACT_APP_ANTHROPIC_KEY });`. The developer argues this is acceptable because the API key is secured inside an environment variable file (`.env`). As an architect, how should you critique this setup?"
+    ],
+    [
+      "your api key was accidentally committed to a public github repo. what is the correct immediate response?",
+      "Your API key was accidentally committed to a public GitHub repo. What is the correct immediate response?"
+    ]
+  ]
+}
