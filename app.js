@@ -268,7 +268,12 @@ function switchTab(tabId) {
 
 // --- Dashboard Logic ---
 function updateDashboardStats() {
-    const masteredCount = Object.values(state.mastered).filter(Boolean).length;
+    // Progress is keyed by question id and outlives the questions themselves — pruning
+    // the bank leaves orphaned entries behind. Count only ids that still exist, or the
+    // headline number drifts above what the domain bars can account for.
+    const liveIds = new Set(EXAM_QUESTIONS.map(q => q.id));
+    const masteredCount = Object.keys(state.mastered)
+        .filter(id => state.mastered[id] && liveIds.has(Number(id))).length;
     document.getElementById('stats-mastered').textContent = `${masteredCount} / ${EXAM_QUESTIONS.length}`;
     
     const totalTasks = 16; // 4 tasks per exercise * 4 exercises
@@ -284,7 +289,10 @@ function updateDashboardStats() {
         avgScoreEl.textContent = '-%';
     }
     
-    const bookmarkCount = Object.values(state.bookmarks).filter(Boolean).length;
+    // Same orphan problem as mastered: renderWeakSpotsList() draws from EXAM_QUESTIONS,
+    // so the count must be restricted to live ids or it won't match the list beneath it.
+    const bookmarkCount = Object.keys(state.bookmarks)
+        .filter(id => state.bookmarks[id] && liveIds.has(Number(id))).length;
     document.getElementById('weak-spots-count').textContent = bookmarkCount;
     renderWeakSpotsList();
     
@@ -305,35 +313,51 @@ function updateDashboardStats() {
         domainCounts[d] = 0;
     });
     
+    // Score only the questions actually attempted. Dividing by the whole pool would make
+    // "never seen" and "answered wrong" both read 0%, which is the difference between
+    // needing to study a domain and needing to restudy it.
+    const domainAttempted = {};
+    DOMAINS_LIST.forEach(d => domainAttempted[d] = 0);
+
     EXAM_QUESTIONS.forEach(q => {
         const d = getQuestionDomain(q);
+        if (!(d in domainCounts)) return;
         const grade = state.grades[q.id];
         domainCounts[d]++;
+        if (grade === undefined) return;
+
+        domainAttempted[d]++;
         if (grade === 5) {
             domainScores[d] += 100;
         } else if (grade === 3) {
             domainScores[d] += 50;
         }
     });
-    
+
     DOMAINS_LIST.forEach((d, index) => {
-        const count = domainCounts[d];
-        const rawScore = domainScores[d];
-        const mastery = count > 0 ? Math.round(rawScore / count) : 0;
-        
+        const pool = domainCounts[d];
+        const attempted = domainAttempted[d];
+        const accuracy = attempted > 0 ? Math.round(domainScores[d] / attempted) : 0;
+
         const barFill = document.getElementById(`mastery-bar-${index}`);
         const valText = document.getElementById(`mastery-val-${index}`);
-        if (barFill && valText) {
-            barFill.style.width = `${mastery}%`;
-            valText.textContent = `${mastery}%`;
-            
-            if (mastery >= 85) {
-                barFill.style.backgroundColor = 'var(--success)';
-            } else if (mastery >= 50) {
-                barFill.style.backgroundColor = 'var(--accent-orange)';
-            } else {
-                barFill.style.backgroundColor = 'var(--primary)';
-            }
+        if (!barFill || !valText) return;
+
+        if (attempted === 0) {
+            barFill.style.width = '0%';
+            valText.textContent = `not started · 0/${pool}`;
+            return;
+        }
+
+        barFill.style.width = `${accuracy}%`;
+        valText.textContent = `${accuracy}% · ${attempted}/${pool} seen`;
+
+        if (accuracy >= 85) {
+            barFill.style.backgroundColor = 'var(--success)';
+        } else if (accuracy >= 50) {
+            barFill.style.backgroundColor = 'var(--accent-orange)';
+        } else {
+            barFill.style.backgroundColor = 'var(--danger)';
         }
     });
 }
