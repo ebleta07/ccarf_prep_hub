@@ -50,7 +50,19 @@ Three invariants that are easy to break:
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
 
-`"Out of Scope"` marks material the blueprint does not test — raw API mechanics (version headers, 401/429 status codes, image encoding, SSE stream events) and Computer Use. These stay browsable in flashcard mode but are deliberately excluded from mock exams so the pools reflect the real exam.
+`"Out of Scope"` marks material the blueprint does not test. Judge scope against the **task statements**, not the domain's name — that distinction has already caused one mis-tagging. Domain 5 is called "Context Management & Reliability", which sounds like it covers caching and retrieval, but its task statements are only about conversation context, escalation, error propagation, codebase exploration, human review, and provenance.
+
+Nothing in the 30 task statements mentions any of these, so they are all Out of Scope:
+
+- prompt caching (`cache_control`, TTLs, cache hit rates, cache savings)
+- RAG and retrieval mechanics (chunking, embeddings, BM25, contextual retrieval)
+- token pricing and cost math
+- extended thinking, citations, vision/image handling
+- raw API mechanics (version headers, 401/429 codes, image encoding, SSE events)
+- Computer Use
+- `max_tokens` limits, latency/TTFT, streaming
+
+These stay browsable as flashcards but are never drawn into a mock exam, so the pools reflect the real exam.
 
 ## parse_mock_exam.py
 
@@ -68,6 +80,8 @@ Two things it deliberately refuses to do, because both would destroy work:
 - **It skips questions that are now multiple-response.** The markdown only encodes a single correct letter, so re-parsing would silently downgrade an array-valued `correct` back to an int.
 
 It matches questions **by normalized question text, not by id.** An earlier renumbering pass broke any correspondence between the markdown's Q-numbers and the ids in the bank, so position cannot identify a question. Don't reintroduce id-based matching.
+
+A consequence worth knowing: **question text is the identity key, so editing a question's wording in the bank makes the importer treat it as new** and re-append the markdown's original version as a duplicate. If you reword a question that came from the markdown, reword it in the markdown too.
 
 Newly appended questions have **no `domain`**, which means they will not appear in any mock exam until you assign one. The script prints a loud warning listing them.
 

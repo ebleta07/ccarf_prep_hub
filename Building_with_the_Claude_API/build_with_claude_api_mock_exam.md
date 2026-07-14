@@ -430,7 +430,7 @@ B) Tool definitions from every connected server consume context window space, wh
 C) MCP servers cannot be used with system prompts
 D) MCP inherently disables prompt caching
 
-**Q64.** What is a reasonable mitigation for the context-bloat problem in Q63?
+**Q64.** An agent is connected to a large number of MCP servers, and the full tool definitions for all of them are loaded into context up front, consuming a significant share of the context window before any work begins. What is a reasonable mitigation?
 A) Disconnect from MCP entirely
 B) Use deferred/tool-search-based loading, so only tool names and minimal info load upfront and full definitions are fetched only when needed
 C) Reduce `max_tokens` instead

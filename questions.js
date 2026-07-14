@@ -226,7 +226,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 17,
     "category": "Prompt Engineering & Formatting",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A legal tech company needs to analyze a set of case files totaling 150,000 tokens. Which model should they select based strictly on context window constraints?",
     "options": [
       "Claude 3 Opus, since it has the largest context window.",
@@ -800,7 +800,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 58,
     "category": "Tool Use & Function Calling",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A finance team notes that input token costs double when they enable tools on their chatbot. Why does this occur?",
     "options": [
       "Because tool execution consumes API tokens.",
@@ -842,7 +842,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 61,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "An application sends the same 50-page employee handbook as context for every user query. Which architectural feature should be implemented to reduce costs by up to 90%?",
     "options": [
       "Model switching",
@@ -856,7 +856,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 62,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "How does a developer instruct the Anthropic API to cache a specific block of text?",
     "options": [
       "By setting 'X-Cache-Control: true' inside the HTTP request header of the Messages API call.",
@@ -870,7 +870,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 63,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A developer attempts to cache a 500-token system prompt using Claude 3.5 Sonnet, but the usage logs show 0 cache hits. What is the architectural reason?",
     "options": [
       "The prompt has syntax errors.",
@@ -884,7 +884,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 64,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A cached prompt is used once, and then the application sits idle for 10 minutes. What is the state of the cache for the next request?",
     "options": [
       "The cache is still valid (24-hour TTL).",
@@ -898,7 +898,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 65,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "In a standard RAG + Caching architecture, which components should be cached, and which should remain dynamic?",
     "options": [
       "Cache the RAG chunks and user queries; keep instructions dynamic.",
@@ -912,7 +912,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 66,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A knowledge base contains 10 million documents. Passing them all to Claude is impossible. Which architecture solves this?",
     "options": [
       "Prompt Caching",
@@ -926,7 +926,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 67,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "An application uses 1,000 input tokens and generates 1,000 output tokens. Why is the total cost not simply 2,000 * (flat rate)?",
     "options": [
       "Because the Anthropic API applies flat-rate surcharges per request, irrespective of whether the tokens are input or output.",
@@ -940,7 +940,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 68,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "What is the most effective way to optimize the cost of large, repetitive tool schemas passed to Claude?",
     "options": [
       "Group the complex tool schemas at the top of the prompt and apply 'cache_control': {'type': 'ephemeral'} to them.",
@@ -968,7 +968,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 70,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A user uploads a 4K resolution image (3840x2160) for Claude to analyze. The API costs spike dramatically. How should the application optimize this?",
     "options": [
       "Convert the 4K image to a flat black-and-white color space, as reducing the color channels to 1 reduces the image token count by 66%.",
@@ -1010,7 +1010,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 73,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "In a RAG system, documents are split into chunks of exactly 500 characters. Claude is struggling to answer questions accurately. What is the architectural flaw?",
     "options": [
       "The vector database's distance metric is misconfigured. Changing the similarity algorithm from Cosine Distance to L2 Euclidean distance will resolve the issue.",
@@ -1038,7 +1038,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 75,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "An application needs Claude to write a 15,000-word novel in a single API response. Why will this fail?",
     "options": [
       "Because Sonnet does not support writing novels.",
@@ -1052,7 +1052,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 76,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A dashboard needs to calculate the exact cost savings from Prompt Caching. Which usage metrics provided in the API response are required?",
     "options": [
       "input_tokens and output_tokens",
@@ -1066,7 +1066,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 77,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "A developer applies the 'cache_control' tag to the dynamic user input at the very bottom of the prompt. Why is this an anti-pattern?",
     "options": [
       "Because user input changes every request, the cache will never hit, wasting resources.",
@@ -1080,7 +1080,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 78,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "An enterprise chatbot keeps context by sending the previous 50 messages to Claude. As the conversation grows, latency increases linearly. Why?",
     "options": [
       "Because output tokens are being generated progressively slower due to server-side throttling rules on high-volume conversations.",
@@ -1094,7 +1094,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 79,
     "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "An application is optimized for low latency, but users still complain about slow response times for large code generations. What is the primary bottleneck?",
     "options": [
       "Prompt caching processing overhead is the main delay. Disabling cache_control inside the middleware will significantly speed up TTFT.",
@@ -1290,7 +1290,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 93,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "An agent needs to remember user preferences (like diet restrictions) across sessions spanning weeks. How is this memory architected?",
     "options": [
       "Hardcode the user's preferences statically inside the model's global system prompt file and update it via automated git commits on every message.",
@@ -1542,7 +1542,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 111,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "To improve RAG retrieval accuracy, you decide to implement \"Contextual Retrieval\" as detailed by Anthropic. How does this technique function?",
     "options": [
       "It dynamically queries a vector database during prompt execution to check if the context is valid.",
@@ -1556,7 +1556,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 112,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "When building a hybrid RAG retrieval system combining keyword search and semantic vector search, what algorithms does Anthropic recommend to retrieve and merge candidate chunks?",
     "options": [
       "Use TF-IDF for keyword search, Euclidean distance for vectors, and average them.",
@@ -2102,7 +2102,7 @@ const EXAM_QUESTIONS = [
   {
     "id": 151,
     "category": "Building with API: Module 10 — Model Context Protocol: Servers & Clients",
-    "domain": "Context Management & Reliability",
+    "domain": "Out of Scope",
     "question": "In a Batch API workload with shared context across requests, what's a recommended strategy to improve cache hit rates?",
     "options": [
       "Use the 1-hour cache TTL rather than the default 5-minute TTL, since batches can take longer than 5 minutes to process",
@@ -2214,8 +2214,9 @@ const EXAM_QUESTIONS = [
   {
     "id": 159,
     "category": "Building with API: Module 11 — Anthropic Apps: Claude Code & Computer Use",
-    "domain": "Context Management & Reliability",
-    "question": "What is a reasonable mitigation for the context-bloat problem in Q63?",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.3",
+    "question": "An agent is connected to a large number of MCP servers, and the full tool definitions for all of them are loaded into context up front, consuming a significant share of the context window before any work begins. What is a reasonable mitigation?",
     "options": [
       "Disconnect from the MCP servers completely and hardcode all terminal and editor operations inside client-side python scripts.",
       "Use deferred/tool-search-based loading, so only tool names and minimal info load upfront and full definitions are fetched only when needed",
@@ -6654,5 +6655,313 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "A. A strict schema guarantees the shape of the output — every required field present, every type correct — and that is genuinely why the JSON syntax errors are gone. It guarantees nothing about whether the values are right. Line items that do not sum to the total is a semantic error: perfectly valid JSON carrying wrong numbers. Catching it requires validating meaning, and having the model emit both a calculated total and the total it read off the document turns an invisible error into a detectable discrepancy. B is contradicted by the fact that a total is being extracted. C affects whether a tool is called, not the accuracy of its arguments. D proposes more room for a model that is not running out of room."
+  },
+  {
+    "id": 471,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "Why might a developer choose `strict: true` (strict tool use) when defining a tool?",
+    "options": [
+      "To guarantee the tool call's input matches the tool's schema exactly, preventing malformed arguments",
+      "To force Claude to call that specific tool on every turn",
+      "To disable parallel tool use",
+      "To reduce the tool's token footprint"
+    ],
+    "correct": 0,
+    "answer": "<strong>Correct Option: A</strong><br><br>`strict: true` guarantees the tool call's arguments conform exactly to the declared schema via grammar-constrained sampling."
+  },
+  {
+    "id": 472,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "In a RAG pipeline, why is document chunking necessary at all?",
+    "options": [
+      "Claude cannot process documents longer than one page",
+      "Retrieval systems compare and rank smaller units of text, and overly large chunks reduce retrieval precision",
+      "It's only necessary for PDF files, not plain text",
+      "Chunking is required for prompt caching to work"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Retrieval systems rank and compare chunks; overly large chunks blur relevance signals and hurt precision."
+  },
+  {
+    "id": 473,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "What do embeddings represent in a retrieval system?",
+    "options": [
+      "A compressed version of the original text for storage savings",
+      "A numerical vector representation of text such that semantically similar text is positioned closer in vector space",
+      "A hash used purely for deduplication",
+      "The tokenized form of the text before sending to the API"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Embeddings are vector representations positioning semantically similar text closer together in vector space."
+  },
+  {
+    "id": 474,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "What is BM25, in the context of a RAG system?",
+    "options": [
+      "A neural embedding model",
+      "A classic lexical/keyword-based ranking algorithm, often used alongside embeddings in hybrid search",
+      "A Claude-specific API endpoint for search",
+      "A chunking strategy based on token count"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>BM25 is a classic lexical/keyword ranking algorithm, commonly paired with embeddings in hybrid search."
+  },
+  {
+    "id": 475,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "Why do many production RAG systems combine embeddings-based (semantic) search with BM25 (lexical) search?",
+    "options": [
+      "Semantic search alone is deprecated",
+      "Hybrid search catches both conceptual matches and exact keyword/term matches, improving overall recall",
+      "BM25 is required by the Claude API for any retrieval use case",
+      "It reduces API cost"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Hybrid search combines semantic recall (concepts) with lexical precision (exact terms), improving overall retrieval quality."
+  },
+  {
+    "id": 476,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "What problem does \"contextual retrieval\" (prepending chunk-specific explanatory context before embedding) primarily solve?",
+    "options": [
+      "It reduces embedding storage costs",
+      "Isolated chunks often lose surrounding context, causing retrieval misses; adding brief context to each chunk before embedding improves retrieval accuracy",
+      "It removes the need for a vector database entirely",
+      "It replaces the need for reranking"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Contextual retrieval solves the \"chunk loses surrounding context\" problem by prepending explanatory context before embedding, improving retrieval accuracy on ambiguous or context-dependent chunks."
+  },
+  {
+    "id": 477,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "Which Claude API feature is specifically designed to bring \"natural citations\" to custom RAG applications without needing a document-based workaround?",
+    "options": [
+      "The `search_result` content block type",
+      "The Files API alone",
+      "`stop_sequences`",
+      "Batch processing"
+    ],
+    "correct": 0,
+    "answer": "<strong>Correct Option: A</strong><br><br>The `search_result` content block type is purpose-built to bring natural, automatic citation quality to custom RAG pipelines."
+  },
+  {
+    "id": 478,
+    "category": "Building with API: Module 7 — RAG: Chunking, Embeddings, BM25, Contextual Retrieval",
+    "domain": "Out of Scope",
+    "question": "A RAG pipeline retrieves the top 3 chunks for a query and passes them to Claude. What's a key risk if the retrieval step returns irrelevant chunks?",
+    "options": [
+      "Claude will refuse to answer entirely",
+      "Claude may generate a plausible-sounding but ungrounded or incorrect answer based on the irrelevant context",
+      "The API will return a 400 error",
+      "Prompt caching will fail"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Irrelevant retrieved context is a classic cause of confidently-wrong, ungrounded answers (\"hallucination via bad context\")."
+  },
+  {
+    "id": 479,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "In a RAG architecture, where does the actual document retrieval step (vector search, BM25, etc.) run?",
+    "options": [
+      "Inside the Claude API itself, automatically",
+      "In your own application/infrastructure — Claude receives the retrieved content, it doesn't perform the retrieval itself (unless using the web search server tool)",
+      "It cannot be customized; only Anthropic-hosted retrieval is supported",
+      "Retrieval always requires the MCP connector"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Retrieval logic lives in your own application/infrastructure; Claude receives the retrieved content as input (the exception being the hosted web search server tool, which runs retrieval on Anthropic's side)."
+  },
+  {
+    "id": 480,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "What is extended thinking best suited for?",
+    "options": [
+      "Simple lookups and short factual answers",
+      "Complex tasks that benefit from step-by-step reasoning, like math, coding, and multi-step analysis",
+      "Reducing token usage on every request",
+      "Replacing the need for tool use"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Extended thinking is intended for complex, multi-step reasoning tasks like math, coding, and analysis — not simple lookups."
+  },
+  {
+    "id": 481,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "How are thinking blocks generally handled with prompt caching on current-generation models (e.g., Sonnet 5)?",
+    "options": [
+      "They are always stripped from context between turns and never cached",
+      "They cannot be marked directly with `cache_control`, but they get cached automatically as part of the surrounding content when passed back in tool-use turns",
+      "They must be manually re-sent uncached on every request",
+      "Caching thinking blocks requires a separate paid add-on"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Thinking blocks can't be marked with `cache_control` directly but are cached automatically alongside surrounding content when passed back during tool use."
+  },
+  {
+    "id": 482,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "What happens to prompt caching if you toggle extended thinking on/off mid-conversation?",
+    "options": [
+      "Nothing — thinking mode changes never affect the cache",
+      "It invalidates previously cached prompt prefixes tied to message content",
+      "It only affects caching for image content",
+      "It doubles the cache write cost"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Toggling thinking on/off changes the message structure and invalidates previously cached prompt prefixes tied to messages content."
+  },
+  {
+    "id": 483,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "When Claude analyzes an uploaded image, what is the underlying mechanism?",
+    "options": [
+      "The image is converted to a text description by a separate service before Claude sees it",
+      "The image is passed as a content block (base64 or URL) directly to the multimodal model",
+      "Claude cannot process images through the API, only through Claude.ai",
+      "Images must first be converted to PDF"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Images are passed as native content blocks (base64 or URL) directly to Claude's multimodal capability — no separate captioning step."
+  },
+  {
+    "id": 484,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "For a scanned PDF that is essentially an image with no extractable text layer, what limitation applies to citations?",
+    "options": [
+      "None — citations work identically on scanned and text-based PDFs",
+      "It is not citable, since image-based citations are not yet supported and there's no extractable text to chunk",
+      "Scanned PDFs cannot be uploaded at all",
+      "Citations only work if the PDF is under 10 pages"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Since image-based citations aren't supported yet, a scanned PDF with no extractable text layer has nothing to chunk into citable sentences."
+  },
+  {
+    "id": 485,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "What is a key cost advantage of the citations feature compared to just prompting Claude to output quoted text manually?",
+    "options": [
+      "Citations are entirely free regardless of length",
+      "The `cited_text` field doesn't count toward output tokens (and isn't counted as input tokens when passed back in later turns)",
+      "Citations eliminate the need for `max_tokens`",
+      "Citations automatically compress the whole document"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>`cited_text` is free from an output-token standpoint, and also doesn't re-count as input tokens on later turns — a real efficiency win over manually prompting for quotes."
+  },
+  {
+    "id": 486,
+    "category": "Building with API: Module 8 — Extended Thinking, Vision, PDF Processing, Citations",
+    "domain": "Out of Scope",
+    "question": "Which combination is explicitly disallowed by the API and returns a 400 error?",
+    "options": [
+      "Citations enabled together with structured outputs (`output_config.format`) in the same request",
+      "Streaming together with tool use",
+      "Extended thinking together with vision",
+      "Prompt caching together with the web search tool"
+    ],
+    "correct": 0,
+    "answer": "<strong>Correct Option: A</strong><br><br>Citations + structured outputs together return a 400 error — they're explicitly incompatible."
+  },
+  {
+    "id": 487,
+    "category": "Building with API: Module 9 — Prompt Caching",
+    "domain": "Out of Scope",
+    "question": "What are the three ways a document can be supplied for citations?",
+    "options": [
+      "Base64, plain text, or URL/file reference (via Files API `file_id`)",
+      "Only as base64",
+      "Only via the Files API",
+      "Only as a `search_result` block"
+    ],
+    "correct": 0,
+    "answer": "<strong>Correct Option: A</strong><br><br>Base64, plain text, or a URL/Files-API reference are the three supported ways to provide a document for citations."
+  },
+  {
+    "id": 488,
+    "category": "Building with API: Module 9 — Prompt Caching",
+    "domain": "Out of Scope",
+    "question": "What is required to enable prompt caching on a request?",
+    "options": [
+      "A separate API endpoint",
+      "At least one `cache_control` breakpoint marked on cacheable content in the request",
+      "Setting `temperature` to 0",
+      "Enabling extended thinking first"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>At least one `cache_control` breakpoint must be set on cacheable content to enable caching for that request."
+  },
+  {
+    "id": 489,
+    "category": "Building with API: Module 9 — Prompt Caching",
+    "domain": "Out of Scope",
+    "question": "According to current published pricing structure, how do cache writes and cache hits compare to standard input token pricing?",
+    "options": [
+      "Cache writes cost less than base input; cache hits cost the same as base input",
+      "Cache writes cost about 25% more than base input tokens; cache hits cost about 10% of the base input price",
+      "Both cache writes and cache hits are free",
+      "Cache writes and reads are priced identically to standard input tokens"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Cache writes run about 25% above base input pricing; cache hits run about 10% of base input pricing — the source of the large cost savings."
+  },
+  {
+    "id": 490,
+    "category": "Building with API: Module 9 — Prompt Caching",
+    "domain": "Out of Scope",
+    "question": "Where should cached content be placed within a prompt for best performance?",
+    "options": [
+      "At the very end, after the variable content",
+      "At the beginning — stable, reusable content should come before the varying suffix",
+      "Placement doesn't matter as long as `cache_control` is set somewhere",
+      "In the `tools` array only"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Cacheable, stable content belongs at the start of the prompt, with variable content (timestamps, per-request specifics) after it."
+  },
+  {
+    "id": 491,
+    "category": "Building with API: Module 9 — Prompt Caching",
+    "domain": "Out of Scope",
+    "question": "Which of the following is most likely to invalidate an existing prompt cache?",
+    "options": [
+      "Sending an identical request twice in a row",
+      "Changing `tool_choice`, or adding/removing images anywhere in the prompt",
+      "Using a longer `max_tokens` value than before",
+      "Enabling streaming"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Changing `tool_choice`, or adding/removing images anywhere in the prompt, are documented cache-invalidating changes."
+  },
+  {
+    "id": 492,
+    "category": "Building with API: Module 9 — Prompt Caching",
+    "domain": "Out of Scope",
+    "question": "For agentic tool-use loops with many sequential API calls, why is prompt caching particularly valuable?",
+    "options": [
+      "It removes the need for tool definitions",
+      "Each iterative call reuses a large, unchanged prefix (system prompt, tool definitions, prior history), so caching avoids reprocessing that prefix every time",
+      "It automatically parallelizes tool calls",
+      "It increases the context window size"
+    ],
+    "correct": 1,
+    "answer": "<strong>Correct Option: B</strong><br><br>Agentic loops repeatedly reuse a large, unchanged prefix (system prompt + tool defs + history); caching avoids reprocessing that prefix on every iteration."
   }
 ];
