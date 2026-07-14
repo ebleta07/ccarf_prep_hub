@@ -567,10 +567,21 @@
                             </svg>
                         </div>
                         <h2 class="mock-welcome-title">Standard Timed Exam Practice</h2>
-                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5;">
-                            Practice under simulated exam conditions. Questions are randomly pulled from the complete question bank (which dynamically shuffles and draws from all available scenario databases and course modules). Select the correct option for each question; the system will automatically score your exam and analyze your domain performance upon submission.
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5;">
+                            Practice under simulated exam conditions. Every exam is drawn to the official domain weights, so all five domains are always represented in proportion. Questions you have not seen yet are drawn first, then ones you previously got wrong &mdash; so successive exams work through the bank rather than repeating themselves.
                         </p>
-                        
+
+                        <div id="mock-coverage" class="mock-coverage">
+                            <div class="mock-coverage-head">
+                                <span id="mock-coverage-label">Bank coverage</span>
+                                <span id="mock-coverage-count"></span>
+                            </div>
+                            <div class="mock-coverage-track">
+                                <div id="mock-coverage-fill" class="mock-coverage-fill" style="width: 0%;"></div>
+                            </div>
+                            <div id="mock-coverage-note" class="mock-coverage-note"></div>
+                        </div>
+
                         <div class="mock-options-grid">
                             <div class="mock-option-card" data-mode="10">
                                 <div class="mock-opt-info">

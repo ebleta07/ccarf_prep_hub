@@ -174,6 +174,35 @@ function getDomainTargets(total) {
     return targets;
 }
 
+const shuffled = arr => [...arr].sort(() => 0.5 - Math.random());
+
+// Order a pool so successive exams work through the bank rather than resampling the same
+// questions. Three tiers, shuffled within each so the order is still unpredictable:
+//
+//   1. never tested   — new material, drawn first until the pool is exhausted
+//   2. answered wrong — your mistakes, revisited before anything already known
+//   3. answered right — only once there is nothing newer or weaker left
+//
+// Take the first N and you get new questions until you have covered the pool, then a
+// natural second pass weighted toward what you got wrong.
+function orderByCoverage(pool) {
+    const unseen = [], wrong = [], correct = [];
+    pool.forEach(q => {
+        const grade = state.examGrades[q.id];
+        if (grade === undefined) unseen.push(q);
+        else if (grade === 5) correct.push(q);
+        else wrong.push(q);
+    });
+    return [...shuffled(unseen), ...shuffled(wrong), ...shuffled(correct)];
+}
+
+// How much of the bank has been seen under exam conditions.
+function getCoverage() {
+    const tested = EXAM_QUESTIONS.filter(q => state.examGrades[q.id] !== undefined).length;
+    const missed = EXAM_QUESTIONS.filter(q => state.examGrades[q.id] === 1).length;
+    return { tested, missed, total: EXAM_QUESTIONS.length };
+}
+
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
     loadLocalStorage();
@@ -1034,21 +1063,20 @@ function startMockExam(questionCount) {
     let selected = [];
 
     if (domainTargets) {
-        // Draw each domain's quota. If a pool is ever too small to fill its quota, make
-        // up the shortfall from the other domains rather than returning a short exam.
+        // Draw each domain's quota, favouring questions not yet seen so that successive
+        // exams work through the bank instead of resampling the same questions.
         let shortfall = 0;
         DOMAINS_LIST.forEach(d => {
             const want = domainTargets[d] || 0;
-            const pool = [...grouped[d]].sort(() => 0.5 - Math.random());
+            const pool = orderByCoverage(grouped[d]);
             selected.push(...pool.slice(0, want));
             shortfall += Math.max(0, want - pool.length);
         });
 
         if (shortfall > 0) {
             const taken = new Set(selected.map(q => q.id));
-            const spare = EXAM_QUESTIONS
-                .filter(q => grouped[getQuestionDomain(q)] && !taken.has(q.id))
-                .sort(() => 0.5 - Math.random());
+            const spare = orderByCoverage(
+                EXAM_QUESTIONS.filter(q => grouped[getQuestionDomain(q)] && !taken.has(q.id)));
             selected.push(...spare.slice(0, shortfall));
         }
 
@@ -1427,14 +1455,45 @@ function cancelMockExam() {
     updateMockSubmitButton();
 }
 
+function renderCoverage() {
+    const countEl = document.getElementById('mock-coverage-count');
+    const fillEl = document.getElementById('mock-coverage-fill');
+    const noteEl = document.getElementById('mock-coverage-note');
+    if (!countEl || !fillEl || !noteEl) return;
+
+    const { tested, missed, total } = getCoverage();
+    const pct = total > 0 ? Math.round((tested / total) * 100) : 0;
+
+    countEl.textContent = `${tested} / ${total} questions seen (${pct}%)`;
+    fillEl.style.width = `${pct}%`;
+
+    const remaining = total - tested;
+    if (remaining > 0) {
+        noteEl.textContent = `${remaining} question${remaining === 1 ? '' : 's'} you have never been asked. ` +
+            `Your next exam draws from those first.`;
+        fillEl.style.backgroundColor = 'var(--primary)';
+    } else if (missed > 0) {
+        noteEl.textContent = `You have seen the whole bank. Next exams revisit the ` +
+            `${missed} question${missed === 1 ? '' : 's'} you got wrong before anything else.`;
+        fillEl.style.backgroundColor = 'var(--accent-orange)';
+    } else {
+        noteEl.textContent = 'You have seen the whole bank and answered every question correctly.';
+        fillEl.style.backgroundColor = 'var(--success)';
+    }
+}
+
 function renderExamHistory() {
+    // Coverage is shown on the same screen and must refresh even with no history yet,
+    // so render it before the early return below.
+    renderCoverage();
+
     const section = document.getElementById('mock-history-section');
     const list = document.getElementById('mock-history-list');
     if (!section || !list) return;
-    
+
     if (!state.examAttempts) state.examAttempts = [];
     if (!state.examScores) state.examScores = [];
-    
+
     if (state.examAttempts.length === 0 && state.examScores.length === 0) {
         section.style.display = 'none';
         return;
