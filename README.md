@@ -73,7 +73,17 @@ Three rules that are easy to break:
 
 **Quick fix:** edit `questions.json`, then mirror the identical change into `questions.js` (inside `const EXAM_QUESTIONS = <HERE>;`). Refresh the page.
 
-**⚠️ `parse_mock_exam.py` currently destroys data — do not run it as-is.** It replaces matched questions wholesale rather than merging, which strips the `domain`, `scenario`, and `task` fields from ~76 questions (ids 201–276). Those questions then disappear from every mock exam with no warning. Fix it to merge into the existing dict (and write with `ensure_ascii=False`) before using it again. The scripts in `scratch/` share the same assumption about the old six-field schema.
+**Batch import from markdown:** `parse_mock_exam.py` pulls questions out of
+`Building_with_the_Claude_API/build_with_claude_api_mock_exam.md`. It is append-only and safe to re-run.
+
+```bash
+python3 parse_mock_exam.py --dry-run   # preview — always start here
+python3 parse_mock_exam.py             # append new questions
+```
+
+It won't overwrite existing questions (the bank has hand-expanded option text the markdown doesn't have, so a re-parse would revert it — pass `--update-existing` if you really want that), and it won't downgrade multiple-response questions back to single-answer. Anything it appends has **no `domain` yet**, so those questions stay out of mock exams until you assign one — it prints a warning listing them.
+
+The ad-hoc scripts in `scratch/` have not been updated and still assume the old six-field schema. Treat them as unsafe.
 
 **Validate after any change to the bank:**
 

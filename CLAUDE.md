@@ -52,11 +52,26 @@ Three invariants that are easy to break:
 
 `"Out of Scope"` marks material the blueprint does not test — raw API mechanics (version headers, 401/429 status codes, image encoding, SSE stream events) and Computer Use. These stay browsable in flashcard mode but are deliberately excluded from mock exams so the pools reflect the real exam.
 
-## Careful: the Python scripts predate the current schema
+## parse_mock_exam.py
 
-`parse_mock_exam.py` compiles `Building_with_the_Claude_API/build_with_claude_api_mock_exam.md` into the question bank. **As written, running it destroys data**: it replaces matched questions wholesale (`questions[idx] = nq`) with a freshly-parsed dict containing only the six original fields, stripping `domain`, `scenario`, and `task` from ~76 questions in the id 201-276 range. Those questions then fall out of every mock exam silently. It also re-serializes with `ensure_ascii=True`, churning the ~300 questions containing non-ASCII characters.
+Imports `Building_with_the_Claude_API/build_with_claude_api_mock_exam.md` into the bank. It is **append-only by default** and safe to re-run (idempotent). Always `--dry-run` first.
 
-If you need to run it, teach it to merge into the existing dict rather than replace it, and write with `ensure_ascii=False`. The same caution applies to the ad-hoc scripts in `scratch/` — they were written against the older six-field schema.
+```bash
+python3 parse_mock_exam.py --dry-run          # preview, writes nothing
+python3 parse_mock_exam.py                    # append new questions only
+python3 parse_mock_exam.py --update-existing  # ALSO overwrite existing ones from markdown
+```
+
+Two things it deliberately refuses to do, because both would destroy work:
+
+- **It does not overwrite existing questions** unless you pass `--update-existing`. The bank has diverged from the markdown on purpose — option text on several questions was expanded well past what the source file contains — so a re-parse would *revert* those improvements, not apply them. It reports which questions have diverged and leaves them alone.
+- **It skips questions that are now multiple-response.** The markdown only encodes a single correct letter, so re-parsing would silently downgrade an array-valued `correct` back to an int.
+
+It matches questions **by normalized question text, not by id.** An earlier renumbering pass broke any correspondence between the markdown's Q-numbers and the ids in the bank, so position cannot identify a question. Don't reintroduce id-based matching.
+
+Newly appended questions have **no `domain`**, which means they will not appear in any mock exam until you assign one. The script prints a loud warning listing them.
+
+The ad-hoc scripts in `scratch/` have *not* been updated and still assume the old six-field schema. Treat them as unsafe.
 
 ## Validating a change to the bank
 

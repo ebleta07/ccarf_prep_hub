@@ -1,6 +1,7 @@
 import re
 import json
 import os
+import sys
 
 def parse_mock_exam(file_path):
     with open(file_path, 'r', encoding='utf-8') as f:
@@ -104,69 +105,147 @@ def parse_mock_exam(file_path):
         q_text = q_text.replace("(Official Sample Question)", "").strip()
         q_text = re.sub(r'\s+', ' ', q_text)
         correct_idx = ord(correct_letter) - 65 # A=0, B=1, C=2, D=3
-        
-        # Offset IDs to 201-276 to avoid conflicts with 1-112
+
+        # Deliberately no "id" here. Ids are assigned in main() by matching on question
+        # text: an earlier renumbering pass broke any correspondence between the
+        # markdown's Q-numbers and the ids in the bank, so position cannot identify a
+        # question. `source_q` is kept only for reporting.
         final_questions.append({
-            "id": 200 + q_num,
+            "source_q": q_num,
             "category": f"Building with API: {category}",
             "question": q_text,
             "answer": f"<strong>Correct Option: {correct_letter}</strong><br><br>{explanation}",
             "options": options,
             "correct": correct_idx
         })
-        
+
     return final_questions
 
+# Fields this script owns, because it derives them from the markdown source.
+# Everything else on an existing question (domain, scenario, task) is hand-curated
+# against the exam blueprint and must survive a re-parse.
+PARSED_FIELDS = ("category", "question", "options", "correct", "answer")
+
+# Canonical key order, matching how questions.json is already written.
+KEY_ORDER = ("id", "category", "domain", "scenario", "task",
+             "question", "options", "correct", "answer")
+
+
+def normalize(text):
+    """Question text is the only stable identity a question has, so match on it."""
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def ordered(question):
+    known = {k: question[k] for k in KEY_ORDER if k in question}
+    extra = {k: v for k, v in question.items() if k not in KEY_ORDER}
+    return {**known, **extra}
+
+
+def write_bank(questions):
+    """questions.json and questions.js must stay identical; always write both."""
+    questions.sort(key=lambda q: q["id"])
+    payload = [ordered(q) for q in questions]
+
+    with open("questions.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    with open("questions.js", "w", encoding="utf-8") as f:
+        f.write("const EXAM_QUESTIONS = ")
+        json.dump(payload, f, indent=2, ensure_ascii=False)
+        f.write(";\n")
+
+
 def main():
-    file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Building_with_the_Claude_API", "build_with_claude_api_mock_exam.md")
+    dry_run = "--dry-run" in sys.argv
+    # Append-only by default. The bank has diverged from the markdown on purpose —
+    # option text was expanded by hand well past what the source file contains — so
+    # re-parsing an existing question reverts that work rather than improving it.
+    # Overwriting from markdown is a deliberate act, not the default one.
+    update_existing = "--update-existing" in sys.argv
+
+    file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "Building_with_the_Claude_API", "build_with_claude_api_mock_exam.md")
     new_questions = parse_mock_exam(file_path)
-    print(f"Parsed {len(new_questions)} questions from {file_path}")
-    
+    print(f"Parsed {len(new_questions)} questions from {os.path.basename(file_path)}")
+
     if not new_questions:
         return
-        
-    # Load existing questions
-    db_file = 'questions.json'
+
     questions = []
-    if os.path.exists(db_file):
-        with open(db_file, 'r', encoding='utf-8') as f:
+    if os.path.exists("questions.json"):
+        with open("questions.json", "r", encoding="utf-8") as f:
             questions = json.load(f)
-            
-    existing_ids = {q['id'] for q in questions}
-    
-    added_count = 0
-    updated_count = 0
-    
+
+    by_text = {normalize(q["question"]): q for q in questions}
+    next_id = max((q["id"] for q in questions), default=0) + 1
+
+    added, updated, unchanged, skipped, diverged = [], [], [], [], []
+
     for nq in new_questions:
-        if nq['id'] in existing_ids:
-            # Update existing
-            for idx, q in enumerate(questions):
-                if q['id'] == nq['id']:
-                    questions[idx] = nq
-                    updated_count += 1
-                    break
+        existing = by_text.get(normalize(nq["question"]))
+        parsed = {k: v for k, v in nq.items() if k in PARSED_FIELDS}
+
+        if existing is None:
+            parsed["id"] = next_id
+            next_id += 1
+            questions.append(parsed)
+            by_text[normalize(parsed["question"])] = parsed
+            added.append(parsed["id"])
+            continue
+
+        # The markdown encodes a single correct letter. If this question has since been
+        # rewritten as multiple-response by hand, re-parsing would silently downgrade
+        # it — leave it alone and report it rather than destroying the edit.
+        if isinstance(existing.get("correct"), list):
+            skipped.append(existing["id"])
+            continue
+
+        changes = {k: v for k, v in parsed.items() if existing.get(k) != v}
+        if not changes:
+            unchanged.append(existing["id"])
+        elif not update_existing:
+            diverged.append(existing["id"])
         else:
-            # Append new
-            questions.append(nq)
-            added_count += 1
-            
-    # Sort by ID
-    questions.sort(key=lambda x: x['id'])
-    
-    # Save to JSON
-    with open('questions.json', 'w', encoding='utf-8') as f:
-        json.dump(questions, f, indent=2)
-        
-    # Save to JS
-    with open('questions.js', 'w', encoding='utf-8') as f:
-        f.write('const EXAM_QUESTIONS = ')
-        json.dump(questions, f, indent=2)
-        f.write(';\n')
-        
-    print(f"Successfully processed!")
-    print(f"• Added: {added_count} new questions")
-    print(f"• Updated: {updated_count} existing questions")
-    print(f"• Total database pool size: {len(questions)}")
+            # Merge, so hand-curated fields (domain/scenario/task) and the question's
+            # real id survive. Only the fields this script derives get overwritten.
+            existing.update(changes)
+            updated.append(existing["id"])
+
+    # A question with no domain is treated as "Out of Scope" by app.js and will never
+    # be drawn into a mock exam. Newly parsed questions have none until one is assigned.
+    missing_domain = sorted(q["id"] for q in questions if not q.get("domain"))
+
+    print(f"  matched existing, identical:  {len(unchanged)}")
+    print(f"  new questions appended:       {len(added)}  {added if added else ''}")
+    if updated:
+        print(f"  existing OVERWRITTEN from markdown: {updated}")
+    if diverged:
+        print(f"\n  {len(diverged)} existing question(s) differ from the markdown and were LEFT ALONE:")
+        print(f"    {diverged}")
+        print("    The bank is ahead of the source file here (e.g. option text expanded by")
+        print("    hand). Re-parsing would revert it. Pass --update-existing to overwrite")
+        print("    them from the markdown anyway.")
+    if skipped:
+        print(f"\n  {len(skipped)} question(s) are now multiple-response and were LEFT ALONE:")
+        print(f"    {skipped}  (the markdown only encodes one correct letter)")
+    print(f"\n  total bank: {len(questions)}")
+
+    if missing_domain:
+        print(f"\n!! {len(missing_domain)} question(s) have no `domain` and will NOT appear")
+        print(f"   in any mock exam until one is assigned: {missing_domain}")
+        print("   Valid values: Agentic Architecture & Orchestration | Tool Design & MCP")
+        print("   Integration | Claude Code Configuration & Workflows | Prompt Engineering")
+        print("   & Structured Output | Context Management & Reliability | Out of Scope")
+
+    if dry_run:
+        print("\n--dry-run: nothing written.")
+        return
+
+    write_bank(questions)
+    print("\nWrote questions.json and questions.js.")
+
 
 if __name__ == '__main__':
     main()
