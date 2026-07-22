@@ -33,6 +33,12 @@
       "Split the PDF into 5-page chunks and process them concurrently.",
       "Set the temperature parameter to 0 to force factual extraction."
     ],
+    "optionNotes": [
+      "Instructions at the top followed by raw PDF text still blur the boundary the model keeps crossing.",
+      "Correct. Explicit XML tags segment the document from the instructions, giving the model the clear boundary it needs to stop missing directives.",
+      "Concurrent 5-page chunks changes throughput, not whether instructions are followed within a prompt.",
+      "Temperature 0 reduces variance but does not fix instructions being lost in an unsegmented prompt."
+    ],
     "correct": 1,
     "answer": "Use explicit XML tags (e.g., <document>, <instructions>) to segment the prompt. Claude is optimized to parse XML, which cleanly separates context from commands."
   },
@@ -193,6 +199,12 @@
       "Move the instruction to the very beginning of the prompt.",
       "Put the instruction in the middle of the reference document.",
       "Repeat the instruction five times throughout the prompt."
+    ],
+    "optionNotes": [
+      "Correct. With a long reference document, moving the single instruction to the very end places it where the model reliably attends, so it stops being ignored.",
+      "Keeping the instruction at the beginning is the current setup that is failing, buried before 10,000 words.",
+      "Burying the instruction in the middle is where it is least likely to be attended to.",
+      "Repeating it five times bloats the prompt and is a weaker fix than placing it at the end."
     ],
     "correct": 0,
     "answer": "Move the instruction to the very end of the prompt. Large Language Models exhibit 'recency bias,' meaning they pay the most attention to the text at the bottom of the prompt."
@@ -399,6 +411,12 @@
       "Set top_p to 1.0.",
       "Use system prompt optimization."
     ],
+    "optionNotes": [
+      "Maximum max_tokens governs length, not factual determinism.",
+      "Correct. Temperature 0 (or very low) makes output deterministic and factual, which is what legal generation needs.",
+      "top_p at 1.0 widens sampling, the opposite of determinism.",
+      "System-prompt optimization helps generally but is not the parameter that controls determinism."
+    ],
     "correct": 1,
     "answer": "Set the 'temperature' parameter to 0 (or a very low value like 0.1) to minimize randomness and ensure highly deterministic outputs."
   },
@@ -462,6 +480,12 @@
       "temperature",
       "top_p",
       "stop_sequences"
+    ],
+    "optionNotes": [
+      "max_tokens caps length and does nothing about which words are sampled.",
+      "Temperature raises or lowers overall randomness but does not specifically clip the unlikely tail.",
+      "Correct. top_p is the nucleus-sampling control that admits less common words while cutting the very bottom tail of improbable ones.",
+      "stop_sequences halt generation at a string; they do not shape word probability."
     ],
     "correct": 2,
     "answer": "Top-P (nucleus sampling). By setting Top-P to a value like 0.9, it restricts the model to only sample from the tokens comprising the top 90% of the probability mass."
@@ -527,6 +551,12 @@
       "Claude 3 Haiku",
       "Streaming responses"
     ],
+    "optionNotes": [
+      "Prompt caching reuses a shared prefix; it does not address the per-request cost of 50,000 independent reviews.",
+      "Correct. The Message Batch API is built for high-volume, latency-tolerant work at a 50% discount, which fits exactly.",
+      "A faster model reduces per-call cost somewhat but is not the batch discount the volume calls for.",
+      "Streaming changes how a response is delivered, not the cost of processing the volume."
+    ],
     "correct": 1,
     "answer": "The Message Batch API. It allows asynchronous processing of large volumes of requests within 24 hours at a strict 50% discount compared to standard synchronous calls."
   },
@@ -541,6 +571,12 @@
       "Receive a webhook callback containing the raw JSON results.",
       "The results are streamed back automatically over a WebSocket connection.",
       "Download the results from the Anthropic Console dashboard manually."
+    ],
+    "optionNotes": [
+      "Correct. Poll the batch status endpoint, and once it reads 'ended' download the JSONL file of results.",
+      "The Batch API does not deliver results via a webhook callback here.",
+      "Results are not streamed over a WebSocket.",
+      "Results are retrieved programmatically, not downloaded by hand from the console."
     ],
     "correct": 0,
     "answer": "The system must poll the Batch API status endpoint. Once the status reads 'ended', the system downloads a JSONL file containing the combined results, mapped by 'custom_id'."
@@ -1206,6 +1242,12 @@
       "Review trajectories manually one by one.",
       "Use unit tests on backend code."
     ],
+    "optionNotes": [
+      "Deploying straight to users and monitoring feedback is the absence of pre-deployment testing, not a test.",
+      "Correct. An automated LLM-as-a-Judge pipeline, using a stronger model to grade responses against a rubric, is the standard way to evaluate an agent before production.",
+      "Manual trajectory-by-trajectory review does not scale as a standard evaluation architecture.",
+      "Backend unit tests check code paths, not the quality of the agent's responses."
+    ],
     "correct": 1,
     "answer": "Implement an automated LLM-as-a-Judge pipeline. Use a superior model (like Opus) to grade the agent's trajectories and outputs against a golden dataset of known good interactions."
   },
@@ -1256,6 +1298,12 @@
       "The Evaluator-Optimizer workflow",
       "Sequential Tool Use",
       "Router Workflow"
+    ],
+    "optionNotes": [
+      "Swarm orchestration is many parallel agents on subtasks, not a draft-then-critique pair.",
+      "Correct. One prompt drafts and another reviews and feeds back — that is the evaluator-optimizer workflow.",
+      "Sequential tool use is one agent chaining dependent tool calls, not two prompts critiquing each other.",
+      "A router workflow classifies input to a path; it does not describe draft-and-review."
     ],
     "correct": 1,
     "answer": "The Evaluator-Optimizer workflow. It uses separate specialized agents to iteratively critique and refine an output."
@@ -1557,6 +1605,12 @@
       "Use an automated \"LLM-as-a-Judge\" pipeline, employing a superior model (e.g. Sonnet or Opus) to grade outputs against a structured rubric.",
       "Compute the average cosine similarity of output embeddings against a reference dataset."
     ],
+    "optionNotes": [
+      "Levenshtein distance against a reference penalizes valid rewordings and misses semantic correctness.",
+      "Having the candidate model grade itself recycles its own bias rather than providing an independent judgement.",
+      "Correct. An LLM-as-a-Judge pipeline, with a stronger model grading against a rubric, is the best-practice way to score outputs at scale without humans.",
+      "Average cosine similarity of embeddings measures surface closeness, not whether the answer is correct."
+    ],
     "correct": 2,
     "answer": "Use an automated \"LLM-as-a-Judge\" pipeline. A superior model (like Claude 3.5 Sonnet or Opus) is provided with the input prompt, the candidate output, and a structured rubric containing evaluation criteria to automatically grade the results."
   },
@@ -1737,6 +1791,12 @@
       "Another full `messages` array",
       "A `system` block"
     ],
+    "optionNotes": [
+      "Correct. A user message's content array can include images and documents alongside text.",
+      "Multi-part content is supported; it is not limited to plain strings.",
+      "A content array does not nest another full messages array.",
+      "A system block does not go inside a user message's content array."
+    ],
     "correct": 0,
     "answer": "A single message's content array can mix text, image, and document blocks."
   },
@@ -1750,6 +1810,12 @@
       "Claude stops generating as soon as it produces one of the specified strings",
       "It prevents Claude from calling tools",
       "It truncates the input if it's too long"
+    ],
+    "optionNotes": [
+      "stop_sequences do not cap output tokens irrespective of content; max_tokens does that.",
+      "Correct. Generation halts as soon as the model produces one of the specified stop strings.",
+      "They do not prevent tool calls.",
+      "They act on generated output, not on truncating oversized input."
     ],
     "correct": 1,
     "answer": "`stop_sequences` halts generation the moment one of the specified strings would be produced."
@@ -1765,6 +1831,12 @@
       "Embedded inside the `tools` array",
       "It must be prepended to the first user message manually"
     ],
+    "optionNotes": [
+      "The system prompt is not the first messages-array object with a system role.",
+      "Correct. It goes in a separate top-level system parameter.",
+      "It is not embedded inside the tools array.",
+      "It does not need to be prepended manually to the first user message; the system parameter exists for it."
+    ],
     "correct": 1,
     "answer": "System prompts use a dedicated top-level `system` parameter, separate from the `messages` array."
   },
@@ -1778,6 +1850,12 @@
       "A value close to 0",
       "Temperature has no effect on determinism",
       "Temperature should be left unset for consistency"
+    ],
+    "optionNotes": [
+      "A temperature near 1.0 maximizes variance, the opposite of consistent policy answers.",
+      "Correct. A temperature near 0 gives the low-variance, consistent responses a policy bot needs.",
+      "Temperature does affect determinism; it is the main control for it.",
+      "Leaving it unset does not guarantee consistency; a low value does."
     ],
     "correct": 1,
     "answer": "Low temperature (near 0) minimizes variance — appropriate for consistent, policy-driven answers."
@@ -1838,6 +1916,12 @@
       "To automatically fine-tune the model",
       "To satisfy a compliance requirement with no functional benefit"
     ],
+    "optionNotes": [
+      "Cost reduction is a side effect, not the purpose of a test set.",
+      "Correct. A test dataset measures how consistently the prompt produces acceptable outputs across representative inputs before it reaches production.",
+      "A test set does not fine-tune the model.",
+      "It has real functional benefit; it is not a box-ticking compliance step."
+    ],
     "correct": 1,
     "answer": "Eval datasets exist to measure real-world reliability before the prompt affects users, not to reduce cost or fine-tune anything."
   },
@@ -1852,6 +1936,12 @@
       "A second Claude call acting as an \"LLM-as-judge\" grader against a rubric",
       "Manual review of every single output before any automation is possible",
       "Token-length comparison"
+    ],
+    "optionNotes": [
+      "Exact string match fails on free-text answers that are correct but worded differently.",
+      "Correct. A second Claude call acting as an LLM-as-judge grader against a rubric is a common pattern for scoring free-text output.",
+      "Manual review of everything is what automation is meant to replace.",
+      "Token-length comparison says nothing about whether the answer is right."
     ],
     "correct": 1,
     "answer": "\"LLM-as-judge\" — a second Claude call grading output against a rubric — is a standard automated-grading pattern for free-text responses."
@@ -1868,6 +1958,12 @@
       "Claude performs worse on small datasets",
       "Anthropic's API rate-limits small eval runs more aggressively"
     ],
+    "optionNotes": [
+      "Small hand-picked samples are not statistically sufficient; that is the risk.",
+      "Correct. A handful of easy examples can hide failure modes that only appear on edge cases or adversarial inputs.",
+      "The model does not perform worse on small datasets; the dataset simply fails to reveal weaknesses.",
+      "There is no aggressive rate-limiting of small eval runs at play here."
+    ],
     "correct": 1,
     "answer": "Small, easy sample sets hide edge-case and adversarial failures that show up in real production traffic."
   },
@@ -1883,6 +1979,12 @@
       "Skip dataset expansion — five examples is always enough",
       "Only use production traffic, never synthetic data"
     ],
+    "optionNotes": [
+      "Duplicating existing examples raises the count without adding any diversity.",
+      "Correct. Use Claude to generate realistic variations from the few real examples, then have a human spot-check them for quality.",
+      "Five examples is not always enough, which is the premise of the question.",
+      "Restricting to production traffic forgoes a fast way to broaden coverage before enough real data exists."
+    ],
     "correct": 1,
     "answer": "Using Claude to generate diverse synthetic variations, then human-spot-checking, is a practical way to scale a small seed set."
   },
@@ -1897,6 +1999,12 @@
       "The API is non-deterministic and evals are inherently unreliable",
       "Structured outputs were not enabled",
       "The model was swapped without your knowledge"
+    ],
+    "optionNotes": [
+      "Correct. A prompt that scores well on the eval set but fails in production usually means the eval set does not match the real input distribution.",
+      "API non-determinism does not explain a systematic production shortfall against a passing eval.",
+      "Structured outputs govern format, not the gap between eval and production performance.",
+      "A silent model swap is a far less likely explanation than an unrepresentative eval set."
     ],
     "correct": 0,
     "answer": "A mismatch between what the eval set represents and real usage is the most common cause of this gap."
@@ -2090,6 +2198,12 @@
       "It supports a larger context window than the standard API",
       "It is required for any request using tools"
     ],
+    "optionNotes": [
+      "The Batch API does not lower per-request latency; it trades latency for cost.",
+      "Correct. Its main benefit is a 50% cost discount, suited to large volumes that do not need immediate responses.",
+      "It does not provide a larger context window.",
+      "It is not required for tool use."
+    ],
     "correct": 1,
     "answer": "The core benefit of the Batch API is the 50% cost discount for asynchronous, non-latency-sensitive workloads."
   },
@@ -2104,6 +2218,12 @@
       "7 days",
       "Up to 29 days",
       "Indefinitely, until manually deleted"
+    ],
+    "optionNotes": [
+      "Retention is longer than 24 hours.",
+      "Retention is longer than 7 days.",
+      "Correct. Batch request and response data is retained up to 29 days.",
+      "It is not retained indefinitely; there is a defined retention window."
     ],
     "correct": 2,
     "answer": "Batch data is retained for up to 29 days after creation."
@@ -2708,6 +2828,12 @@
       "Keep real-time calls for both workflows to avoid batch result ordering issues.",
       "Switch both to batch processing with a timeout fallback to real-time if batches take too long."
     ],
+    "optionNotes": [
+      "Correct. Batch the latency-tolerant technical-debt reports and keep the blocking pre-merge check synchronous, matching each API to its latency needs.",
+      "Batching both puts the blocking pre-merge check on an API with no latency guarantee.",
+      "Keeping both real-time forgoes the savings on the workload that could tolerate batching; ordering is handled by custom_id anyway.",
+      "A batch-with-timeout fallback for the blocking check adds complexity when matching each workload to the right API is simpler."
+    ],
     "correct": 0,
     "answer": "The Message Batches API offers 50% cost savings but processes over a window of up to 24 hours with no guaranteed latency SLA, which makes it unsuitable for a blocking pre-merge check developers wait on and well suited to overnight technical debt reports. Moving both workflows to batches and polling relies on batches \"often\" finishing quickly, which is not an acceptable basis for a blocking check. Keeping both real-time to avoid ordering problems rests on a misconception — `custom_id` correlates batch responses with their requests. And a batch-with-timeout-fallback adds complexity when matching each API to its appropriate workload is simpler."
   },
@@ -2723,6 +2849,12 @@
       "Require developers to split large PRs into smaller submissions of 3-4 files before the automated review runs.",
       "Switch to a higher-tier model with a larger context window to give all 14 files adequate attention in one pass.",
       "Run three independent review passes on the full PR and only flag issues that appear in at least two of the three runs."
+    ],
+    "optionNotes": [
+      "Correct. Per-file passes give each file focused analysis, and a separate integration pass catches the cross-file issues, resolving the inconsistent depth.",
+      "Requiring developers to break up the PR shifts the burden onto humans instead of fixing the review.",
+      "A larger context window lets the model hold all 14 files but does not undo attention dilution across them.",
+      "Averaging three full-PR passes averages three sets of the same diluted attention."
     ],
     "correct": 0,
     "answer": "Splitting the review addresses the root cause, attention dilution across many files at once: per-file passes give each file consistent depth, and a separate integration pass catches the cross-file issues no single-file view can see. Requiring developers to break up large pull requests shifts the burden to humans without improving the system. A larger context window does not fix attention quality. And flagging only issues that recur across three independent passes would suppress real bugs that are detected intermittently."
@@ -6985,6 +7117,12 @@
       "Required for any request involving more than a handful of documents.",
       "Guaranteed results within 1 hour in exchange for a 50% cost premium."
     ],
+    "optionNotes": [
+      "Correct. The core tradeoff is roughly 50% cost savings and results within a 24-hour window, with no guaranteed latency SLA.",
+      "There is no unlimited free tier for small workloads.",
+      "Batch is not required beyond a certain document count; it is an option.",
+      "It offers no one-hour guarantee, and it is a discount, not a premium."
+    ],
     "correct": 0,
     "answer": "Roughly 50% cost savings compared to standard synchronous requests, with results available once processing completes or after 24 hours, whichever comes first — but with no guaranteed latency SLA for how quickly any individual batch will complete within that window."
   },
@@ -7001,6 +7139,12 @@
       "Yes, as long as a short timeout is added to fall back to synchronous calls if the batch is slow.",
       "No, but only because pre-merge checks specifically are disallowed from using the Batch API entirely."
     ],
+    "optionNotes": [
+      "Correct. Batch is inappropriate for a blocking workflow developers wait on, since it offers no guaranteed latency.",
+      "The cost savings do not outweigh latency uncertainty for a workflow someone is actively waiting on.",
+      "A short timeout fallback adds complexity to route around a tool that was the wrong fit to begin with.",
+      "Pre-merge checks are not specifically disallowed; they are simply unsuited to batch latency."
+    ],
     "correct": 0,
     "answer": "No — batch processing is appropriate for non-blocking, latency-tolerant workloads like overnight reports or weekly audits, but inappropriate for blocking workflows like a pre-merge check developers actively wait on, since batch offers no guaranteed latency SLA."
   },
@@ -7015,6 +7159,12 @@
       "No, but only for workflows involving more than two sequential tool calls.",
       "No, the Batch API doesn't support multi-turn tool calling within a single request.",
       "Yes, since the Batch API automatically detects and unrolls multi-turn tool calls into separate items."
+    ],
+    "optionNotes": [
+      "The tool type does not change the limitation; built-in or MCP, multi-turn tool calling is unsupported in a batch request.",
+      "The limit is not about the number of sequential calls; single-request multi-turn tool calling is unsupported at all.",
+      "Correct. The Batch API does not support multi-turn tool calling within a single request, so this workflow cannot move as-is.",
+      "The Batch API does not auto-unroll multi-turn tool calls into separate requests."
     ],
     "correct": 2,
     "answer": "No — the Batch API does not support multi-turn tool calling within a single request, meaning it can't execute a tool mid-request and return results back into the same request the way a synchronous agentic loop can."
@@ -7032,6 +7182,12 @@
       "The custom_id field, which correlates each request with its corresponding response.",
       "Results are always returned in the exact same order they were submitted, so no mechanism is needed."
     ],
+    "optionNotes": [
+      "Results are not grouped by document type.",
+      "There is no per-document polling endpoint for retrieving individual results.",
+      "Correct. The custom_id field correlates each request with its corresponding response.",
+      "Results are not guaranteed to return in submission order, so custom_id is needed."
+    ],
     "correct": 2,
     "answer": "The custom_id field, which correlates each batch request with its corresponding response — assigning a unique custom_id per document at submission time lets the team reliably match results back regardless of the order responses actually arrive in."
   },
@@ -7047,6 +7203,12 @@
       "The nightly report fits Batch; the real-time chat stays on the synchronous API.",
       "The real-time chat should move to Batch, and the nightly report should stay synchronous."
     ],
+    "optionNotes": [
+      "Batching the real-time chat puts a latency-sensitive feature on an API with no latency guarantee.",
+      "Batch is not limited to very large workloads; the nightly report qualifies regardless of size.",
+      "Correct. The nightly report is latency-tolerant and fits batch; the customer-facing chat stays synchronous.",
+      "This inverts the fit — the chat is the one that must stay synchronous."
+    ],
     "correct": 2,
     "answer": "The nightly report is a good fit for the Batch API, since it's non-blocking and latency-tolerant — it just needs to be ready by morning. The real-time chat should stay on the standard synchronous API, since it requires immediate responses that batch's uncertain timing can't guarantee."
   },
@@ -7061,6 +7223,12 @@
       "Roughly every 4 hours, accounting for the worst-case 24-hour processing time.",
       "Every 24 hours, matching the batch processing window exactly.",
       "Submission frequency doesn't affect whether the 30-hour SLA is met."
+    ],
+    "optionNotes": [
+      "Submitting every 30 hours leaves no room for the 24-hour worst-case processing and would blow the SLA.",
+      "Correct. Submitting roughly every 4 hours leaves headroom for the worst-case 24-hour processing to stay within a 30-hour SLA.",
+      "Submitting every 24 hours leaves no margin above the processing window for the SLA.",
+      "Submission frequency does affect whether the SLA is met, since processing can take up to 24 hours."
     ],
     "correct": 1,
     "answer": "Roughly every 4 hours — since the batch can take up to 24 hours to process, submitting every 4 hours ensures even a batch submitted right after the previous window closes still completes well within the 30-hour guarantee."
@@ -7078,6 +7246,12 @@
       "Resubmit the entire batch of 500 documents unchanged and hope the failures resolve.",
       "Switch the entire batch to the synchronous API for all future submissions to avoid failures."
     ],
+    "optionNotes": [
+      "Discarding the 12 failures silently drops documents that could succeed with modification.",
+      "Correct. Identify the failed documents by custom_id and resubmit only those, chunking the oversized ones so they fit.",
+      "Resubmitting all 500 reprocesses 488 successes to retry 12 failures.",
+      "Moving the whole workload to the synchronous API abandons the batch discount over 12 fixable failures."
+    ],
     "correct": 1,
     "answer": "Identify the 12 failed documents by their custom_id, and resubmit only those, with an appropriate modification such as chunking the oversized documents — rather than wastefully resubmitting all 500 documents including the 488 that already succeeded."
   },
@@ -7093,6 +7267,12 @@
       "Yes, since prompt performance on a small sample doesn't reliably predict performance at scale anyway.",
       "Yes, since the Batch API's cost savings make large-scale trial and error economically reasonable.",
       "Not ideal; refining the prompt on a smaller sample first maximizes first-pass success at scale."
+    ],
+    "optionNotes": [
+      "The concern is not a per-batch document cap.",
+      "Small-sample performance not predicting scale is true, but that argues against submitting untested, not for it.",
+      "Cost savings do not make large-scale trial and error on an untested prompt reasonable.",
+      "Correct. Refine the prompt on a smaller sample first to maximize first-pass success before committing 5,000 documents."
     ],
     "correct": 3,
     "answer": "Not ideal — it's better to refine the prompt on a smaller sample set first to maximize first-pass success before batch-processing the full volume, since testing on the full batch risks a poor first-pass success rate and costly iterative resubmission at scale."
@@ -7110,6 +7290,12 @@
       "Self-review is equally effective as independent review, and the issue must lie elsewhere.",
       "The same session lacks sufficient context window space to perform a thorough review."
     ],
+    "optionNotes": [
+      "A more capable model still inherits the generation context when it is the same session reviewing itself.",
+      "Correct. The session retains its reasoning from generation, making it less likely to question its own decisions.",
+      "Self-review is not equally effective; the carried-over context is precisely the problem.",
+      "Context-window space is not the constraint; the bias comes from retained reasoning, not capacity."
+    ],
     "correct": 1,
     "answer": "The model retains reasoning context from generation within the same session, making it less likely to question its own prior decisions — having already reasoned its way to a solution, it tends not to second-guess that same reasoning when reviewing its own output."
   },
@@ -7125,6 +7311,12 @@
       "Yes, but only if extended thinking is also enabled alongside the instruction.",
       "Not as effectively as an independent instance without the generator's carried-over reasoning context.",
       "No, and no technique can meaningfully improve self-review reliability in any configuration."
+    ],
+    "optionNotes": [
+      "An explicit self-review instruction does not fully close the gap while the generation context remains.",
+      "Extended thinking adds reasoning within the same biased context; it does not remove the bias.",
+      "Correct. It helps less than an independent instance that does not carry over the generator's reasoning.",
+      "It is not true that no technique helps; an independent review instance meaningfully does."
     ],
     "correct": 2,
     "answer": "Not as effectively as using an independent review instance — even with an explicit self-review instruction or extended thinking applied to the same session, an independent instance without the generator's carried-over reasoning context is more effective at catching subtle issues."
@@ -7142,6 +7334,12 @@
       "Run the same single-pass review multiple times and average the results together.",
       "Increase the model's context window so all 20 files receive equal attention in one pass."
     ],
+    "optionNotes": [
+      "Correct. Per-file passes for local issues plus a separate cross-file integration pass address both the uneven depth and the missed cross-file pattern.",
+      "Splitting by issue type does not give each file the focused attention the uneven depth requires.",
+      "Averaging repeated single passes averages the same diluted attention.",
+      "A larger window holds all 20 files but does not undo the attention dilution across them."
+    ],
     "correct": 0,
     "answer": "Split the review into focused per-file passes for local issues, plus a separate cross-file integration pass examining how the files interact and checking for inconsistent handling of the same pattern across files — addressing both problems with two distinct, focused passes."
   },
@@ -7157,6 +7355,12 @@
       "A second, independent Claude instance with no carried-over reasoning context, dedicated to review.",
       "Have the same session pause, wait several minutes, then review its own output.",
       "Increase the generating session's temperature specifically during the review portion of its response."
+    ],
+    "optionNotes": [
+      "An extended-thinking pass in the same session reasons within the biased generation context.",
+      "Correct. A second, independent instance with no carried-over reasoning context is what genuinely closes the self-review gap.",
+      "Pausing and waiting does not change the retained context; session state does not decay with time.",
+      "Raising temperature during review adds randomness, not independence from the generation context."
     ],
     "correct": 1,
     "answer": "Use a second, independent Claude instance — a fresh session with no carried-over reasoning context from the code that was generated — specifically to review the generated code, rather than having the generating session review its own output."
@@ -7174,6 +7378,12 @@
       "Splitting the review allows a different, cheaper model to be used for each individual file.",
       "Splitting the review is primarily about producing shorter, more digestible output for human readers."
     ],
+    "optionNotes": [
+      "Splitting the review does not reduce total tokens; it generally increases them.",
+      "Correct. The mechanism is avoiding attention dilution: each file gets undiluted focus, and a dedicated integration pass covers what spans files.",
+      "Using a cheaper model per file is a separate cost choice, not why splitting helps.",
+      "It is about analysis quality, not producing shorter output for humans."
+    ],
     "correct": 1,
     "answer": "A single pass across many files dilutes the model's attention across all of them at once, leading to uneven depth; splitting into per-file passes gives each file dedicated, undiluted attention, while a separate integration pass specifically handles cross-file concerns a per-file pass alone wouldn't catch."
   },
@@ -7189,6 +7399,12 @@
       "Route every single finding to human review regardless of confidence, to ensure nothing is missed.",
       "Have the model decide on its own, without reporting confidence, which findings need human review.",
       "A verification pass with self-reported confidence per finding, enabling calibrated routing."
+    ],
+    "optionNotes": [
+      "Skipping human review after a verification pass abandons oversight rather than targeting it.",
+      "Routing every finding to a human is the indiscriminate approach the team wants to move away from.",
+      "Having the model decide silently, without reporting confidence, gives no signal to route on.",
+      "Correct. A verification pass with self-reported confidence per finding enables calibrated routing of only the uncertain findings to a human."
     ],
     "correct": 3,
     "answer": "Run a verification pass where the model self-reports a confidence level alongside each finding, enabling calibrated review routing — lower-confidence findings can be routed to human review, while higher-confidence findings proceed without adding unnecessary review load."
@@ -8093,6 +8309,12 @@
       "Reviewing requires a larger context window than generating, and the session is running out of room.",
       "Extended thinking must be enabled for review tasks, and it is only enabled for generation.",
       "The review prompt is too short relative to the generation prompt."
+    ],
+    "optionNotes": [
+      "Correct. The session retains its reasoning from generation, which makes it less likely to question its own output.",
+      "A larger context window is not what review needs; the issue is retained context, not capacity.",
+      "Extended thinking does not remove the generation bias, and it is not the missing ingredient.",
+      "Review quality here is about independence from the generation context, not prompt length."
     ],
     "correct": 0,
     "answer": "A model that just produced code carries the reasoning that produced it, including whatever faulty assumption caused the bug. Asking it to review its own work in the same session invites it to re-derive the same conclusion rather than challenge it. A second instance with no stake in those decisions — and no memory of them — is measurably better at catching subtle issues than any amount of self-review instruction or extended thinking within the original session. B, C, and D all propose adjustments inside the session that is structurally compromised; the problem is the shared reasoning context, not the budget, the thinking mode, or the prompt length."
@@ -9173,6 +9395,12 @@
       "Yes, as long as the review prompt also explicitly instructs it to be adversarial.",
       "No — what the review actually needs is a larger context window, not more thinking."
     ],
+    "optionNotes": [
+      "Correct. The obstacle is the reasoning context carried over from generation, not a shortage of thinking, so extended thinking does not fix it.",
+      "Extended thinking does not substantially make the model question its own earlier reasoning within the same context.",
+      "An adversarial instruction still leaves the biasing generation context in place.",
+      "A larger context window is not the need either; the fix is an independent review instance."
+    ],
     "correct": 0,
     "answer": "A model that just wrote the code is carrying the assumptions that produced it, and more thinking within that same frame tends to re-derive the same conclusions more elaborately rather than overturn them. What catches the bug is a reviewer with no stake in those decisions and no memory of making them. That is why B and C both fail: thinking harder and being told to be critical are both applied inside the compromised context. D substitutes a capacity explanation for what is a structural one."
   },
@@ -9188,6 +9416,12 @@
       "The model is being inconsistent; lower the temperature so its judgments become stable.",
       "The review prompt lacks a definition of the pattern; define it explicitly and re-run the single pass.",
       "The files genuinely differ; the contradictory findings are both correct in their own context."
+    ],
+    "optionNotes": [
+      "Correct. Contradictory findings across 20 files are the signature of attention dilution; split into per-file passes plus an integration pass.",
+      "Lower temperature does not resolve inconsistency caused by too many files competing for attention in one pass.",
+      "The contradiction is not primarily a missing pattern definition; it is the single overloaded pass.",
+      "The files do not genuinely differ such that both contradictory verdicts are correct; the pass is diluted."
     ],
     "correct": 0,
     "answer": "Contradiction across a single pass is the classic symptom of attention spread too thin — the model never holds the whole diff in focus at once, so it judges the same construct differently depending on where in the sweep it appeared. Splitting into per-file passes restores focus locally, and a separate integration pass handles what genuinely spans files. B treats a structural problem as a sampling one; a diluted pass is inconsistent at any temperature. C may help at the margins but leaves one overloaded pass in place. D is the comfortable rationalization and worth resisting — sometimes true, but it should not be the first explanation when the pass is this large."
@@ -9205,6 +9439,12 @@
       "A deeper second look at whichever files changed the most.",
       "Style and formatting consistency across the whole diff."
     ],
+    "optionNotes": [
+      "Correct. The integration pass looks for interactions across files — data flow between modules, contract mismatches, and cross-file inconsistencies.",
+      "Re-checking per-file findings for false positives is not the integration pass's job.",
+      "A deeper look at the most-changed files is still per-file work, not cross-file analysis.",
+      "Style and formatting consistency is a shallow concern compared to the cross-file data-flow issues the integration pass targets."
+    ],
     "correct": 0,
     "answer": "The split exists because the two kinds of defect are found in different ways. Per-file passes catch what is wrong within a file; the integration pass exists for everything that is only visible between files — a caller and callee that disagree about a contract, a value that changes meaning as it crosses a module boundary, a null that becomes possible only because of what another file now does. B is a useful verification step but a different one, and it does not look for anything new. C simply repeats per-file work with a size heuristic. D is real but is not what the integration pass is for."
   },
@@ -9221,6 +9461,12 @@
       "Presenting the first N findings and discarding the remainder.",
       "Having the model re-read its own findings and silently drop the ones it no longer believes."
     ],
+    "optionNotes": [
+      "Correct. A verification pass where the model reports confidence per finding lets attention be routed toward the findings most likely genuine.",
+      "The severity label describes impact, not how likely the finding is to be real.",
+      "Presenting the first N and discarding the rest routes by arrival order, not by likelihood of being genuine.",
+      "Having the model silently drop findings it doubts removes them without any routing signal or oversight."
+    ],
     "correct": 0,
     "answer": "Note the specific use: confidence is being used to *prioritize scarce human attention*, not to autonomously discard findings. That distinction matters, because self-reported confidence is poorly calibrated in absolute terms — it is a bad filter — but it still ranks findings usefully enough to decide what a reviewer should look at first. B routes on severity, which is about consequence if real, not likelihood of being real; a critical-severity false positive still wastes the reviewer. C discards by position, which is arbitrary. D is the dangerous version of A: letting the model silently drop findings turns a ranking signal into a filter, and it will quietly discard true positives it happens to be unsure about."
   },
@@ -9236,6 +9482,12 @@
       "Yes — multi-pass review is more thorough and should be the default for all reviews.",
       "Yes, but only the cross-file integration pass is needed.",
       "No, and a diff this small does not warrant automated review at all."
+    ],
+    "optionNotes": [
+      "Correct. Multi-pass review exists to counter attention dilution on large reviews; a 2-file, 40-line diff does not need it.",
+      "Multi-pass is not the right default for every review; it is overhead on small diffs.",
+      "Even the cross-file integration pass is unnecessary on a diff this small.",
+      "A small diff still warrants automated review; the point is only that it does not need the multi-pass architecture."
     ],
     "correct": 0,
     "answer": "Multi-pass is a remedy for a specific ailment: a single pass spread across many files loses depth on each. A 40-line diff across two files has no dilution to counter, so splitting it just multiplies calls and adds the coordination burden of reconciling separate passes over material one pass handles perfectly well. B applies the remedy where there is no ailment. C keeps the more expensive of the two passes for a case where neither is warranted. D overcorrects — the review is still worth doing, just in a single pass."
