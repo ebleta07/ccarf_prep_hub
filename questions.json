@@ -268,6 +268,12 @@
       "Provide more few-shot examples.",
       "Use a separate model for each task."
     ],
+    "optionNotes": [
+      "Correct. A numbered sequence with a structured output template makes each required step explicit and its absence visible.",
+      "Higher temperature increases variability, which makes a skipped step more likely rather than less.",
+      "More examples help at the margins but do not impose the structure that guarantees every step appears.",
+      "A model per subtask is heavy infrastructure for a problem caused by an unstructured single request."
+    ],
     "correct": 0,
     "answer": "Break the task into a numbered sequence and mandate a structured output template (e.g., 'Step 1: Spam Assessment, Step 2: Category, Step 3: Draft') to force sequential reasoning."
   },
@@ -521,6 +527,12 @@
       "Claude is natively multilingual; pass the Japanese prompt and instruct Claude in the system prompt to translate and format the database query in English natively.",
       "Translate using a local translate model.",
       "Translate using an external MCP translation server."
+    ],
+    "optionNotes": [
+      "An external translation service adds a network hop and a lossy step before the model ever sees the text.",
+      "Correct. The model handles Japanese natively, so it can read the query directly and be instructed to emit English for the database.",
+      "A local translation model is the same unnecessary pre-processing, self-hosted.",
+      "Routing translation through an MCP server introduces a tool call for something the model already does."
     ],
     "correct": 1,
     "answer": "Claude is natively multilingual. You can pass the Japanese prompt and instruct Claude in the system prompt to translate and format the database query in English natively without external translation APIs."
@@ -792,6 +804,12 @@
       "An offline process that monitors rate limits and automatically balances traffic across separate Anthropic API keys.",
       "A specialized worker agent that converts unstructured user text into strict ISO 8601 formatting schemas."
     ],
+    "optionNotes": [
+      "Executing database queries is a worker's job; a router decides where work goes, it does not perform it.",
+      "Correct. A router exposes handoffs to specialist workers as tools and lets the model pick which one the request needs.",
+      "Traffic shaping across accounts is infrastructure, not an agent in the orchestration.",
+      "Reformatting text into a schema is a worker task, not the routing decision itself."
+    ],
     "correct": 1,
     "answer": "The Router agent is configured with 'tool_choice: auto' and distinct tools that represent 'handoffs' to specialized Worker agents (e.g., a 'route_to_billing' tool)."
   },
@@ -906,6 +924,12 @@
       "Implement an Evaluator-Optimizer workflow: Have Claude 3.5 Sonnet draft the complex analysis, and use Claude 3 Haiku to format, lint, or structure it.",
       "Run standard prompts on Claude 3 Haiku exclusively and use prompt caching to bypass any analytical reasoning overhead.",
       "Establish a multi-agent network where 10 parallel Claude 3.5 Sonnet instances vote on the stock's performance using Cosine similarity."
+    ],
+    "optionNotes": [
+      "Sending everything to the most expensive tier through a batch pipeline saves on rate rather than on the fundamental cost per analysis.",
+      "Correct. A capable model drafts the analysis and a cheaper one critiques it, which buys most of the quality at a fraction of the cost.",
+      "Relying on the fastest tier alone for deep stock analysis trades away the reasoning the task exists to produce.",
+      "Ten parallel instances voting multiplies cost tenfold to reduce variance, which is the opposite of the stated goal."
     ],
     "correct": 1,
     "answer": "Implement an Evaluator-Optimizer workflow: Have Claude 3.5 Sonnet draft the complex analysis, and use Claude 3 Haiku (cheaper) to rapidly format, lint, or structure the final output."
@@ -1070,6 +1094,12 @@
       "A Human-in-the-Loop (HITL) pause.",
       "Setting temperature to 0.",
       "Using Claude 3.5 Sonnet."
+    ],
+    "optionNotes": [
+      "Logging records what happened after the fact; it does not stop an irreversible deletion.",
+      "Correct. Irreversible, high-consequence actions need a human approval gate before they execute.",
+      "Temperature changes sampling variance and offers no guarantee about a destructive call.",
+      "Model choice does not make a destructive operation safe; the safeguard has to be structural."
     ],
     "correct": 1,
     "answer": "A Human-in-the-Loop (HITL) pause. The application must suspend the agent loop and require explicit physical approval from a human admin before executing the HTTP DELETE method."
@@ -1736,6 +1766,12 @@
       "It removes the need for system prompts",
       "It bypasses the context window limit entirely"
     ],
+    "optionNotes": [
+      "Chaining usually increases total tokens, since context is re-established at each link.",
+      "Correct. Each sub-task gets the model's full attention, and the intermediate output can be checked before the next step consumes it.",
+      "System prompts remain just as necessary — each link still needs its instructions.",
+      "The context window still applies to every individual call; chaining manages attention, not the limit."
+    ],
     "correct": 1,
     "answer": "Chaining lets you validate/checkpoint between steps and gives each sub-prompt focused, undiluted attention — it doesn't inherently reduce cost or calls."
   },
@@ -2075,6 +2111,12 @@
       "It reduces the total number of API requests to exactly one, as all steps are compiled into a single token stream.",
       "It enables the model to automatically cache its own output tokens without requiring cache_control objects in the payload."
     ],
+    "optionNotes": [
+      "No technique guarantees perfect output, and validation does not remove the need for good instructions.",
+      "Correct. Catching an error at the link where it appears stops it propagating, and each step can be improved in isolation.",
+      "Chaining means more requests, not fewer — the steps are separate calls by design.",
+      "Caching is configured explicitly and is unrelated to validating a chain's intermediate output."
+    ],
     "correct": 1,
     "answer": "Validating between chain links catches problems before they compound into later steps."
   },
@@ -2199,6 +2241,12 @@
       "Enhance the system prompt to state that customer verification via `get_customer` is mandatory before any order operations.",
       "Add few-shot examples showing the agent always calling `get_customer first, even when customers volunteer order details.",
       "Implement a routing classifier that analyzes each request and enables only the subset of tools appropriate for that request type."
+    ],
+    "optionNotes": [
+      "Correct. A prerequisite gate blocks the downstream calls in code until verification has actually returned an identity, which is the only way to get a deterministic guarantee.",
+      "The system prompt already carries this rule, and the 12% failure rate is what prompt-based compliance looks like.",
+      "Few-shot examples improve the odds without removing the residual failures, which here move money.",
+      "Restricting which tools are available addresses tool availability, whereas the defect is the order in which they are called."
     ],
     "correct": 0,
     "answer": "When a specific tool sequence is required for critical business logic — verifying customer identity before processing a refund — programmatic enforcement gives a deterministic guarantee that prompt-based approaches cannot. Restating the requirement in the system prompt and adding few-shot examples both rely on probabilistic compliance, which is insufficient when errors have financial consequences. A routing classifier that enables a subset of tools addresses tool availability rather than tool ordering, which is not the actual problem."
@@ -2397,6 +2445,12 @@
       "Implement a `PostToolUse` Agent SDK hook to programmatically normalize heterogeneous database outputs to a unified ISO 8601 format before the results are appended to the conversation context.",
       "Set `temperature=0.0` to force deterministic parsing in the model's outputs.",
       "Define a separate coordinator agent whose sole function is to run conversion prompts on every tool output."
+    ],
+    "optionNotes": [
+      "Asking the model to convert formats in its reasoning is probabilistic work on a deterministic transformation.",
+      "Correct. A PostToolUse hook rewrites each backend's output into one consistent shape before the model reasons over it.",
+      "Temperature affects sampling, not whether three incompatible formats get reconciled.",
+      "A dedicated conversion agent pays a model call per tool result to do what a few lines of code do reliably."
     ],
     "correct": 1,
     "answer": "A `PostToolUse` hook normalizes heterogeneous formats programmatically before the agent processes them, producing one consistent structure and preventing downstream logic failures. Instructing the model to convert formats in its reasoning, or standing up a separate agent to run conversion prompts, both rely on expensive and error-prone probabilistic handling of what is a deterministic transformation. Setting temperature to zero is a sampling control and does nothing to normalize inconsistent input formats."
@@ -2879,6 +2933,12 @@
       "Lower the temperature to reduce variance in tool-call ordering.",
       "Add three few-shot examples showing the correct verification order."
     ],
+    "optionNotes": [
+      "Correct. A prerequisite that blocks the withdrawal until verification has returned makes the ordering structural rather than advisory.",
+      "More emphatic wording is the same probabilistic mechanism at a higher volume; the residual failures remain.",
+      "Temperature shifts sampling variance and offers no guarantee about the order of two tool calls.",
+      "Few-shot examples improve the odds without eliminating the small percentage that moves money incorrectly."
+    ],
     "correct": 0,
     "answer": "Add a programmatic prerequisite — a hook or gate — that blocks the withdrawal tool call until an identity-verification tool has returned a confirmed result. Prompt instructions alone have a non-zero failure rate and are insufficient for deterministic compliance requirements like this one."
   },
@@ -2895,6 +2955,12 @@
       "Generate a shorter version of the same raw transcript.",
       "Ask the customer to repeat their issue directly to the human agent."
     ],
+    "optionNotes": [
+      "Choosing a more senior human does nothing about the fact that they still have to read the whole transcript.",
+      "Correct. A structured summary — identity, root cause, recommended action — transfers the case state so the human continues rather than restarts.",
+      "A shorter transcript is still a transcript: raw material rather than conclusions.",
+      "Asking the customer to explain again wastes the investigation the agent has already completed."
+    ],
     "correct": 1,
     "answer": "Compile a structured handoff summary — customer details, root cause analysis, and a recommended action — rather than forwarding the raw transcript. The human agent lacks the context the AI agent built up over the conversation and needs it presented directly, not buried in a transcript."
   },
@@ -2909,6 +2975,12 @@
       "Switch all three MCP tools to use the same backend database.",
       "Have Claude convert the formats itself using extended reasoning before responding.",
       "Add a system prompt instruction explaining how to interpret each format."
+    ],
+    "optionNotes": [
+      "Correct. Normalizing in a PostToolUse hook means the model only ever sees one representation, deterministically.",
+      "Rewriting three backends onto one database is a large migration to solve a formatting problem at the edge.",
+      "Model-side conversion is exactly the probabilistic step the mismatch keeps breaking.",
+      "A prompt explaining each format still leaves the model doing the conversion on every result."
     ],
     "correct": 0,
     "answer": "Implement a PostToolUse hook that normalizes the heterogeneous data formats into a consistent shape before the results reach the model, rather than relying on the model to interpret inconsistent formats correctly on every turn."
@@ -2926,6 +2998,12 @@
       "Reduce the refund tool's maximum allowed input value in its parameter description text.",
       "Add more emphatic wording, such as 'CRITICAL: never exceed $500', to the system prompt."
     ],
+    "optionNotes": [
+      "Correct. A hook intercepts the call, blocks anything above the threshold, and diverts it to escalation, so the violating refund cannot execute.",
+      "Self-checking arithmetic leaves the decision with the model, which is where the occasional failure originates.",
+      "A limit described in a parameter's text is still guidance; nothing rejects an over-limit value.",
+      "Emphatic wording raises the odds of compliance without ever reaching certainty, which a financial control requires."
+    ],
     "correct": 0,
     "answer": "Implement a tool-call interception hook that blocks process_refund calls above $500 and redirects to the escalation workflow. This provides a guaranteed compliance boundary that prompt instructions alone cannot provide."
   },
@@ -2940,6 +3018,12 @@
       "Prompt chaining, since the review steps and order are fixed and predictable.",
       "Dynamic adaptive decomposition, generating new subtasks based on intermediate findings.",
       "An orchestrator-workers pattern with randomly assigned reviewers per file."
+    ],
+    "optionNotes": [
+      "A single undivided pass is what dilutes attention across many files in the first place.",
+      "Correct. The checks and their order are fixed and known in advance, which is exactly what prompt chaining is for.",
+      "Adaptive decomposition earns its overhead only when the subtasks cannot be known up front; here they are fully specified.",
+      "Randomly assigning reviewers adds variance to a process whose value comes from being identical every time."
     ],
     "correct": 1,
     "answer": "Prompt chaining: a fixed sequential pipeline of steps is appropriate because the review criteria and their order are predictable and don't need to change based on what's discovered along the way."
@@ -2957,6 +3041,12 @@
       "Immediately spawn ten parallel subagents, one per file, before any exploration.",
       "A fixed prompt chain applying the same five steps to every legacy codebase."
     ],
+    "optionNotes": [
+      "Correct. The structure has to be mapped before priorities exist, and the plan then adapts as dependencies and gaps surface.",
+      "One undivided loop asks a single pass to do what requires discovery across an unknown codebase.",
+      "Spawning one subagent per file before any exploration assumes a file list and a priority order that nobody has yet.",
+      "A fixed five-step chain applies the same recipe to codebases whose shapes differ entirely."
+    ],
     "correct": 0,
     "answer": "Dynamic adaptive decomposition: first map the codebase's structure, identify high-impact areas, then build a prioritized plan that adapts as dependencies and gaps are discovered — a fixed pipeline can't be written for a task whose shape isn't known in advance."
   },
@@ -2973,6 +3063,12 @@
       "Manually re-paste the entire codebase into the resumed session.",
       "Inform the resumed session about the specific file changes for targeted re-analysis."
     ],
+    "optionNotes": [
+      "Never resuming discards valid context and re-pays for exploration that was mostly still accurate.",
+      "Forking branches a session for divergent work; it does nothing about results that have gone stale.",
+      "Re-pasting the whole codebase floods context with material the session largely already holds correctly.",
+      "Correct. Naming the specific files that changed gets those re-analyzed while the still-valid context is kept."
+    ],
     "correct": 3,
     "answer": "Inform the resumed session about the specific file changes so Claude performs targeted re-analysis, rather than assuming prior tool results and findings are still valid after time has passed and other people have made changes."
   },
@@ -2988,6 +3084,12 @@
       "Copy the entire project directory and run two separate Claude Code instances.",
       "Use fork_session to create independent branches from the shared analysis baseline.",
       "Use /compact to shrink context before trying each strategy sequentially."
+    ],
+    "optionNotes": [
+      "Two terminals resuming the same session share one thread rather than producing independent branches.",
+      "Copying the project and running two instances re-pays for the dependency analysis twice.",
+      "Correct. Forking creates independent branches from the completed analysis, so each strategy evolves without touching the other.",
+      "Compacting shrinks context within one session; it does not separate two lines of exploration."
     ],
     "correct": 2,
     "answer": "Use fork_session to create independent branches from the shared analysis baseline, so each refactoring strategy can be explored in its own isolated context without interference from the other."
@@ -3350,6 +3452,12 @@
       "Instruct the synthesis agent to re-derive citations by re-searching each claim.",
       "Reduce the number of sources the search subagent returns."
     ],
+    "optionNotes": [
+      "Correct. Returning claims and their metadata as distinct fields preserves attribution instead of leaving it buried in prose.",
+      "Having the search agent write the report removes the synthesis step rather than fixing the handoff into it.",
+      "Re-searching every claim to rebuild citations pays for the same work twice and may not reproduce the original source.",
+      "Fewer sources reduces how much attribution is lost without preserving any of what remains."
+    ],
     "correct": 0,
     "answer": "The search subagent should return structured data that separates content from metadata — distinct fields for the claim, source URL, document name, and page number — rather than a single unstructured prose block, so downstream agents can preserve attribution reliably."
   },
@@ -3475,6 +3583,12 @@
       "Prompt instructions have a non-zero failure rate here, so programmatic enforcement (a hook) is needed instead.",
       "Rephrase the instruction with even stronger, more emphatic language."
     ],
+    "optionNotes": [
+      "Few-shot refusals shift the distribution but leave a residual failure rate on a safety-critical boundary.",
+      "There is no additional safety training to apply through the prompt; the prompt is the instruction, not the training.",
+      "Correct. Where failure carries real harm the boundary has to be enforced in code, because instructions have a non-zero failure rate.",
+      "Stronger wording is the same probabilistic mechanism, expressed more loudly."
+    ],
     "correct": 2,
     "answer": "Prompt instructions alone have a non-zero failure rate, which is unacceptable when the consequence of failure is serious — this calls for programmatic enforcement, such as a hook that intercepts and blocks specific-dosage language before a response is sent, rather than relying solely on instructions."
   },
@@ -3489,6 +3603,12 @@
       "Escalate the entire multi-concern message to a human agent by default.",
       "Ask the customer to submit each concern as a separate message.",
       "Decompose the request into distinct items, investigate each, and synthesize one unified resolution."
+    ],
+    "optionNotes": [
+      "Answering only the first concern silently drops two problems the customer explicitly raised.",
+      "Escalating every multi-concern message forfeits resolution on issues well within the agent's capability.",
+      "Asking the customer to resubmit pushes the work back onto them and damages the experience.",
+      "Correct. Split the message into its distinct concerns, work each against the shared customer context, and reply once with a complete resolution."
     ],
     "correct": 3,
     "answer": "Decompose the multi-concern request into its distinct individual items, investigate each one using shared context so information gathered for one doesn't need to be re-fetched for another, and then synthesize a single unified resolution addressing all three concerns together."
@@ -3506,6 +3626,12 @@
       "A confidence score indicating how certain the agent is about the issue.",
       "The full raw transcript of the conversation, so the human can read it themselves."
     ],
+    "optionNotes": [
+      "Correct. Identity, the root cause established so far, and a recommended next action are what let the human continue rather than restart.",
+      "Contact details alone force the human to gather everything the agent already learned.",
+      "A confidence score describes the agent's certainty, not the state of the case.",
+      "A full transcript transfers raw material rather than conclusions, leaving the analysis to be redone."
+    ],
     "correct": 0,
     "answer": "A structured handoff summary should include specifics such as the customer's identifying details, the root cause of the issue as determined by the agent's investigation, and a recommended next action — not a vague one-line note that forces the human to redo the investigation."
   },
@@ -3520,6 +3646,12 @@
       "Add a hook or gate that physically blocks publishing until validation has completed.",
       "Use a higher-capability model that's less likely to skip steps.",
       "Add a reminder instruction immediately before the publish step in every prompt."
+    ],
+    "optionNotes": [
+      "Reordering instructions changes emphasis, not whether the step can be skipped.",
+      "Correct. A gate that blocks publishing until validation has completed makes the ordering structural rather than advisory.",
+      "A stronger model skips the step less often, which is still sometimes.",
+      "A reminder immediately before the step is one more instruction competing for attention."
     ],
     "correct": 1,
     "answer": "This is the difference between prompt-based guidance and programmatic enforcement — a hook or prerequisite gate that physically blocks the publish action until validation has completed provides a deterministic guarantee that prompt instructions, however clear, cannot."
@@ -3536,6 +3668,12 @@
       "Enforcement decisions should be based on how often an action is performed, not its consequences.",
       "Every agent action should have a programmatic enforcement hook, regardless of stakes."
     ],
+    "optionNotes": [
+      "Correct. Match enforcement to consequence: hooks where failure matters, prompt guidance where it does not.",
+      "Whether an action calls an external tool says nothing about what happens if it goes wrong.",
+      "Frequency is not risk — a rare action can be the catastrophic one.",
+      "Hooking every action, including cosmetic ones, buys negligible safety for substantial complexity."
+    ],
     "correct": 0,
     "answer": "Programmatic enforcement is warranted where deterministic compliance is required — such as identity verification before financial operations — because prompt instructions have a non-zero failure rate; for low-stakes actions where an occasional imperfect result has no real consequence, prompt-based guidance is a proportionate choice."
   },
@@ -3550,6 +3688,12 @@
       "Hooks should always be preferred over prompt instructions for any rule, regardless of stakes.",
       "Whether the rule needs a guaranteed compliance boundary, which only a hook can provide.",
       "Prompt instructions should be tried first, and hooks added only for smaller, less capable models."
+    ],
+    "optionNotes": [
+      "Choosing by implementation effort optimizes for today's convenience over the rule's actual requirements.",
+      "Hooks everywhere adds machinery to rules whose occasional violation costs nothing.",
+      "Correct. The question is whether the rule needs a guaranteed boundary — that is what only a hook provides.",
+      "Waiting for a violation before hardening a rule accepts the first failure as the cost of finding out."
     ],
     "correct": 2,
     "answer": "If the business rule requires a guaranteed compliance boundary that must never be violated regardless of how the request is phrased, a hook provides that deterministic guarantee, whereas prompt instructions only shift the probability of compliance without guaranteeing it."
@@ -3566,6 +3710,12 @@
       "Add a system prompt instruction telling Claude to ignore certain field names.",
       "Restrict the tool's allowedTools permission to prevent it from being called."
     ],
+    "optionNotes": [
+      "Asking the model to filter after receiving them means it has already seen what should have been withheld.",
+      "Correct. A PostToolUse hook strips the internal fields before the result reaches the model, so they never enter context at all.",
+      "An instruction to ignore certain fields still puts them in context and relies on compliance.",
+      "Blocking the tool removes a lookup the agent legitimately needs to do its job."
+    ],
     "correct": 1,
     "answer": "A PostToolUse hook can intercept the tool's result and strip out the sensitive internal-only fields before the data reaches the model, transforming the raw tool output into a safe, filtered version without needing to modify the tool's implementation."
   },
@@ -3580,6 +3730,12 @@
       "A tool call interception hook that blocks delete_file calls targeting the protected path pattern.",
       "Require the agent to ask for confirmation before every delete_file call.",
       "Add a system prompt warning about the risk of deleting production files."
+    ],
+    "optionNotes": [
+      "Removing the tool takes away cleanup work the agent is supposed to perform.",
+      "Correct. Intercepting the call and blocking only those targeting the protected paths preserves the capability while making the boundary absolute.",
+      "Per-call confirmation makes a human the gate on every routine deletion, which does not scale.",
+      "A warning in the system prompt is guidance, and the requirement here is a guarantee."
     ],
     "correct": 1,
     "answer": "A tool call interception hook that inspects outgoing delete_file calls and blocks any call whose target path matches the protected pattern, before the tool actually executes — this enforces the restriction regardless of the agent's reasoning path."
@@ -3596,6 +3752,12 @@
       "Base it on whether a real consequence follows from failure and whether the rule must hold every time.",
       "New rules should always start as prompt instructions and only become hooks after an actual violation occurs."
     ],
+    "optionNotes": [
+      "Ease of expression is an implementation detail, not a reason a rule does or does not need enforcing.",
+      "Monetary thresholds are one example of consequence, not the definition of it.",
+      "Correct. Ask whether a real consequence follows from failure and whether the rule must hold every single time.",
+      "Deferring hooks until after a violation treats the first failure as an acceptable way to learn the rule mattered."
+    ],
     "correct": 2,
     "answer": "If failing to follow the rule would have a real consequence and the rule must hold every time without exception, it needs a hook for guaranteed enforcement; if occasional deviation is tolerable, prompt-based guidance is proportionate and sufficient."
   },
@@ -3610,6 +3772,12 @@
       "A PostToolUse hook that normalizes all three pricing formats before the model sees them.",
       "Add explicit formatting instructions to the system prompt for each tool's output format.",
       "Standardize all three MCP tools to use the same backend pricing service."
+    ],
+    "optionNotes": [
+      "Extended reasoning over the arithmetic still leaves currency conversion to the model on every result.",
+      "Correct. A PostToolUse hook converts all three representations into one before the model reasons about any of them.",
+      "Per-tool formatting instructions leave the conversion in the model's hands, which is where the errors are.",
+      "Standardizing three backends onto one pricing service is a migration to fix a normalization problem at the boundary."
     ],
     "correct": 1,
     "answer": "A PostToolUse hook that normalizes all three pricing formats into a single consistent representation before the data reaches the model, rather than expecting the model to correctly interpret and reconcile inconsistent formats on every turn."
@@ -3626,6 +3794,12 @@
       "The hook needs a higher-priority execution order relative to the tool's internal logic.",
       "Blocking a call must happen before execution, while normalization is a distinct after-the-fact (PostToolUse) step."
     ],
+    "optionNotes": [
+      "Moving the hook between agent levels does not change that it still runs after execution.",
+      "A hard maximum on the tool helps that one rule and does nothing for normalization.",
+      "Execution ordering within the tool is irrelevant when the hook fires only once the tool has finished.",
+      "Correct. Blocking must happen before the call executes, whereas normalization is inherently after it — they are two different hook points, not one."
+    ],
     "correct": 3,
     "answer": "Blocking a policy-violating tool call needs to happen before the tool executes, while normalizing tool results happens after the tool has already run (PostToolUse) — these are two distinct interception points, and an after-the-fact hook can't prevent an action that already executed."
   },
@@ -3640,6 +3814,12 @@
       "Require the pull request to be split into smaller, separate submissions.",
       "Split into per-file passes for local issues, plus a separate cross-file integration pass.",
       "Run the same single-pass review three times and average the results."
+    ],
+    "optionNotes": [
+      "A larger window lets the model hold every file at once but does not stop attention being spread thin across them.",
+      "Requiring smaller pull requests shifts the burden to developers without improving the review itself.",
+      "Correct. Per-file passes give each file undivided attention, and a separate integration pass catches what only spans files.",
+      "Averaging three identical diluted passes averages three sets of the same blind spots."
     ],
     "correct": 2,
     "answer": "Split the review into focused per-file passes for local issues, plus a separate cross-file integration pass examining how the files interact — this avoids the attention dilution that comes from a single pass holding uniform, detailed context across many files at once."
@@ -3677,6 +3857,12 @@
       "Prompt chaining, since the review criteria are fixed and identical across every contract.",
       "Dynamic decomposition, since legal contracts can vary significantly in structure."
     ],
+    "optionNotes": [
+      "Page count is irrelevant — what makes chaining appropriate is that the criteria are fixed.",
+      "A single pass across several distinct concerns is exactly where depth becomes uneven.",
+      "Correct. The criteria are identical for every contract, so a fixed sequence of focused passes fits precisely.",
+      "Structural variation between contracts does not change that the same three concerns are checked every time."
+    ],
     "correct": 2,
     "answer": "Prompt chaining fits better here, since the review criteria are fixed, predictable, and identical across every contract — dynamic adaptive decomposition is suited to open-ended tasks where the right subtasks can't be known in advance, which isn't the case here."
   },
@@ -3692,6 +3878,12 @@
       "Dynamic adaptive decomposition, since the right subtasks can't be known in advance here.",
       "Dynamic decomposition, but only after a prompt chain has first ruled out common causes."
     ],
+    "optionNotes": [
+      "Agents are well suited to this; the question is which decomposition strategy, not whether to use one.",
+      "A checklist covering every possible cause cannot be written, because the plausible causes span unrelated systems.",
+      "Correct. The right next step depends on what each finding reveals, which is the defining case for adaptive decomposition.",
+      "Running a fixed chain first spends effort on causes the first real finding may immediately rule out."
+    ],
     "correct": 2,
     "answer": "Dynamic adaptive decomposition fits, since the actual subtasks needed depend entirely on what's discovered during investigation — a fixed prompt chain would require knowing the right sequence of checks in advance, which isn't possible for an open-ended diagnostic task like this."
   },
@@ -3706,6 +3898,12 @@
       "Rigid checklists miss unanticipated situations or waste effort after the real issue is already found.",
       "Adaptive plans are valuable because they always run faster than fixed checklists.",
       "Adaptive plans are valuable primarily because they use fewer total tool calls than fixed checklists."
+    ],
+    "optionNotes": [
+      "Adaptive planning still decomposes — it decides the subtasks later rather than not at all.",
+      "Correct. A rigid checklist misses situations nobody anticipated and keeps working through steps after the real cause is already found.",
+      "Adaptive plans are not inherently faster; they are more likely to be aimed at the right thing.",
+      "Tool-call count is not the advantage — an adaptive plan may use more or fewer depending on what it finds."
     ],
     "correct": 1,
     "answer": "For genuinely open-ended tasks, the right subtasks can't be fully known in advance — a rigid checklist either misses situations it wasn't designed for or wastes effort completing irrelevant steps once the real issue is found, while an adaptive plan stays relevant to what's actually discovered."
@@ -3723,6 +3921,12 @@
       "Start a fresh session and paste in a summary of the security review findings.",
       "Use --resume with the specific session name for the security review."
     ],
+    "optionNotes": [
+      "One unnamed session for three investigations produces exactly the cross-topic confusion being avoided.",
+      "Forking from whichever session was most recent ignores which investigation is being continued.",
+      "Starting fresh with a pasted summary discards context that is still perfectly valid.",
+      "Correct. Each investigation has its own name, so resuming by name returns to the right one."
+    ],
     "correct": 3,
     "answer": "Use --resume with the specific session name for the security review, which continues that particular named conversation directly, rather than risking ambiguity by resuming without specifying which of the three sessions is intended."
   },
@@ -3738,6 +3942,12 @@
       "Use fork_session instead of --resume, since forking always produces fresh context.",
       "Resume the session and manually re-run every tool call to refresh the data.",
       "Resume the session and instruct Claude to ignore anything more than a few days old."
+    ],
+    "optionNotes": [
+      "Correct. When the tool results describe files that have since changed, keep the conclusions in a summary and discard the stale evidence.",
+      "Forking branches the same stale context rather than refreshing it.",
+      "Manually re-running every tool call re-pays the full exploration cost inside a session already carrying wrong data.",
+      "Instructing the model to ignore old information leaves that information in context, still influencing it."
     ],
     "correct": 0,
     "answer": "Starting a new session with a structured summary of what was previously learned is more reliable than resuming with stale tool results, since resuming would carry forward outdated file contents and test outputs that no longer reflect the current state of the codebase."
@@ -3755,6 +3965,12 @@
       "A single session, applying and reverting each fix sequentially before trying the next.",
       "Two entirely separate sessions started from scratch with no shared analysis."
     ],
+    "optionNotes": [
+      "Resuming the same session twice continues one thread; the second attempt inherits the first's changes.",
+      "Correct. Forking gives each fix its own branch off the shared analysis, so neither exploration contaminates the other.",
+      "Applying and reverting sequentially leaves residue from the first attempt in the session's reasoning.",
+      "Two from-scratch sessions pay for the flaky-suite analysis twice."
+    ],
     "correct": 1,
     "answer": "fork_session, to create two independent branches from the shared analysis baseline, so each testing strategy can be explored and evaluated on its own without contaminating the other's context or file changes."
   },
@@ -3771,6 +3987,12 @@
       "Use fork_session to create a session that automatically detects file changes.",
       "Ask Claude to re-read the entire repository before continuing."
     ],
+    "optionNotes": [
+      "Correct. Telling the session precisely which files changed gets those re-read while the rest of its context stays useful.",
+      "Avoiding resumption on shared branches gives up a valuable technique to dodge one manageable problem.",
+      "No session automatically detects that files changed underneath it; forking does not add that.",
+      "Re-reading the whole repository is expensive and unnecessary when only two files moved."
+    ],
     "correct": 0,
     "answer": "Explicitly inform the resumed session about which specific files changed since the last session, so Claude performs targeted re-analysis of just those files, rather than assuming the previously analyzed state of every file is still accurate."
   },
@@ -3785,6 +4007,12 @@
       "Whether the prior context is still mostly valid, versus having gone stale.",
       "Base the decision on which approach uses fewer tokens for that specific session.",
       "Always resume if the session is less than 24 hours old, and always start fresh otherwise."
+    ],
+    "optionNotes": [
+      "Injected summaries are not strictly better — they lose detail that resumed context retains.",
+      "Correct. The question is whether the prior context is still largely true; if it has gone stale, a summary is more reliable than it.",
+      "Token count is a poor basis for a decision about correctness.",
+      "Elapsed time is a weak proxy — a day-old session can be badly stale, and a week-old one perfectly valid."
     ],
     "correct": 1,
     "answer": "Resume when the prior context — including tool results and file state — is still mostly valid and hasn't gone stale; start fresh with an injected structured summary when the prior tool results are stale, such as after significant time has passed or other changes were made to relevant files."
@@ -3802,6 +4030,12 @@
       "--resume requires a session name, while fork_session requires an AgentDefinition.",
       "--resume is for personal sessions and fork_session is for team-shared sessions."
     ],
+    "optionNotes": [
+      "Forking is not a faster resume; it produces a different topology.",
+      "Correct. Resuming continues a single named thread, while forking branches a shared baseline into independent lines of work.",
+      "Neither requires an AgentDefinition; that configures subagents, not sessions.",
+      "The distinction is about branching versus continuing, not about personal versus shared use."
+    ],
     "correct": 1,
     "answer": "--resume continues a specific named prior conversation as a single ongoing thread, while fork_session creates a new, independent branch from a shared baseline so multiple divergent approaches can be explored separately without affecting each other — they serve different purposes and aren't interchangeable."
   },
@@ -3818,6 +4052,12 @@
       "fork_session is required before --resume can be used on the same session.",
       "Each approach branches off the same completed baseline, avoiding redoing the expensive analysis."
     ],
+    "optionNotes": [
+      "Forking does not change what any individual call costs.",
+      "Forking creates independent branches; it does not itself schedule them to run concurrently.",
+      "Forking and resuming are alternatives, not a required sequence.",
+      "Correct. All three approaches branch off the one completed analysis, so the expensive exploration is paid for once."
+    ],
     "correct": 3,
     "answer": "fork_session lets each of the three approaches branch off from the single already-completed analysis baseline, avoiding the need to redo that expensive initial work for every approach, while still keeping each approach's subsequent exploration isolated from the others."
   },
@@ -3833,6 +4073,12 @@
       "Starting fresh every time is required whenever more than one file has changed.",
       "Starting fresh every time avoids the need to ever use fork_session.",
       "Starting fresh every time is always the safer and preferred choice regardless of context validity."
+    ],
+    "optionNotes": [
+      "Correct. Always starting fresh throws away context that is still valid and forces the same exploration to be repeated.",
+      "A changed file calls for telling the session what changed, not for discarding everything.",
+      "Avoiding forking is not a benefit — forking exists precisely because branching is sometimes what you want.",
+      "Starting fresh is safer only when the prior context has actually gone stale, which is not always."
     ],
     "correct": 0,
     "answer": "Starting completely fresh with no prior context at all, when the prior context was actually still valid, discards genuinely useful information and forces redundant re-exploration — --resume (or a fresh session with an injected summary, when appropriate) preserves useful prior understanding instead of throwing it away by default."
@@ -6630,6 +6876,12 @@
       "Add few-shot examples to the system prompt showing the agent escalating refunds above $500.",
       "Set temperature to 0 so the agent follows the stated policy deterministically."
     ],
+    "optionNotes": [
+      "Correct. Intercepting the call in a hook makes the ceiling deterministic: an over-limit refund cannot execute, and the request is routed to escalation instead.",
+      "The rule is already stated in both places, and violations continue — repetition does not close a probabilistic gap.",
+      "Few-shot examples shift behaviour without guaranteeing it, which is insufficient where money moves.",
+      "Temperature is a sampling control and has no relationship to policy compliance."
+    ],
     "correct": 0,
     "answer": "Prompt-based guidance — however emphatic — has a non-zero failure rate, and a 3% violation rate on financial operations is exactly that failure rate showing up in production. When a business rule requires guaranteed compliance, enforce it programmatically: a tool-call interception hook cannot be talked out of blocking the call. B and C are more of the probabilistic approach that is already failing. D misunderstands temperature: it reduces sampling variance, but it does not turn instruction-following into a guarantee."
   },
@@ -7158,6 +7410,12 @@
       "In each tool's description, documenting the format that tool returns.",
       "In a post-processing step applied to the agent's final answer."
     ],
+    "optionNotes": [
+      "Correct. A PostToolUse hook rewrites each result into one shape before the model sees any of them, so there is nothing left to misread.",
+      "Describing the formats leaves the conversion to the model on every single result.",
+      "Documenting a format in the tool's description helps selection, not the interpretation of the values returned.",
+      "Post-processing the final answer is too late — the misreading already happened during reasoning."
+    ],
     "correct": 0,
     "answer": "PostToolUse hooks exist for exactly this: intercept a tool result and transform it before the model processes it. Normalizing once, in code, means the model only ever sees one representation and cannot misread it. B and C both ask the model to perform format conversion as an ongoing reasoning task, which it will do correctly most of the time — and \"most of the time\" is how you get intermittently wrong dates. D is too late: the misreading has already propagated into the agent's decisions, and fixing the wording of the final answer does not undo a refund issued against a misparsed date."
   },
@@ -7173,6 +7431,12 @@
       "Add \"never send PII to the summarizer\" to the system prompt, with few-shot examples.",
       "Inspect the agent's final response and redact any PII before showing it to the user.",
       "Remove the summarization tool from the agent entirely."
+    ],
+    "optionNotes": [
+      "Correct. Intercept the outgoing call and block or redact it before it executes, so the data never leaves.",
+      "A prompt instruction leaves a residual failure rate on a rule where a single violation is the harm.",
+      "Redacting the final response is after the fact — the PII has already been sent to the third party.",
+      "Removing the summarizer eliminates a capability rather than governing its use."
     ],
     "correct": 0,
     "answer": "The rule concerns what leaves your system, so it has to be enforced at the boundary where the call goes out. A hook that inspects outgoing tool calls can block or redact deterministically, every time. B is probabilistic: a non-zero failure rate on a compliance rule means eventual disclosure, and the data is gone the moment the call fires. C guards the wrong boundary — the PII already reached the third party; redacting your own output changes nothing. D is effective but throws away the capability rather than governing it."
@@ -7215,6 +7479,12 @@
       "Tool descriptions are only consulted during tool selection, never during argument construction.",
       "The rule needs to appear in the system prompt as well as the tool description."
     ],
+    "optionNotes": [
+      "Correct. A description is information the model weighs when choosing and calling a tool, not a constraint the system enforces; only intercepting the call makes it a boundary.",
+      "Descriptions are not truncated in a way that would drop a short rule like this.",
+      "Descriptions inform argument construction as well as selection — the issue is that neither is binding.",
+      "Repeating the rule in the system prompt adds a second piece of guidance, still with no enforcement."
+    ],
     "correct": 0,
     "answer": "Everything written in a description or a prompt is input to a probabilistic decision. It shifts the model's behaviour; it does not constrain it. A rule that must hold every single time belongs in code that sits between the model and the effect — a hook that inspects the call and refuses it. B invents a truncation that is not the cause. C is not how descriptions work, and even if it were, the rule would still be advisory. D adds a second copy of guidance that is already being ignored, which does not change its nature."
   },
@@ -7230,6 +7500,12 @@
       "When the rule is long enough that including it would make the system prompt unwieldy.",
       "When the rule governs write operations; read operations are adequately governed by prompts.",
       "When you want the agent to be able to explain to the user why an action was refused."
+    ],
+    "optionNotes": [
+      "Correct. Reach for a hook when the rule must hold every time — hooks are deterministic, prompt instructions are not.",
+      "Prompt length is a housekeeping concern, unrelated to whether a rule needs guaranteeing.",
+      "The read/write distinction is a rough proxy for consequence, but plenty of read operations are sensitive and plenty of writes are trivial.",
+      "A hook can still surface a reason for the refusal; explainability is not what decides between the two."
     ],
     "correct": 0,
     "answer": "This is the whole distinction. Prompts influence behaviour; hooks enforce it. The question to ask is whether an occasional violation is tolerable. For a style preference, a prompt is fine. For identity verification before a financial operation, or a refund ceiling, or a PII boundary, it is not — and there the guarantee has to come from code. B is about prompt hygiene, not correctness. C draws the line in the wrong place: a read that exfiltrates data needs enforcement just as much as a write. D describes a nice property of good refusal messages, not the criterion for choosing the mechanism."
@@ -7247,6 +7523,12 @@
       "Review only the files with the largest diffs, where bugs are most likely.",
       "Raise max_tokens so the review has room to be thorough on every file."
     ],
+    "optionNotes": [
+      "Correct. Per-file passes give each file full attention, and a dedicated integration pass is what surfaces a bug spanning three of them.",
+      "A longer prompt does not create attention that a single pass across twenty files does not have.",
+      "Diff size is a poor proxy for risk — a one-line change can carry the defect.",
+      "max_tokens governs how much the review can write, not how carefully it reads."
+    ],
     "correct": 0,
     "answer": "The two symptoms have two different causes and the split addresses both. Shallow per-file feedback is attention dilution — spreading one pass across twenty files gives each of them a fraction of the model's focus, so a per-file pass restores depth. The missed data-flow bug is invisible at file scope no matter how carefully each file is read, so it needs a pass whose explicit job is cross-file interaction. B leaves one overloaded pass in place. C simply stops reviewing most of the PR. D gives the review room to write more without giving it room to think more carefully about any one file."
   },
@@ -7262,6 +7544,12 @@
       "\"Summarize each file, then produce a combined summary\" — the steps are fully known in advance.",
       "\"Translate this document to French, then proofread the translation.\"",
       "\"Extract the invoice fields, then validate them against the schema.\""
+    ],
+    "optionNotes": [
+      "Correct. The subtasks depend on structure and coverage gaps that are unknown until the codebase has been explored.",
+      "Summarize-then-combine is a fully known sequence, which is the definition of a fixed chain.",
+      "Translate-then-proofread has two predetermined steps in a fixed order.",
+      "Extract-then-validate is likewise known in advance, with each step's role fixed."
     ],
     "correct": 0,
     "answer": "The distinguishing question is whether you can name the steps before you start. For the legacy-tests task you cannot: which modules matter, where the coverage holes are, and what depends on what are all things the first pass discovers, and the plan has to adapt as it learns them. B, C, and D are all fixed pipelines — the stages are known upfront and each simply feeds the next, which is exactly the shape prompt chaining is for. Using dynamic decomposition on those adds machinery with nothing to decide."
@@ -7279,6 +7567,12 @@
       "Ask the model to produce the complete test suite in a single request.",
       "Write a fixed number of tests per file, applied uniformly across the repository."
     ],
+    "optionNotes": [
+      "Correct. Map the structure, find the high-impact untested areas, and build a plan that adapts as dependencies surface.",
+      "Alphabetical order spends the effort by filename rather than by risk.",
+      "One request for a complete suite asks a single pass to do what requires discovery.",
+      "A uniform quota per file ignores that risk is concentrated, not evenly distributed."
+    ],
     "correct": 0,
     "answer": "Open-ended work needs an orientation phase before a plan can exist: understand the shape of the system, find where testing would actually buy something, then sequence the work — revising as you discover that one module cannot be tested until another is refactored. B and D both impose an arbitrary ordering that ignores impact entirely, spending equal effort on a trivial helper and the core billing logic. C asks for the entire output in one shot, with no exploration and no room to adapt, and produces exactly the shallow, generic tests the word \"comprehensive\" was meant to rule out."
   },
@@ -7294,6 +7588,12 @@
       "Validating between links reduces the total number of tokens the chain consumes.",
       "The API requires each link's output to be validated before it can be used as input.",
       "It allows each link to run on a smaller, cheaper model."
+    ],
+    "optionNotes": [
+      "Correct. An unchecked early error is carried into every later link and compounds, and it is far cheaper to catch where it arose.",
+      "Validation adds calls and tokens; its value is correctness, not economy.",
+      "Nothing in the API requires validation between steps — it is a design choice.",
+      "Model tier per link is an independent decision and not what validation enables."
     ],
     "correct": 0,
     "answer": "In a chain, each link's output is the next link's input, so a bad early result is not merely wrong — it is faithfully built upon. By the time something visibly breaks, the symptom sits several steps away from the mistake, which makes it expensive to diagnose and easy to misattribute to the wrong stage. Validating at each boundary catches the error where it happened. B is false; validation adds calls. C invents an API constraint. D is an unrelated optimization that inter-link validation neither enables nor prevents."
@@ -7311,6 +7611,12 @@
       "It allows the individual passes to run on a smaller model.",
       "It is the only way to stay under the context window limit."
     ],
+    "optionNotes": [
+      "Correct. One pass across many files divides the model's attention, so each file receives only a fraction of it.",
+      "Splitting into several passes generally increases total tokens rather than reducing them.",
+      "The per-pass model tier is a separate choice and not the reason splitting helps.",
+      "Context limits may or may not bind; the attention problem appears well before the window is full."
+    ],
     "correct": 0,
     "answer": "The constraint is attention, not capacity. A model asked to review twenty files at once can physically fit them all, and will still produce noticeably thinner findings on each than if asked about one file at a time — the focus is spread. Splitting restores depth. B is wrong in the other direction: separate passes re-send context and cost more, and that is the price you accept. C is unrelated. D names a limit that is usually not the binding one, which is exactly why teams are surprised when a review that \"fits\" is still shallow."
   },
@@ -7326,6 +7632,12 @@
       "Resume and continue — the agent re-reads files automatically whenever it needs them.",
       "Start a fresh session and re-explore the whole codebase from scratch.",
       "Resume and ask the agent to re-read every file it previously touched."
+    ],
+    "optionNotes": [
+      "Correct. Resume to keep what is still valid, and name the changed files so those specifically get re-analyzed.",
+      "Files are not silently re-read on resume; prior results sit in context as though still accurate.",
+      "Re-exploring everything discards context that mostly remains correct.",
+      "Re-reading every previously touched file is far more work than re-reading the three that changed."
     ],
     "correct": 0,
     "answer": "A resumed session carries forward the tool results from last time, and the agent treats them as current — it has no way to know the file changed underneath it. Naming the changed files gives it exactly the signal it lacks, and scopes the re-analysis to what actually moved. B assumes a freshness check the agent does not perform; the stale content is already in its context and looks authoritative. C is correct but wasteful, discarding a large body of still-valid analysis to fix three files. D is closer, but re-reading everything it touched spends effort on files that never changed."
@@ -7343,6 +7655,12 @@
       "Two fresh sessions, each re-analyzing the codebase before proposing a strategy.",
       "One session, asking for both strategies in a single prompt."
     ],
+    "optionNotes": [
+      "Correct. Forking branches two independent lines from the shared analysis, so neither strategy is paid for twice or contaminated by the other.",
+      "Resuming the same session twice makes the second strategy inherit whatever the first did.",
+      "Two fresh sessions re-run the analysis you explicitly wanted to reuse.",
+      "Asking for both in one prompt lets the two strategies influence each other in a single reasoning pass."
+    ],
     "correct": 0,
     "answer": "Forking is precisely the divergent-exploration case: one shared prefix of work, two branches that must not contaminate each other. B keeps a single timeline, so the second strategy is proposed by an agent that has already seen and reasoned about the first — the comparison is no longer independent. C pays for the same analysis twice and, worse, may not produce identical baselines to compare against. D collapses the branches into one context where the two strategies influence each other, which is the very thing you are trying to avoid."
   },
@@ -7359,6 +7677,12 @@
       "Resume, then ask the model to disregard anything it previously read.",
       "Resume, since starting fresh loses the reasoning that produced the earlier conclusions."
     ],
+    "optionNotes": [
+      "Correct. Keep the conclusions in a structured summary and drop the stale evidence, which would otherwise be treated as current.",
+      "Accumulated context stops being valuable once it describes files that no longer look like that.",
+      "Telling the model to disregard what it read leaves that material in context, still shaping its reasoning.",
+      "A summary can carry the reasoning as well as the conclusions; nothing forces you to lose it."
+    ],
     "correct": 0,
     "answer": "Stale tool results are worse than absent ones: the model cannot tell that a file it \"read\" no longer says what it remembers, so it reasons confidently from a picture of a codebase that no longer exists. A structured summary of the *conclusions* keeps what is still true (what you learned, what you decided) while dropping the raw snapshots that have expired. B assumes context is valuable regardless of accuracy. C asks the model to selectively ignore material sitting in its own context, which is unreliable — the content is still there, still influencing it. D confuses conclusions with the evidence behind them; the summary is how you keep the former without the latter."
   },
@@ -7374,6 +7698,12 @@
       "--continue, which reopens whichever session was used most recently.",
       "fork_session <session-name>, which reopens the named session in place.",
       "Re-issuing the original prompt; sessions are matched automatically by their opening message."
+    ],
+    "optionNotes": [
+      "Correct. Resuming by session name returns to that specific investigation.",
+      "Continuing the most recent session picks by recency, which is wrong whenever several investigations are live.",
+      "Forking branches a session rather than reopening it in place.",
+      "Sessions are not matched by their opening message; re-issuing a prompt starts something new."
     ],
     "correct": 0,
     "answer": "Naming a session and resuming it by name is what lets several long-running investigations coexist and be picked up individually. B reopens the most recent session, which is convenient but cannot target one of many. C forks — it creates a *new* branch from that session rather than continuing it, which is a different operation with a different purpose. D describes a matching mechanism that does not exist."
@@ -7457,6 +7787,12 @@
       "Escalate immediately — a message raising three concerns is beyond the agent's scope.",
       "Answer all three together in one pass without separating them, to keep the reply conversational."
     ],
+    "optionNotes": [
+      "Correct. Separate the three concerns, investigate each against the shared customer context, then answer once covering all of them.",
+      "Deferring two concerns to new tickets makes the customer do the routing and damages first-contact resolution.",
+      "Three concerns in one message is ordinary support work, not automatically beyond the agent.",
+      "Answering all three in one undifferentiated pass is how individual concerns get half-addressed."
+    ],
     "correct": 0,
     "answer": "Multi-concern messages are decomposed, not deflected: split them into their distinct items so each gets a real investigation, run those against the shared context of the same customer and order, then reply once with a resolution covering all three. B pushes the work back onto the customer, which is the outcome first-contact resolution exists to prevent. C escalates on message shape rather than actual difficulty — three straightforward issues are still three straightforward issues. D keeps the concerns tangled together, which is how one of them quietly goes unanswered."
   },
@@ -7472,6 +7808,12 @@
       "The complete raw transcript, so that the human misses no detail.",
       "A short note that the customer is frustrated and wants a person.",
       "The customer identifier alone — the human can look up everything else."
+    ],
+    "optionNotes": [
+      "Correct. Identity, root cause, what has already been done, and a recommended action are the case state the human otherwise has to rebuild.",
+      "A raw transcript transfers everything except the conclusions, leaving the human to redo the analysis.",
+      "Noting frustration conveys mood while omitting every fact about the case.",
+      "An identifier alone assumes the human can reconstruct an investigation the agent has already completed."
     ],
     "correct": 0,
     "answer": "The human is starting cold, and the handoff is the only bridge. A structured summary gives them what they need to act immediately: who this is, what actually went wrong, what has already been tried (so they do not repeat it), and what the agent believes should happen next. B technically contains the information but buries it, forcing the human to reconstruct the case from scratch — which is the work the handoff was supposed to save. C conveys sentiment and no substance. D makes the human redo the entire investigation the agent just completed."
