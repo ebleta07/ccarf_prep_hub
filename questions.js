@@ -3,6 +3,7 @@ const EXAM_QUESTIONS = [
     "id": 1,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A developer is building a backend service that relies on Claude to extract data. The application fails because Claude occasionally adds introductory text before the JSON payload. Which architectural pattern resolves this?",
     "options": [
@@ -18,6 +19,7 @@ const EXAM_QUESTIONS = [
     "id": 2,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "question": "An engineering team is submitting a 50-page PDF and a complex set of extraction instructions in a single prompt. Claude is missing key instructions. How should the prompt be restructured?",
     "options": [
       "Place instructions at the top of the prompt, followed by the PDF text.",
@@ -166,6 +168,7 @@ const EXAM_QUESTIONS = [
     "id": 12,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.2",
     "question": "A data extraction script occasionally processes empty documents, causing Claude to invent data to satisfy the extraction schema. How can this be prevented?",
     "options": [
@@ -226,6 +229,7 @@ const EXAM_QUESTIONS = [
     "id": 16,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.3",
     "question": "A CI/CD pipeline uses Claude to automatically generate utility scripts, but the build fails because Claude includes markdown formatting (```python) in its response. How is this resolved?",
     "options": [
@@ -949,6 +953,7 @@ const EXAM_QUESTIONS = [
     "id": 86,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 4,
     "question": "A team is using an agentic command-line tool built by Anthropic to autonomously refactor a React codebase. What is this tool called?",
     "options": [
       "Claude CLI",
@@ -1157,6 +1162,7 @@ const EXAM_QUESTIONS = [
     "id": 101,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A software team wants to establish a set of shared code quality guidelines and documentation templates that are automatically available to anyone who clones the repository. Where should these guidelines be placed?",
     "options": [
@@ -1172,6 +1178,7 @@ const EXAM_QUESTIONS = [
     "id": 102,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "To avoid filling up the model's context window, how does Claude Code manage available skills when the session starts?",
     "options": [
@@ -1202,6 +1209,7 @@ const EXAM_QUESTIONS = [
     "id": 104,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "An architect wants to define a security-sensitive skill that helps new developers onboard by reading codebase logs and directories, but wants to guarantee that Claude cannot edit or write any files while this skill is active. How is this enforced?",
     "options": [
@@ -1232,6 +1240,7 @@ const EXAM_QUESTIONS = [
     "id": 106,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "An engineering team wants to execute custom environment-checks before Claude Code starts running any terminal commands. Where should they place this configuration?",
     "options": [
@@ -1247,6 +1256,7 @@ const EXAM_QUESTIONS = [
     "id": 107,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "What is the maximum character length for a Claude Code skill name in the SKILL.md frontmatter?",
     "options": [
@@ -1307,6 +1317,7 @@ const EXAM_QUESTIONS = [
     "id": 114,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "How does the invocation mechanism of custom Slash Commands in Claude Code differ from that of Agent Skills?",
     "options": [
@@ -1322,6 +1333,7 @@ const EXAM_QUESTIONS = [
     "id": 115,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A developer creates a new skill directory  with a valid  file, but when they ask Claude Code to run the deployment checks, the skill fails to load and is not listed in the available skills. What is the most likely troubleshooting step?",
     "options": [
@@ -1337,6 +1349,7 @@ const EXAM_QUESTIONS = [
     "id": 116,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "While debugging a Python application, a developer notices that Claude Code keeps loading their \"document-api\" project skill, even though they only asked to edit a print statement. What is the correct way to troubleshoot and resolve this matching issue?",
     "options": [
@@ -1352,6 +1365,7 @@ const EXAM_QUESTIONS = [
     "id": 117,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "An architect configures a project skill with . During execution, the developer asks Claude to resolve a bug found by the skill. Claude throws a permission error and refuses to edit the source file. What is the root cause?",
     "options": [
@@ -1468,6 +1482,7 @@ const EXAM_QUESTIONS = [
     "id": 131,
     "category": "Building with API: Module 3 — System Prompts, Temperature, Streaming, Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "Which of the following correctly describes `output_config.format` (structured outputs)?",
     "options": [
@@ -1483,6 +1498,7 @@ const EXAM_QUESTIONS = [
     "id": 132,
     "category": "Building with API: Module 4 — Prompt Evaluation & Testing Workflows",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "Structured outputs (`output_config.format`) cannot currently be combined with which other feature in the same request?",
     "options": [
@@ -2037,6 +2053,7 @@ const EXAM_QUESTIONS = [
     "id": 173,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A credit scoring agent is responsible for parsing a credit report PDF, extracting specific variables, and outputting a structured JSON block containing these variables. To minimize financial risk, the extraction must be highly accurate, repeatable, and completely deterministic across multiple runs of the identical document. Which of the following represents the optimal temperature setting for this architecture?",
     "options": [
@@ -2275,6 +2292,7 @@ const EXAM_QUESTIONS = [
     "id": 190,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Context Management & Reliability",
+    "scenario": 2,
     "task": "5.4",
     "question": "A debugging agent is exploring how to refactor a slow SQL database query. It has loaded a detailed codebase map into its context. The agent wants to test two divergent, conflicting architectural paths—one adding a multi-column composite index, and another restructuring the query logic as a Common Table Expression (CTE)—without the verbose exploration of one path polluting or corrupting the context baseline of the other. Which feature of the Claude Agent SDK is designed to support this scenario?",
     "options": [
@@ -2306,6 +2324,7 @@ const EXAM_QUESTIONS = [
     "id": 192,
     "category": "Course: Agent Skills — Troubleshooting",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "What is the recommended FIRST step when a Claude Code skill isn't working as expected?",
     "options": [
@@ -2321,6 +2340,7 @@ const EXAM_QUESTIONS = [
     "id": 193,
     "category": "Course: Agent Skills — Troubleshooting",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A developer's skill exists and passes validation, but Claude never activates it. According to the Troubleshooting lesson, what is 'almost always' the root cause?",
     "options": [
@@ -2366,6 +2386,7 @@ const EXAM_QUESTIONS = [
     "id": 196,
     "category": "Course: Agent Skills — Troubleshooting",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "Claude keeps using the wrong skill when a developer makes a request. What does the Troubleshooting lesson say is the cause and the fix?",
     "options": [
@@ -2381,6 +2402,7 @@ const EXAM_QUESTIONS = [
     "id": 197,
     "category": "Course: Agent Skills — Troubleshooting",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A developer has a personal skill named 'code-review', but it's always being ignored. They discover an enterprise-managed skill with the same name. What are the two recommended options?",
     "options": [
@@ -2426,6 +2448,7 @@ const EXAM_QUESTIONS = [
     "id": 200,
     "category": "Course: Agent Skills — Troubleshooting",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A skill uses a Python package (e.g., 'requests') that isn't installed on the developer's machine. The skill loads but crashes at runtime. What does the lesson recommend?",
     "options": [
@@ -2651,6 +2674,7 @@ const EXAM_QUESTIONS = [
     "id": 215,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A research coordinator always invokes all four of its subagents (web search, document analysis, synthesis, report generation) for every incoming query, including simple single-fact lookups that only require one search. What should change?",
     "options": [
@@ -2666,6 +2690,7 @@ const EXAM_QUESTIONS = [
     "id": 216,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A coordinator agent's configuration lists four custom MCP tools in allowedTools but does not include \"Task\". When the coordinator attempts to delegate work to a subagent, the delegation silently fails. What is the cause?",
     "options": [
@@ -2681,6 +2706,7 @@ const EXAM_QUESTIONS = [
     "id": 217,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A synthesis subagent is spawned with the prompt \"synthesize the research findings,\" with no further detail included. It has no information about what the prior web-search subagent actually found. Why does this happen, and what should the coordinator do differently?",
     "options": [
@@ -2711,6 +2737,7 @@ const EXAM_QUESTIONS = [
     "id": 219,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
     "task": "1.4",
     "question": "An agent escalates a complex billing dispute to a human agent by forwarding the entire raw chat transcript with no summary. The human has to re-read the full conversation before they can help, adding delay to every escalation. What should the agent do instead?",
     "options": [
@@ -2741,6 +2768,7 @@ const EXAM_QUESTIONS = [
     "id": 221,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
     "task": "1.5",
     "question": "A support agent's system prompt states that refunds above $500 require human escalation, but production logs show the agent occasionally processes refunds above that threshold anyway. What deterministic fix addresses this?",
     "options": [
@@ -2891,6 +2919,7 @@ const EXAM_QUESTIONS = [
     "id": 231,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
     "task": "1.1",
     "question": "A team debates hardcoding a decision tree (\"if the message mentions 'refund', call process_refund; if it mentions 'order status', call lookup_order\") versus letting Claude choose tools from the full conversation context. A message says \"I want to cancel my order because it hasn't shipped, and I'd like a refund\" — requiring both lookup_order and process_refund plus a shipment check. Why does the model-driven approach handle this better?",
     "options": [
@@ -2906,6 +2935,7 @@ const EXAM_QUESTIONS = [
     "id": 232,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.2",
     "question": "In a multi-agent research pipeline, individual subagents each independently decide how to break the overall topic into their own sub-focus areas, with no central plan. The resulting reports have redundant coverage in some areas and total gaps in others. What is missing architecturally?",
     "options": [
@@ -2921,6 +2951,7 @@ const EXAM_QUESTIONS = [
     "id": 233,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.2",
     "question": "A coordinator is asked to research \"the future of renewable energy\" and decomposes this into exactly two subtasks: \"solar panel efficiency improvements\" and \"wind turbine cost trends.\" The resulting report never mentions battery storage, grid infrastructure, or policy incentives. What is the most likely root cause?",
     "options": [
@@ -2936,6 +2967,7 @@ const EXAM_QUESTIONS = [
     "id": 234,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.2",
     "question": "A coordinator runs its research pipeline once, produces a report, and immediately returns it to the user without checking whether the synthesis actually covered the original request comprehensively. Some final reports have obvious, easily-detectable gaps. What pattern should the coordinator implement?",
     "options": [
@@ -2951,6 +2983,7 @@ const EXAM_QUESTIONS = [
     "id": 235,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.2",
     "question": "Two subagents are each independently assigned to \"research the competitive landscape,\" resulting in significant overlapping findings and wasted API calls when their outputs are combined. How should the coordinator have assigned this work instead?",
     "options": [
@@ -2966,6 +2999,7 @@ const EXAM_QUESTIONS = [
     "id": 236,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.2",
     "question": "A coordinator is designed to always invoke exactly the same three subagents for every incoming request, regardless of complexity, because the team assumed uniform behavior would be simpler to maintain. A batch of very simple, single-fact queries now takes as long and costs as much as complex multi-part research requests. What principle is being violated?",
     "options": [
@@ -2996,6 +3030,7 @@ const EXAM_QUESTIONS = [
     "id": 238,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.2",
     "question": "In a multi-agent system, the \"report generation\" subagent is given direct responsibility for deciding how to merge and reconcile the outputs of the search and analysis subagents before writing the final report, effectively taking over the coordinator's role. This creates inconsistent handling when subagent outputs conflict. What's the fix?",
     "options": [
@@ -3011,6 +3046,7 @@ const EXAM_QUESTIONS = [
     "id": 239,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A team debugging why a multi-agent research pipeline occasionally produces incomplete reports finds that because every subagent's input and output passes through the coordinator, they can trace exactly which subagent received which instructions and what it returned, quickly isolating the failure to a single misconfigured subagent prompt. What architectural choice made this debugging possible?",
     "options": [
@@ -3041,6 +3077,7 @@ const EXAM_QUESTIONS = [
     "id": 241,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A coordinator needs to spawn three independent subagents to research three unrelated subtopics simultaneously. The current implementation issues one Task tool call, waits for that subagent to finish, then issues the next — tripling total wall-clock time compared to running them concurrently. What change addresses this?",
     "options": [
@@ -3056,6 +3093,7 @@ const EXAM_QUESTIONS = [
     "id": 242,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.4",
     "question": "A synthesis subagent receives web-search findings as one long unstructured block of prose, with source URLs and dates mentioned inline and inconsistently. The final report ends up with garbled or missing citations because synthesis can't reliably tell which claim came from which source. What should the search subagent's output look like instead?",
     "options": [
@@ -3071,6 +3109,7 @@ const EXAM_QUESTIONS = [
     "id": 243,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A coordinator's prompt to its research subagents spells out an extremely rigid step-by-step procedure (\"first search term A, then search term B, then summarize in exactly three bullet points\"). When a subagent encounters an unusual source format the procedure didn't anticipate, it produces a poor result rather than adapting. What's the recommended alternative?",
     "options": [
@@ -3101,6 +3140,7 @@ const EXAM_QUESTIONS = [
     "id": 245,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A developer-productivity subagent is spawned to \"fix the failing test\" without being told which test is failing, what the error output was, or which files are relevant — the coordinator assumed the subagent would have access to that information automatically. The subagent has to re-discover everything from scratch. What's the correct practice here?",
     "options": [
@@ -3116,6 +3156,7 @@ const EXAM_QUESTIONS = [
     "id": 246,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A synthesis subagent's AgentDefinition grants it access to every tool available in the system, including web-search and document-write tools it never actually needs for its synthesis role. It occasionally misuses these unrelated tools when its instructions are ambiguous. What should the AgentDefinition specify instead?",
     "options": [
@@ -3131,6 +3172,7 @@ const EXAM_QUESTIONS = [
     "id": 247,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
     "task": "1.3",
     "question": "A subagent spawned by the coordinator attempts to delegate part of its own work to a further subagent, but the call fails. Investigating, the team finds the subagent's own AgentDefinition never included \"Task\" in its allowedTools. What does this confirm about the Task tool's permission model?",
     "options": [
@@ -3176,6 +3218,7 @@ const EXAM_QUESTIONS = [
     "id": 250,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
     "task": "1.4",
     "question": "An agent escalates a billing dispute with a handoff note that only says \"Customer is upset about a charge, please help.\" The receiving human agent has to ask the customer to re-explain everything from scratch. What should a properly structured handoff include instead?",
     "options": [
@@ -3836,6 +3879,7 @@ const EXAM_QUESTIONS = [
     "id": 294,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 3,
     "task": "2.3",
     "question": "A synthesis agent frequently needs to do simple fact-checks (dates, names, statistics) while combining findings, but currently has to route every single verification back through the coordinator to the web-search agent, adding significant latency for what are usually trivial checks. What's the recommended fix?",
     "options": [
@@ -4121,6 +4165,7 @@ const EXAM_QUESTIONS = [
     "id": 313,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "A developer describes their preferred workflow for a file where Edit consistently fails due to repeated boilerplate text throughout the file, and they don't want to keep retrying. What is the recommended fallback approach, described as a specific two-step sequence?",
     "options": [
@@ -4136,6 +4181,7 @@ const EXAM_QUESTIONS = [
     "id": 314,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "An agent is dropped into an unfamiliar, large codebase and asked to understand how a particular feature works before making any changes. What's the recommended approach for building this understanding efficiently, rather than reading every file upfront?",
     "options": [
@@ -4166,6 +4212,7 @@ const EXAM_QUESTIONS = [
     "id": 316,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "An agent needs to run the project's existing test suite and check whether all tests pass before proceeding with a refactor. Which built-in tool is appropriate for this step, and why not Grep or Glob?",
     "options": [
@@ -4181,6 +4228,7 @@ const EXAM_QUESTIONS = [
     "id": 317,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A new team member joins a project and complains that Claude Code isn't following the team's established coding conventions, even though a teammate insists the conventions are documented in CLAUDE.md. Investigation reveals the conventions are actually in the teammate's ~/.claude/CLAUDE.md, not the project's. What's the issue?",
     "options": [
@@ -4196,6 +4244,7 @@ const EXAM_QUESTIONS = [
     "id": 318,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A large monorepo has a single, sprawling 2,000-line CLAUDE.md covering conventions for a dozen different packages, and most developers only ever work in one or two packages but still load the entire file every session. What mechanism keeps CLAUDE.md modular here?",
     "options": [
@@ -4211,6 +4260,7 @@ const EXAM_QUESTIONS = [
     "id": 319,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A team's CLAUDE.md has grown unwieldy, mixing testing conventions, API design standards, and deployment procedures all in one file, making it hard to maintain or review changes to any single topic area. What's the recommended restructuring?",
     "options": [
@@ -4226,6 +4276,7 @@ const EXAM_QUESTIONS = [
     "id": 320,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A team has conventions specific to their /frontend directory that should only apply when editing frontend files, but currently those conventions are duplicated at the top of the root CLAUDE.md and confusingly apply everywhere, including backend work. What's the correct fix?",
     "options": [
@@ -4256,6 +4307,7 @@ const EXAM_QUESTIONS = [
     "id": 322,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A developer suspects Claude Code is behaving inconsistently across sessions because different memory files are being loaded depending on which directory they're working in, but isn't sure exactly which files are actually in effect. What should they do to check?",
     "options": [
@@ -4271,6 +4323,7 @@ const EXAM_QUESTIONS = [
     "id": 323,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A team has conventions that apply to every file within a specific subdirectory, with no exceptions and no need for more granular file-type matching within that subdirectory. What's a reasonable, straightforward way to scope these conventions?",
     "options": [
@@ -4286,6 +4339,7 @@ const EXAM_QUESTIONS = [
     "id": 324,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A developer is setting up project-level CLAUDE.md for a new repository and is unsure whether it needs to go inside a .claude/ directory or can simply sit at the project root. What's accurate here?",
     "options": [
@@ -4301,6 +4355,7 @@ const EXAM_QUESTIONS = [
     "id": 325,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A developer creates a personal /standup slash command that formats their daily standup notes in a way only they use — no one else on the team wants or needs it. Where should this command live?",
     "options": [
@@ -4331,6 +4386,7 @@ const EXAM_QUESTIONS = [
     "id": 327,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A developer wants a personalized variant of the team's shared \"code-review\" project skill, with slightly different preferences, but doesn't want to modify the shared version everyone else relies on or accidentally shadow it for others. What's the recommended approach?",
     "options": [
@@ -4346,6 +4402,7 @@ const EXAM_QUESTIONS = [
     "id": 328,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A team wants a /deploy-checklist slash command that walks through their standard pre-deployment checklist, available to everyone who works on the repository without any individual setup step. Where and how should this be created?",
     "options": [
@@ -4361,6 +4418,7 @@ const EXAM_QUESTIONS = [
     "id": 329,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A skill is used to brainstorm several alternative implementation approaches before a developer picks one, generating a lot of exploratory back-and-forth that isn't useful to keep in the main working context once a decision is made. Which frontmatter setting fits, and why?",
     "options": [
@@ -4376,6 +4434,7 @@ const EXAM_QUESTIONS = [
     "id": 330,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A skill is designed to only analyze and summarize a codebase — it should never modify any files, even accidentally, no matter how its instructions are phrased. What frontmatter configuration guarantees this?",
     "options": [
@@ -4406,6 +4465,7 @@ const EXAM_QUESTIONS = [
     "id": 332,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A team is debating whether their detailed database migration procedure should go into CLAUDE.md or become a skill. The procedure is long, detailed, and only relevant on the rare occasions someone is actually doing a migration. Which fits better, and why?",
     "options": [
@@ -4421,6 +4481,7 @@ const EXAM_QUESTIONS = [
     "id": 333,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.2",
     "question": "A developer wants to confirm their understanding: are skills subject to the same project-vs-personal scoping distinction as slash commands and CLAUDE.md, or are they handled completely differently?",
     "options": [
@@ -4436,6 +4497,7 @@ const EXAM_QUESTIONS = [
     "id": 334,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A team has strict conventions for how Terraform infrastructure files should be written, but those conventions are irrelevant and distracting when Claude is working on the application's frontend code. How should these Terraform-specific conventions be configured so they only apply when relevant?",
     "options": [
@@ -4451,6 +4513,7 @@ const EXAM_QUESTIONS = [
     "id": 335,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.3",
     "question": "A team adopts path-specific rules for several different file types across their codebase, and notices their context usage drops noticeably compared to when the same conventions lived in one large always-loaded CLAUDE.md. Why does this happen?",
     "options": [
@@ -4466,6 +4529,7 @@ const EXAM_QUESTIONS = [
     "id": 336,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.3",
     "question": "A team wants all test files to follow the same conventions, but test files are spread throughout the codebase, sitting alongside the code they test rather than being isolated in one dedicated test directory. Why would directory-level CLAUDE.md files struggle here, and what's the better fit?",
     "options": [
@@ -4481,6 +4545,7 @@ const EXAM_QUESTIONS = [
     "id": 337,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A team wants API route handler files to follow a specific error-handling convention, but this convention shouldn't apply to any other part of the codebase, including other backend files that aren't route handlers. How should this be scoped?",
     "options": [
@@ -4511,6 +4576,7 @@ const EXAM_QUESTIONS = [
     "id": 339,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.1",
     "question": "A developer is deciding, in general, whether a new set of conventions should become a directory-level CLAUDE.md or a path-specific rule in .claude/rules/. What should drive that choice?",
     "options": [
@@ -4556,6 +4622,7 @@ const EXAM_QUESTIONS = [
     "id": 342,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
     "task": "3.4",
     "question": "A multi-phase task requires extensive codebase discovery early on — reading dozens of files to understand the current architecture — before any implementation begins. Left unmanaged, this discovery phase risks filling the context window before implementation even starts. What addresses this?",
     "options": [
@@ -4781,6 +4848,7 @@ const EXAM_QUESTIONS = [
     "id": 357,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A CI pipeline step runs claude \"Review this diff for potential bugs\" as part of an automated build, but the job hangs and eventually times out. Logs show Claude Code is waiting for interactive input that will never come in an automated environment. What single change fixes this?",
     "options": [
@@ -4796,6 +4864,7 @@ const EXAM_QUESTIONS = [
     "id": 358,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A team wants their CI-invoked Claude Code code review to post findings as individual inline comments on specific lines of a pull request, which requires machine-parseable output rather than a prose paragraph. What CLI configuration produces this?",
     "options": [
@@ -4811,6 +4880,7 @@ const EXAM_QUESTIONS = [
     "id": 359,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A CI-invoked Claude Code review consistently misses issues that violate the team's specific testing standards and fixture conventions, even though a human reviewer familiar with those standards would catch them immediately. What's missing from the CI setup?",
     "options": [
@@ -5036,6 +5106,7 @@ const EXAM_QUESTIONS = [
     "id": 374,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.2",
     "question": "An extraction system pulls measurements from documents, but source documents describe quantities informally and inconsistently — sometimes \"about 2 cups,\" sometimes \"16 oz,\" sometimes just \"a lot.\" The model sometimes fabricates a specific number where the source was genuinely vague. What helps reduce this?",
     "options": [
@@ -5096,6 +5167,7 @@ const EXAM_QUESTIONS = [
     "id": 378,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.2",
     "question": "An extraction system handles academic papers with a standard bibliography section well, but struggles with documents that use inline citations embedded directly in the text with no separate bibliography, missing or misattributing sources in that format. What helps?",
     "options": [
@@ -5111,6 +5183,7 @@ const EXAM_QUESTIONS = [
     "id": 379,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.2",
     "question": "An extraction pipeline is producing fabricated values for fields that genuinely aren't present in some source documents, rather than correctly leaving those fields empty. What kind of few-shot example specifically helps address this?",
     "options": [
@@ -5126,6 +5199,7 @@ const EXAM_QUESTIONS = [
     "id": 380,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A team currently asks Claude to \"respond only in valid JSON matching this format\" as a plain instruction in the prompt, but occasionally still receives malformed JSON or extra conversational text wrapped around it. What's the more reliable approach?",
     "options": [
@@ -5141,6 +5215,7 @@ const EXAM_QUESTIONS = [
     "id": 381,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A developer building a structured-extraction pipeline needs to choose the right tool_choice setting where they know the document requires extraction but don't know in advance which of several extraction schemas fits until they see the document. Which setting actually fits, and why not the others?",
     "options": [
@@ -5156,6 +5231,7 @@ const EXAM_QUESTIONS = [
     "id": 382,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A financial-data extraction pipeline using tool_use with a strict JSON schema reliably produces syntactically valid JSON every time, but a specific extraction has line items that don't actually sum to the stated total — a real, human-catchable error that passed through untouched. What does this illustrate about strict schemas?",
     "options": [
@@ -5171,6 +5247,7 @@ const EXAM_QUESTIONS = [
     "id": 383,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A developer designing an extraction schema for a document-classification field is deciding how to handle categories that don't fit any of the predefined enum values they've anticipated, without either forcing an inaccurate fit or leaving the field unconstrained. What pattern addresses this?",
     "options": [
@@ -5186,6 +5263,7 @@ const EXAM_QUESTIONS = [
     "id": 384,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A developer wants Claude to extract structured invoice data reliably, with the extracted data itself being the actual usable output of the interaction, not just a conversational summary. How should this be set up using tool use?",
     "options": [
@@ -5201,6 +5279,7 @@ const EXAM_QUESTIONS = [
     "id": 385,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A pipeline has three different extraction schemas for three different document types, but incoming documents aren't pre-labeled, so the correct schema isn't known until Claude has actually assessed the document's content. What tool_choice setting guarantees structured output is always produced in this situation?",
     "options": [
@@ -5231,6 +5310,7 @@ const EXAM_QUESTIONS = [
     "id": 387,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.4",
     "question": "An extraction schema marks every field as required, and for documents genuinely missing some of that information, the model fabricates plausible-sounding values rather than leaving anything blank. What schema design change addresses this directly?",
     "options": [
@@ -5246,6 +5326,7 @@ const EXAM_QUESTIONS = [
     "id": 388,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "An extraction pipeline's schema strictly defines a date field's expected format, but source documents express dates inconsistently — some as \"March 3, 2026,\" others as \"03/03/2026,\" others as \"2026-03-03.\" What should accompany the strict schema to handle this?",
     "options": [
@@ -5261,6 +5342,7 @@ const EXAM_QUESTIONS = [
     "id": 389,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "An extraction schema for a document's sentiment classification forces a choice between \"positive\" and \"negative,\" but some source documents are genuinely neutral or contain mixed sentiment that doesn't fit either option, and the model is forced to pick one somewhat arbitrarily. What schema change addresses this?",
     "options": [
@@ -5276,6 +5358,7 @@ const EXAM_QUESTIONS = [
     "id": 390,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.3",
     "question": "A developer is building a simple feature that just needs Claude to answer a single yes/no question about a document, with no further structured data required. Is defining a full tool_use schema necessary here, or is it overkill?",
     "options": [
@@ -5306,6 +5389,7 @@ const EXAM_QUESTIONS = [
     "id": 392,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.4",
     "question": "An extraction pipeline keeps retrying a specific field extraction with error feedback, but the field's information genuinely isn't present anywhere in the source document — no amount of retrying will make it appear. What should happen instead of continuing to retry?",
     "options": [
@@ -5336,6 +5420,7 @@ const EXAM_QUESTIONS = [
     "id": 394,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.4",
     "question": "A developer is trying to understand the difference between two categories of validation errors: one where the JSON itself is malformed, and one where the JSON is well-formed but the actual values don't make logical sense together, like a subtotal and line items that don't add up. Which category does tool use directly eliminate, and which does it not?",
     "options": [
@@ -5351,6 +5436,7 @@ const EXAM_QUESTIONS = [
     "id": 395,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.4",
     "question": "A developer is designing the retry mechanism for a validation-failure case and wants the follow-up request to give the model everything it needs to self-correct effectively. What should that follow-up request include?",
     "options": [
@@ -5381,6 +5467,7 @@ const EXAM_QUESTIONS = [
     "id": 397,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.4",
     "question": "An invoice-extraction pipeline needs to catch cases where the invoice's individually listed line items don't actually add up to the total the invoice claims, a semantic inconsistency that a strict schema alone won't catch. What extraction pattern helps surface this?",
     "options": [
@@ -5396,6 +5483,7 @@ const EXAM_QUESTIONS = [
     "id": 398,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.4",
     "question": "A document-extraction pipeline occasionally encounters source documents with internally inconsistent data — for example, two different sections of the same document stating different values for what should be the same figure. The current schema just picks one value silently, hiding the inconsistency downstream. What schema addition addresses this?",
     "options": [
@@ -5456,6 +5544,7 @@ const EXAM_QUESTIONS = [
     "id": 402,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.5",
     "question": "A team submits a batch of 200 document-extraction requests and needs a reliable way to match each returned result back to the specific document it came from, since results may not come back in the same order they were submitted. What mechanism handles this?",
     "options": [
@@ -5501,6 +5590,7 @@ const EXAM_QUESTIONS = [
     "id": 405,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.5",
     "question": "A batch of 500 document-extraction requests completes, but 12 documents failed because they exceeded the context limit for a single request. What's the recommended way to handle this rather than resubmitting the entire batch?",
     "options": [
@@ -5516,6 +5606,7 @@ const EXAM_QUESTIONS = [
     "id": 406,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
     "task": "4.5",
     "question": "A team is about to submit a batch of 5,000 documents for extraction using a prompt they haven't fully tested, hoping to iterate on the prompt based on how the full batch performs. Is this a sound approach?",
     "options": [
@@ -5711,6 +5802,7 @@ const EXAM_QUESTIONS = [
     "id": 419,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 3,
     "task": "5.1",
     "question": "A downstream synthesis agent has a much smaller context budget than the upstream research agents feeding into it, but those upstream agents currently pass along their full verbose reasoning chains and raw content, quickly overwhelming the synthesis agent's available context. What should change?",
     "options": [
@@ -5726,6 +5818,7 @@ const EXAM_QUESTIONS = [
     "id": 420,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 1,
     "task": "5.2",
     "question": "A support agent is being tuned for when it should escalate to a human. Which combination of situations genuinely warrants escalation, as opposed to simply indicating higher complexity?",
     "options": [
@@ -5951,6 +6044,7 @@ const EXAM_QUESTIONS = [
     "id": 435,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 2,
     "task": "5.4",
     "question": "A long exploration session's context has filled up considerably with verbose discovery output, and the developer wants to continue the session without losing the session's overall progress or having to start over. What command addresses this specifically?",
     "options": [
@@ -5966,6 +6060,7 @@ const EXAM_QUESTIONS = [
     "id": 436,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 3,
     "task": "5.4",
     "question": "A multi-phase investigation has a first exploration phase that produces substantial findings, followed by a second phase where new subagents are spawned to dig deeper based on those findings. If the second phase's subagents are spawned with no summary of what the first phase discovered, what problem results, and what's the fix?",
     "options": [
@@ -5981,6 +6076,7 @@ const EXAM_QUESTIONS = [
     "id": 437,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 6,
     "task": "5.5",
     "question": "An extraction system reports 97% overall accuracy, which looks excellent at a glance. A closer look reveals accuracy on one specific, less common document type is actually only 60%, but that document type is rare enough that it barely moves the overall aggregate number. What does this illustrate?",
     "options": [
@@ -6026,6 +6122,7 @@ const EXAM_QUESTIONS = [
     "id": 440,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 6,
     "task": "5.5",
     "question": "A team wants to reduce the amount of human review their extraction pipeline requires, to save on reviewer time. Before making that reduction, what should they verify?",
     "options": [
@@ -6041,6 +6138,7 @@ const EXAM_QUESTIONS = [
     "id": 441,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 6,
     "task": "5.6",
     "question": "A team's extraction pipeline has limited human reviewer capacity and needs to prioritize which extractions actually get that limited attention, rather than reviewing everything or reviewing an arbitrary subset. What should drive this prioritization?",
     "options": [
@@ -6056,6 +6154,7 @@ const EXAM_QUESTIONS = [
     "id": 442,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 6,
     "task": "5.5",
     "question": "A team is deciding whether to fully automate processing for extractions the model reports as high-confidence, removing human review from that category entirely. What should happen before making that decision?",
     "options": [
@@ -6071,6 +6170,7 @@ const EXAM_QUESTIONS = [
     "id": 443,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 3,
     "task": "5.6",
     "question": "A multi-agent research pipeline produces a final report with several factual claims, but none of them are attributed to a specific source — the attribution existed in an earlier stage's findings but disappeared somewhere during the summarization steps between stages. What's the underlying issue?",
     "options": [
@@ -6086,6 +6186,7 @@ const EXAM_QUESTIONS = [
     "id": 444,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 3,
     "task": "5.6",
     "question": "A team wants to redesign their pipeline so that source attribution genuinely survives all the way through to the final report, rather than being lost along the way. What should the intermediate agents' output structure look like?",
     "options": [
@@ -6101,6 +6202,7 @@ const EXAM_QUESTIONS = [
     "id": 445,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 3,
     "task": "5.6",
     "question": "Two credible sources report different figures for the same statistic — differing estimates of a market's size. The synthesis agent currently just picks one value and presents it as if there were no disagreement at all. What's the recommended approach instead?",
     "options": [

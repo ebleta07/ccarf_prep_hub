@@ -23,6 +23,8 @@ let state = {
     // Mock Exam State
     isExamActive: false,
     isExamReviewMode: false,
+    examMode: 'domain',     // 'domain' (blueprint-weighted draw) or 'scenario' (4 of 6 scenarios)
+    examScenarioOrder: [],  // scenario ids in the order their blocks appear, for the banner
     reviewReturnTo: null,   // 'results' (reviewing what you just sat) or 'start' (reviewing history)
     examQuestions: [],
     currentExamIndex: 0,
@@ -134,6 +136,77 @@ const DOMAIN_WEIGHTS = {
     "Context Management & Reliability": 15
 };
 
+// The exam guide's six scenarios (section 5). The live exam draws 4 of these at random and
+// frames roughly 15 questions with each one's production context, so a scenario exam is a
+// different shape from a domain-weighted drill even at the same item count.
+//
+// `context` is the guide's own framing text, shown above every question in its block.
+// `primaryDomains` is the guide's list, used when tagging questions — a scenario draws only
+// from questions whose domain it actually frames.
+const SCENARIO_CONTEXTS = {
+    1: {
+        name: "Customer Support Resolution Agent",
+        context: "You are building a customer support resolution agent using the Claude Agent SDK. It handles high-ambiguity requests like returns, billing disputes, and account issues, reaching your backend through custom MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate."
+    },
+    2: {
+        name: "Code Generation with Claude Code",
+        context: "You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation, and you need to integrate it into the development workflow with custom slash commands and CLAUDE.md configuration — including knowing when to use plan mode over direct execution."
+    },
+    3: {
+        name: "Multi-Agent Research System",
+        context: "You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports."
+    },
+    4: {
+        name: "Developer Productivity with Claude",
+        context: "You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with MCP servers."
+    },
+    5: {
+        name: "Claude Code for Continuous Integration",
+        context: "You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives."
+    },
+    6: {
+        name: "Structured Data Extraction",
+        context: "You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JSON schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems."
+    }
+};
+
+const SCENARIO_IDS = [1, 2, 3, 4, 5, 6];
+
+// The live exam presents 4 scenarios, not all 6, with roughly 15 questions framed by each.
+const SCENARIOS_PER_EXAM = 4;
+const SCENARIO_EXAM_SIZE = 60;
+
+// Only ~40% of the bank carries a scenario tag; the rest are mechanics questions with no
+// production context to frame them. A scenario exam draws exclusively from the tagged pool.
+function getQuestionScenario(question) {
+    return SCENARIO_CONTEXTS[question.scenario] ? question.scenario : null;
+}
+
+// Largest-remainder apportionment over arbitrary weighted buckets: floor each exact share,
+// then hand leftover seats to whoever was rounded down hardest, so the counts always sum to
+// `total`. Unlike getDomainTargets there is no minimum-of-one rule — a scenario block may
+// legitimately skip a domain the scenario does not frame.
+function largestRemainder(total, entries) {
+    const sum = entries.reduce((acc, e) => acc + e.weight, 0);
+    if (!entries.length || sum <= 0) return {};
+
+    const exact = entries.map(e => ({ key: e.key, share: (e.weight / sum) * total }));
+    const out = {};
+    exact.forEach(e => out[e.key] = Math.floor(e.share));
+
+    let allocated = Object.values(out).reduce((a, b) => a + b, 0);
+    const byRemainder = [...exact].sort((a, b) =>
+        (b.share - Math.floor(b.share)) - (a.share - Math.floor(a.share)));
+
+    let i = 0;
+    while (allocated < total) {
+        out[byRemainder[i % byRemainder.length].key]++;
+        allocated++;
+        i++;
+    }
+    return out;
+}
+
 // Apportion `total` questions across the five domains by weight.
 //
 // Largest-remainder (Hamilton) apportionment: floor each domain's exact share, then hand
@@ -194,6 +267,106 @@ function orderByCoverage(pool) {
         else wrong.push(q);
     });
     return [...shuffled(unseen), ...shuffled(wrong), ...shuffled(correct)];
+}
+
+// Build a scenario exam: pick SCENARIOS_PER_EXAM scenarios, split the item count between
+// them, and fill each block from that scenario's pool.
+//
+// Within a block the seats are apportioned across the domains the scenario actually frames,
+// in blueprint proportion, so a scenario exam still leans on Agentic Architecture the way the
+// real one does instead of over-drawing whichever domain happens to be deepest in the pool.
+// Blocks stay contiguous — the live exam frames a run of questions with one scenario, and
+// answering them together is the thing this mode exists to rehearse.
+//
+// Returns { questions, scenarioOrder }. Scenarios whose pool cannot fill their seats hand the
+// remainder back to the other blocks rather than shortening the exam.
+function drawScenarioExam(questionCount) {
+    const pools = {};
+    SCENARIO_IDS.forEach(id => pools[id] = []);
+    EXAM_QUESTIONS.forEach(q => {
+        const scenario = getQuestionScenario(q);
+        // A question with no recognized domain is out of scope and never drawn, exactly as
+        // in the domain-weighted draw.
+        if (scenario && DOMAIN_WEIGHTS[getQuestionDomain(q)]) pools[scenario].push(q);
+    });
+
+    const stocked = SCENARIO_IDS.filter(id => pools[id].length > 0);
+    const chosen = shuffled(stocked).slice(0, SCENARIOS_PER_EXAM);
+    if (!chosen.length) return { questions: [], scenarioOrder: [] };
+
+    // Even split across the chosen scenarios, then trim any block to the questions it has and
+    // redistribute what it could not take.
+    let seats = largestRemainder(questionCount, chosen.map(id => ({ key: id, weight: 1 })));
+    let spare = 0;
+    chosen.forEach(id => {
+        const capped = Math.min(seats[id], pools[id].length);
+        spare += seats[id] - capped;
+        seats[id] = capped;
+    });
+    while (spare > 0) {
+        const room = chosen.filter(id => seats[id] < pools[id].length);
+        if (!room.length) break;
+        room.forEach(id => {
+            if (spare <= 0) return;
+            seats[id]++;
+            spare--;
+        });
+    }
+
+    const byScenarioDomain = {};
+    chosen.forEach(id => {
+        const byDomain = {};
+        pools[id].forEach(q => {
+            const d = getQuestionDomain(q);
+            (byDomain[d] = byDomain[d] || []).push(q);
+        });
+        byScenarioDomain[id] = byDomain;
+    });
+
+    // Domains are not spread evenly over the six scenarios — the guide makes Context
+    // Management primary in four of them but Prompt Engineering primary in only two. Weighting
+    // each block by the raw blueprint share therefore draws the widely-framed domains once per
+    // block and overshoots them across the exam. Dividing each domain's weight by the number of
+    // chosen blocks that can supply it spreads the same blueprint share across those blocks
+    // instead of repeating it in each.
+    const blocksWith = {};
+    DOMAINS_LIST.forEach(d => {
+        blocksWith[d] = chosen.filter(id => (byScenarioDomain[id][d] || []).length).length;
+    });
+
+    const questions = [];
+    chosen.forEach(id => {
+        const pool = pools[id];
+        const want = seats[id];
+        if (!want) return;
+
+        const byDomain = byScenarioDomain[id];
+        const present = DOMAINS_LIST
+            .filter(d => byDomain[d] && byDomain[d].length)
+            .map(d => ({ key: d, weight: DOMAIN_WEIGHTS[d] / blocksWith[d] }));
+        const targets = largestRemainder(want, present);
+
+        const block = [];
+        const taken = new Set();
+        present.forEach(({ key }) => {
+            orderByCoverage(byDomain[key]).slice(0, targets[key] || 0).forEach(q => {
+                block.push(q);
+                taken.add(q.id);
+            });
+        });
+
+        // A domain quota larger than that domain's slice of the pool leaves the block short;
+        // top it up from whatever else the scenario has.
+        if (block.length < want) {
+            orderByCoverage(pool.filter(q => !taken.has(q.id)))
+                .slice(0, want - block.length)
+                .forEach(q => block.push(q));
+        }
+
+        questions.push(...shuffled(block));
+    });
+
+    return { questions, scenarioOrder: chosen.filter(id => seats[id] > 0) };
 }
 
 // How much of the bank has been seen under exam conditions.
@@ -1001,6 +1174,10 @@ function initMockExams() {
     });
     
     startBtn.addEventListener('click', () => {
+        if (selectedMode === 'scenario') {
+            startMockExam(SCENARIO_EXAM_SIZE, 'scenario');
+            return;
+        }
         let count = selectedMode;
         if (selectedMode === 'all') {
             count = EXAM_QUESTIONS.length;
@@ -1036,17 +1213,35 @@ function initMockExams() {
     renderExamHistory();
 }
 
-function startMockExam(questionCount) {
+function startMockExam(questionCount, mode = 'domain') {
     state.isExamActive = true;
     state.isExamReviewMode = false;
+    state.examMode = mode;
+    state.examScenarioOrder = [];
     state.examQuestions = [];
     state.currentExamIndex = 0;
     state.examUserSelections = {};
     state.examUserGrades = {};
-    
+
     state.examTotalTime = questionCount * 120;
     state.examTimeRemaining = state.examTotalTime;
-    
+
+    // A scenario exam is drawn by scenario block instead of by domain quota. If the tagged
+    // pool somehow cannot fill it, fall through to the domain-weighted draw rather than
+    // starting an exam that is short.
+    if (mode === 'scenario') {
+        const drawn = drawScenarioExam(questionCount);
+        if (drawn.questions.length === questionCount) {
+            state.examQuestions = drawn.questions;
+            state.examScenarioOrder = drawn.scenarioOrder;
+            state.examTotalTime = drawn.questions.length * 120;
+            state.examTimeRemaining = state.examTotalTime;
+            showMockActiveScreen();
+            return;
+        }
+        state.examMode = 'domain';
+    }
+
     // Group exam questions by domain. Out-of-scope questions are skipped entirely
     // rather than padding a domain the exam would never draw them for.
     const grouped = {};
@@ -1091,11 +1286,15 @@ function startMockExam(questionCount) {
     }
     
     state.examQuestions = selected;
-    
+
+    showMockActiveScreen();
+}
+
+function showMockActiveScreen() {
     document.getElementById('mock-start-screen').style.display = 'none';
     document.getElementById('mock-results-screen').style.display = 'none';
     document.getElementById('mock-active-screen').style.display = 'grid';
-    
+
     renderMockQuestionMap();
     renderMockQuestion();
     startMockTimer();
@@ -1134,6 +1333,30 @@ function renderMockQuestionMap() {
     });
 }
 
+// The production context framing the current question's block. Shown only in scenario mode:
+// in a domain-weighted drill consecutive questions come from unrelated scenarios, so a banner
+// that changed on every question would be noise rather than context.
+function renderScenarioBanner(question) {
+    const banner = document.getElementById('mock-scenario-banner');
+    if (!banner) return;
+
+    const scenario = state.examMode === 'scenario' ? getQuestionScenario(question) : null;
+    if (!scenario) {
+        banner.style.display = 'none';
+        return;
+    }
+
+    const meta = SCENARIO_CONTEXTS[scenario];
+    const position = state.examScenarioOrder.indexOf(scenario);
+    const label = position === -1
+        ? meta.name
+        : `Scenario ${position + 1} of ${state.examScenarioOrder.length} · ${meta.name}`;
+
+    document.getElementById('mock-scenario-label').textContent = label;
+    document.getElementById('mock-scenario-context').textContent = meta.context;
+    banner.style.display = 'block';
+}
+
 function renderMockQuestion() {
     const idx = state.currentExamIndex;
     const q = state.examQuestions[idx];
@@ -1141,7 +1364,9 @@ function renderMockQuestion() {
     document.getElementById('mock-q-category').textContent = q.category;
     document.getElementById('mock-q-num-label').textContent = `Question ${idx + 1} of ${state.examQuestions.length}`;
     document.getElementById('mock-q-text').textContent = q.question;
-    
+
+    renderScenarioBanner(q);
+
     // Render Choices
     const choicesGrid = document.getElementById('mock-choices-grid');
     choicesGrid.innerHTML = '';

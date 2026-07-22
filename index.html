@@ -604,6 +604,13 @@
                                 </div>
                                 <span class="mock-opt-badge">60 Items | 120 mins</span>
                             </div>
+                            <div class="mock-option-card" data-mode="scenario">
+                                <div class="mock-opt-info">
+                                    <h4>Scenario Exam</h4>
+                                    <p>4 of the 6 blueprint scenarios, ~15 questions each. Closest match to exam day.</p>
+                                </div>
+                                <span class="mock-opt-badge" id="mock-opt-badge-scenario">60 Items | 120 mins</span>
+                            </div>
                             <div class="mock-option-card" data-mode="all">
                                 <div class="mock-opt-info">
                                     <h4>Complete Database Drill</h4>
@@ -640,6 +647,12 @@
                                 <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark);" id="mock-q-num-label">Question 1 of 10</span>
                             </div>
                             
+                            <!-- Production context for the current scenario block; scenario exams only -->
+                            <div id="mock-scenario-banner" class="mock-scenario-banner" style="display: none;">
+                                <span class="mock-scenario-label" id="mock-scenario-label"></span>
+                                <p class="mock-scenario-context" id="mock-scenario-context"></p>
+                            </div>
+
                             <div class="card-question-text" id="mock-q-text" style="font-size: 1.25rem; min-height: 80px; text-align: left; margin: 0; flex-shrink: 0;">
                                 Preparing exam scenario…
                             </div>

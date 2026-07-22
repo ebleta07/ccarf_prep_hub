@@ -18,13 +18,13 @@ Vercel deploys automatically from `main`. Any push goes live at arch-cert-practi
 
 The authoritative spec is the official exam guide PDF (kept in the gitignored `artifice/`). It defines five weighted domains, six scenarios, and ~30 task statements, and it states that exam items are written against those objectives. When adding or judging a question, check it against a task statement — not against the training courses, and not against intuition.
 
-| Domain | Weight | Items on a 60-q exam |
-|---|---|---|
-| Agentic Architecture & Orchestration | 27% | 16 |
-| Claude Code Configuration & Workflows | 20% | 12 |
-| Prompt Engineering & Structured Output | 20% | 12 |
-| Tool Design & MCP Integration | 18% | 11 |
-| Context Management & Reliability | 15% | 9 |
+| Domain                                 | Weight | Items on a 60-q exam |
+| -------------------------------------- | ------ | -------------------- |
+| Agentic Architecture & Orchestration   | 27%    | 16                   |
+| Claude Code Configuration & Workflows  | 20%    | 12                   |
+| Prompt Engineering & Structured Output | 20%    | 12                   |
+| Tool Design & MCP Integration          | 18%    | 11                   |
+| Context Management & Reliability       | 15%    | 9                    |
 
 ## Question data model
 
@@ -35,7 +35,7 @@ The authoritative spec is the official exam guide PDF (kept in the gitignored `a
   "id": 449,
   "category": "Tool Design & MCP Integration",  // fine-grained topic label, used for the browse filter
   "domain":   "Tool Design & MCP Integration",  // one of the 5 blueprint domains, or "Out of Scope"
-  "scenario": 1,          // optional: which of the 6 blueprint scenarios (1-6)
+  "scenario": 1,          // optional: which of the 6 blueprint scenarios (1-6); drives the Scenario Exam
   "task": "2.2",          // optional: which of the 30 task statements the item tests
   "question": "...",
   "options": ["...", "...", "...", "..."],
@@ -51,10 +51,18 @@ digit must match the question's domain (1→Agentic, 2→Tool Design, 3→Claude
 4→Prompt Eng, 5→Context Mgmt). Use these tags to find under-covered objectives
 before writing new questions — every objective currently has at least 7.
 
-Three invariants that are easy to break:
+`scenario` maps a question to one of the exam guide's six production scenarios. ~40% of the
+bank is tagged; the rest are mechanics questions with no production context to frame them and
+are deliberately left untagged. A scenario only draws questions whose `domain` it lists as
+primary in the guide (S1 Agentic/Tool/Context, S2 Claude Code/Context, S3 Agentic/Tool/Context,
+S4 Tool/Claude Code/Agentic, S5 Claude Code/Prompt, S6 Prompt/Context) — that constraint is
+what keeps a scenario block coherent, so respect it when tagging new questions.
+
+Four invariants that are easy to break:
 
 - **`questions.json` and `questions.js` must stay byte-identical** in content. Editing one without the other means the site silently serves stale questions. Always write both.
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
+- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios and fills a ~15-question block from each, so an untagged question never appears in that mode. Each scenario pool must hold at least 15 questions or the mode silently falls back to a domain-weighted draw; the thinnest pool today is Scenario 5 at 18.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
 
 **Every question in the bank is on-blueprint.** Off-blueprint material was deleted, not tagged and hidden, so `domain` is always one of the five. The `"Out of Scope"` value still exists in `app.js` as a safety net — a question with a missing or unrecognized domain falls back to it and is excluded from exams — but nothing in the bank should carry it.
