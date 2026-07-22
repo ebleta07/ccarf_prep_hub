@@ -764,6 +764,12 @@
       "tool_choice: none",
       "tool_choice: any"
     ],
+    "optionNotes": [
+      "Forced tool_choice would make the model call the calculator on every request, including non-math ones.",
+      "Correct. \"auto\" lets the model decide, calling the calculator only when the request is actually a math question.",
+      "\"none\" forbids the tool entirely, so it could never be used even for math.",
+      "\"any\" forces some tool call on every request, which is wrong for a tool that should be conditional."
+    ],
     "correct": 1,
     "answer": "Set 'tool_choice' to 'auto'. This allows Claude to autonomously decide whether to invoke the tool based on the context of the user's prompt or to simply reply with standard text."
   },
@@ -813,6 +819,12 @@
       "It will exceed the context window limit of all models.",
       "It will cause a 400 Bad Request error.",
       "It will cause the model to execute tools in parallel automatically."
+    ],
+    "optionNotes": [
+      "Correct. Passing 500 tool definitions overwhelms selection, degrading instruction-following and reliability.",
+      "It does not necessarily exceed every model's context window, but it does swamp selection.",
+      "It does not produce a 400 Bad Request purely from tool count.",
+      "It does not cause the model to auto-execute tools in parallel."
     ],
     "correct": 0,
     "answer": "It will cause severe model confusion, degrade instruction-following accuracy, and drastically increase input token costs. Tools should be limited to a concise, relevant set (typically under 20)."
@@ -2104,6 +2116,12 @@
       "Tools are called in the order they're listed",
       "`tool_choice` must always be set to force a call"
     ],
+    "optionNotes": [
+      "Correct. The model decides whether to call a tool based on the request and the tool's name and description — it is model-driven.",
+      "Tools are not all called automatically; the model selects when one is warranted.",
+      "Tools are not invoked in list order; selection is by relevance, not position.",
+      "tool_choice does not have to force a call; its default lets the model decide."
+    ],
     "correct": 0,
     "answer": "Tool calls are a model decision based on the request and the tool's description — not automatic or forced by default."
   },
@@ -2338,6 +2356,12 @@
       "Use deferred/tool-search-based loading, so only tool names and minimal info load upfront and full definitions are fetched only when needed",
       "Configuring a higher temperature to encourage Claude to compress its own tool schema payloads dynamically during the run.",
       "Transition the database from local JSON storage to browser localStorage to expand the maximum client-side memory limits."
+    ],
+    "optionNotes": [
+      "Disconnecting the servers and hardcoding operations discards the very capabilities the agent needs.",
+      "Correct. Deferred, tool-search-based loading brings in only names and minimal info up front, so the full definitions do not fill context before work begins.",
+      "Temperature does not make the model compress tool schemas, and higher values add randomness.",
+      "Where the database is stored has nothing to do with tool-definition context cost."
     ],
     "correct": 1,
     "answer": "Deferred loading (tool search) keeps only tool names in context upfront, expanding full definitions only when Claude actually needs them."
@@ -2736,6 +2760,12 @@
       "Have the synthesis agent accumulate all verification needs and return them as a batch to the coordinator at the end of its pass, which then sends them all to the web search agent at once.",
       "Give the synthesis agent access to all web search tools so it can handle any verification need directly without round-trips through the coordinator.",
       "Have the web search agent proactively cache extra context around each source during initial research, anticipating what the synthesis agent might need to verify."
+    ],
+    "optionNotes": [
+      "Correct. A scoped verify_fact tool covers the common lookups while complex verification still routes through the coordinator.",
+      "Batching verification to the coordinator at the end creates blocking dependencies for facts needed mid-synthesis.",
+      "Full web-search access over-provisions the synthesis agent and invites cross-role misuse.",
+      "Proactive caching relies on predicting what synthesis will later need to check."
     ],
     "correct": 0,
     "answer": "A narrowly scoped `verify_fact` tool applies least privilege: the synthesis agent gets exactly what the common case needs, while complex verification still routes through the coordinator. Batching verification needs and returning them together creates blocking dependencies, since later synthesis steps may depend on facts verified earlier. Granting full web-search access over-provisions the agent and breaks separation of concerns. Proactive caching during initial research relies on predicting what synthesis will later need to check."
@@ -4945,6 +4975,12 @@
       "Agents given tools outside their specialization tend to misuse them.",
       "Web search results should be cached to prevent redundant searches."
     ],
+    "optionNotes": [
+      "A description restricting the tool to the search subagent does not stop the synthesis agent from having and using it.",
+      "Upgrading the model does not address that the agent has a tool outside its role.",
+      "Correct. Agents given tools outside their specialization tend to misuse them, which is why the synthesis agent should not hold a search tool.",
+      "Caching search results does not address the synthesis agent running its own searches."
+    ],
     "correct": 2,
     "answer": "Agents given tools outside their specialization tend to misuse them — the synthesis agent having web-search access encourages behavior outside its intended role, undermining the separation of concerns the multi-agent design was built around."
   },
@@ -4959,6 +4995,12 @@
       "Scoped access, but only for agents built on smaller models.",
       "Broad access for every agent, since flexibility outweighs the selection-reliability cost.",
       "Scoped tool access per role, with limited cross-role tools for specific high-frequency needs."
+    ],
+    "optionNotes": [
+      "Broad access narrowed only after a production problem accepts the degraded selection until something breaks.",
+      "Scoping only for smaller-model agents leaves the larger-model agents with the same over-broad access.",
+      "Broad access for every agent trades away selection reliability for a flexibility that mostly is not needed.",
+      "Correct. Scope each role's tools to what it needs, adding limited cross-role tools only for specific high-frequency needs."
     ],
     "correct": 3,
     "answer": "Scoped tool access — giving each agent only the tools needed for its specific role, with limited cross-role tools reserved for specific high-frequency needs — rather than broad access for flexibility, which increases the risk of misuse and selection errors."
@@ -4975,6 +5017,12 @@
       "\"auto\" allows text or a tool call; \"any\" forces some tool call; forced selection names a specific tool.",
       "Forced selection is only available for built-in tools, not custom MCP tools."
     ],
+    "optionNotes": [
+      "This reverses the two — \"any\" forces a tool call, and \"auto\" is the one that permits text.",
+      "\"auto\" and \"any\" do not behave identically; auto allows a text reply and any does not.",
+      "Correct. \"auto\" allows text or a tool call, \"any\" forces some tool call, and forced selection names a specific tool.",
+      "Forced selection works with custom MCP tools too, not only built-in ones."
+    ],
     "correct": 2,
     "answer": "\"auto\" lets the model choose whether to call a tool at all or return conversational text instead; \"any\" forces the model to call some tool but lets it pick which one; forced selection (naming a specific tool) requires that exact tool to be called."
   },
@@ -4989,6 +5037,12 @@
       "Merge the document-analysis and web-search subagents into one combined agent.",
       "Leave the overlapping tools in place but document which agent should prefer which tool.",
       "Add a coordinator-level check that vetoes any tool call made by the wrong subagent after the fact."
+    ],
+    "optionNotes": [
+      "Correct. Restrict each subagent to the tools its own role needs, removing the out-of-role tools it was given \"just in case.\"",
+      "Merging the two subagents discards the specialization that made them separate.",
+      "Documenting a preference leaves the misusable tools in place.",
+      "A coordinator veto after the fact catches misuse instead of preventing it."
     ],
     "correct": 0,
     "answer": "Restrict each subagent's tool set to only those tools relevant to its own role, preventing the cross-specialization misuse that comes from an agent having access to tools outside what its role actually requires."
@@ -5027,6 +5081,12 @@
       "Give the synthesis agent full access to all web-search tools so it never needs the coordinator.",
       "Have the web-search agent proactively cache extra context it thinks might be needed later."
     ],
+    "optionNotes": [
+      "Batching verification to the coordinator at the end blocks synthesis steps that depend on facts verified along the way.",
+      "Correct. A scoped verify_fact tool handles the frequent simple checks, while complex verification stays with the coordinator.",
+      "Full web-search access over-provisions the synthesis agent and breaks separation of concerns.",
+      "Speculative caching cannot reliably predict which facts synthesis will need to verify."
+    ],
     "correct": 1,
     "answer": "Give the synthesis agent a scoped tool for the specific high-frequency need — such as a limited verify_fact tool — while still routing genuinely complex verifications through the coordinator to the web-search agent as before."
   },
@@ -5042,6 +5102,12 @@
       "Rely on the tool descriptions alone to imply the correct calling order.",
       "Use forced tool_choice naming extract_metadata to ensure it runs first."
     ],
+    "optionNotes": [
+      "Combining metadata extraction and enrichment into one tool removes the ordering guarantee rather than providing it.",
+      "\"any\" guarantees some tool runs first, but not that it is extract_metadata specifically.",
+      "Relying on descriptions to imply order is guidance the model may not follow.",
+      "Correct. Forced tool_choice naming extract_metadata guarantees it runs before the enrichment tools that depend on it."
+    ],
     "correct": 3,
     "answer": "Use tool_choice with forced selection (specifying extract_metadata by name) to ensure that specific tool is called first, then process the subsequent enrichment steps in follow-up turns once metadata is available."
   },
@@ -5056,6 +5122,12 @@
       "Remove the option to return text entirely from the model's configuration.",
       "Set tool_choice to \"auto\" and add a strong system prompt instruction to always call a tool.",
       "Force a specific tool by name and validate the result afterward."
+    ],
+    "optionNotes": [
+      "Correct. tool_choice \"any\" guarantees a tool call while leaving the model free to pick the right extraction tool.",
+      "There is no configuration that removes the model's ability to return text; \"any\" is how you require a call.",
+      "\"auto\" plus a strong instruction still permits a text reply, since auto does not force a call.",
+      "Forcing one specific tool welds every document to a single schema when several extraction tools exist."
     ],
     "correct": 0,
     "answer": "Set tool_choice to \"any,\" which guarantees the model calls some tool rather than returning conversational text, while still letting it choose which of the available extraction tools fits the document, since the specific type isn't known ahead of time."
@@ -5169,6 +5241,12 @@
       "Increase the MCP server's response speed to make it more attractive to use.",
       "Add a system prompt instruction explicitly naming the MCP tool as preferred."
     ],
+    "optionNotes": [
+      "Correct. Enhance the MCP tool's description so the agent understands its richer capabilities and stops defaulting to Grep.",
+      "Disabling Grep removes a useful built-in tool instead of making the MCP tool more selectable.",
+      "Response speed is not why the agent overlooks the tool; its description is.",
+      "Naming it preferred in the system prompt is a blunt override rather than giving the model the information to choose it."
+    ],
     "correct": 0,
     "answer": "Enhance the MCP tool's description to explain its capabilities and outputs in more detail — a vague or under-described MCP tool will lose out to a familiar built-in tool like Grep, even when objectively more capable, if its description doesn't make that advantage clear."
   },
@@ -5217,6 +5295,12 @@
       "No, this indicates a misconfiguration where server scoping wasn't applied correctly.",
       "No, only the most recently connected server's tools should be active at a time."
     ],
+    "optionNotes": [
+      "Correct. Tools from every connected server are available and selectable at once, so a new server's tools can be chosen for unrelated tasks.",
+      "This is not caused by tool_choice being left at a default; it is how simultaneous availability works.",
+      "It is not a scoping misconfiguration; connected servers' tools are all live by design.",
+      "It is not the case that only the most recent server's tools are active."
+    ],
     "correct": 0,
     "answer": "Yes — tools from every configured MCP server are available to the agent simultaneously once connected, so the model may reach for any of them based on its judgment of relevance, not just the server most recently added or the one the developer had in mind for a specific task."
   },
@@ -5232,6 +5316,12 @@
       "Glob, since it can match files by pattern.",
       "Bash, using a manually written shell script.",
       "Read, applied to every file in the codebase sequentially."
+    ],
+    "optionNotes": [
+      "Correct. Grep searches file contents for patterns like a function name, which is how you find call sites.",
+      "Glob matches file paths, not the contents where the calls appear.",
+      "A hand-written Bash script abandons the purpose-built search tool.",
+      "Reading every file sequentially floods context to do what one Grep does."
     ],
     "correct": 0,
     "answer": "Grep, which searches file contents for patterns like function names, error messages, or import statements — exactly the kind of content-based search needed to find every call site of a specific function."
@@ -5249,6 +5339,12 @@
       "Glob, which matches file paths by name or extension pattern.",
       "Grep, searching file contents for the word \"test.\""
     ],
+    "optionNotes": [
+      "Reading the whole directory tree loads far more than a filename match requires.",
+      "Edit modifies files; it does not locate them by pattern.",
+      "Correct. Glob matches file paths by name or extension pattern, which is exactly finding *.test.tsx anywhere.",
+      "Grep searches contents for a word, not filenames by convention."
+    ],
     "correct": 2,
     "answer": "Glob, which matches file paths by name or extension pattern — exactly suited to finding files like **/*.test.tsx based on their naming convention rather than their content."
   },
@@ -5264,6 +5360,12 @@
       "Edit, designed for targeted modifications using unique text matching.",
       "Grep, to first locate the exact line before modifying it.",
       "Read followed by Write, since that guarantees the rest of the file stays identical."
+    ],
+    "optionNotes": [
+      "A shell replacement utility is fragile and outside the built-in edit path.",
+      "Correct. Edit is designed for a targeted change via unique text matching, leaving the rest of the file untouched.",
+      "Grep only locates the line; it does not modify it.",
+      "Read plus Write rewrites the whole file, which is the fallback for when Edit cannot find a unique anchor, not the first choice for a single line."
     ],
     "correct": 1,
     "answer": "Edit, which is designed for targeted modifications using unique text matching — it changes only the specific matched text rather than requiring the full file to be read and rewritten, unlike Read followed by Write."
@@ -5281,6 +5383,12 @@
       "Retry Edit repeatedly until it succeeds by chance.",
       "Switch to Bash to make the change with a shell command instead."
     ],
+    "optionNotes": [
+      "Correct. When the anchor text is not unique, fall back to Read followed by Write to rewrite the file reliably.",
+      "Deleting the duplicate occurrences to make the match unique corrupts the file.",
+      "Retrying the same Edit cannot resolve a deterministic non-unique match.",
+      "Switching to a Bash shell command trades a controlled edit for fragile stream editing."
+    ],
     "correct": 0,
     "answer": "Fall back to Read followed by Write — loading the full file contents, then writing back the modified version — since Edit specifically requires the anchor text to be unique, and Read+Write can handle a full-file rewrite even when the target text isn't unique."
   },
@@ -5296,6 +5404,12 @@
       "Glob, using the error message text as a file-naming pattern.",
       "Read, opening files one at a time starting from the project root.",
       "Grep, since it searches file contents for specific strings like error messages."
+    ],
+    "optionNotes": [
+      "Write adds content; it does not locate an existing string.",
+      "Glob matches filenames, not an error message inside the files.",
+      "Reading files one at a time is a slow manual scan for what Grep does directly.",
+      "Correct. Grep searches file contents for a specific string like an error message, which is exactly the task."
     ],
     "correct": 3,
     "answer": "Grep, since it searches file contents for patterns like specific strings or error messages — the fastest way to locate exactly where that error message text originates in the source."
@@ -5313,6 +5427,12 @@
       "Read, scanning the entire project to find matching files manually.",
       "Glob, since this is a file-naming pattern match, not a content search."
     ],
+    "optionNotes": [
+      "A hardcoded path list breaks as soon as a new config file appears.",
+      "Grepping for the word \"config\" inside files searches contents, not the naming pattern.",
+      "Reading the whole project to find matches by hand is what Glob does in one step.",
+      "Correct. Matching files that end in a given extension is a filename pattern match — Glob's job, not a content search."
+    ],
     "correct": 3,
     "answer": "Glob fits, since the task is about matching file names by pattern (**/*.config.json) rather than searching file contents — Grep would be the wrong choice since there's no specific text content being searched for, only a naming pattern."
   },
@@ -5328,6 +5448,12 @@
       "Read to load the full file, then Write to save the modified version back.",
       "Use Grep first to identify all repeated instances, then Edit each one by line number.",
       "Use Bash to apply a regex-based find-and-replace across the whole file."
+    ],
+    "optionNotes": [
+      "Glob isolates files, not a section within a file, so it does not help edit repeated boilerplate.",
+      "Correct. When Edit keeps failing on repeated text, Read the full file and Write the modified version back.",
+      "Editing each repeated instance by line number is exactly the fragile per-occurrence approach the full rewrite avoids.",
+      "A Bash regex find-and-replace across the file is error-prone compared with a controlled Read then Write."
     ],
     "correct": 1,
     "answer": "Use Read to load the full file's contents first, then use Write to save the modified version back — this reliable two-step fallback works even when Edit's requirement for unique anchor text can't be satisfied due to repeated content."
@@ -5345,6 +5471,12 @@
       "Use Bash to generate a full dependency graph before starting any investigation.",
       "Use Glob to list every file in the codebase and read them in alphabetical order."
     ],
+    "optionNotes": [
+      "Reading every file first exhausts context before any understanding is built.",
+      "Correct. Grep to find entry points, then Read to follow imports and trace flows, spends context on the code that matters.",
+      "Generating a full dependency graph up front is heavy machinery before the feature is even located.",
+      "Listing every file with Glob and reading alphabetically spends the budget by accident of filename."
+    ],
     "correct": 1,
     "answer": "Start with Grep to find entry points related to the feature, then use Read to follow imports and trace flows from there — building understanding incrementally based on what's actually relevant, rather than reading the entire codebase upfront."
   },
@@ -5361,6 +5493,12 @@
       "Use Glob to find all wrapper module files and read them entirely.",
       "Search only for the function's original definition name, since re-exports always resolve the same way."
     ],
+    "optionNotes": [
+      "Renaming the wrapper exports rewrites the codebase to make a search easier, which is backwards.",
+      "Correct. Find all the re-exported names first, then search for each one across the codebase to catch every usage.",
+      "Reading every wrapper file entirely is a slower scan than searching for the identified names.",
+      "Searching only the original name misses the wrapper names the function is actually used under."
+    ],
     "correct": 1,
     "answer": "First identify all the exported names the function is re-exported under across the wrapper modules, then search for each of those names individually across the codebase — a single search for the original name alone would miss usages that go through a re-exported alias."
   },
@@ -5376,6 +5514,12 @@
       "Read, opening the test suite's configuration file to check its settings.",
       "Bash, since running a test suite is an execution task, not a search or pattern-matching task.",
       "Grep, searching the test files for the word \"pass.\""
+    ],
+    "optionNotes": [
+      "Glob matches the test files but does not run them.",
+      "Reading the config file inspects settings rather than executing the suite.",
+      "Correct. Running the test suite is an execution task, which is Bash's job, not a search or pattern match.",
+      "Grepping for the word \"pass\" searches text; it does not run the tests."
     ],
     "correct": 2,
     "answer": "Bash, since running the test suite is an execution task, not a content-search or file-pattern-matching task — Grep and Glob are suited to locating text or files, not to invoking and observing the results of running a command."
@@ -8254,6 +8398,12 @@
       "Read, applied to every file in the repository to build a complete picture before answering.",
       "Bash, to run the test suite and observe which tests exercise the function."
     ],
+    "optionNotes": [
+      "Correct. Grep searches file contents for the function name across the codebase, which finds every caller.",
+      "Glob matches filenames that look tax-related, which misses callers and includes irrelevant files.",
+      "Reading every file to build a full picture floods context for what one search answers.",
+      "Running the test suite observes behaviour, not where the function is called in source."
+    ],
     "correct": 0,
     "answer": "Grep searches file contents for a pattern, which is exactly the shape of \"find every place this name appears.\" B matches file paths, not contents — it finds files named for tax, which is neither necessary nor sufficient for finding callers. C is the anti-pattern the guide warns about: reading everything upfront exhausts context and does not scale. Build understanding incrementally — Grep to find entry points, then Read to follow the ones that matter. D infers call sites indirectly from test coverage, which misses every caller that has no test."
   },
@@ -8269,6 +8419,12 @@
       "Retry the same Edit call — non-unique match errors are usually transient.",
       "Use Glob to find a different file that contains a unique version of the anchor text.",
       "Write the file from scratch based on what the agent remembers of its contents."
+    ],
+    "optionNotes": [
+      "Correct. A non-unique anchor means Edit cannot target the line, so Read the file and Write it back with the change.",
+      "A non-unique match is deterministic, not transient — retrying will not resolve it.",
+      "Finding a different file misses the point; the change belongs in this file.",
+      "Rewriting from memory risks losing content the agent never fully saw."
     ],
     "correct": 0,
     "answer": "Edit depends on matching unique anchor text; when the anchor is ambiguous, the operation cannot safely proceed. Reading the full file and writing it back gives the agent complete, current contents to modify, which sidesteps the uniqueness requirement entirely. B misreads a deterministic failure as a flaky one — the same anchor will be just as ambiguous on the second attempt. C changes the target file, which does not accomplish the edit that was requested. D is the dangerous version of A: writing from memory rather than from a fresh Read is how agents silently destroy content they never saw."
@@ -8301,6 +8457,12 @@
       "Improve the system prompt with detailed guidance on which tool to use in each situation.",
       "Set tool_choice to \"any\" so the model is forced to commit to a tool rather than hesitating.",
       "Add a routing layer that inspects the request and pre-selects the tool before the agent runs."
+    ],
+    "optionNotes": [
+      "Correct. Scope each agent to the four or five tools its role actually needs rather than holding all 18.",
+      "Prompt guidance does not overcome the selection degradation that comes from too many tools.",
+      "\"any\" forces a call but does nothing about choosing well among 18 options.",
+      "A pre-selecting routing layer bypasses the model's own selection rather than reducing the overload."
     ],
     "correct": 0,
     "answer": "Tool-selection reliability degrades as the candidate set grows — every additional tool adds a way to be wrong. Giving an agent only the tools its role requires is the direct fix, and it is why specialized agents outperform one agent holding every capability. B tries to compensate with prompt text for a problem caused by decision complexity, and the prompt has to grow with every tool added. C forces a tool call without improving which tool gets called. D bypasses the model's language understanding with keyword matching and is over-engineered as a first response."
