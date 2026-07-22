@@ -111,12 +111,19 @@ function renderSelectHint(container, question) {
 // re-enable only the formatting tags so the literal ones stay visible.
 const ANSWER_FORMAT_TAGS = /&lt;(\/?(?:strong|em|b|i|u|code|br))\s*\/?&gt;/gi;
 
-function renderAnswer(el, text) {
+// Pass `question` to prefix the explanation with which options are correct. That label is
+// derived from the question's live `correct` indices rather than stored in the answer text,
+// because exam options are shuffled per attempt — a hard-coded "Correct Option: A" would name
+// whichever option happened to be first when the question was written.
+function renderAnswer(el, text, question) {
     const escaped = String(text)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
-    el.innerHTML = escaped.replace(ANSWER_FORMAT_TAGS, '<$1>');
+    const label = question
+        ? `<strong>Correct ${describeOptions(correctIndices(question))}</strong><br><br>`
+        : '';
+    el.innerHTML = label + escaped.replace(ANSWER_FORMAT_TAGS, '<$1>');
 }
 
 const DOMAINS_LIST = [
@@ -379,6 +386,23 @@ function drawScenarioExam(questionCount) {
     });
 
     return { questions, scenarioOrder: chosen.filter(id => seats[id] > 0) };
+}
+
+// Return a copy of `question` with its options in a fresh random order and `correct` remapped
+// through the same permutation. Sat repeatedly, a fixed option order lets an exam be answered
+// from position rather than reasoning, which quietly inflates the coverage statistics.
+//
+// The copy matters: EXAM_QUESTIONS is shared with flashcards, browse and the study partner, so
+// the source array is never reordered in place. `id` is preserved, which is what bookmarks,
+// mastery and examGrades are keyed on.
+function withShuffledOptions(question) {
+    const order = shuffled(question.options.map((_, i) => i));
+    const position = new Map(order.map((original, next) => [original, next]));
+    const correct = isMultiResponse(question)
+        ? question.correct.map(i => position.get(i)).sort((a, b) => a - b)
+        : position.get(question.correct);
+
+    return { ...question, options: order.map(i => question.options[i]), correct };
 }
 
 // How much of the bank has been seen under exam conditions.
@@ -967,7 +991,7 @@ function renderActiveCard() {
     
     // Back elements
     document.getElementById('card-back-id').textContent = `Q${card.id}`;
-    renderAnswer(document.getElementById('card-back-answer'), card.answer);
+    renderAnswer(document.getElementById('card-back-answer'), card.answer, card);
     
     // Dynamically adjust card container height based on mode and text length
     if (state.flashcardMode === 'mcq') {
@@ -1244,7 +1268,7 @@ function startMockExam(questionCount, mode = 'domain') {
     if (mode === 'scenario') {
         const drawn = drawScenarioExam(questionCount);
         if (drawn.questions.length === questionCount) {
-            state.examQuestions = drawn.questions;
+            state.examQuestions = drawn.questions.map(withShuffledOptions);
             state.examScenarioOrder = drawn.scenarioOrder;
             state.examTotalTime = drawn.questions.length * 120;
             state.examTimeRemaining = state.examTotalTime;
@@ -1297,7 +1321,7 @@ function startMockExam(questionCount, mode = 'domain') {
         }
     }
     
-    state.examQuestions = selected;
+    state.examQuestions = selected.map(withShuffledOptions);
 
     showMockActiveScreen();
 }
@@ -1427,7 +1451,7 @@ function renderMockQuestion() {
     
     if (state.isExamReviewMode) {
         gradingBlock.style.display = 'block';
-        renderAnswer(document.getElementById('mock-correct-answer'), q.answer);
+        renderAnswer(document.getElementById('mock-correct-answer'), q.answer, q);
         
         const userSelection = state.examUserSelections[idx];
 
