@@ -1085,6 +1085,25 @@ body {
     font-weight: 600;
 }
 
+/* Objective citation under an explanation: which of the guide's 30 task statements the item
+   was written against. Quieter than the explanation — it is provenance, not reasoning. */
+.answer-objective {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.answer-objective span {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--primary);
+    margin-right: 8px;
+    letter-spacing: 0.02em;
+}
+
 /* Scenario context banner — the production framing above a scenario exam's question block.
    Deliberately quieter than the question text: it is standing context, not the thing being
    asked, and it repeats across every question in the block. */
