@@ -501,6 +501,12 @@ const EXAM_QUESTIONS = [
       "Claude 3.5 Haiku",
       "Claude 2.1"
     ],
+    "optionNotes": [
+      "The most capable tier buys reasoning depth this task never uses, at latency the volume cannot absorb.",
+      "The mid tier is still more model than a simple routing decision needs, and costs more per call at this volume.",
+      "Correct. Simple classification at massive volume with a sub-second budget is the textbook case for the fastest, cheapest tier.",
+      "A superseded model is never the architecturally correct answer when a current fast tier exists."
+    ],
     "correct": 2,
     "answer": "Claude 3.5 Haiku. It is explicitly designed to be the fastest and most cost-effective model for lightweight, high-volume classification and routing tasks."
   },
@@ -530,6 +536,12 @@ const EXAM_QUESTIONS = [
       "Send the tool output under the 'assistant' role.",
       "Claude executes the tool automatically in the cloud; the application does nothing.",
       "Call the Messages API with tool_choice: none."
+    ],
+    "optionNotes": [
+      "Correct. Your code runs the function and returns the outcome as a tool_result block in a user-role message, which is the only channel the model has for seeing it.",
+      "Tool results are carried on the user turn, not the assistant turn — the assistant turn is where the request came from.",
+      "Nothing executes your tool for you; the API returns a request, and running it is your application's job.",
+      "tool_choice governs whether a tool may be called on the next turn; it does nothing about delivering a result already produced."
     ],
     "correct": 0,
     "answer": "The application must intercept the response, parse the JSON arguments, execute the local 'get_weather' function, and send the result back to Claude in a new message containing a 'tool_result' block."
@@ -575,6 +587,12 @@ const EXAM_QUESTIONS = [
       "Yes. Claude can generate multiple 'tool_use' blocks in a single response, allowing parallel tool execution.",
       "Yes, but only if they are the same tool.",
       "No, unless using the legacy completion endpoint."
+    ],
+    "optionNotes": [
+      "The single-call-per-turn limit does not exist — a response can carry several tool_use blocks.",
+      "Correct. Several tool_use blocks can appear in one response, so your code can execute the two lookups concurrently and return both results.",
+      "There is no same-tool restriction; blocks for different tools can appear side by side.",
+      "This has nothing to do with endpoint choice — parallel tool_use blocks are a feature of the current Messages API."
     ],
     "correct": 1,
     "answer": "Yes. Claude can generate multiple 'tool_use' blocks in a single response, allowing the application to execute the API calls for AAPL and MSFT in parallel."
@@ -753,6 +771,12 @@ const EXAM_QUESTIONS = [
       "Running tools in a predefined batch order.",
       "A worker agent delegating tools to subagents."
     ],
+    "optionNotes": [
+      "Parallel execution is the opposite case — independent calls issued together rather than one depending on the last.",
+      "Correct. Each call's result informs the next request, so the steps are genuinely dependent rather than merely ordered.",
+      "A predefined batch order is fixed in advance by the developer; here the model chooses each next call from the previous result.",
+      "Delegation to subagents is an orchestration pattern, not a description of how one agent chains its own tool calls."
+    ],
     "correct": 1,
     "answer": "Claude outputs a tool_use (e.g., get_user_id), receives the tool_result, realizes it needs more data, outputs a second tool_use (e.g., get_user_history), receives the result, and finally answers the user."
   },
@@ -798,6 +822,12 @@ const EXAM_QUESTIONS = [
       "Claude executes the tool call itself and reports the result within the same response.",
       "Execution is split: Claude handles read operations, the application handles write operations."
     ],
+    "optionNotes": [
+      "Anthropic's servers never reach out to your systems; they have no access to your tools or credentials.",
+      "Correct. The model emits structured arguments describing what it wants done, and your application performs the action and reports back.",
+      "The model cannot execute anything itself, which is why a response stops at the request rather than containing a result.",
+      "There is no read/write split — every tool call, of any kind, is executed by your application."
+    ],
     "correct": 1,
     "answer": "Claude only generates the structured JSON arguments for the requested tool call (a tool_use block) — the developer's own application code is responsible for actually executing the corresponding action and returning the result back to Claude."
   },
@@ -827,6 +857,12 @@ const EXAM_QUESTIONS = [
       "Claude 3.5 Sonnet",
       "Claude 3.5 Haiku",
       "Claude 2.1"
+    ],
+    "optionNotes": [
+      "Reserving the strongest model for a language check spends the reasoning budget on the least demanding step in the pipeline.",
+      "The mid tier is unnecessary for a binary language check that the fast tier answers just as accurately.",
+      "Correct. A cheap, fast tier handles the gate, leaving the expensive model for the complex analysis it actually routes into.",
+      "A superseded model adds nothing here; the point of the gate is speed and cost, which the current fast tier does better."
     ],
     "correct": 2,
     "answer": "Claude 3 Haiku. It is the cheapest and fastest model, making it perfect for basic boolean classification and routing, reserving the more expensive Sonnet/Opus models for complex analysis."
@@ -978,6 +1014,12 @@ const EXAM_QUESTIONS = [
       "There is no technical difference; 'agent' is a marketing term for chatbots that are configured with a system prompt larger than 2,000 tokens.",
       "An agent relies exclusively on prompt caching to maintain its state, while a chatbot uses stateless sliding window context truncation."
     ],
+    "optionNotes": [
+      "Where the code runs is irrelevant; both a chatbot and an agent can run anywhere.",
+      "Correct. The defining feature is the loop — reason, act through a tool, observe the result, and repeat until the goal is met — rather than a single linear response.",
+      "The distinction is architectural, not promotional, and has nothing to do with system prompt length.",
+      "Caching is a cost and latency optimization; it is not what makes something an agent."
+    ],
     "correct": 1,
     "answer": "An agent operates in a continuous loop of Reasoning, Acting (Tool Use), and Observing (processing tool results) to achieve a goal autonomously, whereas a chatbot only responds linearly to user inputs."
   },
@@ -992,6 +1034,12 @@ const EXAM_QUESTIONS = [
       "The ReAct (Reasoning and Acting) framework",
       "Chain of Thought",
       "Self-Correction loop"
+    ],
+    "optionNotes": [
+      "Plan-and-Solve produces a full plan up front, rather than reasoning immediately before each individual action.",
+      "Correct. Interleaving an explicit reasoning step before each action is precisely the ReAct pattern, and it measurably improves tool-selection reliability.",
+      "Chain of Thought is reasoning toward an answer; it does not involve acting on the environment between steps.",
+      "A self-correction loop reviews output after the fact, whereas this reasons before the action is taken."
     ],
     "correct": 1,
     "answer": "The ReAct (Reasoning and Acting) framework. It significantly improves agent reliability by forcing explicit reasoning before tool execution."
@@ -1098,6 +1146,12 @@ const EXAM_QUESTIONS = [
       "A Swarm or Multi-Agent Orchestration architecture",
       "Single Agent with parallel tools",
       "Evaluator-Optimizer"
+    ],
+    "optionNotes": [
+      "A sequential pipeline passes work stage to stage in a fixed order, with no fan-out to parallel workers.",
+      "Correct. A central agent fanning work out to parallel specialized agents and compiling their results is multi-agent orchestration.",
+      "A single agent calling several tools in parallel has no subordinate agents — there is one reasoning context, not six.",
+      "Evaluator-optimizer pairs a producer with a critic in a refinement loop; it does not describe parallel delegation."
     ],
     "correct": 1,
     "answer": "A Swarm or Multi-Agent Orchestration architecture. It is highly effective for massive, parallelizable research tasks."
@@ -1283,6 +1337,12 @@ const EXAM_QUESTIONS = [
       "When there are distinct, mutually exclusive categories of inputs that are best handled by separate specialized prompts or models.",
       "When you want to run multiple tasks in parallel and merge their outputs at the end.",
       "When you want to use a smaller model like Claude 3.5 Haiku to review a larger model's drafts."
+    ],
+    "optionNotes": [
+      "A fixed sequence where each output feeds the next describes chaining, which is the pattern being contrasted.",
+      "Correct. Routing fits when inputs fall into distinct, mutually exclusive kinds that each deserve their own specialized handling.",
+      "Running tasks concurrently and merging results is parallelization, not routing.",
+      "A cheaper model critiquing an expensive one's draft is an evaluator pattern, unrelated to input classification."
     ],
     "correct": 1,
     "answer": "Routing is preferred when there are distinct categories of inputs that are best handled by separate, specialized prompts or models. Chaining is used for tasks that must be decomposed into a fixed sequence of steps where each step's output depends on the previous one."
@@ -1721,6 +1781,12 @@ const EXAM_QUESTIONS = [
       "The API automatically executes them server-side",
       "Parallel tool use is not supported by the Messages API"
     ],
+    "optionNotes": [
+      "No blocks are silently dropped — every request in the response is real and expects a result.",
+      "Correct. Execute all of them and return every result before the next turn, since the model is waiting on each one it asked for.",
+      "The API never executes your tools; that is always your application's responsibility.",
+      "Parallel tool use is supported — multiple blocks in one response is exactly how it is expressed."
+    ],
     "correct": 1,
     "answer": "Your application is responsible for executing every `tool_use` block returned and sending back all corresponding results."
   },
@@ -1946,6 +2012,12 @@ const EXAM_QUESTIONS = [
       "A rate-limiting mechanism that restricts Claude Code from making more than 10 consecutive file modifications per minute.",
       "An optimal prompt caching design that retains desktop screenshot buffers in memory for exactly 5 minutes."
     ],
+    "optionNotes": [
+      "Nothing runs inside the API gateway; the environment is yours and so is the execution.",
+      "Correct. The loop is application-side: send the requested action to the environment, capture the result, return it to the model, repeat.",
+      "This describes a rate limit, which is unrelated to how the loop is structured.",
+      "This describes a caching behaviour and has nothing to do with the action/observation cycle."
+    ],
     "correct": 1,
     "answer": "The agent loop is the application-side cycle: send action → get result → return result to Claude → repeat."
   },
@@ -1961,6 +2033,12 @@ const EXAM_QUESTIONS = [
       "The most expensive model is always used first",
       "Routing requires the MCP connector"
     ],
+    "optionNotes": [
+      "Running everything regardless of input is fan-out, which is what routing exists to avoid.",
+      "Correct. Routing begins by classifying the input, then sends it down the specialized path that fits its type.",
+      "Routing is about matching the path to the input, not about defaulting to the most expensive option.",
+      "Routing is a workflow pattern and has no dependency on any particular connector."
+    ],
     "correct": 1,
     "answer": "Routing starts with a classification step that sends input down the most appropriate specialized path."
   },
@@ -1975,6 +2053,12 @@ const EXAM_QUESTIONS = [
       "It requires submitting asynchronous text jobs via the Batch API with a strict 24-hour turnaround SLA.",
       "It completely disables tool usage and forces Claude to output a comma-separated list of image base64 arrays.",
       "It utilizes multiple sub-prompts executed sequentially where each step's output is validated by a human-in-the-loop."
+    ],
+    "optionNotes": [
+      "Correct. Independent subtasks run concurrently and their results are combined, rather than each step waiting on the one before.",
+      "Parallelization is about concurrency within a workflow; it has no dependency on a batch endpoint or its turnaround window.",
+      "Nothing about the pattern disables tool use — parallel tool calls are one of its common expressions.",
+      "Sequential sub-prompts with a human gate is a chained, supervised workflow, which is the opposite of running concurrently."
     ],
     "correct": 0,
     "answer": "Parallelization runs independent subtasks concurrently, then aggregates — distinct from strictly sequential prompting."
@@ -2006,6 +2090,12 @@ const EXAM_QUESTIONS = [
       "Tasks that must run with zero tool use",
       "Tasks requiring exactly one API call total"
     ],
+    "optionNotes": [
+      "A single-step lookup needs no orchestration at all; the pattern's overhead would exceed the work.",
+      "Correct. The pattern earns its complexity when the subtasks cannot be known in advance and must be determined and delegated as the work unfolds.",
+      "Nothing about the pattern requires avoiding tools — the workers typically depend on them.",
+      "A task that is one API call has nothing to orchestrate."
+    ],
     "correct": 1,
     "answer": "Orchestrator-workers architectures shine when subtasks can't be fully predicted upfront and need dynamic delegation."
   },
@@ -2036,6 +2126,12 @@ const EXAM_QUESTIONS = [
       "Use single-agent architectures only for read-only static scripts, and switch to multi-agent loops when write tools are required.",
       "Avoid single-agent designs entirely, as modern models can only handle tool definitions if they are split into distinct worker models."
     ],
+    "optionNotes": [
+      "Multi-agent designs cost more, not less: more calls, more context passing, and more ways to fail.",
+      "Correct. Begin with the simplest thing that works and add orchestration only once a single agent demonstrably cannot cope.",
+      "Single-agent designs handle write operations perfectly well; the read/write line is not what decides the architecture.",
+      "Modern models handle large tool sets in one context; splitting them across agents is a choice, not a requirement."
+    ],
     "correct": 1,
     "answer": "Start simple; add multi-agent orchestration only when a single agent genuinely can't cover the task's scope — over-engineering with unnecessary orchestration is a common real-world mistake."
   },
@@ -2050,6 +2146,12 @@ const EXAM_QUESTIONS = [
       "Claude's API does not accept `system=None`; the parameter must be conditionally included in the request payload or unpacking dictionary only when it is provided as a non-null string",
       "System prompts must be passed as an `\"assistant\"` role message inside the `messages` array if they are null or default",
       "The API client instance has to be re-instantiated with `Anthropic(system=...)` whenever system prompts are altered"
+    ],
+    "optionNotes": [
+      "The system parameter accepts a plain string; a dictionary is not required.",
+      "Correct. Passing an explicit null is rejected, so the parameter has to be omitted from the payload when there is no system prompt rather than sent as None.",
+      "System instructions are their own top-level parameter and are not carried as an assistant message.",
+      "The client is configured once; the system prompt is a per-request parameter, so no re-instantiation is involved."
     ],
     "correct": 1,
     "answer": "Claude's API does not accept `system=None`. Passing `None` causes a validation crash; system prompts must be conditionally added or passed only when they contain valid string parameters."
@@ -2193,6 +2295,12 @@ const EXAM_QUESTIONS = [
       "The coordinator agent's task decomposition is too narrow, resulting in subagent assignments that don't cover all relevant domains of the topic.",
       "The web search agent's queries are not comprehensive enough and need to be expanded to cover more creative industry sectors.",
       "The document analysis agent is filtering out sources related to non-visual creative industries due to overly restrictive relevance criteria."
+    ],
+    "optionNotes": [
+      "The synthesis agent can only work with what it is given — it cannot report on subtopics that were never researched.",
+      "Correct. The coordinator split the topic too narrowly, so whole areas were never assigned to anyone and the gap exists before synthesis begins.",
+      "The search agent performed its assignment correctly; the assignment itself was the problem.",
+      "The document analysis agent was filtering within the scope it was given, which was already too narrow."
     ],
     "correct": 1,
     "answer": "The coordinator's logs show the root cause directly: it decomposed \"creative industries\" into visual-arts subtasks only — digital art, graphic design, photography — omitting music, writing and film entirely. Each subagent executed its assignment correctly; the defect is in what they were assigned. Blaming the synthesis agent's gap detection, the breadth of the search agent's queries, or filtering by the document analysis agent all point at downstream agents that were working correctly within the scope they were given."
@@ -2642,6 +2750,12 @@ const EXAM_QUESTIONS = [
       "Set a hard cap of 10 iterations as the primary stopping mechanism.",
       "Check stop_reason: continue when it is 'tool_use', terminate when it is 'end_turn'."
     ],
+    "optionNotes": [
+      "A JSON completion field is still the model self-reporting in content, so it inherits the same unreliability as a phrase — and the API already reports this structurally.",
+      "A second model to detect completion adds cost and a new failure mode to answer a question the API already answers exactly.",
+      "A cap terminates on a count rather than on the state of the work, which truncates legitimately long tasks.",
+      "Correct. stop_reason is the designed signal: continue while it is 'tool_use', stop when it is 'end_turn'."
+    ],
     "correct": 3,
     "answer": "Check stop_reason returned by the API — continue the loop when it is 'tool_use' and terminate when it is 'end_turn' — rather than parsing assistant text for completion phrases. Text-based signals are unreliable because phrasing varies."
   },
@@ -2657,6 +2771,12 @@ const EXAM_QUESTIONS = [
       "The tool result was never appended to the conversation history before the next API call.",
       "stop_reason was set to 'end_turn' instead of 'tool_use'."
     ],
+    "optionNotes": [
+      "Error handling is irrelevant here — the tool succeeded; its result simply never reached the model.",
+      "Caching affects cost and latency, not whether a message is present in the conversation you send.",
+      "Correct. The result was never appended to the history, so the next request carried no evidence the tool had ever run.",
+      "stop_reason reports what the model intends; it does not transport the result of a call you have already executed."
+    ],
     "correct": 2,
     "answer": "The tool result was never appended to the conversation history before the next API call, so Claude has no information about what happened and cannot reason about it in the next turn."
   },
@@ -2671,6 +2791,12 @@ const EXAM_QUESTIONS = [
       "Add a timeout to the direct communication channel.",
       "Merge the two subagents into a single agent.",
       "Route all inter-subagent communication through the coordinator instead of allowing direct channels."
+    ],
+    "optionNotes": [
+      "A shared store adds a second uncoordinated channel, compounding the observability problem rather than fixing it.",
+      "A timeout bounds how long a failure takes to surface; it does not make the failure visible or explicable.",
+      "Merging two specialized agents into one discards the separation of concerns that made them separate.",
+      "Correct. Routing everything through the coordinator restores one place where failures are seen and handled consistently."
     ],
     "correct": 3,
     "answer": "Route all inter-subagent communication through the coordinator. A hub-and-spoke architecture keeps the coordinator as the single point of observability, error handling, and information routing — direct subagent-to-subagent channels break that."
@@ -2688,6 +2814,12 @@ const EXAM_QUESTIONS = [
       "Cache subagent outputs so repeated simple queries skip processing.",
       "Reduce the number of available subagents to two."
     ],
+    "optionNotes": [
+      "Parallelizing unnecessary work makes it finish sooner but does not stop it being unnecessary.",
+      "Correct. The coordinator should judge each query and invoke only the subagents it genuinely needs.",
+      "Caching helps only on exact repeats; a fresh simple query still triggers the full pipeline.",
+      "Cutting the roster to two removes capability rather than the habit of always using all of it."
+    ],
     "correct": 1,
     "answer": "The coordinator should analyze each query's complexity and dynamically select only the subagents actually needed for that query, rather than always routing through the full pipeline regardless of what the request requires."
   },
@@ -2704,6 +2836,12 @@ const EXAM_QUESTIONS = [
       "The custom MCP tools are conflicting with the Task tool's namespace.",
       "The subagents themselves need \"Task\" listed in their own allowedTools."
     ],
+    "optionNotes": [
+      "Forking branches an existing session; it is not a prerequisite for delegation and does not spawn subagents.",
+      "Correct. Task is the mechanism for spawning subagents, so a coordinator without it in allowedTools has no way to delegate.",
+      "There is no namespace collision between custom tools and Task; the tool is simply absent.",
+      "The permission has to sit with the agent doing the spawning, which here is the coordinator, not the subagents."
+    ],
     "correct": 1,
     "answer": "allowedTools must explicitly include \"Task\" for a coordinator to be permitted to spawn subagents. Without it in the allowlist, the coordinator has no authorization to invoke the Task tool at all, regardless of what other tools it has."
   },
@@ -2719,6 +2857,12 @@ const EXAM_QUESTIONS = [
       "The Task tool has a hard context size limit that silently dropped the data.",
       "fork_session was not called before spawning the subagent.",
       "Subagents don't automatically inherit prior context; the coordinator must pass findings explicitly in the prompt."
+    ],
+    "optionNotes": [
+      "Model size has nothing to do with it — no tier can read context it was never given.",
+      "Nothing was dropped; the findings were never placed in the prompt to begin with.",
+      "Forking is for branching an existing context, not for supplying findings to a newly spawned agent.",
+      "Correct. Subagents start with only what their prompt contains, so the coordinator has to include the findings explicitly."
     ],
     "correct": 3,
     "answer": "Subagents do not automatically inherit the coordinator's conversation history or share memory between invocations. The coordinator must explicitly include the complete prior findings directly in the subagent's prompt."
@@ -2860,6 +3004,12 @@ const EXAM_QUESTIONS = [
       "Using an iteration cap as the primary stopping mechanism instead of relying on stop_reason.",
       "Split the customer investigation into two separate agent sessions."
     ],
+    "optionNotes": [
+      "A bigger context window does not help — the loop is being stopped by its own counter, not by running out of room.",
+      "Raising the cap moves the cliff without removing it; the next task needing 21 calls fails the same way.",
+      "Correct. The cap is acting as the primary exit condition when it should be a backstop, with stop_reason deciding when the work is actually done.",
+      "Splitting the investigation works around the symptom and loses the shared context that made it one investigation."
+    ],
     "correct": 2,
     "answer": "Using an iteration cap as the primary stopping mechanism instead of relying on stop_reason. A cap can be a reasonable safety net, but the loop's fundamental exit condition should be end_turn — making the cap primary forces genuinely necessary work to be cut short."
   },
@@ -2874,6 +3024,12 @@ const EXAM_QUESTIONS = [
       "The system prompt needs stronger instructions about which tool to call first.",
       "allowedTools should be restricted to only the tools needed for status checks.",
       "The agentic loop should let Claude decide which tool to call next based on context, not follow a fixed sequence."
+    ],
+    "optionNotes": [
+      "Merging the tools hides the sequencing problem inside one overloaded interface rather than removing it.",
+      "A stronger prompt about ordering reinforces the fixed sequence instead of replacing it with judgement.",
+      "Restricting the tool list narrows what can be called but still leaves a rigid order over what remains.",
+      "Correct. The loop should let the model choose the next call from the current context, so a status check does not trigger a refund path."
     ],
     "correct": 3,
     "answer": "The agentic loop should let Claude reason about which tool to call next based on context (model-driven decision-making), rather than following a pre-configured, fixed tool sequence regardless of the actual request."
@@ -2890,6 +3046,12 @@ const EXAM_QUESTIONS = [
       "Ask Claude to summarize the tool output before continuing.",
       "Append tool results as tool_result blocks correlated to the originating tool_use id."
     ],
+    "optionNotes": [
+      "max_tokens governs how much the model may write; it has no bearing on how a result is attached to its request.",
+      "The system prompt is not where turn-by-turn results belong, and moving them there breaks the pairing entirely.",
+      "Summarizing changes the content while leaving the structural problem — an unpaired result — exactly as it was.",
+      "Correct. A result has to arrive as a tool_result block carrying the originating tool_use id, because that id is what links the answer to the question."
+    ],
     "correct": 3,
     "answer": "Tool results must be appended as tool_result content blocks correlated to the originating tool_use id, not as generic freeform text — Claude's ability to reason about the result depends on the API's structured connection between the call and its result."
   },
@@ -2905,6 +3067,12 @@ const EXAM_QUESTIONS = [
       "Increase temperature so responses are generated more concisely.",
       "Reduce the number of tools available to shorten reasoning."
     ],
+    "optionNotes": [
+      "Correct. Treat 'tool_use' and 'end_turn' as the meaningful states and handle values like 'max_tokens' as their own case, rather than folding everything else into 'done'.",
+      "Response length says nothing about whether the model was finished or cut off mid-thought.",
+      "Temperature affects word choice, not whether a response was truncated by a token limit.",
+      "Fewer tools may shorten some responses but does nothing about a truncation being misread as completion."
+    ],
     "correct": 0,
     "answer": "Explicitly handle \"tool_use\" and \"end_turn\" as the two meaningful states, and treat other stop_reason values like \"max_tokens\" as a distinct case requiring different handling, rather than lumping every non-\"tool_use\" value into \"done.\""
   },
@@ -2919,6 +3087,12 @@ const EXAM_QUESTIONS = [
       "Add a rule that tool calls must always come before any explanatory text.",
       "Use stop_reason as the authoritative signal instead of inferring intent from response text shape.",
       "Use a regex to detect code-like syntax more precisely."
+    ],
+    "optionNotes": [
+      "Forbidding prose alongside tool calls fights a normal, useful behaviour instead of reading the signal that already exists.",
+      "Mandating an ordering is another shape-based heuristic, and it breaks the moment the model varies its phrasing.",
+      "Correct. stop_reason states the model's intent directly, so there is no need to infer it from what the text looks like.",
+      "A better regex is still a regex over prose — the approach is what is wrong, not its precision."
     ],
     "correct": 2,
     "answer": "stop_reason is the authoritative signal for whether Claude intends to call a tool (\"tool_use\") or has finished (\"end_turn\") — inferring intent from the shape of the response text is unreliable regardless of the heuristic used."
@@ -2936,6 +3110,12 @@ const EXAM_QUESTIONS = [
       "Claude should be asked to pick only the single highest-priority tool.",
       "A decision tree can only match one predefined branch, while model-driven reasoning can recognize multiple tools are needed at once."
     ],
+    "optionNotes": [
+      "Splitting the message discards the fact that the two concerns share a customer and a context.",
+      "Adding an 'and' branch patches this one combination while leaving every unanticipated one broken.",
+      "Forcing a single tool guarantees one of the customer's two stated problems goes unaddressed.",
+      "Correct. A decision tree fires one predefined branch, whereas reasoning over the full context lets the model see that two tools are needed and call both."
+    ],
     "correct": 3,
     "answer": "A pre-configured decision tree can only match single predefined trigger phrases and picks one branch, whereas letting Claude reason over the full context lets it recognize the message requires multiple tools and call them appropriately, not based on a keyword match."
   },
@@ -2951,6 +3131,12 @@ const EXAM_QUESTIONS = [
       "Give each subagent access to see what the other subagents are working on.",
       "Reduce the number of subagents to avoid overlapping work.",
       "Have subagents vote on which topics to cover."
+    ],
+    "optionNotes": [
+      "Correct. Decomposition is the coordinator's job precisely so that scope is assigned once, coherently, rather than negotiated implicitly.",
+      "Mutual visibility lets agents notice overlap after the fact but still leaves nobody owning the split.",
+      "Fewer agents reduces the amount of duplication without addressing why duplication happens at all.",
+      "Voting is coordination overhead that produces a decomposition nobody is accountable for."
     ],
     "correct": 0,
     "answer": "The coordinator, not the individual subagents, should own task decomposition, delegation, and result aggregation — subagents deciding their own scope independently removes the single point of oversight needed for complete, non-redundant coverage."
@@ -2968,6 +3154,12 @@ const EXAM_QUESTIONS = [
       "The report generation agent applied overly restrictive formatting.",
       "The subagents' search queries were not comprehensive enough within their assigned subtopics."
     ],
+    "optionNotes": [
+      "Correct. Two narrow subtasks cannot cover a broad topic, so the gap was created at decomposition, before any agent ran.",
+      "The synthesis agent reported everything it received; nothing was lost at that stage.",
+      "Formatting affects presentation, not which subject areas were researched.",
+      "Each subagent searched its assigned subtopic thoroughly — the subtopics themselves were too few."
+    ],
     "correct": 0,
     "answer": "The coordinator's task decomposition was too narrow, capturing only a subset of the broad topic's actual scope — this is a specific risk with broad research topics, where an incomplete decomposition silently produces an incomplete final report even though every subagent executes its assignment correctly."
   },
@@ -2983,6 +3175,12 @@ const EXAM_QUESTIONS = [
       "An iterative refinement loop that re-delegates based on detected coverage gaps until coverage is sufficient.",
       "Add a fixed second round of research regardless of the first pass's quality.",
       "Increase the number of subagents used in the initial pass."
+    ],
+    "optionNotes": [
+      "Self-reported confidence is poorly calibrated, and it is exactly on missed areas that a model is unaware of its own gap.",
+      "Correct. Evaluating the synthesis for gaps and re-delegating targeted follow-up closes coverage before the report is returned.",
+      "A fixed second round costs the same whether or not the first pass was complete, and still cannot aim at anything specific.",
+      "More subagents on the first pass widens the fan-out without adding any mechanism for noticing what is still missing."
     ],
     "correct": 1,
     "answer": "An iterative refinement loop, where the coordinator evaluates the synthesis output for coverage gaps, re-delegates to search and analysis subagents with targeted follow-up queries, and re-invokes synthesis until coverage is sufficient — rather than treating the first pass as final."
@@ -3000,6 +3198,12 @@ const EXAM_QUESTIONS = [
       "Run only one subagent for the entire competitive landscape research.",
       "Partition the research scope across subagents by assigning distinct subtopics to each."
     ],
+    "optionNotes": [
+      "Deduplicating afterwards pays for the duplicated work first and only hides it at the end.",
+      "Letting the two agents divide the work between them moves the decision away from the coordinator that should own it.",
+      "One agent for the whole landscape removes the overlap by removing the parallelism that made it fast.",
+      "Correct. Assigning each subagent a distinct subtopic prevents the duplication at source rather than cleaning it up later."
+    ],
     "correct": 3,
     "answer": "The coordinator should partition the research scope across subagents by assigning distinct subtopics or source types to each — for example, direct competitors to one agent and adjacent market entrants to another — rather than giving multiple agents the same broad assignment."
   },
@@ -3016,6 +3220,12 @@ const EXAM_QUESTIONS = [
       "The subagents should be consolidated into fewer, more general-purpose agents.",
       "The coordinator should dynamically decide which subagents to invoke based on each query's actual complexity."
     ],
+    "optionNotes": [
+      "Redirecting simple queries elsewhere maintains two systems to avoid making one decision well.",
+      "Caching helps with repeats but does nothing for a novel simple query that still triggers all three agents.",
+      "Consolidating into general-purpose agents trades tool-selection reliability for a smaller roster.",
+      "Correct. The coordinator should assess each request and invoke only the subagents it actually requires."
+    ],
     "correct": 3,
     "answer": "The coordinator should analyze each query's actual requirements and dynamically decide which subagents to invoke, rather than routing every request through the same fixed set regardless of complexity — uniformity for its own sake trades away real cost and latency savings on simpler requests."
   },
@@ -3030,6 +3240,12 @@ const EXAM_QUESTIONS = [
       "Restart the entire pipeline whenever any single subagent errors.",
       "Give the document-analysis subagent direct access to the web-search subagent's raw output.",
       "A hub-and-spoke architecture where the coordinator centrally manages communication and error handling."
+    ],
+    "optionNotes": [
+      "Independent error handling is what produces the current situation: a failure nobody upstream can see or act on.",
+      "Restarting everything on any single error discards completed work and makes the system brittle.",
+      "Direct access between subagents adds an uncoordinated channel and still leaves errors unhandled centrally.",
+      "Correct. Hub-and-spoke puts the coordinator in the middle, where it can see failures, hold the wider context, and decide the recovery."
     ],
     "correct": 3,
     "answer": "A hub-and-spoke architecture, where the coordinator manages all inter-subagent communication and error handling centrally — this gives the coordinator, rather than each isolated subagent, the full picture needed to make a sensible recovery decision."
@@ -3047,6 +3263,12 @@ const EXAM_QUESTIONS = [
       "Give the report generation subagent read access to the coordinator's full history.",
       "Skip aggregation and let the final report include all raw subagent outputs."
     ],
+    "optionNotes": [
+      "A shared output format helps consistency but does not decide who reconciles conflicting findings.",
+      "Correct. Aggregation belongs to the coordinator, which holds the full picture; a subagent reconciling its peers' work is acting outside its role.",
+      "Handing a subagent the coordinator's history blurs the boundary instead of restoring it.",
+      "Emitting every raw output skips reconciliation entirely and pushes the work onto the reader."
+    ],
     "correct": 1,
     "answer": "Result aggregation is properly the coordinator's responsibility, not an individual subagent's — the coordinator, which orchestrated the delegation in the first place, should own reconciling and merging subagent outputs before any downstream synthesis or writing occurs."
   },
@@ -3063,6 +3285,12 @@ const EXAM_QUESTIONS = [
       "The team's logging framework, independent of the agent architecture.",
       "Routing all subagent communication through the coordinator (hub-and-spoke) enabled full observability."
     ],
+    "optionNotes": [
+      "Model size affects the quality of the coordinator's decisions, not whether its traces capture the pipeline.",
+      "Sequential execution changes timing, not visibility.",
+      "The logging framework records what passes through it; what makes everything pass through one place is the architecture.",
+      "Correct. Because every message crosses the coordinator, one trace covers the whole pipeline — that observability is a property of hub-and-spoke."
+    ],
     "correct": 3,
     "answer": "Routing all subagent communication through the coordinator (hub-and-spoke architecture) gives full observability into every step of the pipeline — a decentralized, direct-communication design would not offer this same traceability."
   },
@@ -3077,6 +3305,12 @@ const EXAM_QUESTIONS = [
       "Merge all three subagent types into a single generalist agent.",
       "Each subagent type should have its own AgentDefinition with its own prompt and tool restrictions.",
       "Add stronger runtime instructions clarifying each subagent's role in the task text."
+    ],
+    "optionNotes": [
+      "A shorter shared prompt is still shared, so every agent keeps the same undifferentiated role.",
+      "One generalist agent abandons specialization rather than defining it.",
+      "Correct. Each subagent type needs its own AgentDefinition — its own system prompt and tool restrictions — so its role is configured rather than merely described.",
+      "Role instructions in the per-task text are advisory and have to be repeated on every invocation."
     ],
     "correct": 2,
     "answer": "Each subagent type should have its own AgentDefinition — its own description, system prompt, and tool restrictions — rather than all subagent types sharing one generic configuration differentiated only by runtime task text."
@@ -3093,6 +3327,12 @@ const EXAM_QUESTIONS = [
       "Emit multiple Task tool calls within a single coordinator response to run subagents in parallel.",
       "Increase max_tokens on the coordinator's requests.",
       "Use fork_session for each subagent instead of the Task tool."
+    ],
+    "optionNotes": [
+      "Fewer subagents reduces the work rather than the serialization causing the delay.",
+      "Correct. Several Task calls emitted in one coordinator response spawn concurrently; issuing one per turn is what serializes them.",
+      "max_tokens governs response length, not how many delegations run at once.",
+      "Forking creates branches of an existing session and is not the mechanism for parallel delegation."
     ],
     "correct": 1,
     "answer": "Emit multiple Task tool calls within a single coordinator response, rather than issuing them across separate sequential turns — this lets independent subagents run in parallel instead of being serialized unnecessarily."
@@ -3126,6 +3366,12 @@ const EXAM_QUESTIONS = [
       "Add more branches to the procedure to cover additional source formats.",
       "Reduce the procedure to a single, even more rigid step."
     ],
+    "optionNotes": [
+      "Correct. Stating the goal and what a good answer looks like lets the subagent adapt its approach to what it actually finds.",
+      "Escalating whenever the script does not fit puts a human back in a loop designed to run autonomously.",
+      "More branches is an arms race against topic variety that a fixed script always loses.",
+      "Making the procedure even more rigid intensifies exactly the brittleness being reported."
+    ],
     "correct": 0,
     "answer": "Coordinator prompts should specify research goals and quality criteria rather than rigid step-by-step procedural instructions — this gives subagents adaptability to handle situations the fixed procedure didn't anticipate, while still working toward the right outcome."
   },
@@ -3141,6 +3387,12 @@ const EXAM_QUESTIONS = [
       "Spawn all subagents from a completely fresh session with no baseline context.",
       "Run the hypotheses sequentially in a single subagent session.",
       "Give all subagents shared write access to a common results file."
+    ],
+    "optionNotes": [
+      "Correct. Forking gives each hypothesis the completed analysis as its starting point while keeping the branches independent.",
+      "Starting fresh discards the expensive analysis and makes every branch pay for it again.",
+      "Running the hypotheses in one session sequentially lets each exploration contaminate the next.",
+      "A shared results file couples the branches through data rather than isolating them."
     ],
     "correct": 0,
     "answer": "Fork-based session management lets each subagent branch off from the same shared analysis baseline independently, so each hypothesis is explored in its own isolated context without cross-contamination, while avoiding redoing the expensive initial analysis for each branch."
@@ -3158,6 +3410,12 @@ const EXAM_QUESTIONS = [
       "Increase the subagent's max_tokens so it has room to investigate from scratch.",
       "Give the subagent access to the coordinator's full conversation history by default."
     ],
+    "optionNotes": [
+      "No model can infer which test failed when the failure output was never provided.",
+      "Correct. The failing test, its error output, and the relevant files have to be in the prompt, because that is all the subagent can see.",
+      "More output tokens give it room to guess for longer, not the information it is missing.",
+      "Inheriting the parent's whole history by default is not how subagents work, and would defeat the isolation they exist for."
+    ],
     "correct": 1,
     "answer": "Subagent context must be explicitly provided in the prompt at spawn time — including the specific failing test, error output, and relevant file references — since subagents do not automatically inherit the coordinator's context or memory from prior invocations."
   },
@@ -3174,6 +3432,12 @@ const EXAM_QUESTIONS = [
       "Remove tool access entirely and have the coordinator perform all tool calls.",
       "Grant broad tool access to all subagents to simplify configuration management."
     ],
+    "optionNotes": [
+      "Correct. The AgentDefinition is where tool access is bounded, so a synthesis agent simply never receives web-search or write tools.",
+      "A prompt discouraging use is advisory; the tools remain callable and will occasionally be called.",
+      "Removing tools altogether pushes every action through the coordinator and forfeits the agent's usefulness.",
+      "Granting everything to everyone is the configuration that caused the misuse in the first place."
+    ],
     "correct": 0,
     "answer": "Each subagent's AgentDefinition should restrict tool access to only what that subagent's role actually requires, rather than granting broad access by default — scoping tools to the role reduces the chance of misuse when instructions are ambiguous."
   },
@@ -3189,6 +3453,12 @@ const EXAM_QUESTIONS = [
       "Subagents inherit the coordinator's allowedTools automatically.",
       "\"Task\" must be explicitly included in the allowedTools of whichever agent is attempting the delegation.",
       "Only the top-level coordinator is ever allowed to use the Task tool."
+    ],
+    "optionNotes": [
+      "Forking branches a session; it is not an alternative route to spawning a new subagent.",
+      "Subagents receive the tool set their own definition grants, with nothing inherited automatically.",
+      "Correct. Whichever agent is doing the spawning needs Task in its own allowedTools — permission sits with the delegator.",
+      "Nested delegation is permitted; it just requires the same explicit permission at each level."
     ],
     "correct": 2,
     "answer": "Any agent — coordinator or subagent — that needs to spawn further subagents must have \"Task\" explicitly included in its own allowedTools; the permission is scoped to whichever agent is attempting the delegation, not granted automatically to every agent in the system."
@@ -3385,6 +3655,12 @@ const EXAM_QUESTIONS = [
       "Reduce the checklist to three steps instead of five.",
       "An adaptive investigation plan that generates next steps based on what's actually discovered.",
       "Add a \"stop early if root cause is found\" instruction to the fixed checklist."
+    ],
+    "optionNotes": [
+      "Running every check in parallel still runs all five and still ignores what the first finding revealed.",
+      "A shorter fixed list is still fixed, and may now omit the check the incident needed.",
+      "Correct. An adaptive plan generates the next step from what has actually been discovered, which is how investigation works.",
+      "An early-exit rule helps only when the root cause happens to be on the list; a novel cause is still unreachable."
     ],
     "correct": 2,
     "answer": "An adaptive investigation plan, where the agent generates its next subtasks based on what it discovers at each step, rather than following a fixed checklist regardless of intermediate findings — this lets the agent stop unnecessary work once the root cause is found."
@@ -6468,6 +6744,12 @@ const EXAM_QUESTIONS = [
       "Use fork_session to branch the coordinator into four independent sessions.",
       "Set tool_choice to \"any\" so the coordinator keeps calling tools without pausing."
     ],
+    "optionNotes": [
+      "Correct. Several Task calls in one response run concurrently; one per turn forces them to queue behind each other.",
+      "max_tokens affects how much the coordinator can write, not how many subagents run at once.",
+      "Forking produces independent branches of the coordinator, which is a different pattern and does not parallelize delegation.",
+      "tool_choice governs whether a tool is called, not whether calls in a response execute together."
+    ],
     "correct": 0,
     "answer": "Parallelism comes from how many Task calls appear in a single assistant response. Multiple tool_use blocks in one response execute concurrently; one call per turn serializes them by construction, which is exactly the 4x latency being observed. B confuses output length with concurrency — the coordinator already knows what it wants to delegate, it is just spreading the calls across turns. C forks sessions for exploring divergent approaches from a shared baseline, not for fanning out subtasks. D forces a tool call to happen but says nothing about how many happen at once."
   },
@@ -6483,6 +6765,12 @@ const EXAM_QUESTIONS = [
       "The synthesis subagent's context window is too small to hold all the findings.",
       "The web search subagent is not writing its results to the shared memory the synthesis agent reads from.",
       "The coordinator's system prompt does not describe the synthesis subagent in enough detail."
+    ],
+    "optionNotes": [
+      "Correct. Nothing flows automatically between agents, so the search results have to be written into the synthesis prompt.",
+      "The context window is not the constraint when the findings were never sent at all.",
+      "There is no implicit shared memory between subagents to write to or read from.",
+      "A richer description of the synthesis agent does not supply the findings it needs to synthesize."
     ],
     "correct": 0,
     "answer": "Subagents run with isolated context — they do not automatically inherit the coordinator's conversation history or see what sibling agents produced. \"Synthesize the research findings\" names findings the synthesis agent was never given, so it synthesizes whatever it can infer, which is why material silently goes missing. The fix is to include the prior agents' complete findings directly in the synthesis prompt. B would truncate content, but nothing was passed to truncate. C assumes a shared-memory mechanism that does not exist between subagent invocations — that assumption is the misconception being tested. D improves delegation decisions, not the content the subagent receives."
@@ -6735,6 +7023,12 @@ const EXAM_QUESTIONS = [
       "Cap the loop at ten iterations and return whatever the agent has produced by then.",
       "Instruct the model to emit a JSON field like {\"done\": true} and parse that instead."
     ],
+    "optionNotes": [
+      "Correct. stop_reason already reports intent structurally — 'tool_use' means keep going, 'end_turn' means finished — at no cost.",
+      "A longer phrase list is the same fragile approach with more entries; the model will eventually word it differently.",
+      "A cap fires on a count, so it truncates exactly the long tasks that most need to run to completion.",
+      "A self-reported JSON flag is still the model asserting completion in content, which is the unreliability being fixed."
+    ],
     "correct": 0,
     "answer": "The API already tells you whether the model is finished: stop_reason is \"tool_use\" when it wants another tool executed and \"end_turn\" when it has nothing left to do. That signal is structural and free. Matching on natural-language phrases is the named anti-pattern here, and the failure shown is exactly why — \"the first step is complete\" is narration, not a verdict, and no phrase list distinguishes the two reliably, which is why B fails too. C substitutes a guess for a signal and silently truncates real work. D is closer in spirit but still routes the decision through model output that can be forgotten or malformed, when a deterministic field is already in the response."
   },
@@ -6750,6 +7044,12 @@ const EXAM_QUESTIONS = [
       "Only the tool_result — the assistant's tool_use block does not need to be sent back.",
       "A fresh conversation containing just the tool result, to keep the context small.",
       "The original user message with the tool's output appended to it as plain text."
+    ],
+    "optionNotes": [
+      "Correct. Send the whole conversation including the assistant turn holding the tool_use block, then a user turn whose tool_result carries the matching id.",
+      "Dropping the assistant turn removes the block the result is paired to, leaving a reply to a request that is no longer present.",
+      "Starting fresh discards everything the agent has established and defeats the purpose of the loop.",
+      "Plain text appended to the original message has no id, so nothing connects it to the call it answers."
     ],
     "correct": 0,
     "answer": "A tool_result is meaningful only as a reply to the tool_use block that requested it — they are paired by id, and the assistant turn carrying that block has to be in the history for the pairing to exist. Dropping it (B) breaks the correspondence. C throws away everything the agent has learned, which is precisely what makes the loop an agent rather than a series of unrelated calls. D degrades a structured result into prose, discarding the linkage and inviting the model to re-request the same tool."
@@ -6767,6 +7067,12 @@ const EXAM_QUESTIONS = [
       "Keep the cap at five and instruct the model in the system prompt to complete its work within five iterations.",
       "Remove the cap entirely; a correctly written agent always terminates on its own."
     ],
+    "optionNotes": [
+      "Correct. stop_reason decides when the work is done; the cap exists only to stop a runaway loop, not to end normal work.",
+      "Fifty simply relocates the cliff — the mechanism is still a counter that knows nothing about the task.",
+      "Asking the model to fit within five iterations makes an arbitrary budget the model's problem instead of removing it.",
+      "Removing the cap entirely leaves nothing to stop a genuinely pathological loop, which is what the cap is legitimately for."
+    ],
     "correct": 0,
     "answer": "Using a cap as the primary stopping condition is an anti-pattern because the cap knows nothing about the task — it fires at five whether the agent is finished or halfway through, which is exactly the silent truncation being seen. Let stop_reason decide completion and keep the cap purely as a circuit breaker for pathological loops. B moves the arbitrary number without making it any less arbitrary. C asks the model to plan around a budget it cannot reliably estimate. D removes the backstop entirely, which is how a malfunctioning agent runs up an unbounded bill."
   },
@@ -6782,6 +7088,12 @@ const EXAM_QUESTIONS = [
       "It calls every available tool in parallel and lets the model pick the best result afterwards.",
       "It replaces the specialized tools with one general-purpose tool that handles any request.",
       "It guarantees each tool is invoked at most once per conversation."
+    ],
+    "optionNotes": [
+      "Correct. The model reads the whole conversation and decides which tools the request needs, so it handles phrasing the tree never anticipated.",
+      "Calling every tool speculatively is expensive and performs actions the request may never have warranted.",
+      "One general-purpose tool trades a routing problem for an overloaded interface that is harder to select against.",
+      "Limiting each tool to one call per conversation is an arbitrary constraint unrelated to how routing decisions are made."
     ],
     "correct": 0,
     "answer": "The decision tree is brittle because it matches strings, not meaning: \"I still haven't got the jacket I paid for twice\" contains neither trigger phrase but plainly needs both tools. Model-driven decision-making reads the whole context and chooses accordingly, which is the entire point of the loop. B is wasteful and unsafe — most tools have side effects and should not be fired speculatively. C trades a routing problem for a much harder tool-design problem. D describes a constraint the loop does not impose and would not want."
@@ -6823,6 +7135,12 @@ const EXAM_QUESTIONS = [
       "The model needs a larger context window to hold multiple tool results at once.",
       "Tool results expire after one turn and must be re-fetched to stay valid.",
       "The tool definitions must be re-sent on every request or the model forgets them."
+    ],
+    "optionNotes": [
+      "Correct. The conversation history is the agent's memory of its own work; discard it and each turn starts blind, so it re-requests what it already has.",
+      "A larger window would not help, because the results are being deliberately omitted rather than overflowing.",
+      "Tool results do not expire — they remain valid for as long as they stay in the conversation.",
+      "Tool definitions are indeed re-sent each request, but their absence is not what makes the model repeat calls it already made."
     ],
     "correct": 0,
     "answer": "An agent's memory of its own work *is* the conversation history. Each tool result is appended so the next turn can build on it; strip that away and every turn starts blind, so the model re-requests information it already has — the exact symptom described. B misattributes a design error to a capacity limit. C invents an expiry that does not exist. D confuses tool definitions with tool results; the definitions are sent every request regardless, and that is not what is being lost here."
@@ -7073,6 +7391,12 @@ const EXAM_QUESTIONS = [
       "Subagents must be registered with the runtime before the session begins.",
       "The coordinator is running on a model too small to perform delegation."
     ],
+    "optionNotes": [
+      "Correct. Delegation happens through the Task tool, so without it in allowedTools the coordinator has no mechanism no matter what its prompt says.",
+      "The prompt is already clear; capability, not instruction, is what is missing.",
+      "Subagents are spawned on demand and require no prior registration.",
+      "Model size is not the limit when the tool that performs the action is absent."
+    ],
     "correct": 0,
     "answer": "Delegation is not something a model can do by intending to — it is a tool call, and the tool is Task. Omit it from allowedTools and the coordinator has no way to spawn anything, so it does the only thing it can: the work itself. This is a configuration bug wearing the costume of a prompting problem, which is why B is such a tempting dead end — no amount of instruction grants a capability the tool list withholds. C invents a registration step. D blames the model for the absence of a tool."
   },
@@ -7089,6 +7413,12 @@ const EXAM_QUESTIONS = [
       "In a hook that blocks all Edit and Write calls across the entire system.",
       "By removing the file-editing tools from every agent, since search is the priority."
     ],
+    "optionNotes": [
+      "Correct. Constrain it in the subagent's own AgentDefinition, so the tools it should not use are never available to it.",
+      "An instruction relayed through the coordinator is advisory and leaves the capability in place.",
+      "A system-wide block on file edits would break the agents whose actual job is editing files.",
+      "Removing editing tools everywhere sacrifices legitimate capability to fix one misconfigured agent."
+    ],
     "correct": 0,
     "answer": "Each subagent's AgentDefinition specifies which tools it may use, and scoping that list to the role is the direct fix: a search agent has no business holding an editing tool in the first place. Agents given tools outside their specialization tend to misuse them, and the cure is to not hand them over. B routes a capability question through a prompt instruction, which is advisory. C is far too broad — it would disable legitimate editing by the agents whose job that is. D sacrifices a capability the system needs elsewhere."
   },
@@ -7104,6 +7434,12 @@ const EXAM_QUESTIONS = [
       "An exhaustive list of the exact tool calls the subagent should make, in order.",
       "A strict token budget, so the subagent cannot wander off task.",
       "The full conversation history, so the subagent can infer the procedure itself."
+    ],
+    "optionNotes": [
+      "Correct. Give the goal and the criteria for a good result, and let the subagent choose how to get there.",
+      "An exhaustive ordered tool list is the rigid procedure that underperforms in the first place.",
+      "A token budget limits length without saying anything about what a good answer looks like.",
+      "Handing over the full history burdens the subagent with context while still not stating the objective."
     ],
     "correct": 0,
     "answer": "A subagent's value is that it can adapt to what it finds — prescribing the steps in advance throws that away and reduces it to an expensive way of running a script you already wrote. Telling it what a good outcome looks like, and what standard it must meet, lets it adjust when the first three sources turn out to be dead ends. B is the anti-pattern stated plainly. C constrains effort without communicating purpose. D confuses passing necessary context with dictating procedure, and dumping raw history is a poor substitute for stating the goal."
