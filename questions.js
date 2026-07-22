@@ -1023,6 +1023,12 @@ const EXAM_QUESTIONS = [
       "Anthropic Refactor",
       "Agy CLI"
     ],
+    "optionNotes": [
+      "Claude CLI is not the product's name.",
+      "Correct. The agentic command-line coding tool built by Anthropic is Claude Code.",
+      "Anthropic Refactor is not a real product.",
+      "Agy CLI is not a real product."
+    ],
     "correct": 1,
     "answer": "Claude Code. It is Anthropic's official CLI tool that integrates directly with local codebases to read, write, and execute code autonomously."
   },
@@ -1281,6 +1287,12 @@ const EXAM_QUESTIONS = [
       "It reads skills from local cache dynamically and streams them in chunks during tool calls.",
       "It loads only CLAUDE.md instructions and discards skill directories until explicitly requested by a slash command."
     ],
+    "optionNotes": [
+      "Loading every SKILL.md body at startup is exactly what would fill the context window, which the design avoids.",
+      "Correct. Only each skill's name and description are loaded up front, and the body is pulled in when a request matches semantically.",
+      "Skills are not streamed in chunks during tool calls; the body loads once the skill is selected.",
+      "CLAUDE.md and skills are separate mechanisms — skills are not discarded, only their bodies are deferred."
+    ],
     "correct": 1,
     "answer": "At startup, Claude Code scans skill directories but only loads the name and description frontmatter of available skills. It performs semantic matching against incoming user requests, prompts the user to confirm loading, and only loads the full SKILL.md content when activated."
   },
@@ -1318,6 +1330,12 @@ const EXAM_QUESTIONS = [
       "By writing custom shell validation scripts inside the scripts/ subfolder.",
       "By placing the skill folder in a read-only subdirectory of ~/.claude."
     ],
+    "optionNotes": [
+      "Temperature controls sampling randomness and has nothing to do with which tools a skill may use.",
+      "Correct. The allowed-tools frontmatter field restricts a skill to a named set of tools, which is how you keep an onboarding skill read-only.",
+      "A validation script runs after the fact; it does not prevent the skill from calling a disallowed tool.",
+      "A read-only directory protects the skill's files, not the tools the skill is permitted to invoke."
+    ],
     "correct": 1,
     "answer": "Use the allowed-tools metadata field in the SKILL.md frontmatter to explicitly restrict tool access (e.g., allowed-tools: Read, Grep, Glob, Bash). When the skill is active, Claude is locked into only using the allowed tools, preventing any file writing or modification."
   },
@@ -1332,6 +1350,12 @@ const EXAM_QUESTIONS = [
       "Split the skill into five different skills with similar names like deploy-1, deploy-2, deploy-3.",
       "Keep the main SKILL.md under 500 lines and use progressive disclosure by linking to supporting files under references/, scripts/, or assets/ folders.",
       "Store all reference guides in the global CLAUDE.md configuration file instead."
+    ],
+    "optionNotes": [
+      "Cramming everything into one file bloats the always-loaded portion and defeats progressive disclosure.",
+      "Five similarly named skills fragments one procedure and makes selection ambiguous.",
+      "Correct. Keep the main SKILL.md concise and link out to supporting files, so detail loads only when the skill actually needs it.",
+      "Moving reference guides into the global CLAUDE.md loads them in every session, which is the opposite of on-demand."
     ],
     "correct": 2,
     "answer": "Keep the main SKILL.md under 500 lines containing only essential instructions, and use progressive disclosure to link to detailed guides in references/, scripts/, or assets/ folders. Instruct Claude to run scripts rather than reading them to avoid loading their contents into the context window."
@@ -1349,6 +1373,12 @@ const EXAM_QUESTIONS = [
       "In a pre-hook or custom script in the project-level .claude/skills/ folder.",
       "In the global environment config file on the client system."
     ],
+    "optionNotes": [
+      "Correct. A personal skill under ~/.claude/skills holds the checks the developer wants applied before commands run, scoped to them.",
+      "The project CLAUDE.md is context, not a place that executes environment checks.",
+      "There is no pre-hook inside the skills folder; hooks and skills are distinct mechanisms.",
+      "A global environment config on the client is not something Claude Code discovers or runs as a skill."
+    ],
     "correct": 0,
     "answer": "Environment validation operations that need to be consistent should be set up as a personal skill folder with a SKILL.md. Since skills scan on startup, placing it in ~/.claude/skills/ makes it available globally."
   },
@@ -1364,6 +1394,12 @@ const EXAM_QUESTIONS = [
       "64 characters",
       "128 characters",
       "There is no length limit"
+    ],
+    "optionNotes": [
+      "32 characters is under the actual ceiling for a skill name.",
+      "Correct. A skill name may be up to 64 characters in the SKILL.md frontmatter.",
+      "128 characters is over the limit; the maximum is 64.",
+      "There is a defined limit, so a name is not of unbounded length."
     ],
     "correct": 1,
     "answer": "The name identifies your skill. It should match your directory name and use lowercase letters, numbers, and hyphens only, with a maximum limit of 64 characters."
@@ -1438,6 +1474,12 @@ const EXAM_QUESTIONS = [
       "Slash commands must be explicitly typed (e.g. /command) by the user, while skills are auto-discovered and matched based on the semantic intent of natural language queries.",
       "Slash commands can only use terminal tools, whereas skills are restricted to read-only actions."
     ],
+    "optionNotes": [
+      "Slash commands are not semantically matched — they are typed explicitly, which is the reverse of this.",
+      "Both run in the same environment; the sandbox is not the distinction.",
+      "Correct. A slash command is invoked by the user typing /command, whereas a skill is auto-discovered and selected by relevance.",
+      "Neither is restricted to a fixed tool category by virtue of being a command or a skill."
+    ],
     "correct": 2,
     "answer": "Slash commands require the user to explicitly type the command name (e.g. /review) in their prompt, whereas Agent Skills are triggered automatically by Claude Code using semantic matching against the skill's description frontmatter."
   },
@@ -1453,6 +1495,12 @@ const EXAM_QUESTIONS = [
       "The developer forgot to restart the Claude Code session to trigger the startup scan.",
       "The developer must compile the SKILL.md file to a binary using a build script.",
       "The folder must be committed to a public Git repository before it can be discovered."
+    ],
+    "optionNotes": [
+      "A skill does not need registering in CLAUDE.md; discovery is by directory scan.",
+      "Correct. Skills are picked up by the startup scan, so a newly created one is not available until the session restarts.",
+      "There is no compilation step; a SKILL.md is read as-is.",
+      "Discovery is local to the machine and does not depend on the folder being committed anywhere."
     ],
     "correct": 1,
     "answer": "Claude Code only scans for available skills at startup. Whenever you add, update, or remove a skill directory, you must restart your Claude Code terminal session for the changes to take effect."
@@ -1470,6 +1518,12 @@ const EXAM_QUESTIONS = [
       "Rename the directory from \"document-api\" to \"document-api-debug\".",
       "Delete the skill's scripts/ subfolder."
     ],
+    "optionNotes": [
+      "Adding the directory to .gitignore affects version control, not whether the skill loads in a session.",
+      "Correct. Over-eager loading traces to a broad description; narrowing it so it only matches genuine document-api work stops the false triggers.",
+      "Renaming the directory changes its label, not the description that drives semantic matching.",
+      "Deleting the scripts folder removes capability without touching why the skill is being selected."
+    ],
     "correct": 1,
     "answer": "Claude Code uses semantic matching against the description in the SKILL.md frontmatter. If a skill triggers on irrelevant prompts, the developer should refine and narrow down the description field, removing over-generalized keywords."
   },
@@ -1485,6 +1539,12 @@ const EXAM_QUESTIONS = [
       "The active skill contains the  frontmatter field, which restricts Claude from using any tools not explicitly listed (like Write or Edit).",
       "The project CLAUDE.md file contains a conflicting tool override.",
       "The model being used does not support writing files."
+    ],
+    "optionNotes": [
+      "A filesystem permission would surface as an OS error, not as the skill preventing a tool from being used.",
+      "Correct. The skill's allowed-tools frontmatter restricts it to a tool set that excludes writing, so the write is blocked while that skill is active.",
+      "A CLAUDE.md tool override is not what is constraining the active skill here.",
+      "The model is capable of writing files; the restriction is imposed by the skill's configuration."
     ],
     "correct": 1,
     "answer": "The  parameter in the SKILL.md frontmatter acts as a strict guardrail. Since Write and Edit tools are not explicitly listed in allowed-tools, Claude is blocked from editing files while the skill is active."
@@ -2036,6 +2096,12 @@ const EXAM_QUESTIONS = [
       "A no-code website builder",
       "A replacement for the Messages API with a different pricing model"
     ],
+    "optionNotes": [
+      "Claude Code is not a hosted chatbot without file access; it works in the actual project.",
+      "Correct. Claude Code is an agentic coding tool that reads, edits and runs code in the developer's real project environment.",
+      "It is a coding tool, not a no-code website builder.",
+      "It is not a reskinned Messages API with different pricing; it is an agentic tool built on top of the model."
+    ],
     "correct": 1,
     "answer": "Claude Code is an agentic coding tool operating directly in a developer's real project/environment, including via CLI."
   },
@@ -2050,6 +2116,12 @@ const EXAM_QUESTIONS = [
       "Only through hardcoded, built-in integrations",
       "It cannot connect to external tools",
       "Through the Batch API exclusively"
+    ],
+    "optionNotes": [
+      "Correct. Claude Code reaches external systems such as issue trackers and CI through the Model Context Protocol.",
+      "Integrations are not limited to a fixed hardcoded set; MCP is the general mechanism.",
+      "It can connect to external tools — that is what MCP is for.",
+      "The Batch API is for asynchronous message processing, not for connecting Claude Code to external tools."
     ],
     "correct": 0,
     "answer": "Claude Code connects to external systems (issue trackers, CI, databases) through MCP."
@@ -2314,6 +2386,12 @@ const EXAM_QUESTIONS = [
       "In the `CLAUDE.md` file at the project root",
       "In a `.claude/config.json` file with a commands array"
     ],
+    "optionNotes": [
+      "Correct. A command committed under .claude/commands/ in the repository is version-controlled and available to every developer on clone.",
+      "The home-directory location is personal and is not shared with the team.",
+      "CLAUDE.md holds project context, not command definitions.",
+      "A .claude/config.json with a commands array is not a mechanism Claude Code uses."
+    ],
     "correct": 0,
     "answer": "Project-scoped slash commands belong in the repository's `.claude/commands/` directory, where they are version-controlled and available to every developer on clone or pull. The home-directory location holds personal commands that are deliberately not shared. `CLAUDE.md` carries project instructions and context, not command definitions. And a `.claude/config.json` with a commands array describes a mechanism that does not exist in Claude Code."
   },
@@ -2351,6 +2429,12 @@ const EXAM_QUESTIONS = [
       "Consolidate all conventions in the root `CLAUDE.md` file under headers for each area, relying on Claude to infer which section applies",
       "Create skills in `.claude/skills/` for each code type that include the relevant conventions in their `SKILL.md` files",
       "Place a separate `CLAUDE.md` file in each subdirectory containing that area's specific conventions"
+    ],
+    "optionNotes": [
+      "Correct. Rule files scoped by glob load each area's conventions only when a matching file is edited, so the three sets never collide.",
+      "One root file with per-area headers loads everything every session and leaves the model to guess which section applies.",
+      "A per-type skill makes an always-applicable convention depend on the developer invoking it.",
+      "A file per subdirectory works only if each area lives in one directory and duplicates as the tree grows."
     ],
     "correct": 0,
     "answer": "Rule files under `.claude/rules/` with glob patterns in YAML frontmatter apply conventions by file path regardless of directory, which is what test files scattered across a codebase require. Consolidating everything in the root `CLAUDE.md` under per-area headers relies on the model inferring which section applies, rather than matching explicitly. Skills require invocation or a decision to load them, contradicting the need for automatic application by path. And a `CLAUDE.md` per subdirectory is directory-bound, so it cannot cover files spread across many folders."
@@ -2421,6 +2505,12 @@ const EXAM_QUESTIONS = [
       "Set the environment variable `CLAUDE_HEADLESS=true` before running the command",
       "Redirect stdin from `/dev/null`: `claude \"Analyze this pull request for security issues\" < /dev/null`",
       "Add the `--batch` flag: `claude --batch \"Analyze this pull request for security issues\"`"
+    ],
+    "optionNotes": [
+      "Correct. The -p flag runs the command non-interactively, so the job stops waiting for input that a pipeline never provides.",
+      "There is no CLAUDE_HEADLESS environment variable that does this.",
+      "Redirecting stdin from /dev/null does not make the command run in the non-interactive print mode CI needs.",
+      "There is no --batch flag; batch processing is a separate API, not a Claude Code option here."
     ],
     "correct": 0,
     "answer": "The `-p` (or `--print`) flag is the documented way to run Claude Code in non-interactive mode. It processes the prompt, outputs the result to stdout, and exits without waiting for user input—exactly what CI/CD pipelines require. The other options reference non-existent features (`CLAUDE_HEADLESS` environment variable, `--batch` flag) or use Unix workarounds that don't properly address Claude Code's command syntax."
@@ -2524,6 +2614,12 @@ const EXAM_QUESTIONS = [
       "Add more trigger phrases to the CLAUDE.md file.",
       "Reinstall Claude Code completely to clear any corrupted state."
     ],
+    "optionNotes": [
+      "Deleting and recreating discards the skill before finding out what was actually wrong with it.",
+      "Correct. Run the validator first; it catches structural problems quickly, before any deeper debugging.",
+      "More trigger phrases in CLAUDE.md addresses matching, not whether the skill is structurally valid.",
+      "Reinstalling the whole tool is a heavy step for a problem the validator usually pinpoints in seconds."
+    ],
     "correct": 1,
     "answer": "Run the agent skills validator tool first. It catches structural problems (like missing SKILL.md, bad YAML frontmatter, or incorrect directory layout) before you waste time debugging semantic or runtime issues."
   },
@@ -2540,6 +2636,12 @@ const EXAM_QUESTIONS = [
       "Claude Code has a maximum limit of 5 active skills per session.",
       "The skill directory permissions are set to read-only."
     ],
+    "optionNotes": [
+      "A missing name field would fail validation, which this skill has already passed.",
+      "Correct. When a valid skill never activates, the description almost always lacks enough overlap with how users actually phrase the request.",
+      "There is no five-skill activation cap.",
+      "Read-only directory permissions do not prevent a skill from being selected."
+    ],
     "correct": 1,
     "answer": "The skill description in the SKILL.md frontmatter doesn't have enough semantic overlap with how the user actually phrases their requests. The fix is to check the description against real request phrasings and add trigger keywords."
   },
@@ -2555,6 +2657,12 @@ const EXAM_QUESTIONS = [
       "The file must be named 'SKILL.yaml' and placed in a '.claude' hidden directory.",
       "The skill must be registered in the project's package.json dependencies."
     ],
+    "optionNotes": [
+      "The file is SKILL.md, not lowercase, and it does not sit loose at the skills root.",
+      "Correct. The two structural requirements are that the file is named exactly SKILL.md and lives inside its own named subdirectory rather than at the skills root.",
+      "The file is not SKILL.yaml, and the layout is under the skills directory, not directly in .claude.",
+      "Skills are not declared as package.json dependencies."
+    ],
     "correct": 1,
     "answer": "1) The SKILL.md file must be inside a named subdirectory — not placed directly at the skills root. 2) The file must be named exactly 'SKILL.md' (all-caps SKILL, lowercase .md extension)."
   },
@@ -2569,6 +2677,12 @@ const EXAM_QUESTIONS = [
       "claude --debug",
       "claude skills --validate --trace",
       "claude --log-level=error"
+    ],
+    "optionNotes": [
+      "There is no --skills flag paired with --verbose for this.",
+      "Correct. Running with --debug surfaces the detailed loading errors that show why a skill was not discovered.",
+      "This is not a real command form for diagnosing skill loading.",
+      "Setting a log level filters output but does not produce the skill-discovery diagnostics --debug does."
     ],
     "correct": 1,
     "answer": "Running 'claude --debug' shows loading errors. Developers should look for messages mentioning their skill name in the debug output to identify the exact problem."
@@ -2586,6 +2700,12 @@ const EXAM_QUESTIONS = [
       "The skills have the same file size, causing a hash collision.",
       "The developer must set explicit priority numbers in each SKILL.md frontmatter."
     ],
+    "optionNotes": [
+      "The matching algorithm is behaving as designed; the descriptions are what make it choose wrongly.",
+      "Correct. Wrong-skill selection comes from descriptions that are too alike, so making them distinct and specific fixes it.",
+      "File size plays no part in skill selection.",
+      "There is no priority-number frontmatter field to set."
+    ],
     "correct": 1,
     "answer": "The skill descriptions are too similar to each other, causing semantic confusion. The fix is to make each skill's description more distinct and specific to prevent overlap."
   },
@@ -2601,6 +2721,12 @@ const EXAM_QUESTIONS = [
       "Either rename the personal skill to something distinct (easier), or talk to the admin about the enterprise skill.",
       "Set 'priority: override' in the personal SKILL.md frontmatter.",
       "Move the personal skill into the project's .claude directory to elevate its priority."
+    ],
+    "optionNotes": [
+      "There is no enterprise cache file to clear; the conflict is a name collision, not stale state.",
+      "Correct. Rename the personal skill to something distinct, or raise it with the admin — resolving the name clash is the fix.",
+      "There is no priority: override field.",
+      "Moving the skill does not elevate it over an identically named managed one."
     ],
     "correct": 1,
     "answer": "1) Rename the personal skill to something more distinct (the easier path). 2) Talk to the admin about the enterprise skill. Enterprise skills always take priority over personal skills due to the hierarchy: Enterprise > Personal > Project > Plugin."
@@ -2638,6 +2764,12 @@ const EXAM_QUESTIONS = [
       "Token limit exceeded — reduce the SKILL.md file size to under 4,000 tokens.",
       "Runtime failure — check dependencies, permissions, and paths."
     ],
+    "optionNotes": [
+      "Not triggering is a listed category, addressed by improving the description and trigger phrases.",
+      "Being shadowed is a listed category, addressed by checking precedence and renaming.",
+      "Correct. There is no token-limit-exceeded category in the checklist; skills are not policed by a per-file token cap of this kind.",
+      "Runtime failure is a listed category, addressed by checking dependencies, permissions and paths."
+    ],
     "correct": 2,
     "answer": "The six categories in the quick checklist are: Not triggering, Not loading, Wrong skill used, Being shadowed (priority), Plugin skills missing, and Runtime failure. 'Token limit exceeded' is not one of them."
   },
@@ -2654,6 +2786,12 @@ const EXAM_QUESTIONS = [
       "Bundle the packages as .whl files inside the skill directory.",
       "Add a 'dependencies' key to the SKILL.md YAML frontmatter and Claude will auto-install them."
     ],
+    "optionNotes": [
+      "Claude Code does not silently pip-install packages a skill happens to reference.",
+      "Correct. Install the packages yourself, and note the dependency in the description so Claude knows the skill relies on it.",
+      "Bundling wheels in the skill directory does not make them importable at runtime.",
+      "There is no dependencies frontmatter key that triggers automatic installation."
+    ],
     "correct": 1,
     "answer": "If a skill uses external packages, they must be installed on the system. The lesson also recommends adding dependency information to the skill description so Claude knows what's needed and can help the user install them."
   },
@@ -2669,6 +2807,12 @@ const EXAM_QUESTIONS = [
       "Manually copy the plugin's SKILL.md into the personal skills directory.",
       "Downgrade Claude Code to the previous version and try again."
     ],
+    "optionNotes": [
+      "There is no plugins --refresh command that force-rescans.",
+      "Correct. Clear the cache, restart and reinstall, and if the skill is still missing run the validator to find the structural cause.",
+      "Copying a plugin's SKILL.md by hand bypasses the plugin mechanism rather than fixing discovery.",
+      "Downgrading the tool is a heavy, unrelated step for a discovery problem."
+    ],
     "correct": 1,
     "answer": "Clear the cache, restart Claude Code, and reinstall the plugin. If skills still don't appear, use the validator tool to check if the plugin's internal skill structure is correct."
   },
@@ -2683,6 +2827,12 @@ const EXAM_QUESTIONS = [
       "CLAUDE.md loads into every conversation always; Skills load on demand only when Claude matches a request to the skill's description.",
       "Both load into every conversation, but CLAUDE.md has higher priority.",
       "Neither loads automatically — both require explicit invocation by the user."
+    ],
+    "optionNotes": [
+      "This has the two backwards — CLAUDE.md is the always-loaded one, not the on-demand one.",
+      "Correct. CLAUDE.md loads into every conversation, while a skill's body loads only when Claude matches a request to it.",
+      "Skills do not load into every conversation; only their name and description do, up front.",
+      "CLAUDE.md loads automatically; it does not require the user to invoke it."
     ],
     "correct": 1,
     "answer": "CLAUDE.md loads into every conversation automatically and is always present. Skills load on demand — only when Claude semantically matches a user request to a skill's description."
@@ -2741,6 +2891,12 @@ const EXAM_QUESTIONS = [
       "Both run in the same context, but Subagents have higher token limits.",
       "Skills can only read files; Subagents can read and write files."
     ],
+    "optionNotes": [
+      "This inverts the two — skills share the conversation context, subagents run isolated.",
+      "Correct. A skill adds knowledge to the current conversation, whereas a subagent runs in its own separate, isolated context.",
+      "They do not run in the same context; isolation is precisely what distinguishes a subagent.",
+      "The distinction is context, not a read-only versus read-write capability split."
+    ],
     "correct": 1,
     "answer": "Skills add knowledge to your CURRENT conversation — their instructions join the existing context. Subagents run in a SEPARATE, isolated execution context — they receive a task, work independently, and return results without sharing the main conversation's context."
   },
@@ -2756,6 +2912,12 @@ const EXAM_QUESTIONS = [
       "When you need to load project-wide standards into every conversation.",
       "When you want event-driven automation on file saves."
     ],
+    "optionNotes": [
+      "Enhancing the current task's knowledge is what a skill does, not a reason to reach for a subagent.",
+      "Correct. Use a subagent to delegate to a separate context, when the work needs different tool access, or when it would otherwise flood the main conversation.",
+      "Loading project-wide standards into every conversation is CLAUDE.md's role.",
+      "Event-driven automation on file saves is a hook, not a subagent."
+    ],
     "correct": 1,
     "answer": "Use Subagents when you want to delegate a task to a separate execution context, need different tool access than the main conversation, or want isolation between delegated work and your main context."
   },
@@ -2770,6 +2932,12 @@ const EXAM_QUESTIONS = [
       "Hooks are event-driven (fire on file saves, tool calls); Skills are request-driven (activate based on user requests).",
       "Both are event-driven, but Hooks have higher priority.",
       "Hooks run before the model responds; Skills run after the model responds."
+    ],
+    "optionNotes": [
+      "This reverses them — hooks are the event-driven mechanism, skills the request-driven one.",
+      "Correct. A hook fires on events such as a file save or a tool call, whereas a skill activates because a request matches it.",
+      "Only hooks are event-driven; skills are selected by relevance to the request.",
+      "The distinction is what triggers each, not a fixed before-versus-after-response ordering."
     ],
     "correct": 1,
     "answer": "Hooks are EVENT-driven — they fire on specific events like file saves or tool calls. Skills are REQUEST-driven — they activate based on what the user is asking about."
@@ -2806,6 +2974,12 @@ const EXAM_QUESTIONS = [
       "MCP servers provide external tools and integrations — a different category entirely from Skills, which add knowledge and expertise.",
       "MCP servers and Skills are interchangeable for most use cases.",
       "MCP servers can only be used with enterprise-managed settings, while Skills are for individual developers."
+    ],
+    "optionNotes": [
+      "MCP servers do not replace skills; they serve a different purpose.",
+      "Correct. MCP servers supply external tools and integrations, which is a different category of thing from a skill's packaged knowledge and procedure.",
+      "They are not interchangeable — one exposes external systems, the other packages instructions.",
+      "MCP servers are not restricted to enterprise settings, and skills are not confined to individuals."
     ],
     "correct": 1,
     "answer": "MCP servers provide external tools and integrations — they are an entirely different category from Skills. Skills add knowledge and expertise, while MCP servers connect Claude to external capabilities."
@@ -5027,6 +5201,12 @@ const EXAM_QUESTIONS = [
       ".claude/commands/, since all commands should be version-controlled by default.",
       "A new personal .claude/commands/ subfolder inside the project repository."
     ],
+    "optionNotes": [
+      "Defining it in CLAUDE.md turns a personal command into always-loaded context for everyone.",
+      "Correct. A command only that developer uses belongs in ~/.claude/commands/, where it stays personal and unshared.",
+      "The project commands directory is version-controlled and shared, which a personal formatting command should not be.",
+      "A personal subfolder inside the repository still ships to the team through version control."
+    ],
     "correct": 1,
     "answer": "~/.claude/commands/, since this is a personal command not meant to be shared via version control — placing it in the project's .claude/commands/ would make it available to every teammate who clones the repo."
   },
@@ -5042,6 +5222,12 @@ const EXAM_QUESTIONS = [
       "argument-hint, prompting the developer for required parameters.",
       "context: fork, running the skill in an isolated sub-agent context.",
       "allowed-tools, restricted to read-only tools for the skill."
+    ],
+    "optionNotes": [
+      "A longer description explains the verbosity without preventing it from filling the main conversation.",
+      "An argument hint prompts for parameters, which is unrelated to isolating output.",
+      "Correct. context: fork runs the skill in an isolated sub-agent context, so its verbose exploration never pollutes the main conversation.",
+      "Restricting tools controls what the skill can do, not where its output accumulates."
     ],
     "correct": 2,
     "answer": "context: fork, which runs the skill in an isolated sub-agent context — the skill's verbose intermediate output stays contained there rather than polluting the main conversation, with only the final result surfacing back."
@@ -5059,6 +5245,12 @@ const EXAM_QUESTIONS = [
       "Create a personal variant in ~/.claude/skills/ with a different name.",
       "Ask each teammate to individually opt out of the shared skill in their own settings."
     ],
+    "optionNotes": [
+      "Renaming the shared skill changes it for the whole team to suit one person.",
+      "Editing the shared skill and leaning on git still alters what everyone gets.",
+      "Correct. A personal variant under ~/.claude/skills/ with a different name gives the developer their preferences without touching the shared skill.",
+      "Asking teammates to opt out imposes work on everyone to accommodate one developer."
+    ],
     "correct": 2,
     "answer": "Create a personal variant in ~/.claude/skills/ with a different name from the shared project skill — this avoids both modifying the shared team version and creating a naming conflict that could shadow the project skill for others."
   },
@@ -5074,6 +5266,12 @@ const EXAM_QUESTIONS = [
       "In ~/.claude/commands/ on the team lead's machine, shared informally.",
       "Inside CLAUDE.md as a documented but manually-typed procedure.",
       "As a shared shell script referenced from the team's README."
+    ],
+    "optionNotes": [
+      "Correct. A command under .claude/commands/ in the repository reaches everyone who works on the project through version control.",
+      "A command on one machine shared informally is not distributed to the team.",
+      "A manually typed procedure in CLAUDE.md is not an invocable command.",
+      "A shell script referenced from the README is something humans run, not a Claude Code command."
     ],
     "correct": 0,
     "answer": "In .claude/commands/ within the project repository, so it's version-controlled and automatically available to every developer who clones or pulls the repo — no individual setup required."
@@ -5091,6 +5289,12 @@ const EXAM_QUESTIONS = [
       "A shorter SKILL.md to reduce the exploratory content's footprint.",
       "allowed-tools set to exclude write operations, since brainstorming shouldn't modify files."
     ],
+    "optionNotes": [
+      "Correct. context: fork isolates the brainstorming so its exploratory back-and-forth stays out of the main conversation.",
+      "An argument hint prompts for inputs and does nothing about output isolation.",
+      "A shorter SKILL.md reduces the instructions, not the exploratory output the skill generates at runtime.",
+      "Excluding write tools controls actions, not where the brainstorming output lands."
+    ],
     "correct": 0,
     "answer": "context: fork, since it runs the skill's exploratory brainstorming in an isolated sub-agent context — this keeps the noisy back-and-forth out of the main conversation, surfacing back only what's actually useful for the decision."
   },
@@ -5107,6 +5311,12 @@ const EXAM_QUESTIONS = [
       "Set context: fork so any accidental modifications stay isolated.",
       "Configure allowed-tools to limit the skill to read-only tools."
     ],
+    "optionNotes": [
+      "An argument hint prompts for parameters; it does not bound what tools the skill may use.",
+      "A strong instruction in the body is guidance the model can still override under pressure.",
+      "Forking isolates the context but does not prevent a modification from happening within it.",
+      "Correct. allowed-tools limited to read-only tools makes the read-only guarantee structural, independent of what the instructions say."
+    ],
     "correct": 3,
     "answer": "Configure allowed-tools in the skill's frontmatter to limit it to read-only tools such as Read, Grep, and Glob, which restricts what Claude can do while the skill is active regardless of how its instructions might otherwise be interpreted."
   },
@@ -5121,6 +5331,12 @@ const EXAM_QUESTIONS = [
       "A required field in the skill's description explaining the argument is mandatory.",
       "context: fork, isolating the skill until a valid argument is detected.",
       "allowed-tools, restricting which tools the skill can use until an argument is provided."
+    ],
+    "optionNotes": [
+      "Correct. argument-hint prompts for the required ticket number when the skill is invoked without one.",
+      "Stating in the description that the argument is mandatory does not cause the developer to be prompted for it.",
+      "Forking isolates context; it does not detect or require a missing argument.",
+      "Restricting tools governs capability, not whether a required parameter was supplied."
     ],
     "correct": 0,
     "answer": "argument-hint, which prompts developers for required parameters when they invoke the skill without arguments — helping ensure the necessary input, like the ticket number, is actually supplied rather than assumed or guessed."
@@ -5138,6 +5354,12 @@ const EXAM_QUESTIONS = [
       "CLAUDE.md, since migration procedures are important enough to always be available.",
       "Both simultaneously, to ensure maximum visibility regardless of relevance."
     ],
+    "optionNotes": [
+      "Correct. A long, detailed procedure needed only occasionally belongs in a skill, which loads on demand rather than in every session.",
+      "A slash command being simpler to set up is not a reason to choose it for a detailed procedure that should load by relevance.",
+      "Putting a long migration procedure in CLAUDE.md spends context on it in every session, most of which never migrate anything.",
+      "Defining it in both places doubles the maintenance and loads the procedure everywhere anyway."
+    ],
     "correct": 0,
     "answer": "A skill, since it loads on demand only when relevant to the current task — CLAUDE.md loads into every single conversation regardless of relevance, which would waste context on sessions that have nothing to do with migrations."
   },
@@ -5153,6 +5375,12 @@ const EXAM_QUESTIONS = [
       "Yes, skills follow the same project-vs-personal scoping pattern as commands and CLAUDE.md.",
       "No, skills require a separate enterprise-level approval process that commands and CLAUDE.md don't.",
       "No, skills are configured exclusively through the Anthropic Partner Academy, not local directories."
+    ],
+    "optionNotes": [
+      "Skills are not project-only; there is a personal-skill equivalent under the home directory.",
+      "Correct. Skills follow the same project-versus-personal scoping as commands and CLAUDE.md — shared under the repository, personal under the home directory.",
+      "Skills need no separate enterprise approval that commands and CLAUDE.md escape.",
+      "Skills are configured through local directories, not through any external academy."
     ],
     "correct": 1,
     "answer": "Yes — skills follow the same project-vs-personal scoping pattern, living in .claude/skills/ for project-scoped, team-shared skills or in the user's personal directory for individual skills, consistent with commands and CLAUDE.md."
@@ -5470,6 +5698,12 @@ const EXAM_QUESTIONS = [
       "Provide 2-3 concrete input/output examples demonstrating the expected transformation.",
       "Reduce the request to a single word, like \"reformat,\" to minimize ambiguity."
     ],
+    "optionNotes": [
+      "More formal language is still prose, so it remains open to the same varied interpretation.",
+      "Having Claude explain its interpretation first surfaces the ambiguity without removing it.",
+      "Correct. A few concrete input/output examples pin down exactly what \"consistently\" means, where prose cannot.",
+      "Reducing the request to one word removes information rather than adding the specificity needed."
+    ],
     "correct": 2,
     "answer": "Provide 2-3 concrete input/output examples demonstrating exactly the expected transformation — concrete examples communicate expected transformations more reliably than prose descriptions alone, which are prone to inconsistent interpretation."
   },
@@ -5484,6 +5718,12 @@ const EXAM_QUESTIONS = [
       "Ask Claude to write its own tests after the implementation is complete, then trust those as sufficient.",
       "Provide only the happy-path requirement and let edge cases surface organically in production.",
       "Write a test suite first, then iterate by sharing test failures to guide improvement."
+    ],
+    "optionNotes": [
+      "The most detailed prose specification still leaves edge cases to interpretation.",
+      "Tests written after the fact tend to codify whatever the implementation already does, including its bugs.",
+      "Letting edge cases surface in production is exactly the failure the developer wants to avoid.",
+      "Correct. A test suite written first, iterated by sharing failures, drives the implementation toward the edge cases that matter."
     ],
     "correct": 3,
     "answer": "Write a test suite first covering the expected behavior, edge cases, and performance requirements, then iterate by sharing test failures with Claude to guide progressive improvement — rather than describing requirements in prose alone."
@@ -5500,6 +5740,12 @@ const EXAM_QUESTIONS = [
       "Having Claude research the topic independently and present a report before implementing.",
       "Asking Claude to implement the simplest possible version first, then improving iteratively."
     ],
+    "optionNotes": [
+      "Correct. The interview pattern has Claude ask about invalidation and failure modes before coding, surfacing considerations the developer had not settled.",
+      "An exhaustive spec written alone is likely to miss the very considerations the developer has not thought of.",
+      "An independent research report defers the design questions rather than resolving them with the developer.",
+      "Implementing the simplest version first commits to code before the unresolved design decisions are made."
+    ],
     "correct": 0,
     "answer": "The interview pattern — having Claude ask clarifying questions to surface considerations the developer may not have anticipated, such as cache invalidation strategy or failure modes, before any implementation work starts."
   },
@@ -5514,6 +5760,12 @@ const EXAM_QUESTIONS = [
       "Fix all three issues in three completely separate messages, regardless of whether they interact.",
       "Fix the two interacting issues together in one message; handle the unrelated issue separately.",
       "Combine all three issues into a single message regardless of whether they're related."
+    ],
+    "optionNotes": [
+      "Fixing the formatting issue first orders by simplicity rather than by whether the changes interact.",
+      "Splitting the two coupled fixes into separate messages risks an inconsistent intermediate state.",
+      "Correct. Fix the two interacting problems together so the system is never left half-changed, and handle the unrelated one on its own.",
+      "Batching all three ignores that the formatting issue is independent and needs no coordination with the others."
     ],
     "correct": 2,
     "answer": "Address the interacting validation bug and type error together in a single detailed message, since fixing them separately risks one fix interfering with the other, while the unrelated formatting issue can be handled as a separate, independent fix."
@@ -5531,6 +5783,12 @@ const EXAM_QUESTIONS = [
       "Disable review for any pattern that has ever previously been ambiguous.",
       "Write an exhaustive rulebook attempting to cover every possible ambiguous case explicitly."
     ],
+    "optionNotes": [
+      "Flagging anything unusual maximizes false positives and destroys trust in the reviewer.",
+      "Correct. A few targeted examples that show the reasoning behind each call teach the judgement so it generalizes to new ambiguous cases.",
+      "Disabling review for ever-ambiguous patterns exempts exactly the code that needs judgement.",
+      "An exhaustive rulebook cannot enumerate cases that are ambiguous by nature."
+    ],
     "correct": 1,
     "answer": "Provide 2-4 targeted few-shot examples for the ambiguous scenarios, showing the reasoning for why one action was chosen over plausible alternatives — this helps Claude generalize the underlying judgment to similar novel cases."
   },
@@ -5545,6 +5803,12 @@ const EXAM_QUESTIONS = [
       "Ask Claude to search the codebase for similar null-handling examples to infer the pattern.",
       "Provide a specific test case with the null-value input and the expected correct output.",
       "Remove the problematic field from the migration entirely to avoid the issue."
+    ],
+    "optionNotes": [
+      "A general instruction to handle edge cases carefully does not tell the model what the null case should do.",
+      "Searching for similar examples asks the model to infer the intent rather than being given it.",
+      "Correct. A concrete test case — the null input and the expected output — states exactly what correct handling looks like.",
+      "Removing the field avoids the bug by dropping data the migration is supposed to carry."
     ],
     "correct": 2,
     "answer": "Provide a specific test case with example input containing the null value and the expected correct output for that case — a concrete test case communicates exactly what correct handling looks like far more reliably than describing the edge case in prose."
@@ -5561,6 +5825,12 @@ const EXAM_QUESTIONS = [
       "Ask Claude to choose which of the two issues to prioritize on its own.",
       "Address neither issue until a full pipeline redesign can be scheduled."
     ],
+    "optionNotes": [
+      "Fixing the race condition alone leaves the coupled error-handling logic inconsistent until a later pass.",
+      "Correct. The two changes interact, so addressing them together in one detailed message keeps the pipeline coherent.",
+      "Asking Claude to pick which to prioritize sidesteps that both are needed to leave the system consistent.",
+      "Deferring both until a redesign leaves a known race condition in place indefinitely."
+    ],
     "correct": 1,
     "answer": "Address both the race condition and the related error-handling adjustment together in a single detailed message, since the two interact directly — fixing them sequentially in isolation risks leaving the system inconsistent partway through."
   },
@@ -5576,6 +5846,12 @@ const EXAM_QUESTIONS = [
       "Skip the design discussion and let the test suite reveal any missing considerations later.",
       "Research industry-standard rate-limiting practices independently before consulting the developer at all."
     ],
+    "optionNotes": [
+      "Correct. The interview pattern draws out the unresolved tradeoffs — scope, limits, storage — before any code commits to them.",
+      "A reasonable-seeming default bakes in decisions the developer has not actually made.",
+      "Letting the test suite reveal missing considerations defers design questions to debugging.",
+      "Independent research produces options without resolving which ones fit this system."
+    ],
     "correct": 0,
     "answer": "The interview pattern, having Claude ask questions about the unresolved design considerations — such as the rate-limiting scope and violation-handling behavior — so these get decided deliberately before implementation."
   },
@@ -5590,6 +5866,12 @@ const EXAM_QUESTIONS = [
       "Rewrite the entire implementation from scratch without referencing the specific failure.",
       "Ask Claude to explain in prose why the test might be failing without providing the failure output.",
       "Share the specific test failure with Claude to guide the next iteration."
+    ],
+    "optionNotes": [
+      "Removing the failing test hides the defect it was catching.",
+      "Rewriting from scratch without the failure discards what the test just told you.",
+      "Explaining in prose without the failure output asks the model to guess at what went wrong.",
+      "Correct. Share the specific test failure so the next iteration is aimed precisely at what broke."
     ],
     "correct": 3,
     "answer": "Share the specific test failure with Claude to guide the next iteration — showing exactly which case failed and how lets Claude correct the specific gap, which is the core mechanic of test-driven iterative refinement."
@@ -5607,6 +5889,12 @@ const EXAM_QUESTIONS = [
       "Add the -p (or --print) flag to run in non-interactive mode.",
       "Increase the pipeline step's timeout duration to eventually get past the wait."
     ],
+    "optionNotes": [
+      "Piping an empty string is a workaround that does not put the command into the non-interactive mode CI needs.",
+      "There is no --ci flag for this.",
+      "Correct. The -p (or --print) flag runs non-interactively, so the job no longer waits at an interactive prompt.",
+      "A longer timeout only postpones the same hang; it never gets past the wait."
+    ],
     "correct": 2,
     "answer": "Add the -p (or --print) flag to run Claude Code in non-interactive mode — it processes the prompt, outputs the result to stdout, and exits without waiting for user input, exactly what an automated pipeline needs."
   },
@@ -5622,6 +5910,12 @@ const EXAM_QUESTIONS = [
       "Use the -p flag alone, since non-interactive mode implies structured output by default.",
       "Ask Claude in the prompt to format its response as JSON, without any CLI flags.",
       "Use a separate JSON-conversion script to post-process Claude's prose output."
+    ],
+    "optionNotes": [
+      "Correct. --output-format json with --json-schema produces machine-parseable findings the pipeline can post as inline comments.",
+      "Non-interactive mode stops the hang but does not by itself impose an output structure.",
+      "Asking for JSON in the prompt yields prose that usually contains JSON, which is not reliably parseable.",
+      "A post-processing script re-parses prose, which is exactly the fragility the schema flags remove."
     ],
     "correct": 0,
     "answer": "Use --output-format json together with --json-schema to produce machine-parseable structured findings, which the CI pipeline can then parse and use to post as individual inline PR comments."
@@ -5639,6 +5933,12 @@ const EXAM_QUESTIONS = [
       "The CI pipeline needs to run on a more powerful compute instance.",
       "A separate configuration file outside Claude Code's normal conventions needs to be created for CI."
     ],
+    "optionNotes": [
+      "Correct. CI-invoked Claude Code gets its project context from CLAUDE.md, so the testing standards and fixture conventions belong there.",
+      "Spelling every edge case inline bloats the prompt and still omits whatever nobody thought to list.",
+      "More compute does not supply conventions the review was never told about.",
+      "A configuration file outside Claude Code's conventions is not a channel the review actually reads."
+    ],
     "correct": 0,
     "answer": "CLAUDE.md should document the project's testing standards, fixture conventions, and review criteria, since CLAUDE.md is the mechanism for providing this kind of project context to CI-invoked Claude Code."
   },
@@ -5654,6 +5954,12 @@ const EXAM_QUESTIONS = [
       "The session simply needs a longer context window to review its own work thoroughly.",
       "The same session retains reasoning context from generation, making it less likely to question its own decisions.",
       "The review step needs to run with a higher-capability model than the generation step."
+    ],
+    "optionNotes": [
+      "A more explicit self-critical instruction leaves the biasing generation context in place.",
+      "A longer context window does not remove the reasoning that makes the session defend its own work.",
+      "Correct. The session carries the reasoning from generation, so it is less likely to question its own decisions — an independent instance reviews more effectively.",
+      "A higher-capability model still inherits the same context bias when it is the generator reviewing itself."
     ],
     "correct": 2,
     "answer": "The same session retains reasoning context from generation, making it less likely to question its own prior decisions — an independent review instance, without that carried-over reasoning context, is more effective at catching subtle issues."
@@ -5671,6 +5977,12 @@ const EXAM_QUESTIONS = [
       "Delete all previous comments before each new review run so nothing carries forward.",
       "Include prior review findings in context and report only new or still-unaddressed issues."
     ],
+    "optionNotes": [
+      "Disabling review after the first run leaves later commits unreviewed.",
+      "Reviewing only the newest commit misses issues that emerge from its interaction with earlier changes.",
+      "Deleting prior comments hides the duplication rather than preventing it, and loses unresolved history.",
+      "Correct. Give the reviewer its prior findings and instruct it to report only new or still-unaddressed issues."
+    ],
     "correct": 3,
     "answer": "Include the prior review findings in context when re-running the review, and instruct Claude to report only new or still-unaddressed issues — avoiding re-surfacing the same findings as duplicate comments on every subsequent run."
   },
@@ -5686,6 +5998,12 @@ const EXAM_QUESTIONS = [
       "Provide the existing test files in context so generation avoids duplicate scenarios.",
       "Reduce the scope of test generation to one function at a time.",
       "Instruct Claude to only suggest tests for functions with zero existing coverage."
+    ],
+    "optionNotes": [
+      "A prose summary of the suite is a lossy substitute for the tests themselves.",
+      "Correct. Provide the existing test files in context so generation can see what is covered and avoid duplicating it.",
+      "Narrowing scope to one function at a time does not tell the model what already exists.",
+      "Restricting to zero-coverage functions is a blunt filter that skips valuable tests on partially covered code."
     ],
     "correct": 1,
     "answer": "Provide the existing test files in context so test generation is aware of what's already covered, avoiding suggestions of duplicate scenarios that are already handled by the existing test suite."
@@ -5703,6 +6021,12 @@ const EXAM_QUESTIONS = [
       "Document testing standards and valuable test criteria in CLAUDE.md.",
       "Run test generation twice and keep only the tests that appear in both runs."
     ],
+    "optionNotes": [
+      "A coverage threshold rewards hitting lines, which is what produced the trivial getter tests.",
+      "Having humans write every case removes the leverage of generation entirely.",
+      "Correct. Documenting what makes a test valuable in CLAUDE.md gives generation the criteria it was missing.",
+      "Keeping only tests that appear in two runs selects for agreement, not for value."
+    ],
     "correct": 2,
     "answer": "Document testing standards, what counts as a valuable test criterion, and available fixtures in CLAUDE.md — giving CI-invoked Claude Code the context needed to generate higher-value tests rather than defaulting to trivial coverage."
   },
@@ -5718,6 +6042,12 @@ const EXAM_QUESTIONS = [
       "--output-format json alone, without -p, since -p only affects whether the pipeline hangs.",
       "-p alone, since non-interactive mode is sufficient to guarantee structured output.",
       "-p combined with --output-format json and --json-schema together."
+    ],
+    "optionNotes": [
+      "A third-party parser re-derives structure from prose, which the CLI can emit directly.",
+      "JSON output without -p still hangs the pipeline at the interactive prompt.",
+      "Non-interactive mode alone does not impose a parseable structure on the output.",
+      "Correct. -p for non-interactive execution plus --output-format json and --json-schema together give structured findings a pipeline can post."
     ],
     "correct": 3,
     "answer": "-p to run non-interactively in the pipeline, combined with --output-format json and --json-schema to enforce machine-parseable structured output — together these let the pipeline run automatically and produce output suitable for programmatic posting."
@@ -8236,6 +8566,12 @@ const EXAM_QUESTIONS = [
       "Break the description into a numbered list of explicit rules.",
       "Ask Claude to restate its understanding of the requirement before it implements anything."
     ],
+    "optionNotes": [
+      "Correct. Concrete input/output examples show exactly what the transformation should produce, ending the interpretation drift that prose keeps causing.",
+      "More precise prose is still prose, and it has already been tried three times.",
+      "A numbered list of rules is another prose form and can still be read differently at the edges.",
+      "A restated understanding surfaces the ambiguity but does not resolve what the output should actually be."
+    ],
     "correct": 0,
     "answer": "Three attempts at prose have already demonstrated that prose is the problem — natural language leaves room for interpretation exactly where edge cases live, and a fourth, more careful description leaves the same room. Concrete input/output pairs remove the ambiguity by construction: there is nothing to interpret about \"this input produces this output.\" B and C are both more prose, formatted differently. D is genuinely useful for surfacing that a misunderstanding exists, but it does not settle what the correct behavior is — you still have to say, and examples are how you say it unambiguously."
   },
@@ -8251,6 +8587,12 @@ const EXAM_QUESTIONS = [
       "Have Claude implement a first version, then review what it produced for gaps.",
       "Write a detailed specification first and have Claude implement exactly that.",
       "Ask Claude to enumerate every known caching strategy so you can choose one."
+    ],
+    "optionNotes": [
+      "Correct. The interview pattern has Claude ask about the considerations you suspect you are missing before any code commits to them.",
+      "Reviewing a first version afterwards finds gaps late, once decisions are already implemented.",
+      "A detailed spec written alone in an unfamiliar domain is likely to miss the very considerations you are unsure about.",
+      "An enumeration of strategies gives options without drawing out which fit your specific requirements."
     ],
     "correct": 0,
     "answer": "The problem is that you do not know what you do not know, and a model that interrogates the requirements will raise the questions your specification would have silently omitted — how should stale entries be invalidated, what happens when the backing store is unavailable, is a thundering herd on cold start acceptable. B eventually surfaces the gaps as bugs, which is a slower and more expensive way to learn the same things. C encodes your blind spots directly into the spec and faithfully implements them. D produces a catalogue of options without connecting any of them to your actual constraints."
@@ -8268,6 +8610,12 @@ const EXAM_QUESTIONS = [
       "Ask Claude to produce tests and implementation together in a single request.",
       "Run the existing suite and ask Claude to fix whatever fails."
     ],
+    "optionNotes": [
+      "Correct. Test-driven iteration means writing the suite first — behaviour, edge cases, performance — then iterating by feeding failures back.",
+      "Tests written after the implementation tend to ratify whatever it already does.",
+      "Producing tests and implementation together lets each be shaped to fit the other rather than to the requirement.",
+      "Running only the existing suite tests what is already covered, not the behaviour you are trying to specify."
+    ],
     "correct": 0,
     "answer": "Writing the tests first fixes the definition of correct before any code exists to bias it, and the failures then become precise, mechanical feedback — far more useful than prose complaints about what looks wrong. B inverts this: tests generated from the implementation encode whatever the implementation does, including its bugs, and will happily pass on broken behavior. C has the same problem in one step, since the model writes both sides to agree with each other. D is ordinary bug-fixing against tests that already exist; it is not iteration toward a new requirement."
   },
@@ -8284,6 +8632,12 @@ const EXAM_QUESTIONS = [
       "Send all four separately, one per message, so each fix stays isolated.",
       "Fix the interacting pair yourself and send Claude only the independent problems."
     ],
+    "optionNotes": [
+      "Correct. Send the two interacting problems together so their fixes stay consistent, and iterate on the independent two separately.",
+      "Batching all four ignores that two are coupled and two are not, mixing concerns in one pass.",
+      "Sending all four separately splits the coupled pair, risking an inconsistent intermediate state.",
+      "Fixing the interacting pair yourself gives up the assistance on exactly the part that most needs coordination."
+    ],
     "correct": 0,
     "answer": "Interacting problems have to be seen together or the model solves each in a way that breaks the other, and you get thrash: fix the retry, the handler regresses, fix the handler, the retry regresses. Independent problems have no such coupling and are cleaner to iterate on one at a time. B lumps everything together and spreads attention across four unrelated concerns. C splits the interacting pair, which is precisely the split that causes the thrashing. D solves the hard part manually, which is a legitimate choice but not the technique the question is asking about."
   },
@@ -8299,6 +8653,12 @@ const EXAM_QUESTIONS = [
       "Restate the instruction more emphatically, noting that null handling is critical.",
       "Ask it to add defensive null checks throughout the entire script.",
       "Ask it to explain how it currently handles nulls, then correct the explanation."
+    ],
+    "optionNotes": [
+      "Correct. A specific test case — the exact null-containing row and the expected output — states precisely what correct handling means, which repeated instructions did not.",
+      "A more emphatic restatement is the same guidance that has already failed twice.",
+      "Defensive null checks everywhere is a scattershot change that does not define the right behaviour for this column.",
+      "Asking for an explanation surfaces the current handling but still does not specify the correct output."
     ],
     "correct": 0,
     "answer": "\"Properly\" is doing all the work in that instruction and carrying none of the meaning — a null could reasonably become an empty string, a zero, a skipped row, or a hard failure, and the model is picking one of them. A concrete case with the expected output states which. B repeats an underspecified instruction with more force. C sprays defensive checks without saying what the correct behavior actually is, and will happily null-check its way to the wrong answer. D surfaces the model's current interpretation, which is useful diagnosis but still leaves you needing to specify the right one."
