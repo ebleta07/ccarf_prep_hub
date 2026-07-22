@@ -805,6 +805,12 @@
       "Yes, but only if using Claude 3 Opus.",
       "Yes, in the tool_use metadata blocks."
     ],
+    "optionNotes": [
+      "Claude does not output base64 images; its tool arguments are text and JSON only.",
+      "Correct. Claude cannot output images — it produces only text or JSON arguments — so image data has to be supplied by the application, not passed by the model.",
+      "This is not a model-tier capability; no tier lets the model emit image arguments.",
+      "There are no image payloads in tool_use blocks; those carry the JSON arguments."
+    ],
     "correct": 1,
     "answer": "No, Claude cannot output images. It can only output text/JSON arguments to the tool. However, if the tool takes an image ID or URL, Claude can pass that string reference."
   },
@@ -896,6 +902,12 @@
       "Yes. The 'tool_result' block accepts an array of content blocks, meaning you can pass a base64-encoded image block.",
       "Yes, but only as a markdown image link.",
       "No, unless using the legacy completion endpoint."
+    ],
+    "optionNotes": [
+      "Tool results are not restricted to text.",
+      "Correct. A tool_result block accepts an array of content blocks, so the application can return the generated image back to the model.",
+      "It does not have to be a markdown link; the image is passed as a content block.",
+      "This does not require a legacy endpoint; the current tool_result structure supports it."
     ],
     "correct": 1,
     "answer": "Yes. The 'tool_result' block accepts an array of content blocks, meaning you can pass a base64-encoded image block back as the result of a tool execution."
@@ -1088,6 +1100,12 @@
       "LangChain Tools",
       "n8n REST API"
     ],
+    "optionNotes": [
+      "OpenAI Function Calling is another vendor's mechanism, not the open standard for connecting Claude to local systems.",
+      "Correct. The Model Context Protocol lets Claude reach systems like Postgres and Jira through a standard, without bespoke glue for each.",
+      "LangChain Tools is a framework abstraction, not the protocol the question is describing.",
+      "An n8n REST API is a workflow tool, not the standard integration layer MCP provides."
+    ],
     "correct": 1,
     "answer": "The Model Context Protocol (MCP). It is an open standard that standardizes how AI models connect to external data sources and tools."
   },
@@ -1102,6 +1120,12 @@
       "The MCP Client maintains the connection to the LLM. The MCP Server runs locally or remotely to securely expose resources and tools to the Client.",
       "The Server manages the conversation state; the Client reads files.",
       "There is no difference; they are the same process."
+    ],
+    "optionNotes": [
+      "The client does not execute code while the server generates prompts; that misstates both roles.",
+      "Correct. The MCP client maintains the connection to the model, and the MCP server runs locally or remotely to expose tools, resources and prompts.",
+      "The server does not manage conversation state, and the client is not merely a file reader.",
+      "They are distinct components, not the same process."
     ],
     "correct": 1,
     "answer": "The MCP Client (e.g., an AI application) maintains the connection to the LLM. The MCP Server runs locally or remotely to securely expose resources and tools to the Client."
@@ -1118,6 +1142,12 @@
       "A Prompt",
       "A File primitive"
     ],
+    "optionNotes": [
+      "A tool is an action the model can invoke, not a piece of exposed data.",
+      "Correct. A read-only data source such as a log file is exposed as a Resource.",
+      "A prompt is a reusable template, not a data file.",
+      "There is no \"File primitive\" in MCP; the primitive is a Resource."
+    ],
     "correct": 1,
     "answer": "A Resource. Resources provide context and data (like files or database schemas) to the AI, distinct from Tools, which execute actions."
   },
@@ -1132,6 +1162,12 @@
       "MCP servers do not execute actions autonomously. The MCP Client must explicitly prompt the user for human-in-the-loop authorization.",
       "Authorization is handled by environment variables in the prompt.",
       "Servers use OAuth tokens validated by Anthropic."
+    ],
+    "optionNotes": [
+      "Servers do not execute actions automatically off model output; that is the fear the design rules out.",
+      "Correct. MCP servers do not act autonomously — the client must explicitly invoke a tool, so a human-in-the-loop can gate sensitive actions.",
+      "Authorization is not handled by environment variables placed in the prompt.",
+      "Authorization is not Anthropic-validated OAuth tokens in this architecture."
     ],
     "correct": 1,
     "answer": "MCP servers do not execute actions autonomously. The MCP Client must explicitly prompt the user for human-in-the-loop authorization before executing any high-stakes tool returned by the model."
@@ -1148,6 +1184,12 @@
       "Configure the Claude Desktop configuration file to point to a local MCP Filesystem Server, providing the exact local directory paths.",
       "Set environment variables on their shell.",
       "Nothing; Claude Desktop has read access by default."
+    ],
+    "optionNotes": [
+      "A custom node script is unnecessary when a filesystem MCP server already provides file access.",
+      "Correct. Point the Claude Desktop configuration file at a local MCP filesystem server to grant file access.",
+      "Shell environment variables do not configure Claude Desktop's file access.",
+      "Claude Desktop does not have local file read access by default; it must be configured."
     ],
     "correct": 1,
     "answer": "They need to configure the Claude Desktop configuration file to point to a local MCP Filesystem Server, providing the exact local directory paths it is allowed to access."
@@ -1306,6 +1348,12 @@
       "Injected directly in the Claude system prompt.",
       "Passed as a parameter in the client API request."
     ],
+    "optionNotes": [
+      "Placing the secret in the desktop configuration file exposes it more broadly than necessary.",
+      "Correct. The API key belongs in the MCP server's own environment variables, kept out of the client and the prompt.",
+      "Injecting the key into the system prompt puts a secret into model context.",
+      "Passing it in the client API request routes the secret through the wrong layer."
+    ],
     "correct": 1,
     "answer": "The API key must be stored securely in the environment variables of the MCP Server itself. It should never be passed through the MCP Client or injected into the Claude prompt."
   },
@@ -1363,6 +1411,12 @@
       "A passive, read-only data catalog on the server that stores vector embeddings of codebase schemas and documentation.",
       "An event-driven execution hook on the client that automatically triggers a local bash search on file modifications."
     ],
+    "optionNotes": [
+      "A prompt primitive is not an active gateway that enforces schemas on responses.",
+      "Correct. A Prompt is a pre-defined, reusable template the server hosts and the client can request.",
+      "That describes a resource-like data catalog, not a prompt.",
+      "That describes a client-side execution hook, not a prompt primitive."
+    ],
     "correct": 1,
     "answer": "An MCP Prompt is a pre-defined, reusable template hosted on the server (like 'explain_code' or 'draft_pr') that the client can request to quickly generate standardized instructions."
   },
@@ -1377,6 +1431,12 @@
       "A Tool",
       "A Prompt",
       "A Skill"
+    ],
+    "optionNotes": [
+      "A resource is read-only data; updating a lead's status changes state.",
+      "Correct. An action that modifies state, like updating a lead's status, is a Tool.",
+      "A prompt is a reusable template, not a state-changing action.",
+      "A skill is a Claude Code concept, not an MCP primitive."
     ],
     "correct": 1,
     "answer": "A Tool. It modifies state and requires execution. Resources are for passive data ingestion (like reading the lead's history)."
@@ -1394,6 +1454,12 @@
       "Run a local n8n agent workflow.",
       "Compile the server and run it on a production server."
     ],
+    "optionNotes": [
+      "The desktop client exercises a server but is not the purpose-built local testing tool.",
+      "Correct. The MCP Inspector is the local web-based developer tool for testing an MCP server without a full chat interface.",
+      "An n8n workflow is unrelated to inspecting an MCP server.",
+      "Deploying to production to test it is the opposite of a quick local check."
+    ],
     "correct": 1,
     "answer": "By using the Anthropic MCP Inspector, a local web-based developer tool that allows you to connect to your MCP server and manually trigger its resources and tools for debugging."
   },
@@ -1407,6 +1473,12 @@
       "Never trust the model blindly. Always validate tool arguments on the application side, implement strict schemas, and use Human-in-the-Loop for destructive actions.",
       "Rely on the API's internal guardrails to automatically validate database strings, preventing any SQL injection attacks without custom code.",
       "Design tools to run asynchronously via the Batch API, as synchronous tool calls are vulnerable to real-time prompt injection."
+    ],
+    "optionNotes": [
+      "Temperature zero does not make tool arguments safe; the model can still produce harmful arguments deterministically.",
+      "Correct. Never trust the model blindly — always validate tool arguments on the application side before acting on them.",
+      "The API does not automatically validate database strings against injection; that is the application's responsibility.",
+      "Running tools via the Batch API is unrelated to validating what the model asks a tool to do."
     ],
     "correct": 1,
     "answer": "Never trust the model blindly. Always validate tool arguments on the application side before execution, implement strict schemas, and use Human-in-the-Loop for destructive actions."
@@ -2137,6 +2209,12 @@
       "Server tools require a paid plan; client tools do not",
       "Client tools can only return text; server tools can return images"
     ],
+    "optionNotes": [
+      "Client and server tools are not executed identically; that is the whole distinction.",
+      "Correct. Client tools run in your application, while server tools like web search run on Anthropic's side.",
+      "The difference is where execution happens, not a paid-plan gate.",
+      "The difference is the execution location, not what each can return."
+    ],
     "correct": 1,
     "answer": "Client tools run in your application's code; server tools (web search, code execution, etc.) run on Anthropic's infrastructure."
   },
@@ -2215,6 +2293,12 @@
       "Prompt caching",
       "The Files API"
     ],
+    "optionNotes": [
+      "Extended thinking reasons over what the model already knows; it does not fetch live information.",
+      "Correct. The web search tool, a server tool, retrieves current information from the internet.",
+      "Prompt caching reuses prior context; it does not access the live web.",
+      "The Files API handles uploaded files, not live internet lookups."
+    ],
     "correct": 1,
     "answer": "The web search tool is Anthropic's built-in server tool for live, current web information — no custom infra needed."
   },
@@ -2251,6 +2335,12 @@
       "Making prompt caching unnecessary",
       "Providing a new billing model for enterprise customers"
     ],
+    "optionNotes": [
+      "MCP is not about reducing inference latency.",
+      "Correct. MCP replaces fragmented one-off integrations with a single open standard for connecting models to external systems.",
+      "MCP does not make prompt caching unnecessary.",
+      "MCP is an integration standard, not a billing model."
+    ],
     "correct": 1,
     "answer": "MCP's stated purpose is replacing fragmented one-off integrations with a single open standard for connecting AI to tools/data."
   },
@@ -2265,6 +2355,12 @@
       "A client is always Anthropic-hosted; a server is always customer-hosted",
       "Servers only expose data; they cannot expose callable tools",
       "A client can only connect to one server at a time"
+    ],
+    "optionNotes": [
+      "Correct. Client and server are the two ends of one connection — the server exposes capabilities and the client consumes them.",
+      "Neither side is fixed to a host; a client is not always Anthropic-hosted nor a server always customer-hosted.",
+      "Servers can expose callable tools, not only data.",
+      "A client can connect to multiple servers, not just one."
     ],
     "correct": 0,
     "answer": "Server and client are the two ends of the same connection — servers expose capabilities, clients (like an AI app) consume them. Either side can be hosted anywhere."
@@ -2281,6 +2377,12 @@
       "Any MCP server type, including local stdio, with no restrictions",
       "Only servers hosted directly by Anthropic"
     ],
+    "optionNotes": [
+      "The built-in connector does not support local stdio processes.",
+      "Correct. The API's built-in MCP connector supports remote servers reached over HTTP (SSE or Streamable HTTP) by URL.",
+      "It does not accept any server type without restriction; local stdio is not supported.",
+      "It is not limited to Anthropic-hosted servers."
+    ],
     "correct": 1,
     "answer": "The built-in `mcp_servers` connector parameter supports remote, URL-accessible servers over SSE or Streamable HTTP — not local stdio processes directly."
   },
@@ -2295,6 +2397,12 @@
       "Only tool calls — resources and prompts require using a separate MCP client/SDK setup",
       "Only resources — allowing read-only access to files and databases while restricting state-changing tool executions for safety.",
       "All three capabilities are supported natively without requiring any separate client-side configuration or SDK setup."
+    ],
+    "optionNotes": [
+      "It is not prompts-only, and no express middleware is required for tools.",
+      "Correct. The built-in connector currently supports tool calls; resources and prompts need a separate MCP client or SDK.",
+      "It is not resources-only.",
+      "Not all three are supported natively; tool calls are the current capability."
     ],
     "correct": 1,
     "answer": "Of the full MCP spec (tools, resources, prompts), the API's built-in connector currently supports tool calls only; resources/prompts need a full MCP client/SDK setup."
@@ -2311,6 +2419,12 @@
       "Anthropic automatically handles the entire OAuth flow with no developer involvement",
       "By embedding credentials directly in the tool's JSON schema"
     ],
+    "optionNotes": [
+      "OAuth-protected servers can be used; it is not impossible.",
+      "Correct. Obtain an access token beforehand and pass it via the authorization_token parameter.",
+      "Anthropic does not run the whole OAuth flow for you.",
+      "Credentials do not belong embedded in the tool's JSON schema."
+    ],
     "correct": 1,
     "answer": "You obtain the OAuth access token yourself beforehand and pass it via `authorization_token` — the API doesn't run the OAuth flow for you."
   },
@@ -2326,6 +2440,12 @@
       "It defines the server's authentication method",
       "It controls caching behavior for that server only"
     ],
+    "optionNotes": [
+      "tool_configuration does not set a rate limit.",
+      "Correct. allowed_tools lets you allowlist which of a server's tools the model may use.",
+      "It does not define the server's authentication method.",
+      "It does not control caching for the server."
+    ],
     "correct": 1,
     "answer": "`tool_configuration`/`allowed_tools` lets you allowlist which specific tools from a connected server Claude may use."
   },
@@ -2340,6 +2460,12 @@
       "Tool definitions from every connected server consume context window space, which can add up quickly with many servers/tools",
       "MCP servers cannot be used with system prompts",
       "MCP inherently disables prompt caching"
+    ],
+    "optionNotes": [
+      "MCP servers are not limited to one per conversation.",
+      "Correct. Every connected server's tool definitions consume context window space, which adds up as more servers connect.",
+      "MCP servers work alongside system prompts; they do not preclude them.",
+      "MCP does not inherently disable prompt caching."
     ],
     "correct": 1,
     "answer": "Every connected server's tool definitions consume context window space; this adds up fast with many servers/tools."
@@ -5145,6 +5271,12 @@
       "Shared server in project-level .mcp.json; personal server in user-level ~/.claude.json.",
       "Both should go in ~/.claude.json, since MCP servers are inherently personal by design."
     ],
+    "optionNotes": [
+      "Putting both in .mcp.json shares the personal experimental server with the whole team.",
+      "Scope is not inferred from a server's name; it follows which config file the server is defined in.",
+      "Correct. The shared Jira server goes in project-level .mcp.json, and the personal one in user-level ~/.claude.json.",
+      "Putting both in ~/.claude.json fails to share the Jira server the team needs."
+    ],
     "correct": 2,
     "answer": "The shared Jira server belongs in the project-level .mcp.json, so it's version-controlled and available to the whole team; the personal experimental server belongs in the user-level ~/.claude.json, so it stays private to that developer."
   },
@@ -5160,6 +5292,12 @@
       "Encrypt the token and commit the encrypted version to the repository.",
       "Use a separate, ungitignored credentials.json file alongside .mcp.json.",
       "Environment variable expansion, referencing ${GITHUB_TOKEN} instead of a literal value."
+    ],
+    "optionNotes": [
+      "A token in a comment is still committed to the repository in plain text.",
+      "Committing an encrypted token still ships a secret and the means to manage it into version control.",
+      "A separate ungitignored credentials file still commits the secret.",
+      "Correct. Reference the token with environment variable expansion — ${GITHUB_TOKEN} — so the committed .mcp.json holds no literal secret."
     ],
     "correct": 3,
     "answer": "Environment variable expansion, such as referencing ${GITHUB_TOKEN} in .mcp.json rather than a literal token value — the actual secret lives in each developer's local environment, never in the committed configuration file itself."
@@ -5177,6 +5315,12 @@
       "Only one MCP server can be actively connected at a time.",
       "Tools from all configured servers are discovered at connection time and available simultaneously."
     ],
+    "optionNotes": [
+      "The agent does not need to be told which server to query per prompt.",
+      "Servers are not consulted in list order stopping at the first match.",
+      "More than one MCP server can be connected at once.",
+      "Correct. Tools from every configured server are discovered at connection time and available to the agent simultaneously."
+    ],
     "correct": 3,
     "answer": "Tools from all configured MCP servers are discovered at connection time and become available to the agent simultaneously — the agent doesn't need to be told which server to check; it selects among all currently available tools based on the request."
   },
@@ -5192,6 +5336,12 @@
       "A larger context window so exploratory calls are less costly.",
       "MCP resources, exposing a content catalog directly instead of requiring exploratory calls.",
       "A caching layer that stores the results of prior exploratory calls."
+    ],
+    "optionNotes": [
+      "A more detailed description of categories still leaves the agent making exploratory calls to enumerate them.",
+      "A larger context window makes the wasted calls cheaper without removing them.",
+      "Correct. Expose the categories and statuses as an MCP resource, so the agent reads the catalog instead of probing for it.",
+      "Caching prior exploratory calls speeds repeats but still pays for discovery the first time."
     ],
     "correct": 2,
     "answer": "MCP resources, which can expose a content catalog — such as a summary of issue categories, statuses, or a documentation hierarchy — directly to the agent, giving it visibility into what's available without requiring exploratory tool calls."
@@ -5209,6 +5359,12 @@
       "Configure the server separately in each developer's ~/.claude.json with their own token hardcoded in.",
       "Configure the server without any authentication and restrict it at the network level instead."
     ],
+    "optionNotes": [
+      "Correct. Put the shared server in project-scoped .mcp.json and reference each developer's token via environment variable expansion.",
+      "A single shared token committed for the whole team is a secret in version control and no per-user attribution.",
+      "Configuring the server in each developer's user config unshares infrastructure the whole team needs.",
+      "Running it without authentication and relying on the network is weaker than per-user tokens via env expansion."
+    ],
     "correct": 0,
     "answer": "Configure the server in the project-scoped .mcp.json with the authentication token referenced via environment variable expansion, so the server itself is shared and version-controlled while each developer's actual token remains local to their own environment."
   },
@@ -5224,6 +5380,12 @@
       "The project-scoped .mcp.json, marked with an \"experimental\" flag.",
       "A separate branch of the repository dedicated to experimental configuration.",
       "The user-scoped ~/.claude.json, keeping it private and separate from the shared project config."
+    ],
+    "optionNotes": [
+      "A hosted registry is not where an unstable personal server in development belongs.",
+      "An \"experimental\" flag in the shared .mcp.json still commits and distributes the server to teammates.",
+      "A dedicated repository branch still puts the experimental config into shared version control.",
+      "Correct. The user-scoped ~/.claude.json keeps the experimental server private and out of the shared project config."
     ],
     "correct": 3,
     "answer": "The user-scoped ~/.claude.json, which keeps personal or experimental MCP servers private to that individual developer and separate from the project-level configuration the whole team shares."
@@ -5263,6 +5425,12 @@
       "The choice doesn't matter, since MCP servers are functionally interchangeable regardless of source.",
       "Always build custom servers, since community servers can't be fully trusted."
     ],
+    "optionNotes": [
+      "Correct. Adopt the well-maintained community server for a standard integration, reserving custom builds for genuinely team-specific needs.",
+      "Treating the community server as a temporary placeholder commits to rebuilding what already works.",
+      "The choice does matter; a maintained standard integration saves building and upkeep.",
+      "Always building custom discards maintained community work for no security benefit here."
+    ],
     "correct": 0,
     "answer": "Choose the existing community MCP server for standard integrations like Jira, reserving custom server implementations for genuinely team-specific workflows that an off-the-shelf server doesn't cover."
   },
@@ -5278,6 +5446,12 @@
       "Expose the documentation hierarchy as an MCP resource the agent can inspect directly.",
       "Add a top-level \"list categories\" tool that must be called before any other tool.",
       "Consolidate all the category-specific tools into a single tool with a category parameter."
+    ],
+    "optionNotes": [
+      "Reducing the number of categories throws away coverage to simplify a tool set that should be a resource.",
+      "Correct. Expose the documentation hierarchy as an MCP resource the agent can inspect, instead of dozens of per-category tools it must guess among.",
+      "A mandatory \"list categories\" tool before every call adds a step rather than removing the guessing.",
+      "One tool with a category parameter still needs the agent to know which category, which the resource would show it."
     ],
     "correct": 1,
     "answer": "Expose the documentation hierarchy as an MCP resource — a content catalog the agent can inspect directly — rather than forcing it to discover the available categories indirectly through trial-and-error tool calls."
@@ -8441,6 +8615,12 @@
       "Define more granular tools, so each discovery step takes a single call instead of several.",
       "Increase the agent's context window so the exploratory results all fit.",
       "Cache the results of the exploratory tool calls between sessions."
+    ],
+    "optionNotes": [
+      "Correct. Expose the content catalog — issue summaries, doc hierarchies, schemas — as MCP resources, so the agent reads what exists instead of probing for it.",
+      "More granular tools make each discovery call smaller without removing the discovery phase.",
+      "A larger context window fits the exploratory results but does not stop the agent from making them.",
+      "Caching discovery between sessions speeds repeats but still pays the cost on first run."
     ],
     "correct": 0,
     "answer": "MCP resources exist precisely to give an agent visibility into available data without making it go fishing. Exposing the catalog as resources means the agent starts with a map instead of building one call by call. B optimizes the exploration rather than eliminating it. C makes room for the wasted output without preventing the waste. D avoids repeating the exploration but still pays for it once, and stale caches introduce a new correctness problem."
