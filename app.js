@@ -450,7 +450,15 @@ function withShuffledOptions(question) {
         ? question.correct.map(i => position.get(i)).sort((a, b) => a - b)
         : position.get(question.correct);
 
-    return { ...question, options: order.map(i => question.options[i]), correct };
+    const shuffledQuestion = { ...question, options: order.map(i => question.options[i]), correct };
+
+    // optionNotes is parallel to options, so it has to travel through the same permutation —
+    // otherwise every note would end up attached to whichever option took its old position.
+    if (Array.isArray(question.optionNotes)) {
+        shuffledQuestion.optionNotes = order.map(i => question.optionNotes[i]);
+    }
+
+    return shuffledQuestion;
 }
 
 // How much of the bank has been seen under exam conditions.
@@ -1475,9 +1483,15 @@ function renderMockQuestion() {
             }
         }
 
+        // Per-option notes say why this specific option is right or wrong. Shown only while
+        // reviewing — during the attempt they would give the answer away.
+        const note = state.isExamReviewMode && q.optionNotes && q.optionNotes[choiceIdx]
+            ? `<div class="option-note">${escapeHtml(q.optionNotes[choiceIdx])}</div>`
+            : '';
+
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + choiceIdx)}</div>
-            <div class="option-text-content">${escapeHtml(opt)}</div>
+            <div class="option-text-content">${escapeHtml(opt)}${note}</div>
         `;
 
         if (!state.isExamReviewMode) {

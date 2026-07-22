@@ -6329,6 +6329,12 @@
       "The upstream service's raw stack trace, giving the agent maximum diagnostic detail.",
       "An attemptCount the agent compares against a retry ceiling before giving up."
     ],
+    "optionNotes": [
+      "Correct. Naming the failure class is what lets the agent tell a policy refusal apart from an outage and pick a different response for each.",
+      "Correct. A retryability flag stops the agent burning attempts on a rejection that will never succeed however many times it is repeated.",
+      "A stack trace exposes upstream internals the agent cannot act on and must never relay to a customer.",
+      "An attempt counter caps the damage of bad retry logic without telling the agent whether retrying was ever appropriate."
+    ],
     "correct": [
       0,
       1
@@ -6380,6 +6386,12 @@
       "The agent's self-reported confidence score for its planned response falls below 0.7.",
       "Sentiment analysis on the customer's messages detects frustration above a set threshold."
     ],
+    "optionNotes": [
+      "Correct. An explicit request for a human is a first-class trigger, honoured immediately rather than answered with another autonomous attempt.",
+      "Correct. Where policy is silent the agent has no basis to decide, so improvising is the worst available option.",
+      "Self-reported confidence is poorly calibrated — the agent is most confident precisely where it is wrong.",
+      "Sentiment measures mood, not complexity; an angry customer with a simple problem does not need a human."
+    ],
     "correct": [
       0,
       1
@@ -6414,6 +6426,12 @@
       "allowed-tools, restricted to read-only tools so the skill cannot perform writes.",
       "argument-hint, so developers are prompted for the directory to analyze.",
       "A smaller model, to reduce the cost of generating verbose output."
+    ],
+    "optionNotes": [
+      "Correct. Forking runs the skill in an isolated context so its verbose discovery output never reaches the main conversation.",
+      "Correct. Restricting the tool set is enforcement rather than instruction, which is what \"must never modify files\" requires.",
+      "Argument hints prompt for parameters on bare invocation — useful, but unrelated to output volume or write access.",
+      "A smaller model reduces cost per token; it does not isolate output or prevent writes."
     ],
     "correct": [
       0,
@@ -6481,6 +6499,12 @@
       "Include the publication or data-collection date for each figure, so a temporal difference is not later misread as a contradiction.",
       "Select the figure from the more recently published source and discard the other.",
       "Report the average of the two figures and note the variance."
+    ],
+    "optionNotes": [
+      "Correct. Preserving both values with attribution keeps the reconciliation decision with the coordinator, which has the fuller picture.",
+      "Correct. Two figures that look contradictory are often measuring different moments, and only the dates reveal that.",
+      "Recency is context, not an override rule — the older source may be the better-founded one.",
+      "Averaging invents a figure no source reported and hides the disagreement rather than surfacing it."
     ],
     "correct": [
       0,
@@ -6565,6 +6589,12 @@
       "--resume, to continue the previous review session across CI runs.",
       "--verbose, to surface more diagnostic detail in the CI logs."
     ],
+    "optionNotes": [
+      "Correct. Without non-interactive mode the process waits for input a CI runner will never supply, which is the hang.",
+      "Correct. A schema-constrained JSON payload is what replaces free-form prose with something the posting script can parse.",
+      "Resuming a prior session carries stale context into an automated run that should start clean each time.",
+      "More diagnostic logging makes the prose output longer without making it parseable."
+    ],
     "correct": [
       0,
       1
@@ -6647,6 +6677,12 @@
       "A weekly compliance audit sweeping an archive of signed contracts.",
       "A pre-merge check that must post results before the CI pipeline can complete.",
       "An interactive assistant answering customer questions in a live chat window."
+    ],
+    "optionNotes": [
+      "Correct. An overnight report is the canonical batch profile: high volume, and nobody waiting on the result.",
+      "Correct. A weekly sweep tolerates a processing window measured in hours, which is exactly what the discount buys.",
+      "A pre-merge check blocks the pipeline, so it cannot absorb a window with no latency guarantee.",
+      "A live chat window is the least latency-tolerant workload there is."
     ],
     "correct": [
       0,
@@ -6763,6 +6799,12 @@
       "Continuing while stop_reason is \"tool_use\" and stopping when it is \"end_turn\".",
       "Returning tool results to the model and letting it decide whether further work is needed."
     ],
+    "optionNotes": [
+      "Correct. Scanning assistant text for completion words confuses narration with completion — a model describing progress trips the check.",
+      "Correct. A cap terminates on a count rather than on the state of the work, cutting complex tasks short.",
+      "This is the designed mechanism, not an anti-pattern: stop_reason is the authoritative signal.",
+      "Returning results and letting the model decide is the agentic loop working as intended."
+    ],
     "correct": [
       0,
       1
@@ -6829,6 +6871,12 @@
       "Use a PostToolUse hook to normalize each backend's date representation before the model reads the result.",
       "State both rules in the system prompt and reinforce them with few-shot examples.",
       "Set temperature to 0 so the agent follows both rules deterministically."
+    ],
+    "optionNotes": [
+      "Correct. Intercepting the outgoing call enforces the threshold in code, so the violating refund can never execute.",
+      "Correct. Intercepting the incoming result normalizes formats before the model reasons over them.",
+      "Prompt instruction plus examples is the probabilistic approach both requirements were written to rule out.",
+      "Temperature is a sampling parameter and has no bearing on rule compliance or data formatting."
     ],
     "correct": [
       0,
@@ -7201,6 +7249,12 @@
       "Resolve every conflict during synthesis so the report presents a single clean number for each metric.",
       "Compress each source into a uniform paragraph template so they can be compared like for like."
     ],
+    "optionNotes": [
+      "Correct. A contested estimate presented with the confidence of a settled fact destroys information the reader needs.",
+      "Correct. Format carries meaning — figures forced into prose lose the comparability a table gives.",
+      "Resolving every conflict during synthesis presents a false consensus and hides the disagreement.",
+      "A uniform paragraph template flattens exactly the distinctions that make sources worth comparing."
+    ],
     "correct": [
       0,
       1
@@ -7428,6 +7482,12 @@
       "It terminates the entire workflow immediately, since incomplete data makes the final result unreliable.",
       "It returns an empty result to the coordinator so the pipeline continues without interruption."
     ],
+    "optionNotes": [
+      "Correct. A timeout is often transient and the subagent is closest to it, so local recovery avoids escalating noise.",
+      "Correct. When recovery genuinely fails, the coordinator needs what was attempted and any partial results to decide what to do next.",
+      "Terminating the workflow makes a single recoverable failure fatal when partial-result strategies exist.",
+      "Returning empty as success is silent suppression: failure dressed up as a legitimate finding of nothing."
+    ],
     "correct": [
       0,
       1
@@ -7624,6 +7684,13 @@
       "Cap the loop at five iterations and treat reaching the cap as the signal that the agent has finished.",
       "Inspect only the last content block of each response and ignore any earlier blocks."
     ],
+    "optionNotes": [
+      "Correct. stop_reason is the designed termination signal — \"tool_use\" means continue, \"end_turn\" means present the answer.",
+      "Scanning for a completion phrase parses natural language for control flow, a named anti-pattern.",
+      "Correct. Tool results must be appended to history, since that is the only channel through which the model sees them.",
+      "An iteration cap is a safety net; making it the primary stop terminates on a count rather than on the work's state.",
+      "Inspecting the last block still infers completion from content shape — a response can carry text and tool_use together."
+    ],
     "correct": [
       0,
       2
@@ -7643,6 +7710,13 @@
       "A fixed sequence is always preferable because deterministic ordering removes the need to inspect stop_reason.",
       "A model-driven loop removes the need to append tool results to the conversation, since the model tracks its own calls.",
       "A fixed sequence guarantees higher first-contact resolution because every request receives the full pipeline."
+    ],
+    "optionNotes": [
+      "Correct. A fixed pipeline runs every stage regardless of relevance, spending calls on work the request never needed.",
+      "Correct. A model-driven loop picks the next tool from accumulated results, which suits requests whose shape is not knowable up front.",
+      "Deterministic ordering does not remove the need for stop_reason; the loop still has to know when the model is finished.",
+      "No loop design removes the requirement to append tool results — that is how the model sees them at all.",
+      "Running every stage on every request raises cost and latency, not resolution rates."
     ],
     "correct": [
       0,
@@ -7664,6 +7738,13 @@
       "The isolation of each subagent's context from the others.",
       "The requirement that allowedTools include \"Task\" before any subagent can be spawned."
     ],
+    "optionNotes": [
+      "Correct. Routing through the coordinator is what gives one place to observe and handle inter-agent errors.",
+      "Correct. The coordinator deciding what each subagent receives is the controlled information flow a side channel bypasses.",
+      "Parallelism is unaffected — the coordinator can still emit multiple Task calls in a single response.",
+      "Context isolation depends on how subagents are spawned, not on which agents can talk to each other.",
+      "The Task-tool requirement is unchanged by adding a direct channel between two subagents."
+    ],
     "correct": [
       0,
       1
@@ -7683,6 +7764,13 @@
       "Increase the number of subagents to a fixed eight, so any topic is covered by sheer volume.",
       "Let each subagent decide independently how to split the overall topic, so decomposition adapts to the material.",
       "Instruct the synthesis agent to fill any remaining gaps from its own general knowledge."
+    ],
+    "optionNotes": [
+      "Correct. Assigning distinct subtopics or source types is what stops two agents researching the same ground.",
+      "Correct. Evaluating the synthesis for gaps and re-delegating closes coverage holes the first pass left.",
+      "A larger fixed fan-out repeats the same unpartitioned overlap at greater cost.",
+      "Independent decomposition by each subagent is what produced the duplication in the first place.",
+      "Filling gaps from general knowledge manufactures uncited claims in a product whose purpose is cited research."
     ],
     "correct": [
       0,
@@ -7704,6 +7792,13 @@
       "Subagent prompts are truncated by default, so the findings were dropped before the agent ran.",
       "The coordinator must enable extended thinking on the synthesis subagent for it to reason over prior results."
     ],
+    "optionNotes": [
+      "Correct. Subagents see only what their prompt contains, so \"the research findings\" names material this agent never received.",
+      "Correct. The coordinator has to pass the findings explicitly, because nothing flows automatically.",
+      "Giving synthesis its own search tool duplicates the search agent's role instead of repairing the handoff.",
+      "There is no default truncation of subagent prompts; the findings were never included.",
+      "More reasoning capacity over an empty input still yields generic output — the missing ingredient is data."
+    ],
     "correct": [
       0,
       1
@@ -7723,6 +7818,13 @@
       "Run the three hypotheses sequentially in one session, asking Claude to forget the previous one before starting the next.",
       "Re-run the full codebase analysis at the start of each of the three explorations.",
       "Give one subagent all three hypotheses and ask it to keep its reasoning about each separate."
+    ],
+    "optionNotes": [
+      "Correct. Forking gives each branch the completed baseline and lets it evolve independently.",
+      "Correct. Parallel Task calls carrying the summary achieve the same isolation through explicit context passing.",
+      "Context cannot be selectively forgotten on request; asking the model to forget is not a mechanism.",
+      "Re-running the analysis three times pays the expensive step repeatedly for no benefit.",
+      "One agent holding all three hypotheses is exactly the cross-contamination the requirement rules out."
     ],
     "correct": [
       0,
@@ -7744,6 +7846,13 @@
       "Few-shot examples showing the agent calling get_customer first even when the customer volunteers order details.",
       "Lowering temperature so the agent follows the documented sequence more consistently."
     ],
+    "optionNotes": [
+      "Correct. A prerequisite gate blocks the refund in code until verification has returned an ID.",
+      "Correct. Intercepting the outgoing call means the violating refund cannot execute at all.",
+      "A system prompt statement retains a non-zero failure rate, which the logs already demonstrate.",
+      "Few-shot examples improve the odds without providing the guarantee a financial control needs.",
+      "Temperature is a sampling parameter; it has no bearing on policy compliance."
+    ],
     "correct": [
       0,
       1
@@ -7763,6 +7872,13 @@
       "The raw JSON of every tool result gathered during the session.",
       "A sentiment score describing how frustrated the customer sounded.",
       "Only the customer's name, so the human forms an unbiased view."
+    ],
+    "optionNotes": [
+      "Correct. The root cause plus the identifiers and figures behind it is the case state the human lacks.",
+      "Correct. A recommended action means the human starts from a position rather than from scratch.",
+      "Raw tool output transfers unprocessed noise and leaves the analysis to be redone.",
+      "A sentiment score conveys mood, not the state of the case.",
+      "Withholding everything but the name discards the completed investigation and makes the customer repeat themselves."
     ],
     "correct": [
       0,
@@ -7784,6 +7900,13 @@
       "It removes the need to append tool results to the conversation history.",
       "It applies only to built-in tools and cannot transform MCP tool results."
     ],
+    "optionNotes": [
+      "Correct. A result-path hook can normalize every tool's format into one representation before the model reads it.",
+      "Correct. Normalizing in code is deterministic, where an instruction to interpret formats carefully is not.",
+      "Blocking outgoing calls is the job of a pre-call interception hook; the two hook points are distinct.",
+      "Results still have to enter conversation history — normalizing them does not remove that step.",
+      "Hooks are not limited to built-in tools; MCP tool results pass through the same path."
+    ],
     "correct": [
       0,
       1
@@ -7803,6 +7926,13 @@
       "Replies should adopt a warm, plain-English tone with no jargon.",
       "The agent should prefer lookup_order when the customer supplies an order number.",
       "Summaries should lead with customer impact and end with the decisions required."
+    ],
+    "optionNotes": [
+      "Correct. A financial threshold carries consequences a probabilistic instruction cannot underwrite.",
+      "Correct. Stripping identifying fields before the model sees them is a guarantee, not a preference.",
+      "Tone is stylistic — being followed most of the time is perfectly acceptable.",
+      "Tool preference belongs in the tool descriptions, which are the selection mechanism.",
+      "Summary structure is presentation guidance and belongs in the system prompt."
     ],
     "correct": [
       0,
@@ -7824,6 +7954,13 @@
       "Prompt chaining for the incident, so the investigation follows a repeatable sequence.",
       "A single maximal prompt for both, so nothing is lost between steps."
     ],
+    "optionNotes": [
+      "Correct. A fixed sequence of focused passes suits work whose aspects are known before it starts.",
+      "Correct. Adaptive decomposition suits investigation, where each finding determines the next subtask.",
+      "Adaptivity on a fixed checklist pays overhead for flexibility that is never exercised.",
+      "Forcing an incident down a script written before the evidence existed is how investigations miss the cause.",
+      "A single maximal prompt reproduces the attention dilution that decomposition exists to avoid."
+    ],
     "correct": [
       0,
       1
@@ -7843,6 +7980,13 @@
       "Work through the source files in directory order until the budget runs out.",
       "Generate the full test suite in a single maximal request.",
       "Restrict the work to files modified in the last month, as a proxy for risk."
+    ],
+    "optionNotes": [
+      "Correct. Mapping the structure establishes what exists before any priority can be assigned.",
+      "Correct. Prioritizing by impact, with a plan that adapts as dependencies surface, is the pattern for open-ended work.",
+      "Directory order spends effort alphabetically rather than by risk.",
+      "One maximal request asks a single pass to do what requires discovery.",
+      "Recency is a poor proxy for risk in legacy code, where danger often sits in untouched files."
     ],
     "correct": [
       0,
@@ -7864,6 +8008,13 @@
       "Resume as-is and raise max_tokens so the model can hold both old and new versions.",
       "Always start from zero exploration, since any resumed context risks staleness."
     ],
+    "optionNotes": [
+      "Correct. Heavy churn means the conclusions are still valuable but the tool results are not — keep one, discard the other.",
+      "Correct. Light churn means resuming and naming the changed files gets targeted re-analysis cheaply.",
+      "Nothing re-verifies stale tool results on resume; they sit in context as though still accurate.",
+      "max_tokens governs output length and does nothing about stale context.",
+      "Always starting fresh discards a valid technique and re-pays for exploration that was mostly still good."
+    ],
     "correct": [
       0,
       1
@@ -7883,6 +8034,13 @@
       "Keep all three investigations in one long session so shared codebase context is not re-established.",
       "Paste the previous day's terminal scrollback as the first message of a new session each morning.",
       "Rely on the agent recognizing which investigation is being continued from the first question asked."
+    ],
+    "optionNotes": [
+      "Correct. Naming each investigation is what makes the right one resumable days later.",
+      "Correct. Forking handles branching within one line of work, as against separating three.",
+      "Merging all three into one session produces exactly the cross-topic conflation that degrades long conversations.",
+      "Scrollback is an unstructured substitute for the session's actual state.",
+      "Nothing lets an agent infer which of three investigations is meant — that is what naming provides."
     ],
     "correct": [
       0,
@@ -7904,6 +8062,13 @@
       "Shorten both descriptions so there is less text for the model to confuse.",
       "Rely on the tool names alone, since names are the first thing the model reads."
     ],
+    "optionNotes": [
+      "Correct. Explicit boundaries resolve the overlap that is causing the misrouting.",
+      "Correct. Input formats and example queries show each tool's territory concretely.",
+      "Emphasis markers add weight without adding anything that discriminates between the two tools.",
+      "Shortening removes information from descriptions that already carry too little.",
+      "Names help, but the selection signal lives in the description."
+    ],
     "correct": [
       0,
       1
@@ -7923,6 +8088,13 @@
       "Delete analyze_document, since the two tools evidently overlap.",
       "Add a routing layer that keyword-matches the user's input and pre-selects the tool before the model sees it.",
       "Move both tools behind a single analyze_anything tool that decides internally which backend to use."
+    ],
+    "optionNotes": [
+      "Correct. Keyword-sensitive prompt wording can override even well-written descriptions.",
+      "Correct. A specific name signals territory in a way a generic one cannot.",
+      "Deleting a tool removes a capability rather than the ambiguity between two.",
+      "A keyword router bypasses the model's language understanding and is over-engineered for a wording problem.",
+      "One generic tool recreates the overloaded surface that purpose-specific tools exist to avoid."
     ],
     "correct": [
       0,
@@ -7944,6 +8116,13 @@
       "A stack trace from the returns service, giving the agent maximum detail.",
       "An empty result marked as success, so the conversation stays positive."
     ],
+    "optionNotes": [
+      "Correct. Categorizing the failure as a business rule is what stops the futile retry loop.",
+      "Correct. A customer-facing explanation gives the agent something true to say instead of a bare apology.",
+      "Marking a deterministic policy refusal retryable guarantees the wasted attempts continue.",
+      "A stack trace exposes internals the agent cannot use and must not repeat.",
+      "Reporting failure as success turns a refusal into misinformation."
+    ],
     "correct": [
       0,
       1
@@ -7963,6 +8142,13 @@
       "Alphabetize the catalog so selection is easier to reason about.",
       "Add a nineteenth tool whose job is to tell each agent which tool to use.",
       "Write longer system prompts listing, for each agent, the tools it must ignore."
+    ],
+    "optionNotes": [
+      "Correct. A handful of role-relevant tools is where selection reliability lives.",
+      "Correct. A narrow cross-role tool serves a genuine high-frequency need without opening the whole catalog.",
+      "Ordering the list does not reduce the decision complexity causing the misuse.",
+      "A meta-tool adds selection complexity to solve selection complexity.",
+      "Prompts enumerating forbidden tools fight an inventory problem that configuration should remove."
     ],
     "correct": [
       0,
@@ -7984,6 +8170,13 @@
       "Forcing a named tool prevents the model from calling any other tool for the remainder of the conversation.",
       "Omitting tool_choice guarantees structured output, since tool use is the default."
     ],
+    "optionNotes": [
+      "Correct. \"any\" compels a tool call while leaving the choice of which tool to the model.",
+      "Correct. A forced named tool is how a prerequisite extraction is sequenced ahead of enrichment.",
+      "\"auto\" permits a conversational reply instead of a tool call, so it guarantees nothing.",
+      "A forced selection applies to that request, not to the rest of the conversation.",
+      "The default behaves like \"auto\", which is exactly how unstructured text slips through."
+    ],
     "correct": [
       0,
       1
@@ -8003,6 +8196,13 @@
       "Put both in .mcp.json, with the token pasted in so teammates need no local setup.",
       "Put both in ~/.claude.json and document the shared one in the team wiki.",
       "Put the shared server in CLAUDE.md and the personal one in .claude/commands/."
+    ],
+    "optionNotes": [
+      "Correct. Project scope distributes team tooling through version control, and variable expansion keeps the token out of the repo.",
+      "Correct. User scope is where an experimental server belongs, affecting nobody else.",
+      "Committing a live token exposes a secret to everyone with repository access.",
+      "Putting shared infrastructure in personal config makes it a manual chore that drifts.",
+      "Neither CLAUDE.md nor the commands directory configures MCP servers."
     ],
     "correct": [
       0,
@@ -8024,6 +8224,13 @@
       "Remove the discovery tools so agents work from whatever they are given.",
       "Raise the per-session tool-call budget so the exploration is affordable."
     ],
+    "optionNotes": [
+      "Correct. Resources expose available content directly, turning discovery into a lookup.",
+      "Correct. Descriptions that state what a tool returns remove the probing done just to find out.",
+      "A hard-coded inventory goes stale the moment the underlying data changes.",
+      "Removing discovery trades wasted calls for blindness.",
+      "Raising the budget pays for the inefficiency instead of eliminating it."
+    ],
     "correct": [
       0,
       1
@@ -8043,6 +8250,13 @@
       "Grep with a filename pattern to find the integration test files.",
       "Glob for reconcileLedger across file contents.",
       "Bash running find piped through cat for both, to keep the approach uniform."
+    ],
+    "optionNotes": [
+      "Correct. Glob matches file paths against patterns, which is what a naming convention search needs.",
+      "Correct. Grep searches file contents, which is what finding call sites of an identifier needs.",
+      "This puts Grep in Glob's territory — filename patterns are not a content search.",
+      "This puts Glob in Grep's territory — Glob does not read file contents.",
+      "Shelling out abandons both purpose-built tools for a pipeline that floods context with file contents."
     ],
     "correct": [
       0,
@@ -8064,6 +8278,13 @@
       "For the failed edit, delete six of the seven occurrences so the anchor becomes unique.",
       "For the billing module, Read every file in the directory upfront so nothing is missed."
     ],
+    "optionNotes": [
+      "Correct. Read plus Write is the documented fallback when Edit cannot find unique anchor text.",
+      "Correct. Grep to find entry points, then Read to follow imports, spends context on the files that matter.",
+      "Retrying a deterministic failure changes nothing — a sevenfold match will not resolve itself.",
+      "Deleting occurrences to satisfy the tool corrupts the file being edited.",
+      "Reading everything upfront is precisely the context exhaustion the incremental pattern avoids."
+    ],
     "correct": [
       0,
       1
@@ -8083,6 +8304,13 @@
       "Email the file to the teammate so they can place it in their own home directory.",
       "Have the teammate reinstall Claude Code to refresh its configuration.",
       "Paste the standards at the top of each session until they are learned permanently."
+    ],
+    "optionNotes": [
+      "Correct. Project-level configuration is the only scope that travels to teammates through version control.",
+      "Correct. The memory command is the diagnostic that shows which files a session actually loaded.",
+      "Emailing the file distributes configuration by hand and drifts on the next change.",
+      "Reinstalling addresses the software, not where the instructions live.",
+      "Nothing is learned between sessions, and manual pasting invites the omission it is meant to prevent."
     ],
     "correct": [
       0,
@@ -8104,6 +8332,13 @@
       "Convert the file into a slash command developers run when they want the standards applied.",
       "Delete the file and rely on the model's general knowledge of good practice."
     ],
+    "optionNotes": [
+      "Correct. Topic files under the rules directory are the modular alternative to a monolith.",
+      "Correct. Selective imports pull in only the standards each package's maintainers need.",
+      "Pushing it to user level unshares team configuration and guarantees divergence.",
+      "Turning always-relevant standards into an opt-in command makes them forgettable.",
+      "Deleting the file discards project conventions the model cannot infer from the code."
+    ],
     "correct": [
       0,
       1
@@ -8123,6 +8358,13 @@
       "argument-hint, so the skill prompts for the component name when invoked bare.",
       "disable-model-invocation, so only a human can trigger the skill.",
       "paths, so the skill activates only for files matching a glob."
+    ],
+    "optionNotes": [
+      "Correct. Restricting the tool set is enforcement, which is what \"must never run shell commands\" requires.",
+      "Correct. Forking isolates the skill's context so its exploration never reaches the main conversation.",
+      "Argument hints govern parameter prompting, which is a different need entirely.",
+      "Disabling model invocation controls who triggers the skill, not what it can do or where output lands.",
+      "Path scoping conditions when a skill activates and addresses neither requirement."
     ],
     "correct": [
       0,
@@ -8144,6 +8386,13 @@
       "A rule without a paths field loads only when explicitly invoked.",
       "Path-scoped rules are evaluated on every tool call, not just on file reads."
     ],
+    "optionNotes": [
+      "Correct. One glob-scoped rule covers matching files wherever they sit in the tree.",
+      "Correct. Conditional loading is what keeps the rule out of context on unrelated work.",
+      "Per-directory files are the maintenance burden being avoided, and they miss folders nobody remembered.",
+      "A rule with no path field loads unconditionally rather than on invocation.",
+      "Path rules trigger when a matching file is reached, not on every tool call."
+    ],
     "correct": [
       0,
       1
@@ -8163,6 +8412,13 @@
       "The conventions become opt-in, so a developer must remember to load them.",
       "The rule overrides any conflicting instruction in the project CLAUDE.md by default.",
       "Path scoping also restricts which tools Claude may use on those files."
+    ],
+    "optionNotes": [
+      "Correct. Sessions that never touch matching files stop carrying rules irrelevant to them.",
+      "Correct. Automatic application is preserved — scoping changes when a rule loads, not whether it applies.",
+      "Opt-in loading describes a skill; path-scoped rules still apply without being invoked.",
+      "Scoping governs loading, not conflict resolution between instructions.",
+      "Path scoping has no bearing on tool permissions, which are configured separately."
     ],
     "correct": [
       0,
@@ -8184,6 +8440,13 @@
       "Direct execution for the migration, since the changes are mechanical once started.",
       "Plan mode for both, then discard whichever plan proves unnecessary."
     ],
+    "optionNotes": [
+      "Correct. A well-scoped fix with a clear stack trace has nothing to design.",
+      "Correct. Scale plus competing approaches is exactly what planning before changes is for.",
+      "Planning a one-line fix taxes it with ceremony it cannot repay.",
+      "Executing a 40-file migration unplanned invites the rework plan mode exists to prevent.",
+      "Planning both and discarding one is the same tax with an extra step."
+    ],
     "correct": [
       0,
       1
@@ -8203,6 +8466,13 @@
       "Raise the context window by switching models and continue accumulating discovery output.",
       "Run the entire refactor in plan mode, including the mechanical file edits.",
       "Skip exploration and begin editing, planning as problems appear."
+    ],
+    "optionNotes": [
+      "Correct. Delegating discovery returns a summary instead of the full transcript to the main session.",
+      "Correct. Planning the design and then executing directly matches each phase to the mode it needs.",
+      "A larger window postpones the same degradation at higher cost.",
+      "Keeping mechanical edits in plan mode adds ceremony to work that no longer needs it.",
+      "Skipping exploration on a large refactor is what produces mid-flight dependency surprises."
     ],
     "correct": [
       0,
@@ -8224,6 +8494,13 @@
       "Lower the temperature so the wording is interpreted more literally.",
       "Ask the model to describe its understanding, then approve it and proceed."
     ],
+    "optionNotes": [
+      "Correct. Concrete input/output pairs replace an ambiguous description with something checkable.",
+      "Correct. Tests written first turn each iteration into a measurable pass or fail.",
+      "Longer prose compounds the ambiguity rather than resolving it.",
+      "Temperature affects sampling, not the interpretation of an underspecified requirement.",
+      "An approved paraphrase leaves the specification in prose, where the inconsistency began."
+    ],
     "correct": [
       0,
       1
@@ -8243,6 +8520,13 @@
       "Report all three at once regardless, since batching is always more efficient.",
       "Report them strictly one at a time, since a single change per iteration is always clearer.",
       "Ask the model to find and fix everything itself without naming any of the three."
+    ],
+    "optionNotes": [
+      "Correct. Coupled fixes go together so the intermediate state is never inconsistent.",
+      "Correct. An independent issue is handled separately, keeping each change attributable.",
+      "Batching everything ignores the distinction between coupled and independent problems.",
+      "Strict one-at-a-time forces coupled fixes into an incoherent middle state.",
+      "Naming nothing forfeits the specific feedback that makes iteration work."
     ],
     "correct": [
       0,
@@ -8264,6 +8548,13 @@
       "--fork-session, so each CI run branches from a shared baseline.",
       "--dangerously-skip-permissions, since CI cannot answer permission prompts."
     ],
+    "optionNotes": [
+      "Correct. Non-interactive mode is what stops the job waiting for input that never arrives.",
+      "Correct. A schema-constrained JSON payload is what the pipeline can parse and post.",
+      "Resuming imports stale context into a run that should start clean.",
+      "Forking addresses divergent exploration, not automated invocation.",
+      "Skipping permission prompts is a sandbox decision and does nothing for output shape."
+    ],
     "correct": [
       0,
       1
@@ -8283,6 +8574,13 @@
       "Strengthen the wording to \"be extremely conservative\" for emphasis.",
       "Report everything but sort the findings by the model's self-reported confidence.",
       "Reduce the number of files reviewed per run so there is less to get wrong."
+    ],
+    "optionNotes": [
+      "Correct. Naming which categories to report and which to skip gives the model a rule it can apply.",
+      "Correct. An operational definition replaces a judgement call with a test the model can run.",
+      "Intensifying vague language adds emphasis but no operational content.",
+      "Sorting by self-reported confidence reorders noise instead of reducing it.",
+      "Reviewing fewer files applies the same faulty judgement to a smaller surface."
     ],
     "correct": [
       0,
@@ -8304,6 +8602,13 @@
       "Ask developers to tolerate the noise while the prompt is tuned.",
       "Rename the category so its findings are read with fresh eyes."
     ],
+    "optionNotes": [
+      "Correct. Withdrawing the offending category protects trust in the ones that work.",
+      "Correct. Concrete examples of what does and does not qualify are what make the criteria applicable.",
+      "Shipping more of the noise accelerates the trust collapse already underway.",
+      "Asking developers to absorb the cost puts the burden on the wrong party.",
+      "Renaming the category relabels the same false positives."
+    ],
     "correct": [
       0,
       1
@@ -8323,6 +8628,13 @@
       "Include twenty or more examples so every variant of the idiom is covered explicitly.",
       "Add a rule that any code carrying an explanatory comment is acceptable.",
       "Exclude from review any file containing the idiom."
+    ],
+    "optionNotes": [
+      "Correct. Contrasted pairs show the boundary between the accepted idiom and a genuine defect.",
+      "Correct. Showing the reasoning is what lets the judgement generalize to cases not in the examples.",
+      "Twenty examples bloat context and dilute the signal of the ones that matter.",
+      "A comment-based rule is defeated by any bug that happens to carry a comment.",
+      "Excluding those files exempts exactly the code most in need of review."
     ],
     "correct": [
       0,
@@ -8344,6 +8656,13 @@
       "Restrict the pipeline to documents matching the common layout.",
       "Increase temperature so the model considers less obvious document structures."
     ],
+    "optionNotes": [
+      "Correct. Examples drawn from the real layouts teach where the information sits when structure shifts.",
+      "Correct. Showing normalization handles values expressed informally in the source.",
+      "Forbidding null does not create information — it invites fabrication to satisfy the schema.",
+      "Narrowing the input set abandons the documents the pipeline exists to process.",
+      "Temperature does not improve structural comprehension of a document."
+    ],
     "correct": [
       0,
       1
@@ -8363,6 +8682,13 @@
       "Post-process the text with regexes that strip fences and repair syntax.",
       "Strengthen the instruction to \"respond ONLY with valid JSON, no exceptions\".",
       "Switch the output format to XML, which models format more carefully."
+    ],
+    "optionNotes": [
+      "Correct. A tool whose input schema is the JSON schema makes compliance structural rather than requested.",
+      "Correct. Compelling a tool call closes the remaining path where the model replies in prose.",
+      "Regex repair patches symptoms of a fundamentally text-shaped channel.",
+      "A stronger instruction improves the odds without changing the channel.",
+      "XML relocates the same free-text problem to a different syntax."
     ],
     "correct": [
       0,
@@ -8384,6 +8710,13 @@
       "Validate tax IDs against a checksum and discard the ones that fail.",
       "Lower the temperature so invented values are more conservative."
     ],
+    "optionNotes": [
+      "Correct. A nullable field gives absence a legitimate representation, removing the pressure to invent.",
+      "Correct. An extensible category plus a detail string handles cases the enum never anticipated.",
+      "An instruction pitted against a structural requirement to produce a value loses.",
+      "Checksum validation catches malformed fabrications, not plausible ones.",
+      "Lower temperature makes invented values look more conventional, not less invented."
+    ],
     "correct": [
       0,
       1
@@ -8403,6 +8736,13 @@
       "Only the validation errors, keeping the retry cheap.",
       "A fixed five retries before routing to a human, regardless of the error type.",
       "A different sample document, to give the model a fresh start."
+    ],
+    "optionNotes": [
+      "Correct. The source, the failed output and the specific errors are what self-correction needs to work from.",
+      "Correct. Information absent from the document cannot be produced by any number of retries.",
+      "Errors without the document remove what the correction must reference.",
+      "A fixed retry count burns attempts on cases no retry can fix.",
+      "Substituting a different document abandons the extraction rather than repairing it."
     ],
     "correct": [
       0,
@@ -8424,6 +8764,13 @@
       "Re-run each extraction until the figures happen to reconcile.",
       "Make every numeric field an unconstrained string so nothing can fail validation."
     ],
+    "optionNotes": [
+      "Correct. Extracting a computed total alongside the stated one makes the discrepancy machine-visible.",
+      "Correct. An explicit flag surfaces source documents that contradict themselves.",
+      "No amount of schema strictness detects arithmetic that fails to reconcile.",
+      "Re-running until the figures align selects for coincidence rather than correctness.",
+      "Unconstrained strings destroy the structure downstream systems depend on."
+    ],
     "correct": [
       0,
       1
@@ -8443,6 +8790,13 @@
       "Batches are guaranteed to complete within one hour of submission.",
       "The batch API supports multi-turn tool calling within a single request.",
       "Batch responses cannot be correlated back to the requests that produced them."
+    ],
+    "optionNotes": [
+      "Correct. Scheduled, non-blocking work is the profile the batch discount is designed for.",
+      "Correct. Anything a developer waits on cannot absorb a window with no latency guarantee.",
+      "There is no one-hour guarantee; the processing window extends to 24 hours.",
+      "Tools cannot be executed mid-request within a batch.",
+      "Correlating responses to requests is exactly what the custom identifier field provides."
     ],
     "correct": [
       0,
@@ -8464,6 +8818,13 @@
       "Reviews should be run on a larger model tier, since capability is the limiting factor.",
       "Generation and review should be separated by a delay so the session's context decays."
     ],
+    "optionNotes": [
+      "Correct. The generating session carries the reasoning that produced the code, which biases it against questioning it.",
+      "Correct. Only an instance without that context evaluates the code on its own terms.",
+      "Instructing the same session to be harsher leaves the biasing context in place.",
+      "The same model reviews well when independent, so capability is not the constraint.",
+      "Session context does not decay with elapsed time."
+    ],
     "correct": [
       0,
       1
@@ -8483,6 +8844,13 @@
       "A single pass with the instruction to be equally thorough on every file.",
       "Reviewing only the files with the largest diffs, where problems concentrate.",
       "Running the same single-pass review three times and merging the findings."
+    ],
+    "optionNotes": [
+      "Correct. A per-file pass gives each file undivided attention instead of a share of it.",
+      "Correct. An integration pass sees the cross-file relationships no single-file view can.",
+      "Instructing one pass to be uniformly thorough does not create the attention the architecture provides.",
+      "Filtering by diff size uses a poor proxy for where problems actually are.",
+      "Repeating the same diluted pass repeats its blind spots."
     ],
     "correct": [
       0,
@@ -8504,6 +8872,13 @@
       "Raise max_tokens so responses have space to restate the figures.",
       "Ask the customer to repeat the key numbers periodically."
     ],
+    "optionNotes": [
+      "Correct. A persistent facts block keeps precise values out of reach of lossy summarization.",
+      "Correct. Trimming tool results at the source stops the bloat before it accumulates.",
+      "More aggressive summarization intensifies the exact failure — numbers dissolving into vagueness.",
+      "max_tokens governs output length, not the fidelity of context.",
+      "Asking the customer to repeat figures outsources the system's memory problem to them."
+    ],
     "correct": [
       0,
       1
@@ -8523,6 +8898,13 @@
       "Sort the findings randomly so no position is systematically favoured.",
       "Submit the full input twice in the same request, so the middle appears near an edge on the second pass.",
       "Instruct the model to pay equal attention to every part of the input."
+    ],
+    "optionNotes": [
+      "Correct. Leading with a findings summary puts the essentials where they are reliably read.",
+      "Correct. Explicit headers give the model navigable structure instead of an undifferentiated block.",
+      "Randomizing order spreads the loss around without reducing it.",
+      "Duplicating the input doubles cost and still leaves a middle.",
+      "An instruction cannot override a processing characteristic of long inputs."
     ],
     "correct": [
       0,
@@ -8544,6 +8926,13 @@
       "Return empty results marked as success so the pipeline keeps moving.",
       "Report every problem with a uniform \"search unavailable\" status for consistency."
     ],
+    "optionNotes": [
+      "Correct. Local recovery for transient failures avoids escalating noise the subagent could handle.",
+      "Correct. What was attempted and any partial results are what let the coordinator decide intelligently.",
+      "Terminating the workflow makes one failure fatal when partial-result strategies exist.",
+      "Empty results marked successful convert a failure into a false finding of nothing.",
+      "A uniform status hides precisely the context recovery decisions depend on."
+    ],
     "correct": [
       0,
       1
@@ -8563,6 +8952,13 @@
       "Have the synthesis agent fill the gap from its own general knowledge so the report reads completely.",
       "Suppress any conclusion touched by a partial source, so only fully-supported findings appear.",
       "Report the whole run as failed, since the evidence base is incomplete."
+    ],
+    "optionNotes": [
+      "Correct. Structured error context is what turns a failure into something the coordinator can act on.",
+      "Correct. Coverage annotations carry the gap through to the reader, who can then weigh the conclusions.",
+      "Filling gaps from general knowledge manufactures unsourced claims in a cited product.",
+      "Suppressing every partially-supported conclusion discards genuine findings.",
+      "Failing the whole run throws away work that was largely successful."
     ],
     "correct": [
       0,
@@ -8584,6 +8980,13 @@
       "Repeat the important questions twice in the same message for emphasis.",
       "Ask the agent to be more specific in its answers."
     ],
+    "optionNotes": [
+      "Correct. A scratchpad persists precise findings outside the conversation that is degrading.",
+      "Correct. Delegating verbose investigation keeps exploration out of the main window entirely.",
+      "A larger window postpones the same degradation at higher cost.",
+      "Repeating a question adds text to an already saturated context.",
+      "Asking for specificity does not remove the noise causing the vagueness."
+    ],
     "correct": [
       0,
       1
@@ -8603,6 +9006,13 @@
       "Accept the 97% aggregate as sufficient evidence on its own.",
       "Review only the extractions the model itself flags as uncertain.",
       "Stop measuring after review is reduced, since the sampling cost no longer earns its keep."
+    ],
+    "optionNotes": [
+      "Correct. Segmentation is what proves the average is not concealing a failing document type or field.",
+      "Correct. Stratified sampling keeps measuring the population humans have stopped seeing.",
+      "The aggregate is exactly the number that hides segment-level failures.",
+      "Self-flagged uncertainty misses the errors the model is confidently wrong about.",
+      "Stopping measurement removes the instrumentation precisely as risk increases."
     ],
     "correct": [
       0,

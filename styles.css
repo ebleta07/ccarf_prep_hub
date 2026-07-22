@@ -1085,6 +1085,25 @@ body {
     font-weight: 600;
 }
 
+/* Why this particular option is right or wrong, shown against the option itself while
+   reviewing. Set apart from the option text so the two do not read as one sentence. */
+.option-note {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-color);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.mcq-option-card.correct .option-note {
+    border-top-color: rgba(16, 185, 129, 0.35);
+}
+
+.mcq-option-card.incorrect .option-note {
+    border-top-color: rgba(239, 68, 68, 0.35);
+}
+
 /* Objective citation under an explanation: which of the guide's 30 task statements the item
    was written against. Quieter than the explanation — it is provenance, not reasoning. */
 .answer-objective {

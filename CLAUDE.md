@@ -39,10 +39,24 @@ The authoritative spec is the official exam guide PDF (kept in the gitignored `a
   "task": "2.2",          // optional: which of the 30 task statements the item tests
   "question": "...",
   "options": ["...", "...", "...", "..."],
+  "optionNotes": ["...", "...", "...", "..."],  // optional; parallel to options, shown in review
   "correct": [0, 1],      // int for single-answer; array for multiple-response
   "answer": "..."         // explanation; says why each wrong option fails
 }
 ```
+
+`optionNotes` is a per-option "why this is right or wrong", shown against the option
+itself while reviewing an attempt. It is **parallel to `options`**, so anything that
+reorders one must reorder the other — `withShuffledOptions()` already does. All 60
+multiple-response items carry notes; single-answer items rely on `answer` alone.
+Notes on correct options open with "Correct." and the merge script enforces that the
+prefix matches `correct`, which is a cheap guard against a mis-paired array.
+
+**Never write an option letter into `answer` or `optionNotes`.** Exam options are
+shuffled per attempt, so "Option B" names whichever option happened to be second when
+the question was written. The UI derives the correct-option label from the live indices
+via `describeOptions()`. 141 explanations had to be rewritten to remove letter
+references before shuffling could be turned on; do not reintroduce them.
 
 `task` maps a question to one of the exam guide's 30 task statements (e.g. "2.2",
 "5.6"). ~96% of the bank is tagged; the rest are genuinely off-blueprint-adjacent
