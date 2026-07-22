@@ -260,6 +260,30 @@
     [
       "a credit scoring agent is responsible for parsing a credit report pdf, extracting specific variables, and outputting a structured json block containing these variables. to minimize financial risk, the extraction must be highly accurate, repeatable, and completely deterministic across multiple runs of the identical document. which of the following represents the optimal temperature setting for this architecture?",
       "A credit scoring agent is responsible for parsing a credit report PDF, extracting specific variables, and outputting a structured JSON block containing these variables. To minimize financial risk, the extraction must be highly accurate, repeatable, and completely deterministic across multiple runs of the identical document. Which of the following represents the optimal temperature setting for this architecture?"
+    ],
+    [
+      "a high-throughput enterprise application occasionally receives http 429 status codes from the anthropic api. how should the middleware handle this?",
+      "A high-throughput enterprise application occasionally receives HTTP 429 status codes from the Anthropic API. How should the middleware handle this?"
+    ],
+    [
+      "a monitoring dashboard needs to display how many tokens were used in the most recent claude api call. where is this data found?",
+      "A monitoring dashboard needs to display how many tokens were used in the most recent Claude API call. Where is this data found?"
+    ],
+    [
+      "during a major server outage event, your application receives an http 529 error from anthropic. what does this indicate?",
+      "During a major server outage event, your application receives an HTTP 529 error from Anthropic. What does this indicate?"
+    ],
+    [
+      "a synchronous api request to generate a large 4000-token essay frequently fails with a timeout error from the client's http library. what is the solution?",
+      "A synchronous API request to generate a large 4000-token essay frequently fails with a timeout error from the client's HTTP library. What is the solution?"
+    ],
+    [
+      "a billing system needs to calculate the cost of a specific tool call. which metric is used?",
+      "A billing system needs to calculate the cost of a specific tool call. Which metric is used?"
+    ],
+    [
+      "a developer is estimating costs based on a 75,000-word dataset. roughly how many tokens does this represent?",
+      "A developer is estimating costs based on a 75,000-word dataset. Roughly how many tokens does this represent?"
     ]
   ],
   "_removal_notes": [
@@ -273,6 +297,17 @@
         173
       ],
       "reason": "off-blueprint: correct answer tests a raw API/sampling mechanic (temperature, top_p, max_tokens limits, streaming/SSE, or citations) that none of the 30 task statements cover"
+    },
+    {
+      "ids_at_removal": [
+        26,
+        30,
+        32,
+        35,
+        38,
+        72
+      ],
+      "reason": "off-blueprint: correct answer tests raw API mechanics or cost math (HTTP 429/529 status codes, client read timeout, the usage/token-count object, or word-to-token cost estimation) that none of the 30 task statements cover"
     }
   ]
 }

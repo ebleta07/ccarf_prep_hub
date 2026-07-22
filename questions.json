@@ -422,34 +422,6 @@
     "answer": "The Messages API strictly requires alternating roles. The conversation history must be formatted as an array alternating between 'user' and 'assistant' roles."
   },
   {
-    "id": 26,
-    "category": "API Parameters & Orchestration",
-    "domain": "Context Management & Reliability",
-    "question": "A high-throughput enterprise application occasionally receives HTTP 429 status codes from the Anthropic API. How should the middleware handle this?",
-    "options": [
-      "Set the temperature to 0.0 inside the middleware to reduce model reasoning complexity and save server tokens.",
-      "Implement an automatic retry mechanism utilizing exponential backoff with jitter.",
-      "Switch the active model tier to Claude 3 Haiku, as Haiku is immune to API rate limits and has a separate request buffer.",
-      "Configure the 'max_tokens' limit to 100 and truncate any message histories that exceed 5,000 characters before submitting."
-    ],
-    "correct": 1,
-    "answer": "Implement an automatic retry mechanism utilizing exponential backoff with jitter to gracefully handle rate limit (Too Many Requests) errors without overwhelming the endpoint."
-  },
-  {
-    "id": 30,
-    "category": "API Parameters & Orchestration",
-    "domain": "Context Management & Reliability",
-    "question": "A monitoring dashboard needs to display how many tokens were used in the most recent Claude API call. Where is this data found?",
-    "options": [
-      "Under the 'metadata' key in the response body.",
-      "Under the 'usage' key in the response object, containing 'input_tokens' and 'output_tokens'.",
-      "In the response HTTP headers.",
-      "Under the 'tokens' key in the message content."
-    ],
-    "correct": 1,
-    "answer": "In the API response object, under the 'usage' key, which contains integer values for 'input_tokens' and 'output_tokens'."
-  },
-  {
     "id": 31,
     "category": "API Parameters & Orchestration",
     "domain": "Prompt Engineering & Structured Output",
@@ -469,20 +441,6 @@
     ],
     "correct": 1,
     "answer": "No. System instructions should be passed using the top-level 'system' parameter in the API request, completely separate from the 'messages' array."
-  },
-  {
-    "id": 32,
-    "category": "API Parameters & Orchestration",
-    "domain": "Context Management & Reliability",
-    "question": "During a major server outage event, your application receives an HTTP 529 error from Anthropic. What does this indicate?",
-    "options": [
-      "The API is overloaded; use exponential backoff retry logic.",
-      "The API key is invalid.",
-      "The rate limit has been exceeded.",
-      "The context window size is too large."
-    ],
-    "correct": 0,
-    "answer": "HTTP 529 indicates the API is 'Overloaded'. The application should utilize the same exponential backoff retry logic used for 429 errors."
   },
   {
     "id": 33,
@@ -527,20 +485,6 @@
     "answer": "The system must poll the Batch API status endpoint. Once the status reads 'ended', the system downloads a JSONL file containing the combined results, mapped by 'custom_id'."
   },
   {
-    "id": 35,
-    "category": "API Parameters & Orchestration",
-    "domain": "Context Management & Reliability",
-    "question": "A synchronous API request to generate a large 4000-token essay frequently fails with a timeout error from the client's HTTP library. What is the solution?",
-    "options": [
-      "Use Claude 3 Haiku to generate faster.",
-      "Increase the HTTP client's read timeout setting (e.g., to 60 seconds or more).",
-      "Set max_tokens to 1000.",
-      "Disable streaming in the API request."
-    ],
-    "correct": 1,
-    "answer": "Increase the HTTP client's read timeout setting (e.g., to 60 seconds or more). Large token generations take physical time, and default 10-second timeouts will drop the connection prematurely."
-  },
-  {
     "id": 36,
     "category": "API Parameters & Orchestration",
     "domain": "Prompt Engineering & Structured Output",
@@ -581,20 +525,6 @@
     ],
     "correct": 1,
     "answer": "The LLM itself is stateless. The backend architecture must store the conversation history and append the entire multi-turn 'messages' array to every new API request."
-  },
-  {
-    "id": 38,
-    "category": "API Parameters & Orchestration",
-    "domain": "Context Management & Reliability",
-    "question": "A billing system needs to calculate the cost of a specific tool call. Which metric is used?",
-    "options": [
-      "Evaluating 'input_tokens' only, as tool schemas and execution results are computed on the client side without cost.",
-      "Evaluating 'output_tokens' only, as the system prompt and tool definitions are covered by flat-rate subscription models.",
-      "Summing the 'input_tokens' (including tool schemas and system prompt) and the 'output_tokens'.",
-      "Applying a fixed database query surcharge multiplied by the total duration of the session execution in seconds."
-    ],
-    "correct": 2,
-    "answer": "Cost is calculated by summing the 'input_tokens' (which includes the tool schemas and system prompt) and the 'output_tokens' (which includes the generated tool_use payload)."
   },
   {
     "id": 39,
@@ -1057,20 +987,6 @@
     "answer": "Claude 3 Haiku. It is the cheapest and fastest model, making it perfect for basic boolean classification and routing, reserving the more expensive Sonnet/Opus models for complex analysis."
   },
   {
-    "id": 72,
-    "category": "Context Management & Cost Optimization",
-    "domain": "Context Management & Reliability",
-    "question": "A developer is estimating costs based on a 75,000-word dataset. Roughly how many tokens does this represent?",
-    "options": [
-      "50,000 tokens",
-      "75,000 tokens",
-      "100,000 tokens",
-      "150,000 tokens"
-    ],
-    "correct": 2,
-    "answer": "Using the standard English heuristic (1 token ~= 0.75 words), 75,000 words is approximately 100,000 tokens."
-  },
-  {
     "id": 74,
     "category": "Context Management & Cost Optimization",
     "domain": "Tool Design & MCP Integration",
@@ -1334,6 +1250,12 @@
       "Implement a hard iteration limit (e.g., max_steps = 5) in the orchestrator code.",
       "Retrying with a lower temperature.",
       "Using few-shot examples of loops."
+    ],
+    "optionNotes": [
+      "A longer request timeout does nothing for a loop that keeps making successful-but-404 calls.",
+      "Correct. A hard iteration limit in the orchestrator is the backstop that stops an agent looping on a repeated error.",
+      "A lower temperature does not change that the tool keeps returning 404.",
+      "Few-shot examples of loops do not impose the hard stop the runaway loop needs."
     ],
     "correct": 1,
     "answer": "Implement a hard iteration limit (e.g., max_steps = 5) in the orchestrator code. If the limit is reached, force the agent to halt and return an error to the user."
@@ -2680,6 +2602,12 @@
       "This cannot happen since each agent has an isolated context window",
       "It only affects systems using extended thinking"
     ],
+    "optionNotes": [
+      "Correct. Cascading, compounding errors — an early mistake propagating and being amplified downstream — is the failure mode of unchecked hand-offs.",
+      "Prompt caching has nothing to do with validating one agent's output before the next uses it.",
+      "It can happen precisely because outputs pass between agents; isolated context does not prevent a bad output being handed on.",
+      "It is not specific to extended thinking; any unchecked hand-off can compound errors."
+    ],
     "correct": 0,
     "answer": "Cascading/compounding errors are the classic multi-agent failure mode when outputs pass downstream unchecked."
   },
@@ -3045,6 +2973,12 @@
       "`allowedTools` filtering in the system prompt",
       "`/compact` conversation compression command"
     ],
+    "optionNotes": [
+      "A named --resume session continues one thread, not several parallel explorations from a shared point.",
+      "Correct. fork_session branches independent parallel explorations from the shared codebase-map baseline, so each refactoring idea is explored without contaminating the others.",
+      "allowedTools filtering restricts tools, not how divergent explorations are structured.",
+      "/compact compresses one session's context; it does not create parallel branches."
+    ],
     "correct": 1,
     "answer": "`fork_session` is designed to create parallel, isolated exploration branches from a single baseline. This prevents divergent, verbose discovery traces from filling and degrading the shared session context window."
   },
@@ -3060,6 +2994,12 @@
       "Calculate the mathematical average of the two numbers (38.5%) and present it as the single unified statistic.",
       "Document both statistics in the report, explicitly annotating each claim with its respective source attribution, publication date, and original context.",
       "Reject both sources as untrustworthy and output a warning block indicating insufficient data."
+    ],
+    "optionNotes": [
+      "Selecting the more recent figure and suppressing the other discards credible information and hides the disagreement.",
+      "Averaging the two into a single number invents a statistic neither source reported.",
+      "Correct. Document both statistics with their source attribution, so the reader sees the disagreement and its provenance.",
+      "Rejecting both credible sources over-corrects, throwing away usable data to avoid a judgement."
     ],
     "correct": 2,
     "answer": "Preserving information provenance and handling conflicting statistics requires capturing both data points along with full claim-source mapping, dates, and qualifiers, rather than arbitrarily picking one or removing the conflict."
@@ -8222,6 +8162,12 @@
       "The model's temperature setting increased partway through the session.",
       "Context degradation in extended sessions, drifting toward generic answers over specific ones."
     ],
+    "optionNotes": [
+      "Genuinely inconsistent patterns would not explain answers drifting toward the generic over a long session.",
+      "Less specific questions could contribute, but the described drift is the signature of accumulated context.",
+      "Temperature does not increase on its own partway through a session.",
+      "Correct. This is context degradation in an extended session, where answers drift from the specific classes discovered toward generic patterns."
+    ],
     "correct": 3,
     "answer": "Context degradation in extended sessions — as sessions get very long, models can start giving less grounded, more generic answers, drifting toward typical patterns rather than the specific details established earlier in that same session."
   },
@@ -8236,6 +8182,12 @@
       "Scratchpad files that record key findings and can be referenced for subsequent questions.",
       "Increasing the session's context window to accommodate the full investigation without any external record.",
       "Asking the developer to periodically restate earlier findings back to the agent."
+    ],
+    "optionNotes": [
+      "Narrowing scope upfront avoids the problem by doing less rather than preserving findings across a long session.",
+      "Correct. Scratchpad files record key findings and can be referenced later, counteracting the loss of specifics as the session grows.",
+      "A larger context window delays saturation rather than preserving findings against degradation.",
+      "Asking the developer to restate findings outsources the agent's memory to the human."
     ],
     "correct": 1,
     "answer": "Scratchpad files, where the agent records key findings as it discovers them and can reference back to those files for subsequent questions — this counteracts context degradation with a durable, explicit record rather than relying on conversation context alone."
@@ -8252,6 +8204,12 @@
       "Use /compact immediately before exploration begins, rather than during or after.",
       "Have the main agent perform all exploration itself, but summarize its own findings after every file."
     ],
+    "optionNotes": [
+      "Cutting exploration to only the certainly-relevant files risks missing the dependencies the refactor needs to understand.",
+      "Correct. Spawn subagents to investigate specific questions and return summaries, keeping the main coordinator's context focused.",
+      "Compacting before exploration begins reclaims nothing, since the verbose output has not yet accumulated.",
+      "Having the main agent do all exploration itself is exactly what fills its context with discovery noise."
+    ],
     "correct": 1,
     "answer": "Spawn subagents to investigate specific questions (such as \"find all test files\" or \"trace this dependency chain\") while the main agent preserves high-level coordination — isolating the verbose exploration output in the subagent's own context."
   },
@@ -8266,6 +8224,12 @@
       "Structured state persistence: each agent exports state, and the coordinator loads a manifest on resume.",
       "Rely on --resume alone, without any explicit state export, to recover the exact prior state automatically.",
       "Increase the process's timeout duration to reduce the likelihood of an interruption occurring at all."
+    ],
+    "optionNotes": [
+      "Restarting from scratch after any interruption discards all completed work.",
+      "Correct. Structured state persistence — each agent exports state and the coordinator loads a manifest on resume — makes recovery reliable.",
+      "--resume alone, with no explicit state export, does not reliably restore the exact prior progress of a multi-agent job.",
+      "A longer timeout lowers the chance of interruption without providing any recovery when one happens."
     ],
     "correct": 1,
     "answer": "Structured state persistence for crash recovery, where each agent exports its state to a known location, and the coordinator loads a manifest of that exported state on resume — allowing the process to pick back up rather than repeating completed work."
@@ -8283,6 +8247,12 @@
       "/memory, to check which files are currently loaded into context.",
       "/compact, reducing context usage while preserving the session's progress."
     ],
+    "optionNotes": [
+      "--resume restarts from a checkpoint rather than reclaiming context within the running session.",
+      "fork_session branches the context; it does not reduce the current session's usage.",
+      "/memory reports which files are loaded; it does not compact context.",
+      "Correct. /compact reduces context usage while preserving the session's progress, letting a filled-up exploration continue."
+    ],
     "correct": 3,
     "answer": "/compact, which reduces context usage during extended exploration sessions when context fills with verbose discovery output — allowing the session to continue with a more manageable context footprint rather than requiring a full restart."
   },
@@ -8298,6 +8268,12 @@
       "Summarize the first phase's key findings and inject that summary into the second phase's initial context.",
       "The two phases should be merged into a single phase to avoid the context-passing issue entirely.",
       "The second-phase subagents will automatically retrieve the first phase's findings from the coordinator's context."
+    ],
+    "optionNotes": [
+      "Skipping the second phase when the first seems clear abandons work that depends on those findings.",
+      "Correct. Summarize the first phase's key findings and inject that summary into the second phase's initial context, since subagents do not inherit it automatically.",
+      "Merging the two phases avoids the hand-off but loses the structure that made them separate.",
+      "Second-phase subagents do not automatically retrieve the first phase's findings; the summary must be passed."
     ],
     "correct": 1,
     "answer": "The second-phase subagents would have no awareness of the first phase's findings, since subagents don't automatically inherit context — the fix is to summarize the key findings from the first phase and inject that summary into the second phase's subagents' initial context."
@@ -8315,6 +8291,12 @@
       "Aggregate accuracy metrics can mask poor performance on specific document types or fields.",
       "The rare document type should simply be excluded from future accuracy reporting entirely."
     ],
+    "optionNotes": [
+      "A 97% figure is not necessarily a measurement error; it can be genuine yet still hide a weak segment.",
+      "A 97% aggregate is not sufficient evidence of readiness on its own, which is the point being illustrated.",
+      "Correct. Aggregate accuracy can mask poor performance on a specific document type or field, so segmented analysis is needed.",
+      "Excluding the weak document type from reporting hides the problem rather than addressing it."
+    ],
     "correct": 2,
     "answer": "Aggregate accuracy metrics can mask poor performance on specific document types or fields — a strong overall number can hide a real, significant weakness in a less common segment, since that segment's poor performance gets diluted by everything else performing well."
   },
@@ -8330,6 +8312,12 @@
       "Sample only from the most recently processed batch, on the assumption recent data is most representative.",
       "Sample only the extractions that received the lowest confidence scores, since those are most likely to contain errors."
     ],
+    "optionNotes": [
+      "Correct. Stratified random sampling of extractions, including high-confidence ones, gives an ongoing real-world error rate and catches novel error kinds.",
+      "Relying only on user-reported errors misses the failures users never notice or report.",
+      "Sampling only the most recent batch assumes recency represents the whole, which it may not.",
+      "Sampling only the lowest-confidence extractions misses the errors the model is confidently wrong about."
+    ],
     "correct": 0,
     "answer": "Stratified random sampling of extractions — including high-confidence ones — for ongoing error rate measurement and detection of novel error patterns; sampling only user-reported cases would miss errors that never get reported."
   },
@@ -8344,6 +8332,12 @@
       "Round all confidence scores to either 0 or 1 to remove ambiguity about their meaning.",
       "Calibrate the confidence scores against a labeled validation set before using them to route review.",
       "Trust the raw confidence scores as-is, since models are generally well-calibrated by default."
+    ],
+    "optionNotes": [
+      "Discarding confidence scores and reviewing everything gives up the routing signal instead of validating it.",
+      "Rounding scores to 0 or 1 destroys the gradation without establishing what the numbers mean.",
+      "Correct. Calibrate the confidence scores against a labeled validation set before trusting them to route review.",
+      "Raw scores should not be trusted as-is; the premise is that their calibration is unverified."
     ],
     "correct": 2,
     "answer": "Calibrate the field-level confidence scores using a labeled validation set — checking whether the model's stated confidence values actually correspond to real accuracy rates — before using those scores to make review-routing decisions."
@@ -8361,6 +8355,12 @@
       "Base the reduction decision solely on how much reviewer time it would save, independent of accuracy.",
       "Reduce human review only for the document types that were most recently added to the pipeline."
     ],
+    "optionNotes": [
+      "Correct. Analyze accuracy by document type and field to confirm consistent performance before reducing review anywhere.",
+      "Reducing volume and watching for complaints uses downstream harm as the safety net.",
+      "Basing the decision solely on reviewer time saved ignores whether accuracy holds across segments.",
+      "Cutting review for the newest document types targets exactly where performance is least proven."
+    ],
     "correct": 0,
     "answer": "Analyze accuracy by document type and field to verify consistent performance across all segments — reducing human review before confirming this risks quietly degrading quality on a specific segment that performs worse than the aggregate number suggests."
   },
@@ -8376,6 +8376,12 @@
       "Distribute review attention evenly across all extractions regardless of confidence or ambiguity.",
       "Route low-confidence or ambiguous/contradictory extractions to human review first.",
       "Prioritize the most recently processed extractions, since they're most likely to reflect current behavior."
+    ],
+    "optionNotes": [
+      "Largest-document-first uses size as a proxy for error risk, which does not hold.",
+      "Spreading review evenly ignores that errors concentrate in the uncertain and contradictory cases.",
+      "Correct. Route low-confidence or ambiguous/contradictory extractions to human review first, where limited capacity does the most good.",
+      "Newest-first prioritizes by recency rather than by where errors are likely."
     ],
     "correct": 2,
     "answer": "Route extractions with low model confidence, or with ambiguous or contradictory source documents, to human review — prioritizing limited reviewer capacity toward the cases genuinely most likely to contain errors."
@@ -8393,6 +8399,12 @@
       "Automate the high-confidence segment immediately, since the model's own confidence signal is sufficient.",
       "Keep human review in place indefinitely regardless of confidence level, since automation is always too risky."
     ],
+    "optionNotes": [
+      "Correct. Validate accuracy for the high-confidence segment, broken down by document type and field, before removing human review from it.",
+      "Automating all segments at once removes review from the low-confidence work that most needs it.",
+      "The model's own confidence is not sufficient evidence to automate without validating what it means.",
+      "Keeping full review indefinitely forgoes the automation the validated high-confidence segment could safely allow."
+    ],
     "correct": 0,
     "answer": "Validate accuracy specifically for the high-confidence segment, broken down by document type and field, before automating it away from human review — a high aggregate confidence score doesn't guarantee uniformly high accuracy across every type and field within that segment."
   },
@@ -8408,6 +8420,12 @@
       "The synthesis agent needs a larger context window to retain the attributions.",
       "Attribution gets lost during summarization when claim-source mappings aren't explicitly preserved.",
       "The original sources must not have included proper citations in the first place."
+    ],
+    "optionNotes": [
+      "Attribution loss is not unavoidable; preserving claim-source mappings through each step prevents it.",
+      "A larger context window does not retain attribution that the summarization steps discarded.",
+      "Correct. Attribution is lost during summarization when claim-source mappings are not explicitly preserved and carried through synthesis.",
+      "The original sources did include citations; the loss happened in the intermediate compression."
     ],
     "correct": 2,
     "answer": "Source attribution gets lost during summarization when findings are compressed without preserving the claim-source mappings — the connection between a claim and where it came from needs to be explicitly carried through each summarization step, or it silently disappears."
@@ -8425,6 +8443,12 @@
       "Citations should only be added at the very end, after the full report has already been written.",
       "The synthesis agent should re-derive attribution itself by re-searching for each claim's likely source."
     ],
+    "optionNotes": [
+      "Citations in a disconnected appendix are not attached to the specific claims they support.",
+      "Correct. Have subagents emit structured claim-source mappings that synthesis is required to preserve and merge, so attribution survives to the final report.",
+      "Adding citations only at the end, after the report is written, is too late to recover which claim came from where.",
+      "Re-deriving attribution by re-searching each claim is unreliable and may not reproduce the original source."
+    ],
     "correct": 1,
     "answer": "Subagents should output structured claim-source mappings — source URLs, document names, and relevant excerpts — that the downstream synthesis agent is required to preserve and merge when combining findings, rather than passing along unstructured prose."
   },
@@ -8441,6 +8465,12 @@
       "Always prefer whichever source's figure is quantitatively larger, on the assumption it's more comprehensive.",
       "Discard both figures and omit the statistic from the report entirely."
     ],
+    "optionNotes": [
+      "Correct. Annotate the conflict, keeping both differing values with their source attribution, and leave reconciliation to a better-informed step.",
+      "Averaging the two figures invents a number neither source reported.",
+      "Preferring the larger figure is an arbitrary rule unrelated to which is correct.",
+      "Discarding both and omitting the statistic throws away credible information over a resolvable conflict."
+    ],
     "correct": 0,
     "answer": "Annotate the conflict with source attribution for each differing value, rather than arbitrarily selecting one source's figure and presenting it as the single, undisputed answer — preserving genuine uncertainty and letting the reader see both figures and their sources."
   },
@@ -8455,6 +8485,12 @@
       "The synthesis agent would correctly identify this as outdated data using contextual clues alone.",
       "The older source should simply be excluded from the synthesis entirely, regardless of the actual change.",
       "This kind of temporal difference doesn't require any special handling beyond standard conflict annotation."
+    ],
+    "optionNotes": [
+      "Correct. Without dates, an outdated-versus-current difference could be misread as a genuine contradiction.",
+      "The synthesis agent will not reliably infer which value is current without the dates being present.",
+      "Excluding the older source regardless discards data that may still be relevant as historical context.",
+      "Temporal differences do need special handling — carrying dates — to avoid the misreading."
     ],
     "correct": 0,
     "answer": "Without requiring publication or collection dates in the structured outputs, a synthesis agent might misinterpret this temporal difference as a genuine contradiction between sources, when it's actually just outdated versus current data."
@@ -8471,6 +8507,12 @@
       "Convert every content type into a single master table, since tables are more scannable than prose.",
       "Keep the uniform bulleted format, but simply make the financial figures bold for emphasis."
     ],
+    "optionNotes": [
+      "Correct. Render each content type in its natural form — tables for financial data, prose for news, lists for technical specs — since format carries meaning.",
+      "Flattening everything into prose loses the comparability that a table of figures provides.",
+      "Forcing everything into one master table strips the narrative qualities of news updates.",
+      "A uniform bulleted format with bold figures still discards the structure each content type needs."
+    ],
     "correct": 0,
     "answer": "Render different content types appropriately for what they actually are — financial data as tables, news as prose, technical findings as structured lists — rather than converting everything into one uniform format that doesn't suit every type of content equally well."
   },
@@ -8485,6 +8527,12 @@
       "A word count for each source, to gauge how thorough it is.",
       "The search query that led to each source, for audit purposes.",
       "A ranking of sources by overall credibility rather than by date."
+    ],
+    "optionNotes": [
+      "Correct. A publication or data-collection date on every claim lets a temporal difference be distinguished from a genuine contradiction.",
+      "A word count gauges thoroughness but does nothing to prevent temporal misinterpretation.",
+      "The originating search query supports auditing but does not separate outdated from contradictory data.",
+      "A credibility ranking orders sources by trust, not by when their figures were current."
     ],
     "correct": 0,
     "answer": "Require subagents to include a publication or data-collection date field in their structured outputs for every claim or statistic they report — enabling downstream synthesis to correctly interpret temporal differences rather than misreading them as contradictions."
@@ -8959,6 +9007,12 @@
       "Raise the confidence threshold until the aggregate accuracy figure reads above 99%.",
       "Increase the size of the validation set so the 97% figure is more statistically robust.",
       "Re-measure on a larger model to confirm the accuracy figure is not model-specific."
+    ],
+    "optionNotes": [
+      "Correct. Break accuracy down by document type and field, since an aggregate can hide poor performance on a specific segment.",
+      "Raising the threshold until the number reads above 99% games the metric rather than validating it.",
+      "A larger validation set makes the aggregate more robust but still masks segment-level failures.",
+      "Re-measuring on a larger model confirms robustness to model choice, not that the aggregate hides a weak segment."
     ],
     "correct": 0,
     "answer": "A single aggregate number averages over everything, which means it can comfortably conceal a document type that extracts at 60% or a field that is almost never right — as long as the common cases carry the mean. Before automating away human review, you need to know the accuracy is consistent across every segment you are about to stop reviewing, not just on average. B manufactures a better-looking number by discarding cases rather than establishing that any segment is safe. C makes the same undifferentiated metric more precise, which does not surface the segments it is hiding. D changes the model without ever answering the question about coverage."
@@ -9554,6 +9608,12 @@
       "The codebase is simply too large for the model; move to one with a bigger context window.",
       "The agent needs every relevant file re-read from disk before each new question."
     ],
+    "optionNotes": [
+      "Correct. The context has degraded over the long session; have the agent persist key findings to a scratchpad and reference them.",
+      "Lowering temperature does not fix answers drifting toward generic patterns as context degrades.",
+      "A bigger context window postpones saturation rather than curing the degradation.",
+      "Re-reading every file before each question is costly and does not address the accumulated context."
+    ],
     "correct": 0,
     "answer": "Retreating to generic language — \"typical patterns\" rather than the actual class names it found an hour ago — is the signature of context degradation in a long session: the specific findings are no longer reliably available to it. A scratchpad file moves those findings out of the conversation and into durable storage the agent can re-read, so they survive regardless of what the context window is doing. B misreads degradation as a sampling problem; temperature has nothing to do with it. C buys time and hits the same wall later, since the issue is degradation over a long session, not a hard capacity limit. D is the expensive version of A that reconstructs raw material instead of preserving conclusions."
   },
@@ -9569,6 +9629,12 @@
       "Move to a model with a larger context window and continue as before.",
       "Instruct the agent to read fewer files during discovery.",
       "Run /compact after every tool call to keep the context small."
+    ],
+    "optionNotes": [
+      "Correct. Delegate discovery to subagents that return summaries, keeping the main agent's context clear of verbose listings and file dumps.",
+      "A larger context window absorbs the verbose output rather than keeping it out of the coordinator.",
+      "Instructing the agent to read fewer files trades coverage for context without the isolation subagents provide.",
+      "Running /compact after every tool call churns context constantly instead of keeping discovery out of the main session."
     ],
     "correct": 0,
     "answer": "Subagent delegation is the standard answer to verbose discovery: the exploration happens in an isolated context, and only the distilled answer comes back. The main agent keeps a clean, high-level view of the work. B enlarges the container without changing what is filling it — the plan still competes with file dumps, just later. C solves the context problem by doing less of the investigation the task requires. D is far too aggressive; compacting after every call destroys working state mid-task and is not a substitute for keeping the noise out in the first place."
@@ -9586,6 +9652,12 @@
       "Persist the raw conversation transcripts and replay them from the start on restart.",
       "Run the agents strictly sequentially, so a crash loses only one agent's work."
     ],
+    "optionNotes": [
+      "Correct. Have each agent export its state to a known location and the coordinator load a manifest on resume, so a crash near completion does not force starting over.",
+      "A higher retry ceiling absorbs transient crashes but does not preserve the 80% of work already done.",
+      "Replaying raw transcripts from the start re-does the completed work.",
+      "Forcing strictly sequential execution limits loss to one agent but slows everything and still loses that agent's work."
+    ],
     "correct": 0,
     "answer": "Structured state persistence is what makes a crash survivable: each agent writes its results somewhere durable, and a manifest tells the coordinator on resume what already exists so it can rebuild the picture and carry on from 80% rather than 0%. B addresses transient failures, not the recovery of work already done when a real crash happens. C replays the process instead of restoring the result, which re-does the expensive part. D reduces the blast radius by giving up parallelism — a real cost, and it still loses the crashed agent's work with no way to recover it."
   },
@@ -9601,6 +9673,12 @@
       "/clear, which resets the context so the session can start clean.",
       "--resume, which reloads the session from disk in a fresh context.",
       "Lowering max_tokens, so responses consume less of the remaining context."
+    ],
+    "optionNotes": [
+      "Correct. /compact condenses the session's context while preserving its conclusions, reclaiming room without losing the thread.",
+      "/clear resets the context, discarding the progress you want to keep.",
+      "--resume reloads from disk into a fresh context rather than compacting the current one.",
+      "Lowering max_tokens shortens responses but does not reclaim the context already consumed by discovery."
     ],
     "correct": 0,
     "answer": "/compact is designed for exactly this: the session has accumulated more raw output than it needs, and compaction condenses it while keeping what was concluded. B throws away the thread along with the noise, which is the opposite of the requirement. C reloads the same session — the accumulated context comes back with it, so nothing is reclaimed. D limits how much new output is generated and does nothing about the discovery output already sitting in the context."
@@ -9618,6 +9696,12 @@
       "Add an instruction to the synthesis agent's prompt telling it to always include citations.",
       "Have the synthesis agent re-run the original web searches to recover the sources for each claim."
     ],
+    "optionNotes": [
+      "Correct. The attribution is dropped during intermediate summarization; require subagents to emit structured claim-source mappings that persist through synthesis.",
+      "The synthesis agent's context window is not the cause when the mappings were discarded upstream.",
+      "A prompt instruction to always include citations cannot recover attribution the summarization already removed.",
+      "Re-running the original searches to recover sources is unreliable and may not reproduce them."
+    ],
     "correct": 0,
     "answer": "Attribution dies at the compression steps: each time findings are summarized into flowing prose, the claim survives and the link back to its source quietly does not. The structural fix is to stop letting summarization touch the mapping — carry claims and their sources as structured data that downstream agents merge rather than rewrite. B blames capacity for what is a format problem; the citations were discarded, not truncated. C asks the synthesis agent to cite sources it was never handed. D tries to reconstruct provenance after the fact, which is guesswork — matching a claim back to a plausible source is not the same as knowing where it came from."
   },
@@ -9633,6 +9717,12 @@
       "Selected the more recent figure and discarded the older one during analysis.",
       "Averaged the two figures and reported the variance as uncertainty.",
       "Escalated the conflict to a human reviewer before generating the report."
+    ],
+    "optionNotes": [
+      "Correct. Requiring subagents to include publication or data-collection dates in their structured output would have shown the difference was temporal, not contradictory.",
+      "Selecting the more recent figure and discarding the older one silently resolves what should have been surfaced.",
+      "Averaging the figures and reporting variance invents a value and mislabels a temporal gap as uncertainty.",
+      "Escalating to a human works but is a heavier fix than carrying dates that make the difference self-evident."
     ],
     "correct": 0,
     "answer": "These sources do not disagree — they describe different moments, and without dates the pipeline has no way to see that, so it manufactures a contradiction out of ordinary change over time. Carrying the date in the structured output lets the synthesis step interpret the pair correctly. B happens to discard the older number here, but it applies a recency heuristic that would also discard a genuinely conflicting figure without noticing. C invents a value that appears in neither source. D escalates a conflict that is not a conflict, spending human attention on a problem the pipeline created."
@@ -9675,6 +9765,12 @@
       "Tracking the model's average self-reported confidence over time and alerting if it drops.",
       "Running each extraction twice and flagging any case where the two results disagree."
     ],
+    "optionNotes": [
+      "Correct. Stratified random sampling of the automated high-confidence tier, reviewed by humans, keeps measuring its error rate after review is removed.",
+      "Reviewing every low-confidence extraction watches the tier that is not automated, not the one that is.",
+      "Tracking average self-reported confidence monitors the model's own signal, not its actual error rate.",
+      "Running each extraction twice flags disagreement but does not measure accuracy against ground truth."
+    ],
     "correct": 0,
     "answer": "The automated tier is the one nobody is looking at, which makes it exactly the one that needs sampling — and random sampling is what surfaces failure modes you did not think to look for, since a targeted check only finds what it was designed to find. B reviews the tier that is already being reviewed and tells you nothing about the automated one. C monitors the model's opinion of itself, which is the thing whose reliability is in question. D detects nondeterminism, not error: a model that is confidently and consistently wrong passes this check every time."
   },
@@ -9691,6 +9787,12 @@
       "Discard confidence scoring and route a fixed percentage of all extractions to review.",
       "Ask the model to rate its own calibration alongside each confidence score."
     ],
+    "optionNotes": [
+      "Correct. Have the model emit field-level confidence scores, then calibrate the review threshold against a labeled set so routing reflects real uncertainty.",
+      "Taking poorly-calibrated scores at face value and tuning by intuition routes on an unreliable signal.",
+      "Routing a fixed percentage regardless of confidence ignores which extractions are actually uncertain.",
+      "Asking the model to rate its own calibration compounds the unreliability rather than correcting it."
+    ],
     "correct": 0,
     "answer": "A raw confidence score is an uncalibrated signal, not a probability — but it is not worthless, because it usually still *ranks* cases usefully. Calibrating it against labeled data is what converts that ranking into a threshold you can defend: now you know what 0.9 actually buys you. B leaves the mapping unknown and tunes it by anecdote. C throws away a usable signal and reviews cases at random, wasting scarce reviewer capacity on extractions that were fine. D asks the model to assess the reliability of its own self-assessment, compounding the original problem rather than grounding it."
   },
@@ -9706,6 +9808,12 @@
       "A random sample across all extractions, weighted by document length.",
       "Extractions from the largest documents, since those have the most that can go wrong.",
       "Every extraction from document types that were added to the pipeline in the last month."
+    ],
+    "optionNotes": [
+      "Correct. Prioritize extractions the model is least confident about and those from ambiguous or contradictory source documents, where errors concentrate.",
+      "A length-weighted random sample spreads scarce review by size rather than by error risk.",
+      "Largest-document-first uses size as a proxy for risk, which does not hold.",
+      "Newest-document-type-first is a weak proxy; recency does not indicate where errors are."
     ],
     "correct": 0,
     "answer": "Scarce review capacity should go where the probability of error is highest, and that is driven by two distinct signals: the model being unsure, and the source itself being genuinely hard — a document that contradicts itself will defeat a confident model just as easily as an unsure one. B spends the budget uniformly, which is what you do when you have no signal, and you have two. C uses size as a proxy for difficulty, which it is not — a long clean invoice is easier than a short ambiguous one. D is a reasonable temporary check on new document types but is not a general prioritization rule."
