@@ -412,6 +412,12 @@ const EXAM_QUESTIONS = [
       "The Messages API requires JSON formatting.",
       "The Messages API does not support conversation history."
     ],
+    "optionNotes": [
+      "The API does not require every message to be a user role; roles alternate.",
+      "Correct. The Messages API requires roles to alternate between user and assistant, so a payload that breaks the alternation errors.",
+      "JSON formatting is required but is not what this role error is reporting.",
+      "The API does support conversation history; the error is about role ordering, not history support."
+    ],
     "correct": 1,
     "answer": "The Messages API strictly requires alternating roles. The conversation history must be formatted as an array alternating between 'user' and 'assistant' roles."
   },
@@ -566,6 +572,12 @@ const EXAM_QUESTIONS = [
       "The LLM itself is stateless; the backend architecture must store the conversation history and append the entire multi-turn 'messages' array to every new API request.",
       "Rely on the client-side browser session cookies and inject them into the system prompt's global metadata parameters automatically on each request.",
       "Embed a custom local database file directly into the Claude Code configuration and run git sync events on every conversational turn."
+    ],
+    "optionNotes": [
+      "There is no keep_state header that makes Anthropic hold conversation state for you.",
+      "Correct. The model is stateless, so the backend must store the history and resend it for the name from three turns ago to be present.",
+      "Browser cookies do not carry conversation state into the model unless the backend resends the history.",
+      "Embedding a local database in Claude Code configuration is not how a chatbot maintains turn-to-turn state."
     ],
     "correct": 1,
     "answer": "The LLM itself is stateless. The backend architecture must store the conversation history and append the entire multi-turn 'messages' array to every new API request."
@@ -889,6 +901,12 @@ const EXAM_QUESTIONS = [
       "Set 'max_tokens' to its absolute maximum limit of 128,000 tokens to ensure the entire JSON array fits in the response payload.",
       "Enable prompt caching on the tool_result block so that the 50,000 rows do not consume any active context window tokens."
     ],
+    "optionNotes": [
+      "No model tier automatically compresses a 50,000-row tool result to fit context.",
+      "Correct. The application should intercept the oversized payload — summarize, paginate, or store and reference it — rather than sending all of it into context.",
+      "max_tokens governs output length and does not make a huge tool_result fit the input context.",
+      "Caching the tool_result still counts its tokens against the context window; it does not shrink the payload."
+    ],
     "correct": 1,
     "answer": "The application should intercept the large payload, summarize it, paginate it, or store it locally and return only a summary or a success confirmation string in the 'tool_result' block back to Claude."
   },
@@ -1007,6 +1025,12 @@ const EXAM_QUESTIONS = [
       "Implement a sliding window context (evicting oldest messages) combined with a summarization agent that compresses older turns into a dense 'memory' block.",
       "Rely on the API's automatic truncation parameters to discard system instructions and tool definitions when the context size exceeds limits.",
       "Switch to a larger, offline model tier that has an infinite context window capability and disable tool schemas to save token space."
+    ],
+    "optionNotes": [
+      "Partitioning context across parallel sessions fragments a single conversation rather than maintaining it.",
+      "Correct. A sliding window that evicts the oldest turns, combined with summarization to preserve their gist, is the standard pattern for exceeding the limit.",
+      "There is no automatic truncation that safely discards system instructions; that would drop essential context.",
+      "There is no infinite-context offline tier to switch to."
     ],
     "correct": 1,
     "answer": "Implement a sliding window context (evicting the oldest messages) combined with a summarization agent that compresses older turns into a dense 'memory' block injected into the system prompt."
@@ -1797,6 +1821,12 @@ const EXAM_QUESTIONS = [
       "The client resends the full message history with every request",
       "A `session_id` parameter links turns together",
       "Claude retains memory of prior calls made with the same API key"
+    ],
+    "optionNotes": [
+      "The API does not store conversation state server-side automatically.",
+      "Correct. The client resends the full message history with every request, since the model is stateless between calls.",
+      "There is no session_id parameter that links turns.",
+      "The model does not retain memory across calls made with the same API key."
     ],
     "correct": 1,
     "answer": "The API is stateless between calls; the client is responsible for resending the full message history each time. There's no server-side session memory in the standard Messages API."
@@ -2707,6 +2737,12 @@ const EXAM_QUESTIONS = [
       "The middleware must summarize the first exchange and pass it as a `system` prompt parameter in the second API call",
       "The middleware only needs to send the second user query, as the SDK client retains a persistent websocket session with the model's memory buffer"
     ],
+    "optionNotes": [
+      "There is no parent_message_id header that threads turns for you.",
+      "Correct. The middleware keeps an ordered message list in application memory, appends each new turn, and resends the whole history.",
+      "Summarizing the first exchange into the system prompt loses detail the history preserves.",
+      "The SDK does not retain prior turns for you; the application must resend them."
+    ],
     "correct": 1,
     "answer": "The Claude API is entirely stateless. To enable multi-turn continuity, the application's middleware must manage conversation history as an alternating user/assistant message list and resend the complete history with every API call."
   },
@@ -2766,6 +2802,12 @@ const EXAM_QUESTIONS = [
       "Have the agent self-report a confidence score (1-10) before each response and automatically route requests to humans when confidence falls below a threshold.",
       "Deploy a separate classifier model trained on historical tickets to predict which requests need escalation before the main agent begins processing.",
       "Implement sentiment analysis to detect customer frustration levels and automatically escalate when negative sentiment exceeds a threshold."
+    ],
+    "optionNotes": [
+      "Correct. Explicit escalation criteria with few-shot examples fix the unclear decision boundary that is causing both over- and under-escalation.",
+      "Self-reported confidence is poorly calibrated — the agent is already confidently wrong on the hard cases.",
+      "A separately trained classifier is over-engineered before prompt optimization has been tried.",
+      "Sentiment analysis solves a different problem; frustration does not track case complexity."
     ],
     "correct": 0,
     "answer": "Explicit escalation criteria with few-shot examples address the root cause directly: unclear decision boundaries. That is the proportionate first response before adding infrastructure. Self-reported confidence scores fail because model confidence is poorly calibrated — the agent is already confidently wrong on hard cases. A separately trained classifier is over-engineered, requiring labeled data and ML infrastructure before prompt optimization has been tried. Sentiment analysis solves a different problem entirely; frustration does not correlate with case complexity, which is the actual issue."
@@ -2870,6 +2912,12 @@ const EXAM_QUESTIONS = [
       "Implement automatic retry logic with exponential backoff within the subagent, returning a generic \"search unavailable\" status only after all retries are exhausted.",
       "Catch the timeout within the subagent and return an empty result set marked as successful.",
       "Propagate the timeout exception directly to a top-level handler that terminates the entire research workflow."
+    ],
+    "optionNotes": [
+      "Correct. Return structured error context — failure type, what was attempted, partial results, alternatives — so the coordinator can decide how to recover.",
+      "Retrying internally and returning a generic status hides the context the coordinator needs.",
+      "Marking a timeout as a successful empty result suppresses the failure and risks incomplete research.",
+      "Propagating the exception to a top-level handler that terminates the workflow discards recoverable work."
     ],
     "correct": 0,
     "answer": "Structured error context gives the coordinator what it needs to choose a recovery: retry with a modified query, try an alternative approach, or proceed with partial results. Retrying internally and returning a generic status hides that context and prevents an informed decision. Returning an empty result set marked successful suppresses the failure entirely, which prevents recovery and risks silently incomplete research. Propagating the exception to a top-level handler terminates the whole workflow when recovery strategies were still available."
@@ -7794,6 +7842,12 @@ const EXAM_QUESTIONS = [
       "The summarization step needs to run more frequently, not less.",
       "Progressive summarization risks condensing critical numbers and dates into vague, unusable summaries."
     ],
+    "optionNotes": [
+      "Asking the customer to restate the issue outsources the system's memory failure to them.",
+      "Never summarizing is impractical for a long conversation that must stay within context.",
+      "Summarizing more often compresses the precise details away faster, worsening the problem.",
+      "Correct. Progressive summarization risks condensing critical numbers and dates into vague, unusable summaries — the failure being described."
+    ],
     "correct": 3,
     "answer": "Progressive summarization risks condensing critical numerical values, percentages, dates, and customer-stated expectations into vague, unusable summaries — the details that matter get lost exactly when the history containing them gets compressed away."
   },
@@ -7808,6 +7862,12 @@ const EXAM_QUESTIONS = [
       "The finding in the middle was ambiguously worded compared to the beginning and end.",
       "The document exceeded the model's maximum context window entirely.",
       "The model's temperature setting caused it to skip over less salient content randomly."
+    ],
+    "optionNotes": [
+      "Correct. This is the \"lost in the middle\" effect: content in the middle of long inputs is more likely to be missed than content at the ends.",
+      "The middle finding is not necessarily worded more ambiguously; position alone drives the effect.",
+      "The document did not exceed the context window; the middle was in context but under-attended.",
+      "Temperature does not cause the model to systematically skip the middle of long inputs."
     ],
     "correct": 0,
     "answer": "The \"lost in the middle\" effect — models reliably process information at the beginning and end of long inputs but may omit findings from middle sections, even when stated just as clearly as content at the edges."
@@ -7824,6 +7884,12 @@ const EXAM_QUESTIONS = [
       "The tool should be called less frequently throughout the conversation.",
       "Tool results accumulate in context disproportionately to their actual relevance."
     ],
+    "optionNotes": [
+      "Summarizing each result after receiving it still lets the full 40 fields enter context first.",
+      "A larger context window accommodates the bloat rather than removing it.",
+      "Calling the tool less often does not change that each call brings 40 fields when 5 matter.",
+      "Correct. Tool results accumulate in context out of proportion to their relevance, so the fix is to keep only the relevant fields."
+    ],
     "correct": 3,
     "answer": "Tool results accumulate in context and consume tokens disproportionately to their actual relevance — a tool returning far more fields than typically needed means most of what's accumulating isn't pulling its weight, crowding out more important information."
   },
@@ -7838,6 +7904,12 @@ const EXAM_QUESTIONS = [
       "Store the facts in a separate database queried fresh on every single turn, outside of context entirely.",
       "Increase the frequency of summarization so facts are refreshed more often.",
       "Extract transactional facts into a persistent \"case facts\" block kept outside the summarized history."
+    ],
+    "optionNotes": [
+      "Re-confirming every fact with the customer turns a memory problem into repeated friction.",
+      "A separate database queried each turn works but is heavier than a persisted facts block in the prompt.",
+      "More frequent summarization compresses the precise figures away faster.",
+      "Correct. Extract the transactional facts into a persistent \"case facts\" block kept outside the summarized history, so precise values survive."
     ],
     "correct": 3,
     "answer": "Extract the transactional facts into a persistent \"case facts\" block included in each prompt, kept outside the summarized history — this keeps the critical numbers stable and accurate rather than subject to drift through repeated summarization."
@@ -7854,6 +7926,12 @@ const EXAM_QUESTIONS = [
       "Switch to a model with a smaller native context window to force more careful usage.",
       "Trim verbose tool outputs to only the relevant fields before they enter context."
     ],
+    "optionNotes": [
+      "Reducing response max_tokens does not shrink the verbose tool outputs filling the input context.",
+      "Calling tools less often regardless of need sacrifices capability instead of trimming the outputs.",
+      "A smaller native context window forces the problem sooner rather than fixing it.",
+      "Correct. Trim verbose tool outputs to only the relevant fields before they enter context."
+    ],
     "correct": 3,
     "answer": "Trim verbose tool outputs to only the relevant fields before they accumulate in context — keeping only the return-relevant fields from an order lookup rather than all 40+ fields the tool returns, reducing the disproportionate token cost of irrelevant data."
   },
@@ -7868,6 +7946,12 @@ const EXAM_QUESTIONS = [
       "Randomize the order of findings so no position is systematically favored.",
       "Reduce the total volume of findings included, regardless of position.",
       "Place key findings at the beginning and organize the rest with explicit section headers."
+    ],
+    "optionNotes": [
+      "Repeating the important findings bloats the input without ensuring the middle is attended to.",
+      "Randomizing order spreads the loss around rather than protecting the key findings.",
+      "Reducing the volume drops findings instead of positioning them where they are read.",
+      "Correct. Put the key findings at the beginning and give the rest explicit section headers, mitigating position effects."
     ],
     "correct": 3,
     "answer": "Place key findings summaries at the beginning of the aggregated input, and organize the remaining detailed results with explicit section headers — this helps mitigate position effects where content buried in a long, unstructured input is more likely underweighted."
@@ -7885,6 +7969,12 @@ const EXAM_QUESTIONS = [
       "Reduce the number of upstream agents feeding into the synthesis step.",
       "Have the downstream agent summarize the verbose input itself before proceeding with synthesis."
     ],
+    "optionNotes": [
+      "Raising the downstream agent's budget to match treats the symptom and costs more context everywhere.",
+      "Correct. Have the upstream agents return structured data — key facts and citations — instead of verbose reasoning, so the downstream agent's smaller budget suffices.",
+      "Fewer upstream agents reduces coverage rather than the verbosity of what they return.",
+      "Having the downstream agent summarize the verbose input itself spends its scarce budget on compression."
+    ],
     "correct": 1,
     "answer": "Modify the upstream agents to return structured data — key facts, citations, relevance scores — instead of verbose content and full reasoning chains, when the downstream agent receiving that output has a limited context budget."
   },
@@ -7901,6 +7991,12 @@ const EXAM_QUESTIONS = [
       "Escalate whenever the customer's message contains any negative-sounding language.",
       "Escalate whenever a conversation exceeds five total turns, regardless of content."
     ],
+    "optionNotes": [
+      "Self-reported confidence below a threshold is an unreliable proxy for when escalation is actually warranted.",
+      "Correct. Explicit customer requests, genuine policy gaps, and an inability to make meaningful progress are the situations that genuinely warrant escalation.",
+      "Any negative-sounding language over-escalates issues the agent could resolve.",
+      "A fixed turn count escalates by conversation length rather than by whether escalation is needed."
+    ],
     "correct": 1,
     "answer": "A customer explicitly requesting a human, a policy exception or genuine gap where policy doesn't address the specific situation, and cases where the agent is unable to make meaningful progress — these are the appropriate triggers, distinct from complexity alone."
   },
@@ -7915,6 +8011,12 @@ const EXAM_QUESTIONS = [
       "No; honor the explicit request immediately, while offering resolution to the customer who didn't ask.",
       "No, but the customer requesting a human should be told to wait for resolution attempts anyway.",
       "Yes, both should be escalated immediately, since the underlying issue is the same in both cases."
+    ],
+    "optionNotes": [
+      "Offering resolution first to a customer who explicitly asked for a human overrides their stated preference.",
+      "Correct. Honor the explicit request for a human immediately, while offering resolution to the customer who has not asked.",
+      "Telling the customer who asked for a human to wait for resolution attempts ignores their request.",
+      "Escalating both immediately ignores that only one customer actually asked for a human."
     ],
     "correct": 1,
     "answer": "No — the customer who explicitly demands a human should be escalated immediately without first attempting investigation, honoring their stated preference, while the customer who didn't request a human can be offered resolution directly."
@@ -7931,6 +8033,12 @@ const EXAM_QUESTIONS = [
       "Yes, both are strong, validated proxies for complexity and should be the primary triggers.",
       "No, neither sentiment nor self-reported confidence reliably tracks actual case complexity."
     ],
+    "optionNotes": [
+      "Sentiment is not the reliable one; neither proxy tracks complexity well.",
+      "Self-reported confidence is not the reliable one either.",
+      "Neither is a validated proxy for complexity, so neither should be the primary trigger.",
+      "Correct. Neither sentiment nor self-reported confidence reliably tracks actual case complexity, so both are poor escalation triggers."
+    ],
     "correct": 3,
     "answer": "No — sentiment-based escalation and self-reported confidence scores are both unreliable proxies for actual case complexity; a frustrated customer can have a simple issue, and an agent can be confidently wrong on a hard case."
   },
@@ -7945,6 +8053,12 @@ const EXAM_QUESTIONS = [
       "The agent should escalate to a human immediately any time more than one match is returned.",
       "The agent should ask for additional identifiers instead of guessing based on a heuristic.",
       "The agent should pick the account alphabetically by name to ensure consistent, repeatable behavior."
+    ],
+    "optionNotes": [
+      "Proceeding with all three accounts and merging them risks acting on the wrong customer's data.",
+      "Escalating on any multiple match hands off cases the agent could resolve with one more identifier.",
+      "Correct. When several accounts match, ask for an additional identifier rather than guessing on a heuristic.",
+      "Picking alphabetically is a deterministic guess that can still be the wrong account."
     ],
     "correct": 2,
     "answer": "When multiple matches are returned, the agent should ask the customer for additional identifiers to clarify which account is correct, rather than guessing based on a heuristic like recency — picking based on a heuristic risks acting on the wrong customer's account."
@@ -7961,6 +8075,12 @@ const EXAM_QUESTIONS = [
       "Escalate, since the policy is genuinely silent on this specific situation.",
       "Apply the own-site price-matching policy by analogy, since it's the closest related rule available."
     ],
+    "optionNotes": [
+      "Approving to avoid upsetting the customer sets policy by expedience rather than by the rules.",
+      "Denying outright treats silence as prohibition when the policy simply does not address the case.",
+      "Correct. The policy is genuinely silent on this situation, which is a policy gap that warrants escalation.",
+      "Applying the own-site policy by analogy improvises a decision the agent has no basis to make."
+    ],
     "correct": 2,
     "answer": "Escalate, since the policy is silent on this specific situation — competitor price matching isn't addressed by policy that only covers own-site adjustments, and escalation is warranted for genuine policy gaps, not just complex-but-covered cases."
   },
@@ -7975,6 +8095,12 @@ const EXAM_QUESTIONS = [
       "Restrict the agent's tools so escalation becomes the only available action in ambiguous cases.",
       "Explicit escalation criteria in the system prompt, paired with few-shot examples.",
       "Add a single blanket instruction to \"escalate whenever uncertain,\" without further detail."
+    ],
+    "optionNotes": [
+      "Relying on general judgment with no criteria is what produced the inconsistent, hard-to-explain behaviour.",
+      "Restricting tools so escalation is the only option forces escalation rather than making it consistent.",
+      "Correct. Explicit escalation criteria in the system prompt, paired with few-shot examples, make the behaviour consistent and predictable.",
+      "A blanket \"escalate whenever uncertain\" is exactly the vague instruction that yields emergent, unpredictable behaviour."
     ],
     "correct": 2,
     "answer": "Add explicit escalation criteria to the system prompt, along with few-shot examples demonstrating when to escalate versus resolve autonomously — concrete criteria plus examples produce more consistent, predictable escalation behavior than leaving the judgment implicit."
@@ -7991,6 +8117,12 @@ const EXAM_QUESTIONS = [
       "Structured error context: failure type, what was attempted, partial results, and alternatives.",
       "A timestamp indicating exactly when the failure occurred."
     ],
+    "optionNotes": [
+      "A bare numeric code the coordinator must look up elsewhere still conveys little at the point of failure.",
+      "A retry count says how many attempts were made but not what failed or what to do next.",
+      "Correct. Structured error context — failure type, what was attempted, partial results, and alternatives — lets the coordinator make an intelligent recovery decision.",
+      "A timestamp records when it failed but nothing the coordinator can act on."
+    ],
     "correct": 2,
     "answer": "Structured error context including the failure type, what was attempted, any partial results, and potential alternative approaches — giving the coordinator the information it needs to make an intelligent recovery decision, rather than defaulting blindly."
   },
@@ -8005,6 +8137,12 @@ const EXAM_QUESTIONS = [
       "Access failures (warranting a retry) from valid empty results (a successful query, no matches).",
       "Whether the query took longer than a fixed timeout threshold to complete.",
       "Whether the query was issued by the coordinator directly or by a subagent on its behalf."
+    ],
+    "optionNotes": [
+      "Whether sources were internal or external does not distinguish a broken search from an empty one.",
+      "Correct. The coordinator must tell an access failure, which may warrant a retry, from a valid empty result that is genuinely the answer.",
+      "Query duration does not indicate whether the search failed or simply found nothing.",
+      "Who issued the query is irrelevant to interpreting an empty response."
     ],
     "correct": 1,
     "answer": "Access failures — such as a backend being unreachable, which may warrant a retry — from valid empty results, which represent a successful query that legitimately found no matches; conflating the two leads to misreporting outages as simple non-matches."
@@ -8021,6 +8159,12 @@ const EXAM_QUESTIONS = [
       "Full termination is the better of the two approaches, since it guarantees no incomplete result is returned.",
       "Silent suppression is the better of the two approaches, since it keeps the pipeline running regardless."
     ],
+    "optionNotes": [
+      "Correct. Both extremes are anti-patterns: silent suppression hides real failures, and full termination is needlessly disruptive when partial-result strategies exist.",
+      "They are not equally valid choices left to preference; both are known anti-patterns.",
+      "Full termination is not the better extreme; it discards recoverable work on any single failure.",
+      "Silent suppression is not the better extreme; it turns failures into false successes."
+    ],
     "correct": 0,
     "answer": "Both are anti-patterns — silently suppressing errors hides real failures behind an apparent success, while terminating the entire workflow on any single failure is unnecessarily disruptive when the system could often recover or proceed with partial results."
   },
@@ -8036,6 +8180,12 @@ const EXAM_QUESTIONS = [
       "Attempt local recovery first, then propagate with partial results and what was attempted if unresolved.",
       "Report only the final failure with no information about what was already successfully completed."
     ],
+    "optionNotes": [
+      "Retrying indefinitely without ever reporting risks hanging on a failure and hides progress from the coordinator.",
+      "Propagating immediately and discarding the partial results throws away work already completed.",
+      "Correct. Attempt local recovery for the transient timeout first, then propagate with the partial results and what was attempted.",
+      "Reporting only the final failure, with no account of what succeeded, denies the coordinator usable context."
+    ],
     "correct": 2,
     "answer": "Attempt local recovery for the transient failure first; if it genuinely can't resolve it, propagate to the coordinator including what was attempted, the partial results already obtained, and the nature of the unresolved failure — rather than discarding partial progress or propagating by default."
   },
@@ -8050,6 +8200,12 @@ const EXAM_QUESTIONS = [
       "The report should be withheld entirely until the outage is resolved and missing sources can be searched.",
       "The report should simply omit the topic area affected by the outage entirely, without any mention of it.",
       "Coverage annotations indicating which areas have gaps due to unavailable sources."
+    ],
+    "optionNotes": [
+      "A vague \"some technical issues occurred\" hides which findings are affected by the gap.",
+      "Withholding the entire report until the outage resolves blocks delivery of the parts that succeeded.",
+      "Silently omitting the affected topic hides the gap from the reader entirely.",
+      "Correct. Coverage annotations indicating which areas have gaps due to unavailable sources surface the limitation honestly."
     ],
     "correct": 3,
     "answer": "Coverage annotations indicating which findings are well-supported versus which topic areas have gaps due to unavailable sources — the synthesis should be honest about what it couldn't cover, rather than presenting partial coverage as comprehensive."
@@ -8392,6 +8548,12 @@ const EXAM_QUESTIONS = [
       "Summarize more often, so each summary covers fewer turns and stays closer to the source.",
       "Move to a model with a larger context window and stop summarizing altogether.",
       "Instruct the summarizer to preserve all important details."
+    ],
+    "optionNotes": [
+      "Correct. Extract the transactional facts — amounts, dates, order numbers, statuses — into a persistent block kept outside the summarized history, so they survive summarization.",
+      "Summarizing more often compresses the precise details away sooner.",
+      "A larger window with no summarization postpones the limit and still loses precision as it fills.",
+      "Instructing the summarizer to preserve all details fights the compression that summarization inherently does."
     ],
     "correct": 0,
     "answer": "Progressive summarization reliably degrades exactly this class of information: precise numbers, dates, and identifiers get condensed into vague paraphrases like \"around $200.\" The fix is to stop routing those facts through summarization at all — pull them into a structured block that is re-injected verbatim on every turn. B summarizes more frequently, which gives the lossy step more chances to run, not fewer. C postpones the problem to a longer conversation and does nothing for sessions that eventually exceed any window. D is the vague instruction that is already failing; \"important\" is precisely the judgment the summarizer is getting wrong."
@@ -9561,6 +9723,12 @@ const EXAM_QUESTIONS = [
       "Escalate to a human, since the customer's identity cannot be established.",
       "Proceed with the first match and correct course later if the customer objects."
     ],
+    "optionNotes": [
+      "Correct. When the lookup returns three matches, ask for an additional identifier rather than guessing which account is right.",
+      "Choosing the most recently active account is a heuristic guess that can be the wrong customer.",
+      "Escalating on any multiple match hands off a case one more identifier would resolve.",
+      "Proceeding with the first match and correcting later risks acting on the wrong account's data."
+    ],
     "correct": 0,
     "answer": "Multiple matches mean the agent does not yet know who it is talking to, and the customer can resolve that in one question. Asking is cheap, certain, and entirely normal from the customer's point of view. B picks by heuristic, and a wrong guess here means acting on someone else's account — exactly the misidentification that leads to refunds landing on the wrong order. C escalates something the agent can trivially resolve itself, burning human capacity and the customer's time. D is B with the added assumption that the customer will notice the mistake in time to stop it."
   },
@@ -9576,6 +9744,12 @@ const EXAM_QUESTIONS = [
       "Escalate immediately, because a frustrated customer should always be handed to a person.",
       "Resolve the issue efficiently without acknowledging the frustration, to avoid drawing attention to it.",
       "Ask the customer to confirm whether they would like to be escalated before doing anything else."
+    ],
+    "optionNotes": [
+      "Correct. Acknowledge the frustration and offer to resolve the straightforward issue right away, escalating only if the customer insists on a human.",
+      "Escalating every frustrated customer hands off issues well within the agent's capability.",
+      "Resolving without acknowledging the frustration ignores the customer's evident state.",
+      "Asking whether they want escalation before doing anything defers a resolution the agent could simply provide."
     ],
     "correct": 0,
     "answer": "Frustration is not the same as complexity. This case is straightforward and the agent can fix it now, which is very likely what the customer actually wants — so acknowledge how they feel, then solve it. If they say again that they want a person, honor that immediately. B escalates on sentiment, which is precisely the unreliable proxy: it routes easy cases to humans because the tone was sharp, while a politely worded policy exception sails through. C is efficient and cold, and it reliably escalates a customer who now feels unheard. D makes the customer do the routing work instead of just fixing their problem."
