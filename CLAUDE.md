@@ -51,9 +51,10 @@ digit must match the question's domain (1→Agentic, 2→Tool Design, 3→Claude
 4→Prompt Eng, 5→Context Mgmt). Use these tags to find under-covered objectives
 before writing new questions — every objective currently has at least 7.
 
-`scenario` maps a question to one of the exam guide's six production scenarios. ~40% of the
-bank is tagged; the rest are mechanics questions with no production context to frame them and
-are deliberately left untagged. A scenario only draws questions whose `domain` it lists as
+`scenario` maps a question to one of the exam guide's six production scenarios. ~51% of the
+bank is tagged; the rest are context-free definition and mechanics questions with no production
+setting for a scenario to frame, and are deliberately left untagged — tagging one of those makes
+a scenario block read as a grab-bag. A scenario only draws questions whose `domain` it lists as
 primary in the guide (S1 Agentic/Tool/Context, S2 Claude Code/Context, S3 Agentic/Tool/Context,
 S4 Tool/Claude Code/Agentic, S5 Claude Code/Prompt, S6 Prompt/Context) — that constraint is
 what keeps a scenario block coherent, so respect it when tagging new questions.
@@ -62,7 +63,7 @@ Four invariants that are easy to break:
 
 - **`questions.json` and `questions.js` must stay byte-identical** in content. Editing one without the other means the site silently serves stale questions. Always write both.
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
-- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios and fills a ~15-question block from each, so an untagged question never appears in that mode. Each scenario pool must hold at least 15 questions or the mode silently falls back to a domain-weighted draw; the thinnest pool today is Scenario 5 at 18.
+- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios and fills a ~15-question block from each, so an untagged question never appears in that mode. Each scenario pool must hold at least 15 questions or the mode silently falls back to a domain-weighted draw. Pool *depth* is what governs how repetitive the mode feels, since a block is 15 seats however shallow the pool: at 28 questions Scenario 1 repeats 65% of a block across 8 sittings, while Scenario 4 at 56 repeats 38%. Scenario 1 is the thinnest today and the one to deepen next.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
 
 **Every question in the bank is on-blueprint.** Off-blueprint material was deleted, not tagged and hidden, so `domain` is always one of the five. The `"Out of Scope"` value still exists in `app.js` as a safety net — a question with a missing or unrecognized domain falls back to it and is excluded from exams — but nothing in the bank should carry it.

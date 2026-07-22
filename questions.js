@@ -878,6 +878,7 @@ const EXAM_QUESTIONS = [
     "id": 81,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "An engineering team wants Claude to read from their local Postgres database and Jira board without writing custom API glue code for every tool. What standard should they adopt?",
     "options": [
@@ -938,6 +939,7 @@ const EXAM_QUESTIONS = [
     "id": 85,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A developer wants to connect Claude Desktop to their local development environment to read files. What do they need to configure?",
     "options": [
@@ -1058,6 +1060,7 @@ const EXAM_QUESTIONS = [
     "id": 94,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "An MCP Server requires a secret API key to access GitHub. Where should this API key be stored?",
     "options": [
@@ -1133,6 +1136,7 @@ const EXAM_QUESTIONS = [
     "id": 99,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "How does a developer test an MCP Server locally without needing to build a full custom chat interface?",
     "options": [
@@ -1889,6 +1893,7 @@ const EXAM_QUESTIONS = [
     "id": 159,
     "category": "Building with API: Module 11 — Anthropic Apps: Claude Code & Computer Use",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.3",
     "question": "An agent is connected to a large number of MCP servers, and the full tool definitions for all of them are loaded into context up front, consuming a significant share of the context window before any work begins. What is a reasonable mitigation?",
     "options": [
@@ -2799,6 +2804,7 @@ const EXAM_QUESTIONS = [
     "id": 223,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.6",
     "question": "An agent is asked to 'add comprehensive tests to a legacy codebase,' with no further specification. The scope, priority areas, and even the number of files involved aren't knowable before the agent starts looking. Which decomposition strategy fits this task?",
     "options": [
@@ -2814,6 +2820,7 @@ const EXAM_QUESTIONS = [
     "id": 224,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "A developer resumes a Claude Code session from two days ago to continue a refactoring task. Several of the files it previously analyzed have since been modified by teammates, but Claude proceeds using its stale understanding of those files and introduces bugs as a result. What should the developer have done differently?",
     "options": [
@@ -2829,6 +2836,7 @@ const EXAM_QUESTIONS = [
     "id": 225,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "An architect has completed a thorough dependency analysis of a codebase and now wants to explore two different refactoring strategies independently, without either exploration's context contaminating the other. What is the appropriate mechanism?",
     "options": [
@@ -3125,6 +3133,7 @@ const EXAM_QUESTIONS = [
     "id": 244,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.3",
     "question": "An architect has completed an expensive initial analysis phase and now wants to spawn several subagents that each explore a different follow-up hypothesis based on that same completed analysis, without any one hypothesis's exploration affecting the others' context. What subagent configuration approach supports this?",
     "options": [
@@ -3429,6 +3438,7 @@ const EXAM_QUESTIONS = [
     "id": 264,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "A developer has three separate ongoing investigations in the same repository — a performance issue, a security review, and a feature migration — each started in its own Claude Code session on different days. They want to return to the security review specifically tomorrow without mixing it up with the other two. What's the correct mechanism?",
     "options": [
@@ -3444,6 +3454,7 @@ const EXAM_QUESTIONS = [
     "id": 265,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "A developer resumes a week-old session to continue a large refactoring effort. The session's prior tool results (file contents, test outputs) are now significantly out of date, since a lot has changed in the intervening week. Rather than re-running --resume, what's the more reliable approach?",
     "options": [
@@ -3459,6 +3470,7 @@ const EXAM_QUESTIONS = [
     "id": 266,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "After completing analysis of a flaky test suite, an engineer wants to try two different fixes — one based on adding retries, one based on eliminating shared test state — starting from the same understanding of the codebase, without one attempt's changes affecting the other's exploration. What should they use?",
     "options": [
@@ -3474,6 +3486,7 @@ const EXAM_QUESTIONS = [
     "id": 267,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "A developer resumes a session to continue work on a feature branch, but doesn't mention that a teammate merged conflicting changes to two of the files Claude previously analyzed. Claude continues reasoning about those files as if they still match their prior state, and its suggestions don't apply cleanly. What's the correct practice when resuming?",
     "options": [
@@ -3504,6 +3517,7 @@ const EXAM_QUESTIONS = [
     "id": 269,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "A developer is unclear on the practical difference between --resume <session-name> and fork_session, and has been using them interchangeably. How should they actually differ in usage?",
     "options": [
@@ -3519,6 +3533,7 @@ const EXAM_QUESTIONS = [
     "id": 270,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "An engineer needs to try three different approaches to a complex data-migration script, all building on the same expensive initial codebase analysis that took a long time to complete. Re-running that initial analysis three separate times, once per approach, would be wasteful. How does fork_session help here specifically?",
     "options": [
@@ -3534,6 +3549,7 @@ const EXAM_QUESTIONS = [
     "id": 271,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.7",
     "question": "A developer considers simply starting an entirely new session with zero prior context every time they return to a task, reasoning that this avoids any staleness issues entirely. What's the downside of always doing this instead of using --resume when appropriate?",
     "options": [
@@ -3925,6 +3941,7 @@ const EXAM_QUESTIONS = [
     "id": 297,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A team wants a Jira MCP server available to every developer who clones the repository, but an individual developer also wants to experiment with a personal, unreleased MCP server just for themselves. Where should each be configured?",
     "options": [
@@ -3940,6 +3957,7 @@ const EXAM_QUESTIONS = [
     "id": 298,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A team needs to configure a GitHub-connected MCP server in their project-level .mcp.json, which is committed to version control, without exposing the team's actual GitHub token in the repository. What mechanism addresses this?",
     "options": [
@@ -3955,6 +3973,7 @@ const EXAM_QUESTIONS = [
     "id": 299,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A developer has three MCP servers configured — one for Jira, one for a database, and one for documentation search — and wonders whether the agent needs to be told explicitly which server to check for a given task. What's actually true about how these tools become available?",
     "options": [
@@ -3970,6 +3989,7 @@ const EXAM_QUESTIONS = [
     "id": 300,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "An agent working with a large issue tracker repeatedly makes several exploratory tool calls just to figure out what issue categories and statuses even exist, before it can address the actual request. What MCP mechanism reduces this overhead?",
     "options": [
@@ -3985,6 +4005,7 @@ const EXAM_QUESTIONS = [
     "id": 301,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A team is setting up their project's .mcp.json for the first time to include a shared internal API server that every team member's agent should be able to use, authenticated with a token that's different for each developer's account. What's the correct configuration approach?",
     "options": [
@@ -4000,6 +4021,7 @@ const EXAM_QUESTIONS = [
     "id": 302,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A developer wants to try out a new, unstable MCP server they built themselves, without affecting their teammates' setups or committing anything to the shared repository configuration. Where should this go?",
     "options": [
@@ -4015,6 +4037,7 @@ const EXAM_QUESTIONS = [
     "id": 303,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "A team connects a powerful MCP server offering rich code-search capabilities well beyond the built-in Grep tool, but the agent keeps defaulting to Grep instead, missing out on the MCP tool's more capable features. What's the likely fix?",
     "options": [
@@ -4030,6 +4053,7 @@ const EXAM_QUESTIONS = [
     "id": 304,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A team needs to integrate with Jira and is deciding whether to build a custom MCP server from scratch or adopt an existing, well-maintained community MCP server for Jira. What's the recommended default choice for a standard integration like this?",
     "options": [
@@ -4045,6 +4069,7 @@ const EXAM_QUESTIONS = [
     "id": 305,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.4",
     "question": "A documentation-heavy MCP server exposes dozens of individual tools, one per document category, requiring the agent to guess which tool covers a given topic before it can even start searching. What alternative design would reduce this friction?",
     "options": [
@@ -4060,6 +4085,7 @@ const EXAM_QUESTIONS = [
     "id": 306,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.3",
     "question": "A developer notices that after connecting a new MCP server, the agent begins occasionally calling tools from that new server even for tasks unrelated to what the server was added for, alongside tools from the servers already configured. Is this expected behavior?",
     "options": [
@@ -4075,6 +4101,7 @@ const EXAM_QUESTIONS = [
     "id": 307,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "An agent needs to find every place in a large codebase where a particular function is called, based on searching for the function's name across file contents. Which built-in tool fits this task?",
     "options": [
@@ -4090,6 +4117,7 @@ const EXAM_QUESTIONS = [
     "id": 308,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "An agent needs to find every test file in a codebase, where test files follow the naming convention *.test.tsx regardless of which directory they live in. Which built-in tool fits this task?",
     "options": [
@@ -4105,6 +4133,7 @@ const EXAM_QUESTIONS = [
     "id": 309,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "A developer wants to change a single line in a large configuration file, leaving the rest of the file completely untouched. Which built-in tool is best suited for this targeted change, and why?",
     "options": [
@@ -4120,6 +4149,7 @@ const EXAM_QUESTIONS = [
     "id": 310,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "An agent attempts to use Edit to change a specific line, but the target text appears identically in three different places in the file, so Edit can't determine which occurrence is intended and fails. What's the correct fallback?",
     "options": [
@@ -4135,6 +4165,7 @@ const EXAM_QUESTIONS = [
     "id": 311,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "An agent is asked to find where a specific error message string, exactly as it appears in a bug report, originates in the codebase. Which built-in tool is the right starting point?",
     "options": [
@@ -4150,6 +4181,7 @@ const EXAM_QUESTIONS = [
     "id": 312,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "An agent needs to identify every configuration file in a project, where configuration files are inconsistently named but all end in .config.json regardless of their location in the directory tree. Which tool fits, and why not Grep?",
     "options": [
@@ -4197,6 +4229,7 @@ const EXAM_QUESTIONS = [
     "id": 315,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
     "task": "2.5",
     "question": "A function is re-exported under several different names across multiple wrapper modules in a codebase, and an agent needs to find every place it's actually used, not just where the original name appears. What approach correctly handles this?",
     "options": [
@@ -4371,6 +4404,7 @@ const EXAM_QUESTIONS = [
     "id": 326,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 4,
     "task": "3.2",
     "question": "A developer is building a skill that performs a verbose, multi-step codebase analysis, produces a lot of intermediate exploratory output, and should not leave all of that exploratory noise sitting in the main conversation once it's done. Which frontmatter option addresses this specifically?",
     "options": [
@@ -4683,6 +4717,7 @@ const EXAM_QUESTIONS = [
     "id": 346,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 4,
     "task": "3.4",
     "question": "A large refactoring task has several distinct phases: exploration, planning, implementation, and verification. The team wants the main conversation to stay focused on high-level coordination without getting bogged down by the verbose output generated during exploration specifically. What pattern addresses this?",
     "options": [
@@ -4773,6 +4808,7 @@ const EXAM_QUESTIONS = [
     "id": 352,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A code review agent needs to distinguish between an acceptable code pattern and a genuine issue in cases that are inherently ambiguous and depend on team-specific judgment calls that aren't written down anywhere. How can a developer effectively communicate this judgment to Claude?",
     "options": [
@@ -4896,6 +4932,7 @@ const EXAM_QUESTIONS = [
     "id": 360,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A team has the same Claude Code session both write a new feature's implementation and then immediately review that implementation for issues, within the same continuous session. The review consistently misses subtle problems that an independent reviewer catches. Why does this happen?",
     "options": [
@@ -4911,6 +4948,7 @@ const EXAM_QUESTIONS = [
     "id": 361,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A CI-invoked review runs again after new commits are pushed to an already-reviewed pull request, and it re-flags the exact same issues that were already reported and left unaddressed from the previous run, cluttering the PR with duplicate comments. What should the CI setup include to prevent this?",
     "options": [
@@ -4926,6 +4964,7 @@ const EXAM_QUESTIONS = [
     "id": 362,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A CI-invoked Claude Code step is asked to generate additional tests for a module, but it repeatedly suggests tests that are nearly identical to ones that already exist in the test suite, wasting review time on redundant suggestions. What should be included in context to fix this?",
     "options": [
@@ -4941,6 +4980,7 @@ const EXAM_QUESTIONS = [
     "id": 363,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "CI-generated tests technically pass but are frequently low-value — testing trivial getters, for example, rather than meaningful edge cases or business logic — and the team wants to improve generation quality without reviewing every single suggestion manually. What's the recommended fix?",
     "options": [
@@ -4956,6 +4996,7 @@ const EXAM_QUESTIONS = [
     "id": 364,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
     "task": "3.6",
     "question": "A team's CI code-review integration currently just prints Claude's full response as plain text into the CI logs, requiring a human to manually read through the logs to find anything actionable. They want structured, per-issue findings suitable for automated posting instead. What combination of CLI flags addresses this specifically?",
     "options": [
@@ -4971,6 +5012,7 @@ const EXAM_QUESTIONS = [
     "id": 365,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.1",
     "question": "A code review agent's prompt says \"check that comments are accurate,\" but it inconsistently flags things — sometimes missing clear cases where a comment contradicts the code, sometimes flagging harmless stylistic comment choices as issues. What's the most effective fix?",
     "options": [
@@ -4986,6 +5028,7 @@ const EXAM_QUESTIONS = [
     "id": 366,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.1",
     "question": "A team adds \"only report high-confidence findings\" and \"be conservative\" to their review agent's prompt, hoping to reduce false positives. False positive rates don't meaningfully improve. Why does this kind of instruction typically fail to help?",
     "options": [
@@ -5001,6 +5044,7 @@ const EXAM_QUESTIONS = [
     "id": 367,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.1",
     "question": "A code review agent has excellent precision on security issues but a high false-positive rate on style suggestions. Developers have started ignoring the agent's output entirely, including its accurate security findings. What does this illustrate?",
     "options": [
@@ -5016,6 +5060,7 @@ const EXAM_QUESTIONS = [
     "id": 368,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.1",
     "question": "A team wants their review agent to flag genuine bugs and security issues but explicitly skip minor style preferences and highly local, team-specific patterns that aren't really problems. How should this distinction be built into the prompt?",
     "options": [
@@ -5031,6 +5076,7 @@ const EXAM_QUESTIONS = [
     "id": 369,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.1",
     "question": "One specific finding category in a review agent has a persistently high false-positive rate that the team hasn't yet fixed through prompt refinement, and it's actively damaging trust in the tool's other, accurate categories. What's a reasonable interim step while the underlying prompt is improved?",
     "options": [
@@ -5046,6 +5092,7 @@ const EXAM_QUESTIONS = [
     "id": 370,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.1",
     "question": "A review agent's findings are technically accurate but inconsistently labeled — the same underlying kind of issue sometimes gets marked \"critical\" and sometimes \"minor,\" with no clear pattern the team can identify. What fixes this inconsistency?",
     "options": [
@@ -5137,6 +5184,7 @@ const EXAM_QUESTIONS = [
     "id": 376,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.2",
     "question": "A code review agent's findings need to consistently include a location, the issue description, a severity level, and a suggested fix, but its outputs are currently inconsistent in which of these fields get included. What's an effective way to enforce this specific structure through examples?",
     "options": [
@@ -5152,6 +5200,7 @@ const EXAM_QUESTIONS = [
     "id": 377,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.2",
     "question": "A code review agent frequently flags a specific coding pattern as an issue, even though that pattern is actually an accepted, intentional convention on this particular team. What's an effective way to teach this specific distinction?",
     "options": [
@@ -5405,6 +5454,7 @@ const EXAM_QUESTIONS = [
     "id": 393,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.4",
     "question": "A code review agent's findings are sometimes dismissed by developers as not actually being issues, but the team has no systematic way to understand which kinds of findings get dismissed most often, making it hard to know what to improve. What addition to the structured findings would help?",
     "options": [
@@ -5514,6 +5564,7 @@ const EXAM_QUESTIONS = [
     "id": 400,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.5",
     "question": "A team is deciding whether to route their pre-merge CI check, which developers actively wait on before merging, through the Message Batches API to save on cost. Is this an appropriate use of batch processing?",
     "options": [
@@ -5622,6 +5673,7 @@ const EXAM_QUESTIONS = [
     "id": 407,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.6",
     "question": "A developer has the same Claude Code session both implement a feature and immediately review its own implementation for bugs within that same continuous session. The review consistently misses issues that a fresh reviewer would catch. Why?",
     "options": [
@@ -5637,6 +5689,7 @@ const EXAM_QUESTIONS = [
     "id": 408,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.6",
     "question": "A team tries adding an explicit instruction — \"now critically review your own work for mistakes\" — to the same session that just generated the code, hoping this closes the self-review gap without needing a separate reviewing instance. Does this fully solve the problem?",
     "options": [
@@ -5652,6 +5705,7 @@ const EXAM_QUESTIONS = [
     "id": 409,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.6",
     "question": "A single-pass review of a 20-file pull request produces uneven depth of feedback and misses a bug pattern in one file that's flagged correctly in another. What multi-pass architecture addresses both the uneven depth and the missed cross-file inconsistency?",
     "options": [
@@ -5667,6 +5721,7 @@ const EXAM_QUESTIONS = [
     "id": 410,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.6",
     "question": "A team wants to genuinely close the self-review gap for their code-generation pipeline, not just add an instruction to the same session. What architecture actually achieves this?",
     "options": [
@@ -5682,6 +5737,7 @@ const EXAM_QUESTIONS = [
     "id": 411,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.6",
     "question": "A developer wants to understand specifically why splitting a large review into per-file and integration passes helps, beyond just \"it's more organized.\" What's the actual mechanism?",
     "options": [
@@ -5697,6 +5753,7 @@ const EXAM_QUESTIONS = [
     "id": 412,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
     "task": "4.6",
     "question": "A team wants their review pipeline to route only the findings the model is genuinely less certain about to a human reviewer, rather than sending every single finding for human review regardless of how confident the model actually is. What pattern supports this?",
     "options": [
