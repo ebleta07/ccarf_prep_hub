@@ -236,6 +236,43 @@
     [
       "your api key was accidentally committed to a public github repo. what is the correct immediate response?",
       "Your API key was accidentally committed to a public GitHub repo. What is the correct immediate response?"
+    ],
+    [
+      "you are building a legal document generator where factual accuracy and determinism are critical. which parameter adjustment is most appropriate?",
+      "You are building a legal document generator where factual accuracy and determinism are critical. Which parameter adjustment is most appropriate?"
+    ],
+    [
+      "an application frequently receives 'incomplete' json responses from claude. what api parameter is likely configured too low?",
+      "An application frequently receives 'incomplete' JSON responses from Claude. What API parameter is likely configured too low?"
+    ],
+    [
+      "a creative writing application wants to allow claude to use less common words but still wants to clip the very bottom tail of completely random tokens. which parameter achieves this?",
+      "A creative writing application wants to allow Claude to use less common words but still wants to clip the very bottom tail of completely random tokens. Which parameter achieves this?"
+    ],
+    [
+      "an application uses streaming (sse) and has tools enabled. how are tool calls delivered over the stream?",
+      "An application uses streaming (SSE) and has tools enabled. How are tool calls delivered over the stream?"
+    ],
+    [
+      "structured outputs (`output_config.format`) cannot currently be combined with which other feature in the same request?",
+      "Structured outputs (`output_config.format`) cannot currently be combined with which other feature in the same request?"
+    ],
+    [
+      "a credit scoring agent is responsible for parsing a credit report pdf, extracting specific variables, and outputting a structured json block containing these variables. to minimize financial risk, the extraction must be highly accurate, repeatable, and completely deterministic across multiple runs of the identical document. which of the following represents the optimal temperature setting for this architecture?",
+      "A credit scoring agent is responsible for parsing a credit report PDF, extracting specific variables, and outputting a structured JSON block containing these variables. To minimize financial risk, the extraction must be highly accurate, repeatable, and completely deterministic across multiple runs of the identical document. Which of the following represents the optimal temperature setting for this architecture?"
     ]
+  ],
+  "_removal_notes": [
+    {
+      "ids_at_removal": [
+        21,
+        22,
+        27,
+        47,
+        132,
+        173
+      ],
+      "reason": "off-blueprint: correct answer tests a raw API/sampling mechanic (temperature, top_p, max_tokens limits, streaming/SSE, or citations) that none of the 30 task statements cover"
+    }
   ]
 }

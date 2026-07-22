@@ -401,47 +401,6 @@ const EXAM_QUESTIONS = [
     "answer": "Instruct Claude to perform the grading, then explicitly review its own work within a <self_correction> tag to identify errors before outputting the final grade."
   },
   {
-    "id": 21,
-    "category": "API Parameters & Orchestration",
-    "domain": "Prompt Engineering & Structured Output",
-    "question": "You are building a legal document generator where factual accuracy and determinism are critical. Which parameter adjustment is most appropriate?",
-    "options": [
-      "Set max_tokens to the highest value.",
-      "Set temperature to 0 (or a very low value like 0.1).",
-      "Set top_p to 1.0.",
-      "Use system prompt optimization."
-    ],
-    "optionNotes": [
-      "Maximum max_tokens governs length, not factual determinism.",
-      "Correct. Temperature 0 (or very low) makes output deterministic and factual, which is what legal generation needs.",
-      "top_p at 1.0 widens sampling, the opposite of determinism.",
-      "System-prompt optimization helps generally but is not the parameter that controls determinism."
-    ],
-    "correct": 1,
-    "answer": "Set the 'temperature' parameter to 0 (or a very low value like 0.1) to minimize randomness and ensure highly deterministic outputs."
-  },
-  {
-    "id": 22,
-    "category": "API Parameters & Orchestration",
-    "domain": "Prompt Engineering & Structured Output",
-    "task": "4.3",
-    "question": "An application frequently receives 'incomplete' JSON responses from Claude. What API parameter is likely configured too low?",
-    "options": [
-      "max_tokens",
-      "temperature",
-      "top_p",
-      "stop_sequences"
-    ],
-    "optionNotes": [
-      "Correct. Truncated JSON is the signature of max_tokens set too low, cutting the response off mid-structure.",
-      "Temperature affects randomness, not whether the output is complete.",
-      "top_p adjusts sampling breadth and does not truncate structure.",
-      "stop_sequences would end output at a matched string, not produce incomplete JSON generally."
-    ],
-    "correct": 0,
-    "answer": "The 'max_tokens' parameter. If the generated output exceeds this limit, the response will be abruptly truncated. It should be increased to accommodate the expected JSON size."
-  },
-  {
     "id": 25,
     "category": "API Parameters & Orchestration",
     "domain": "Context Management & Reliability",
@@ -469,26 +428,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 1,
     "answer": "Implement an automatic retry mechanism utilizing exponential backoff with jitter to gracefully handle rate limit (Too Many Requests) errors without overwhelming the endpoint."
-  },
-  {
-    "id": 27,
-    "category": "API Parameters & Orchestration",
-    "domain": "Prompt Engineering & Structured Output",
-    "question": "A creative writing application wants to allow Claude to use less common words but still wants to clip the very bottom tail of completely random tokens. Which parameter achieves this?",
-    "options": [
-      "max_tokens",
-      "temperature",
-      "top_p",
-      "stop_sequences"
-    ],
-    "optionNotes": [
-      "max_tokens caps length and does nothing about which words are sampled.",
-      "Temperature raises or lowers overall randomness but does not specifically clip the unlikely tail.",
-      "Correct. top_p is the nucleus-sampling control that admits less common words while cutting the very bottom tail of improbable ones.",
-      "stop_sequences halt generation at a string; they do not shape word probability."
-    ],
-    "correct": 2,
-    "answer": "Top-P (nucleus sampling). By setting Top-P to a value like 0.9, it restricts the model to only sample from the tokens comprising the top 90% of the probability mass."
   },
   {
     "id": 30,
@@ -794,20 +733,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "The application likely sent the 'tool_result' under an 'assistant' role. A 'tool_result' block must always be passed inside a 'user' role message."
-  },
-  {
-    "id": 47,
-    "category": "Tool Use & Function Calling",
-    "domain": "Tool Design & MCP Integration",
-    "question": "An application uses streaming (SSE) and has tools enabled. How are tool calls delivered over the stream?",
-    "options": [
-      "Claude streams the entire tool execution in the cloud.",
-      "Claude streams a 'tool_use' block incrementally. The application must accumulate the streaming JSON deltas, parse the completed arguments, and execute the tool.",
-      "Streaming is not supported when tools are enabled.",
-      "The tool results are streamed directly back to the client UI bypassing the backend."
-    ],
-    "correct": 1,
-    "answer": "Claude streams a 'tool_use' block incrementally. The application must accumulate the streaming JSON deltas, parse the completed JSON arguments once the block ends, and then execute the tool."
   },
   {
     "id": 48,
@@ -1883,28 +1808,6 @@ const EXAM_QUESTIONS = [
     "answer": "Structured outputs constrain generation itself (not a post-hoc rewrite), guaranteeing schema-valid output."
   },
   {
-    "id": 132,
-    "category": "Building with API: Module 4 — Prompt Evaluation & Testing Workflows",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.3",
-    "question": "Structured outputs (`output_config.format`) cannot currently be combined with which other feature in the same request?",
-    "options": [
-      "Prompt caching",
-      "Streaming",
-      "Citations",
-      "Extended thinking"
-    ],
-    "optionNotes": [
-      "Structured outputs can be combined with prompt caching.",
-      "Structured outputs can be combined with streaming.",
-      "Correct. Structured outputs currently cannot be combined with citations in the same request.",
-      "Structured outputs can be combined with extended thinking."
-    ],
-    "correct": 2,
-    "answer": "Citations and structured outputs are explicitly incompatible in the same request — combining them returns a 400 error, since citations need interleaved citation blocks that strict JSON schemas don't accommodate."
-  },
-  {
     "id": 133,
     "category": "Building with API: Module 4 — Prompt Evaluation & Testing Workflows",
     "domain": "Prompt Engineering & Structured Output",
@@ -2581,28 +2484,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 1,
     "answer": "Claude's API does not accept `system=None`. Passing `None` causes a validation crash; system prompts must be conditionally added or passed only when they contain valid string parameters."
-  },
-  {
-    "id": 173,
-    "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.3",
-    "question": "A credit scoring agent is responsible for parsing a credit report PDF, extracting specific variables, and outputting a structured JSON block containing these variables. To minimize financial risk, the extraction must be highly accurate, repeatable, and completely deterministic across multiple runs of the identical document. Which of the following represents the optimal temperature setting for this architecture?",
-    "options": [
-      "`temperature=1.0` to ensure the model creatively reconciles ambiguous context fields",
-      "`temperature=0.8` to balance structure with semantic problem-solving",
-      "`temperature=0.0` to ensure the model behaves deterministically and consistently selects the highest-probability tokens",
-      "Temperature is irrelevant; the deterministic behavior is controlled solely by setting the `max_tokens` limit"
-    ],
-    "optionNotes": [
-      "Maximum temperature is the opposite of what deterministic extraction wants.",
-      "A high-but-not-max temperature still introduces the variance that structured extraction should avoid.",
-      "Correct. Temperature 0 makes extraction deterministic and consistent, which is what parsing fixed variables into JSON needs.",
-      "Temperature is not irrelevant here; max_tokens governs length, not determinism."
-    ],
-    "correct": 2,
-    "answer": "For deterministic extraction tasks (like structured credit-report JSON), `temperature=0.0` ensures the model consistently selects the highest-probability token, guaranteeing repeatability and minimizing variance."
   },
   {
     "id": 176,
