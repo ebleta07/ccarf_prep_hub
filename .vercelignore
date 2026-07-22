@@ -1,0 +1,16 @@
+# Vercel publishes every file in the repo, so "committed" and "publicly downloadable" are the
+# same thing here — which is how a copy of the exam guide PDF ended up served from the site.
+# .gitignore cannot prevent that: it only controls what enters git, not what Vercel uploads.
+#
+# So deny everything and allow only the four files index.html actually loads. Study material,
+# scripts, notes and course transcripts stay in the (private) repo without being published.
+#
+# Note questions.js must stay public — the browser reads it — so the answer key is inherently
+# downloadable. That is unavoidable for a static site and is not what this file is protecting.
+
+*
+
+!index.html
+!app.js
+!questions.js
+!styles.css
