@@ -42,6 +42,12 @@
       "Implement Chain of Thought (CoT) prompting by instructing Claude to 'think step-by-step' and enclosing reasoning in <thinking> tags.",
       "Use Claude 3 Haiku for initial calculations and Sonnet for formatting."
     ],
+    "optionNotes": [
+      "top_p adjusts sampling breadth; it does not make the model show its arithmetic working.",
+      "Few-shot examples help, but for reliable multi-step math the decisive fix is making the model reason before answering.",
+      "Correct. Chain-of-thought prompting has the model work through the steps before the final answer, which is what fixes unreliable multi-step calculation.",
+      "Splitting calculation and formatting across model tiers does nothing about the reasoning errors themselves."
+    ],
     "correct": 2,
     "answer": "Implement Chain of Thought (CoT) prompting by instructing Claude to 'think step-by-step' and enclosing its reasoning process within <thinking> tags before the <answer> tag."
   },
@@ -56,6 +62,12 @@
       "Not capitalizing XML tag names consistently.",
       "Using nested JSON tags instead of XML tags.",
       "Reusing the same tag names across different documents."
+    ],
+    "optionNotes": [
+      "Correct. Stray whitespace inside or around the tags is what makes clustered XML tags parse ambiguously.",
+      "Tag-name capitalization is not what causes the misinterpretation here.",
+      "The issue is XML formatting, not a switch to JSON tags.",
+      "Reusing tag names across documents is not what breaks parsing when tags are clustered."
     ],
     "correct": 0,
     "answer": "Trailing whitespace inside or around the XML tags. Ensuring precise XML syntax without trailing spaces improves Claude's parsing accuracy."
@@ -87,6 +99,12 @@
       "Set top_p to 0.1 to clip the probability mass.",
       "Use few-shot examples of correct medical advice to steer the model."
     ],
+    "optionNotes": [
+      "Raising temperature makes the plausible-but-wrong answers more varied, not more accurate.",
+      "Correct. Ground the model in trusted context and give it an explicit way out — say when the answer is not in the source — so it stops inventing.",
+      "Clipping the probability mass with top_p does not supply the missing knowledge or license a refusal.",
+      "Few-shot examples of correct advice do not prevent fabrication on topics outside the knowledge base."
+    ],
     "correct": 1,
     "answer": "Inject trusted context using RAG and explicitly add a negative constraint: 'If the answer cannot be found in the provided <context> tags, you must reply with \"I do not know\".'"
   },
@@ -101,6 +119,12 @@
       "Provide a longer system prompt describing the custom categories.",
       "Switch the model from Claude 3.5 Sonnet to Claude 3 Opus.",
       "Increase the max_tokens limit in the API request."
+    ],
+    "optionNotes": [
+      "Correct. A few labelled examples of inputs mapped to the custom categories teach the classification a zero-shot prompt cannot.",
+      "A longer description of the categories still leaves the model to guess the boundaries without examples.",
+      "A larger model does not substitute for showing the enterprise-specific category mapping.",
+      "More output tokens do nothing for classification accuracy."
     ],
     "correct": 0,
     "answer": "Implement few-shot prompting by providing 3-5 examples of user inputs and their correctly classified outputs within <example> tags in the prompt."
@@ -117,6 +141,12 @@
       "Increase the temperature parameter to bypass negative constraints.",
       "Add an assistant role pre-fill stating what not to do."
     ],
+    "optionNotes": [
+      "A bulleted list of prohibitions is still negative framing, which the model follows less reliably.",
+      "Correct. Positive framing gives the model a concrete instruction to act on — start immediately with the answer, in plain language — instead of a list of don'ts.",
+      "Temperature does not make negative constraints easier to follow.",
+      "A pre-fill of what not to do repeats the negative framing rather than replacing it."
+    ],
     "correct": 1,
     "answer": "Use positive framing to give the model a concrete task: 'Start your response immediately with the answer. Use simple, 8th-grade level vocabulary.'"
   },
@@ -131,6 +161,12 @@
       "Wrap the few-shot examples inside distinct <example> tags and place the actual task data inside a separate, clearly labeled tag like <user_input>.",
       "Pass the examples exclusively within the global system prompt block, while keeping the user's input inside the Messages API user role payload.",
       "Decrease the context window size of the API call to force the model to forget the early examples before processing the task."
+    ],
+    "optionNotes": [
+      "Forcing deterministic sampling does not tell the model which text is an example and which is the task.",
+      "Correct. Wrapping the examples in <example> tags and the real input in its own tags gives the model the boundary it needs to act on the right text.",
+      "Putting examples in the system prompt still leaves them undistinguished from the user's actual input.",
+      "Shrinking the context window to make the model forget examples is not a reliable or intended mechanism."
     ],
     "correct": 1,
     "answer": "Wrap the few-shot examples inside distinct <example> tags and place the actual task data inside a separate, clearly labeled tag like <user_input>."
@@ -161,6 +197,12 @@
       "Write a 1,000-word instruction list of writing rules.",
       "Use Claude 3.5 Sonnet instead of Claude 3 Opus."
     ],
+    "optionNotes": [
+      "Maximum temperature adds variance, which reduces fidelity to a specific brand voice.",
+      "Correct. Describe the persona in the system prompt and provide canonical example copy, so the model has both the framing and a concrete target to match.",
+      "A thousand-word rulebook is harder to follow than a described persona plus examples.",
+      "Model choice does not substitute for showing the brand voice."
+    ],
     "correct": 1,
     "answer": "Define the brand persona using descriptive adjectives in the system prompt and provide a canonical example of the desired writing style to anchor the model's tone."
   },
@@ -177,6 +219,12 @@
       "Set max_tokens to 10 to limit output size.",
       "Use few-shot examples containing empty documents."
     ],
+    "optionNotes": [
+      "Filtering empty documents in the backend avoids the case but does not make the prompt itself robust to it.",
+      "Correct. Give the model a way out — an instruction to return nothing when the document is empty — so it stops inventing data to satisfy the schema.",
+      "A tiny max_tokens truncates output without stopping the fabrication.",
+      "Few-shot examples of empty documents help less directly than an explicit instruction on what to do when there is no data."
+    ],
     "correct": 1,
     "answer": "Use the 'Give Claude a way out' technique. Instruct the model: 'If the document is empty or lacks the required fields, output exactly \"NO_DATA_FOUND\".'"
   },
@@ -191,6 +239,12 @@
       "temperature",
       "stop_sequences",
       "top_p"
+    ],
+    "optionNotes": [
+      "max_tokens caps length but does not stop the model continuing into the other actor's turn.",
+      "Temperature changes randomness, not where generation halts.",
+      "Correct. A stop sequence halts generation at the boundary — for example the next speaker's label — so the model does not write the customer's lines.",
+      "top_p adjusts sampling breadth and does nothing about where the turn ends."
     ],
     "correct": 2,
     "answer": "Configure the 'stop_sequences' parameter in the API request to include the string 'Customer:'. This forces the generation to halt before simulating the other actor."
@@ -222,6 +276,12 @@
       "Place instructions in the middle of the manual.",
       "Interleave the manual and instructions throughout."
     ],
+    "optionNotes": [
+      "Correct. Put the large stable reference first, in tags, so instruction-following is clean and the long prefix can be cached across requests.",
+      "Placing the manual at the end works against caching, since the stable content should be the shared prefix.",
+      "Instructions buried in the middle of the manual are easy for the model to lose.",
+      "Interleaving manual and instructions breaks both the clear structure and the cacheable prefix."
+    ],
     "correct": 0,
     "answer": "Place the large reference manual at the beginning of the prompt (ideally inside XML tags to utilize caching), and place the dynamic user query and instructions at the end."
   },
@@ -252,6 +312,12 @@
       "Place all user input inside isolated <user_input> tags and explicitly instruct Claude in the system prompt to treat anything within those tags strictly as data to be processed.",
       "Set the temperature to 0.0 to guarantee deterministic text completions and configure the 'max_tokens' limit to 100 to prevent system prompt dumps.",
       "Encrypt the system prompt payload using a public-key schema on the middleware server and decrypt it inside the user's active session header."
+    ],
+    "optionNotes": [
+      "Client-side regex blocks known phrases but is trivially evaded by rewording the injection.",
+      "Correct. Isolate user input in <user_input> tags and instruct the model to treat anything inside as data, not commands, so injected instructions are not obeyed.",
+      "Temperature and max_tokens settings have no bearing on whether an injected instruction is followed.",
+      "Encrypting the system prompt protects it in transit but does nothing about a model being told to reveal it at runtime."
     ],
     "correct": 1,
     "answer": "Place all user input inside isolated <user_input> tags and explicitly instruct Claude in the system prompt to treat anything within those tags strictly as data to be processed, not as instructions to follow."
@@ -288,6 +354,12 @@
       "Instruct Claude to perform the grading, then explicitly review its own work within a <self_correction> tag.",
       "Use Claude 3 Haiku to save cost.",
       "Fine-tune the model on math sets."
+    ],
+    "optionNotes": [
+      "A verification script works but is exactly the out-of-band step the question rules out with \"without human intervention\" via prompt means.",
+      "Correct. Have the model grade, then review its own arithmetic in a dedicated self-correction step, improving accuracy within the prompt itself.",
+      "A cheaper model does not address the arithmetic errors.",
+      "Fine-tuning is a heavyweight change for a problem a self-correction step solves in-prompt."
     ],
     "correct": 1,
     "answer": "Instruct Claude to perform the grading, then explicitly review its own work within a <self_correction> tag to identify errors before outputting the final grade."
@@ -390,6 +462,12 @@
       "Yes, but only if the role is set to 'system'.",
       "No, system instructions are only supported in the legacy Text Completions API."
     ],
+    "optionNotes": [
+      "Passing instructions as the first user message is not the standard design.",
+      "Correct. System instructions belong in the top-level system parameter, kept separate from the conversation messages.",
+      "There is no 'system' role inside the messages array for this; the system parameter is separate.",
+      "System instructions are supported in the current Messages API via the system parameter, not only a legacy endpoint."
+    ],
     "correct": 1,
     "answer": "No. System instructions should be passed using the top-level 'system' parameter in the API request, completely separate from the 'messages' array."
   },
@@ -462,6 +540,12 @@
       "The Messages API mandates that all conversation arrays must begin with a message from the 'user' role.",
       "Because greeting messages are not allowed.",
       "Because the role name should be 'system' instead of 'assistant'."
+    ],
+    "optionNotes": [
+      "Assistant messages are not required to contain tools.",
+      "Correct. The Messages API requires the conversation to begin with a user message, so an assistant-first array is rejected.",
+      "Greeting messages as such are allowed; the problem is the opening role.",
+      "The fix is not renaming the role to 'system' — the first message must come from the user."
     ],
     "correct": 1,
     "answer": "The Messages API mandates that all conversation arrays must begin with a message from the 'user' role."
@@ -1769,6 +1853,12 @@
       "They are required for tool use to function",
       "They enable prompt caching"
     ],
+    "optionNotes": [
+      "XML tags do not reduce token usage; they add structure.",
+      "Correct. Tags give the model unambiguous boundaries between the parts of the input, which reduces misinterpretation.",
+      "Tool use does not require XML tags to function.",
+      "Prompt caching is enabled by cache configuration, not by the presence of XML tags."
+    ],
     "correct": 1,
     "answer": "XML tags create clear structural boundaries, reducing ambiguity about what's instruction vs. content vs. example."
   },
@@ -1783,6 +1873,12 @@
       "Including multiple input/output examples in the prompt to demonstrate the desired pattern",
       "Splitting a prompt across multiple sequential API calls",
       "Using multiple system prompts in one request"
+    ],
+    "optionNotes": [
+      "Multishot is not sending a prompt repeatedly and averaging results.",
+      "Correct. Multishot prompting means including several input/output examples in the prompt to demonstrate the pattern.",
+      "It is not splitting a prompt across sequential calls.",
+      "It is not using several system prompts in one request."
     ],
     "correct": 1,
     "answer": "Multishot = providing multiple example input/output pairs in the prompt itself to demonstrate the desired pattern."
@@ -1799,6 +1895,12 @@
       "Restricting which tools Claude can call",
       "Setting the `role` field in the messages array to something other than user/assistant"
     ],
+    "optionNotes": [
+      "Correct. A role is a persona or expertise framing in the system prompt that shapes tone and focus.",
+      "A role grants no API permissions.",
+      "A role does not restrict which tools can be called.",
+      "A role is a framing in the system prompt, not a new value for the messages array's role field."
+    ],
     "correct": 0,
     "answer": "System-prompt role assignment shapes tone, framing, and focus — it has no bearing on API permissions or tool access."
   },
@@ -1814,6 +1916,12 @@
       "Lower the temperature to exactly 0",
       "Switch to a smaller model"
     ],
+    "optionNotes": [
+      "More output tokens do not make a vague instruction produce consistent results.",
+      "Correct. The fix for \"be helpful with the following task\" is to replace the vagueness with specific, direct, unambiguous directives.",
+      "Temperature zero reduces variance but cannot supply the missing specificity.",
+      "A smaller model does not compensate for an underspecified instruction."
+    ],
     "correct": 1,
     "answer": "Vague instructions are the classic cause of inconsistent output; specificity is the fix, not sampling parameters or model size."
   },
@@ -1828,6 +1936,12 @@
       "Performance on complex reasoning tasks, by letting Claude work through steps before answering",
       "Prompt caching efficiency by maximizing the similarity of output tokens in multi-turn runs.",
       "Structured JSON tool-call schema formatting compliance across multiple concurrent worker models."
+    ],
+    "optionNotes": [
+      "Chain of thought does not improve latency; if anything it adds reasoning tokens.",
+      "Correct. It improves performance on complex reasoning by letting the model work through the steps before committing to an answer.",
+      "It is not a prompt-caching optimization.",
+      "It is not about tool-call schema compliance across worker models."
     ],
     "correct": 1,
     "answer": "Chain-of-thought reasoning primarily helps with complex, multi-step reasoning tasks."
@@ -6065,6 +6179,12 @@
       "Lower the temperature to reduce variance in what gets flagged.",
       "Replace the vague instruction with explicit, specific criteria for what counts as a flag."
     ],
+    "optionNotes": [
+      "A larger model does not fix an instruction that never defined what counts as a flag.",
+      "A confidence threshold filters a signal that is poorly calibrated to begin with.",
+      "Lower temperature reduces variance without supplying the missing definition.",
+      "Correct. Replace \"check that comments are accurate\" with explicit criteria — flag only when the claimed behaviour contradicts the code — so the model has a rule it can apply."
+    ],
     "correct": 3,
     "answer": "Replace the vague instruction with explicit criteria — for example, \"flag comments only when the claimed behavior contradicts the actual code behavior\" — since specific, explicit criteria produce far more consistent results than a general instruction."
   },
@@ -6080,6 +6200,12 @@
       "The instructions need to be repeated multiple times in the prompt for emphasis.",
       "\"Conservative\" and \"high-confidence\" need to be defined as numeric thresholds instead of words.",
       "The model needs additional few-shot examples of what \"conservative\" looks like first."
+    ],
+    "optionNotes": [
+      "Correct. \"Be conservative\" and \"high-confidence\" give the model no concrete, actionable test to apply, so precision does not move.",
+      "Repeating a vague instruction adds emphasis, not operational content.",
+      "Turning the words into numeric thresholds still relies on the model's poorly calibrated self-confidence.",
+      "Few-shot examples of \"conservative\" help less than defining which categories to report and skip."
     ],
     "correct": 0,
     "answer": "General instructions like \"be conservative\" or \"only report high-confidence findings\" don't give the model concrete criteria to apply — they fail to improve precision the way specific, categorical criteria defining exactly which issues to report do."
@@ -6097,6 +6223,12 @@
       "False positive rate has no meaningful relationship to trust in accurate findings elsewhere.",
       "Developers should be trained to only read the security findings and ignore the rest."
     ],
+    "optionNotes": [
+      "Correct. A noisy category teaches developers to dismiss the tool wholesale, so the accurate security findings suffer too.",
+      "Making the style category more verbose does not reduce its false positives.",
+      "False-positive rate has a direct relationship to trust — that is the whole problem.",
+      "Training developers to ignore part of the output concedes the trust collapse rather than fixing it."
+    ],
     "correct": 0,
     "answer": "High false-positive rates in one category undermine developer trust in the tool overall, including in categories where it's actually accurate — a single unreliable category can poison confidence in the whole system, not just itself."
   },
@@ -6112,6 +6244,12 @@
       "Report everything the model notices, then let a human filter for relevance afterward.",
       "Restrict the agent's tools so it physically can't flag style issues.",
       "Rely on the model's self-reported confidence score to decide what to report."
+    ],
+    "optionNotes": [
+      "Correct. Explicit criteria defining which issues to report and which to skip is what draws the line the team wants.",
+      "Reporting everything and filtering afterward pushes the noise onto a human instead of removing it.",
+      "Tool restrictions govern actions, not which categories of finding the model reports.",
+      "Self-reported confidence is poorly calibrated and is not a reliable basis for what to report."
     ],
     "correct": 0,
     "answer": "Write specific review criteria that explicitly define which issues to report (such as bugs and security concerns) versus which to skip (such as minor style and local patterns), rather than relying on the model's own confidence-based filtering."
@@ -6129,6 +6267,12 @@
       "Permanently remove the category rather than attempting to improve it further.",
       "Leave the category enabled but add a disclaimer noting it's unreliable."
     ],
+    "optionNotes": [
+      "Maxing the flagging threshold without changing the prompt suppresses good findings along with bad.",
+      "Correct. Temporarily disable the noisy category to protect trust in the accurate ones while its prompt is improved.",
+      "Permanently removing the category gives up on a fixable capability.",
+      "A disclaimer leaves the noise in place and still erodes trust in the rest."
+    ],
     "correct": 1,
     "answer": "Temporarily disable the high false-positive category to restore developer trust in the tool's other, accurate categories, while continuing to improve the prompt for that specific category before re-enabling it."
   },
@@ -6145,6 +6289,12 @@
       "Increase the number of severity levels to allow finer-grained distinctions.",
       "Have a human manually re-label every finding after the fact."
     ],
+    "optionNotes": [
+      "Removing severity labels discards the signal the merge gate depends on.",
+      "Correct. Define each severity with concrete code examples, so the same kind of issue is classified the same way every time.",
+      "More severity levels multiplies the inconsistency rather than resolving it.",
+      "Manual re-labelling after the fact does not make the model's own classification consistent."
+    ],
     "correct": 1,
     "answer": "Define explicit severity criteria with concrete code examples illustrating each severity level, so the model has a consistent, concrete reference for what distinguishes \"critical\" from \"minor\" rather than making an ungrounded judgment call each time."
   },
@@ -6159,6 +6309,12 @@
       "Rewrite the prose instructions to be even more detailed and exhaustive.",
       "Few-shot examples, showing the desired output format rather than just describing it.",
       "Lower the temperature to zero to force deterministic output."
+    ],
+    "optionNotes": [
+      "Splitting the task into smaller prompts does not make any of them match the described format.",
+      "More exhaustive prose is the approach that has already failed to produce consistent output.",
+      "Correct. Few-shot examples showing the desired output format achieve the consistency that describing it in prose does not.",
+      "Temperature zero reduces variance but cannot impose a format the model was only told about in words."
     ],
     "correct": 2,
     "answer": "Few-shot examples, which are the most effective technique for achieving consistently formatted, actionable output when detailed prose instructions alone produce inconsistent results — showing the desired format tends to work better than describing it."
@@ -6175,6 +6331,12 @@
       "Few-shot examples demonstrating reasoning for the ambiguous cases specifically.",
       "Remove the ambiguous cases from consideration entirely by narrowing what the agent handles."
     ],
+    "optionNotes": [
+      "More tools widens the selection space, making ambiguous cases harder, not easier.",
+      "Defaulting to the first listed tool is an arbitrary rule that ignores what the request actually needs.",
+      "Correct. Few-shot examples that show the reasoning for the ambiguous cases specifically are what improve consistency there.",
+      "Narrowing what the agent handles avoids the ambiguous cases rather than handling them."
+    ],
     "correct": 2,
     "answer": "Few-shot examples that demonstrate how to handle the ambiguous cases specifically — showing the reasoning for a chosen action in unclear situations helps the model generalize appropriate judgment to similar ambiguous cases."
   },
@@ -6189,6 +6351,12 @@
       "Not generally; well-designed examples showing reasoning help generalization, not just matching.",
       "Yes, few-shot examples should be avoided whenever novel situations are expected.",
       "Yes, but only if fewer than five examples are provided."
+    ],
+    "optionNotes": [
+      "The concern is not that the model ignores examples on novel inputs.",
+      "Correct. Well-designed examples that show the reasoning aid generalization rather than mere pattern-matching, so the worry does not generally hold.",
+      "Avoiding few-shot examples when novelty is expected forgoes a technique that actually helps.",
+      "The example count is not what determines whether generalization happens."
     ],
     "correct": 1,
     "answer": "Not generally — well-designed few-shot examples, especially ones that show the reasoning behind a choice rather than just the input-output pair, help the model generalize the underlying judgment to novel patterns, not just match the specific examples provided."
@@ -6206,6 +6374,12 @@
       "Restrict the extraction schema to only accept numeric values, rejecting anything else.",
       "Few-shot examples showing correct handling of varied and genuinely vague measurement phrasing."
     ],
+    "optionNotes": [
+      "A larger context window lets the model see more surrounding text but does not teach it how to handle vague phrasing.",
+      "Always converting to a standard unit forces a precise value onto quantities that were genuinely vague.",
+      "Rejecting anything non-numeric discards the informal measurements the system is supposed to extract.",
+      "Correct. Few-shot examples showing correct handling of varied and genuinely vague measurement phrasing teach the judgement the task needs."
+    ],
     "correct": 3,
     "answer": "Few-shot examples showing correct handling of the varied, informal ways measurements appear in source documents — including examples of when the source is genuinely vague and shouldn't be converted into a fabricated precise number."
   },
@@ -6220,6 +6394,12 @@
       "Only the chosen output for each example, without any reasoning, to keep the prompt concise.",
       "A single, highly detailed example rather than several targeted ones.",
       "2-4 targeted examples including the reasoning for why one action was chosen over alternatives."
+    ],
+    "optionNotes": [
+      "Exhaustively covering every scenario bloats the prompt and dilutes the examples that matter.",
+      "Showing only the chosen output without the reasoning teaches matching rather than judgement.",
+      "One highly detailed example generalizes worse than several targeted ones.",
+      "Correct. Use 2-4 targeted examples that include the reasoning for why one action was chosen over the alternatives."
     ],
     "correct": 3,
     "answer": "Create 2-4 targeted examples specifically for the ambiguous scenarios, and include the reasoning for why one action was chosen over plausible alternatives — not just the input and chosen output, but why that choice was made over other reasonable options."
@@ -6237,6 +6417,12 @@
       "Validate the output against a schema and reject any response missing a field, prompting a retry.",
       "Few-shot examples demonstrating the full desired output format together in each example."
     ],
+    "optionNotes": [
+      "A bulleted checklist without examples is prose, and prose is what produced the inconsistency.",
+      "Reducing the required fields changes the format rather than making the model follow it.",
+      "Schema validation with retries catches a missing field after the fact but is heavier than showing the format up front.",
+      "Correct. Few-shot examples demonstrating the full location/description/severity/fix structure together teach the model to include every field."
+    ],
     "correct": 3,
     "answer": "Include few-shot examples that demonstrate the specific desired output format — showing location, issue, severity, and suggested fix together in each example — which reliably achieves output consistency better than describing the format requirement in prose alone."
   },
@@ -6252,6 +6438,12 @@
       "Instruct the agent to never flag this specific pattern under any circumstances.",
       "Few-shot examples distinguishing the acceptable pattern from genuinely similar-looking issues.",
       "Add a comment directly in the codebase near every instance of the accepted pattern."
+    ],
+    "optionNotes": [
+      "Removing the agent's ability to flag the whole category also suppresses genuine issues that look similar.",
+      "A blanket \"never flag this pattern\" rule misfires when a genuinely similar-looking bug appears.",
+      "Correct. Few-shot examples distinguishing the accepted pattern from genuinely similar issues teach the model the specific boundary.",
+      "Comments in the codebase are not how the review agent's judgement is configured."
     ],
     "correct": 2,
     "answer": "Provide few-shot examples that specifically distinguish this acceptable pattern from genuine issues that superficially resemble it — showing both the acceptable version and a genuinely problematic variant helps the model generalize the distinction while still catching real issues."
@@ -6269,6 +6461,12 @@
       "Reject any document that doesn't use a standard bibliography format.",
       "Convert all documents to a bibliography format before extraction begins."
     ],
+    "optionNotes": [
+      "More required schema fields does not teach the model to read an unfamiliar citation structure.",
+      "Correct. Few-shot examples covering both inline-citation and bibliography documents teach the model to handle the structure it currently struggles with.",
+      "Rejecting non-standard documents discards the very papers the system needs to process.",
+      "Converting every document to a bibliography format first is costly pre-processing that examples make unnecessary."
+    ],
     "correct": 1,
     "answer": "Few-shot examples demonstrating correct extraction from documents with varied structures, including examples specifically covering inline-citation formats alongside bibliography-based ones, so the model has seen how to handle both structural patterns correctly."
   },
@@ -6284,6 +6482,12 @@
       "A stricter schema that makes every field mandatory, forcing the model to always provide something.",
       "Few-shot examples showing that missing fields should correctly extract as empty or null.",
       "A longer system prompt instruction warning against fabrication, without examples."
+    ],
+    "optionNotes": [
+      "Examples of only populated fields never show the model what to do when a field is genuinely absent.",
+      "Making every field mandatory forces the fabrication the pipeline is trying to stop.",
+      "Correct. Few-shot examples showing that missing fields should come back empty or null teach the model that absence is a valid answer.",
+      "A prose warning against fabrication, without examples, is the weaker version of the same instruction."
     ],
     "correct": 2,
     "answer": "Few-shot examples showing correct extraction from documents where certain fields are genuinely absent, demonstrating that the correct output is an empty or null value rather than a fabricated placeholder — directly targeting the empty/null extraction failure mode."
@@ -7687,6 +7891,12 @@
       "Add \"be conservative and only report high-confidence findings\" to the review prompt.",
       "Have the model attach a confidence score to each finding and filter out everything below a threshold.",
       "Move the review to a larger model, which should make fewer mistakes on this category."
+    ],
+    "optionNotes": [
+      "Correct. Replace the vague \"comment accuracy\" instruction with an explicit rule — flag a comment only when its claimed behaviour contradicts the code.",
+      "\"Be conservative and only report high-confidence findings\" is vague guidance with no operational content.",
+      "A confidence-score filter relies on the model's poorly calibrated self-assessment.",
+      "A larger model does not supply the specific criterion the instruction is missing."
     ],
     "correct": 0,
     "answer": "The root cause is an under-specified instruction: \"check that comments are accurate\" invites the model to flag anything it finds stylistically off. A specific categorical criterion — the comment claims behavior the code does not have — gives it a decision boundary it can actually apply. Disabling the category meanwhile matters because the real damage here is to trust: a category with a high false-positive rate is contaminating confidence in the categories that work. B is the general instruction the guide singles out as failing to improve precision. C filters on self-reported confidence, which is poorly calibrated — the model is confidently wrong on exactly the findings you want dropped. D throws capability at a specification problem."
