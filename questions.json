@@ -659,6 +659,12 @@
       "YAML",
       "TypeScript interface"
     ],
+    "optionNotes": [
+      "XML is used to structure prompt content, not to define a tool's input parameters.",
+      "Correct. Tool input parameters are defined with JSON Schema.",
+      "YAML is not the schema standard for tool definitions.",
+      "A TypeScript interface is not how the API expects tool parameters to be described."
+    ],
     "correct": 1,
     "answer": "JSON Schema. Claude requires tools to be defined using standard JSON Schema format within the 'input_schema' object of the tool definition."
   },
@@ -716,6 +722,12 @@
       "Send a new user message apologizing to the model.",
       "Retry the tool automatically up to 3 times without informing Claude."
     ],
+    "optionNotes": [
+      "Throwing and halting the conversation denies the model any chance to recover or explain.",
+      "Correct. Return a tool_result with is_error set to true and a description of the failure, so the model can reason about what to do next.",
+      "A user-role apology message is not the structured error channel the model acts on.",
+      "Silent automatic retries hide the failure from the model, which cannot then adapt."
+    ],
     "correct": 1,
     "answer": "Send a 'tool_result' block back to Claude with the 'is_error' boolean set to true, and include the error message as the content. Claude will then formulate an apology or retry strategy."
   },
@@ -730,6 +742,12 @@
       "The tool name was misspelled.",
       "The tool result was formatted as XML instead of JSON.",
       "The max_tokens parameter was set too low."
+    ],
+    "optionNotes": [
+      "Correct. A tool_result must be carried on the user turn; sending it under the assistant role is what the error is reporting.",
+      "A misspelled tool name is not what triggers this particular role error.",
+      "Result formatting as XML versus JSON is not the cause of the role rejection.",
+      "max_tokens governs length and has nothing to do with a misplaced tool_result role."
     ],
     "correct": 0,
     "answer": "The application likely sent the 'tool_result' under an 'assistant' role. A 'tool_result' block must always be passed inside a 'user' role message."
@@ -760,6 +778,12 @@
       "Enhance the tool's 'description' field in the schema, explicitly stating the required format in natural language.",
       "Add few-shot examples in the system prompt.",
       "Modify the backend validation code."
+    ],
+    "optionNotes": [
+      "Changing the data type does not tell the model which date format the parameter expects.",
+      "Correct. Stating the required format explicitly in the parameter's description is what stops the model guessing, and it needs no application change.",
+      "Few-shot examples in the system prompt are a heavier fix than putting the format where the model reads it — in the description.",
+      "Backend validation rejects a wrong format after the fact rather than guiding the model to the right one."
     ],
     "correct": 1,
     "answer": "Enhance the tool's 'description' field in the schema. Explicitly state the required format (e.g., 'The date must be in YYYY-MM-DD format') in natural language for the model to read."
@@ -805,6 +829,12 @@
       "Set the model temperature to 0.0 to force deterministic token paths and write negative prompt rules in the global system instruction.",
       "Truncate the flight tool definition schema to omit the departure parameter completely and pass dates via a separate user message turn."
     ],
+    "optionNotes": [
+      "A client-side filter that supplies a missing date works around the gap instead of making the tool require it.",
+      "Correct. Mark the parameter required in the schema and state in the description that it must be collected, so the model asks for the date.",
+      "Temperature and negative prompting do not enforce that a required parameter is present.",
+      "Omitting the parameter from the schema removes the field the tool needs rather than ensuring it is provided."
+    ],
     "correct": 1,
     "answer": "Mark the 'departure_date' parameter as 'required' in the JSON Schema, and add explicit instructions in the tool description: 'You must ask the user for missing required parameters before calling this tool.'"
   },
@@ -819,6 +849,12 @@
       "boolean",
       "array",
       "function"
+    ],
+    "optionNotes": [
+      "string is a valid JSON Schema type.",
+      "boolean is a valid JSON Schema type.",
+      "array is a valid JSON Schema type.",
+      "Correct. function is not a JSON Schema parameter type."
     ],
     "correct": 3,
     "answer": "'function' is not a valid JSON schema data type. Valid types are string, number, integer, boolean, array, and object."
@@ -906,6 +942,12 @@
       "The middleware should automatically increase the temperature to 1.0 and resubmit the identical request to Claude to retry generation.",
       "The API client should automatically substitute default mock arguments that fit the JSON Schema and execute the tool anyway."
     ],
+    "optionNotes": [
+      "Crashing the application on a schema mismatch throws away the chance to let the model correct itself.",
+      "Correct. Catch the parsing error and return a tool_result describing it, so the model can retry with valid arguments.",
+      "Raising temperature and resubmitting the same call does not fix arguments that failed the schema.",
+      "Substituting default mock arguments invents data the model never intended to supply."
+    ],
     "correct": 1,
     "answer": "The application should catch the parsing error and return a 'tool_result' containing the error details (e.g., 'Invalid JSON format') to Claude, allowing the model to self-correct and try again."
   },
@@ -991,6 +1033,12 @@
       "Token costs will decrease slightly, but Claude's accuracy in formulating the tool parameters will drop significantly.",
       "It will cause a schema validation error.",
       "Claude will ignore the tool definitions entirely."
+    ],
+    "optionNotes": [
+      "Accuracy does not stay the same; the descriptions are the primary basis for correct parameter formulation.",
+      "Correct. Token cost drops slightly, but removing parameter descriptions degrades the model's accuracy in formulating the tool's parameters.",
+      "Removing descriptions does not cause a schema validation error; descriptions are optional to validity.",
+      "The model does not ignore the tools; it just formulates their parameters less reliably."
     ],
     "correct": 1,
     "answer": "Token costs will decrease slightly, but Claude's accuracy in formulating the tool parameters will drop significantly. Tool descriptions are critical for the model to understand the required data."
@@ -1260,6 +1308,12 @@
       "Enhance the system prompt with explicit error recovery instructions.",
       "Remove the tool parameter description.",
       "Re-order tool parameters in the JSON Schema."
+    ],
+    "optionNotes": [
+      "Raising temperature does not bypass a schema validation error; it only adds randomness.",
+      "Correct. Give the system prompt explicit error-recovery instructions so the agent can respond to the validation error and proceed.",
+      "Removing the parameter description degrades selection rather than helping recover from the error.",
+      "Reordering schema parameters does not address why the tool is returning a validation error."
     ],
     "correct": 1,
     "answer": "Enhance the system prompt with explicit error recovery instructions: 'If a tool returns an error, carefully read the error message, correct your JSON arguments, and try one more time. If it fails twice, stop and ask the user.'"
@@ -2158,6 +2212,12 @@
       "The entire request silently fails with no response",
       "Claude automatically retries indefinitely"
     ],
+    "optionNotes": [
+      "The web search tool does not surface a rate limit as a non-200 API error.",
+      "Correct. The API still returns a 200, with the error represented inside the tool result content, so the model can see and handle it.",
+      "The request does not silently fail with no response.",
+      "Claude does not retry indefinitely on its own; the error is returned for handling."
+    ],
     "correct": 1,
     "answer": "Errors from the web search tool still come back as a 200 response, with the error detail nested in the tool result content block."
   },
@@ -2534,6 +2594,12 @@
       "Expand each tool's description to include input formats it handles, example queries, edge cases, and boundaries explaining when to use it versus similar tools.",
       "Implement a routing layer that parses user input before each turn and pre-selects the appropriate tool based on detected keywords and identifier patterns.",
       "Consolidate both tools into a single `lookup_entity` tool that accepts any identifier and internally determines which backend to query."
+    ],
+    "optionNotes": [
+      "Few-shot examples help, but the direct fix for two minimally-described tools is to expand the descriptions themselves.",
+      "Correct. Expanding each description with input formats, example queries and boundaries gives the model the discrimination it lacks — the primary selection mechanism.",
+      "A pre-turn routing layer bypasses the model's language understanding and is over-engineered for a description problem.",
+      "Consolidating into one lookup_entity tool is a valid architecture but heavier than the first-step fix of better descriptions."
     ],
     "correct": 1,
     "answer": "Tool descriptions are the primary mechanism the model uses for tool selection; when they are minimal, it lacks the context to tell similar tools apart. Expanding them addresses that root cause with a low-effort, high-leverage fix. Few-shot examples add token overhead without repairing the underlying descriptions. A pre-turn routing layer is over-engineered and bypasses the model's natural language understanding. Consolidating both tools into one generic lookup is a defensible architecture but far more effort than a \"first step\" warrants when inadequate descriptions are the immediate cause."
@@ -4522,6 +4588,12 @@
       "The two tools should be merged into a single tool immediately.",
       "The system prompt needs an explicit routing table mapping phrases to tools."
     ],
+    "optionNotes": [
+      "Correct. \"Gets status\" and \"Gets details\" are too minimal to differentiate, and descriptions are the primary selection mechanism.",
+      "Temperature is not what makes the model choose between two under-described tools.",
+      "Merging the two tools is premature when the immediate cause is inadequate descriptions.",
+      "A routing table in the prompt bypasses the model's own selection rather than fixing what it selects on."
+    ],
     "correct": 0,
     "answer": "Tool descriptions are the primary mechanism Claude uses to select between tools; with descriptions this minimal, there isn't enough information to reliably differentiate when each tool applies, so selection becomes effectively arbitrary."
   },
@@ -4536,6 +4608,12 @@
       "The tool should reject any input that isn't a customer ID.",
       "Input formats it accepts, example queries, and edge cases like multiple or no matches.",
       "A confirmation step should be added before every call to this tool."
+    ],
+    "optionNotes": [
+      "Renaming helps discoverability but does not state which identifier types the tool accepts.",
+      "Rejecting anything that is not a customer ID narrows the tool instead of documenting what it takes.",
+      "Correct. A good description states the accepted input formats, example queries, and edge cases such as multiple or no matches.",
+      "A confirmation step on every call is friction that does not resolve the description's ambiguity."
     ],
     "correct": 2,
     "answer": "The description should specify the input formats it accepts, example queries, and edge cases such as multiple-match or no-match scenarios — boundary information the current description omits entirely, leaving the model to guess."
@@ -4552,6 +4630,12 @@
       "The document input format needs to be standardized first.",
       "The descriptions overlap heavily, giving the model no clear basis for choosing between them."
     ],
+    "optionNotes": [
+      "Restricting the agent to one tool discards a genuinely distinct capability.",
+      "Always calling both together forces redundant work when only one is needed.",
+      "Standardizing the input format does not address that the two descriptions are indistinguishable.",
+      "Correct. The two descriptions overlap heavily, leaving the model no clear basis to choose — the fix is to differentiate them."
+    ],
     "correct": 3,
     "answer": "The two descriptions overlap heavily in what they claim to do, giving the model no clear basis for choosing between them — ambiguous or overlapping descriptions are a direct cause of tool misrouting."
   },
@@ -4566,6 +4650,12 @@
       "The system prompt's keyword-sensitive wording is overriding the well-written tool description.",
       "tool_choice should be set to \"auto\" to reduce over-triggering.",
       "search_web's description needs to be made even more specific than it already is."
+    ],
+    "optionNotes": [
+      "Renaming the tool does not counter a prompt phrase that keeps steering the model toward it.",
+      "Correct. Keyword-sensitive wording in the system prompt is overriding the good tool description, so the prompt is what needs reviewing.",
+      "tool_choice \"auto\" is the default behaviour and does not stop over-triggering caused by prompt wording.",
+      "Making an already-specific description even more specific does not counteract a competing prompt instruction."
     ],
     "correct": 1,
     "answer": "The system prompt's wording is keyword-sensitive and is overriding the well-written tool description, creating an unintended association that pulls the agent toward search_web regardless of whether the request actually needs it."
@@ -4582,6 +4672,12 @@
       "Differentiate purpose, inputs/outputs, and when to use it versus similar tools.",
       "List every possible input parameter exhaustively, regardless of relevance to selection."
     ],
+    "optionNotes": [
+      "The shortest possible description saves tokens at the cost of the discrimination selection needs.",
+      "Internal implementation details do not help the model decide when to use the tool.",
+      "Correct. An effective description differentiates purpose, inputs and outputs, and when to use this tool versus similar ones.",
+      "Exhaustively listing every parameter regardless of relevance adds noise rather than selection signal."
+    ],
     "correct": 2,
     "answer": "Clearly differentiate the tool's purpose, expected inputs and outputs, and specifically when to use it versus similar alternative tools — a description should answer both what a tool does and when Claude should reach for it over other options."
   },
@@ -4596,6 +4692,12 @@
       "Keep both names as-is, but add a comment in the code explaining the difference.",
       "Delete analyze_content and only keep analyze_document.",
       "Combine both tools' functionality into whichever one is called first."
+    ],
+    "optionNotes": [
+      "Correct. Rename the web-specific tool to something like extract_web_results with a matching description, eliminating the overlap.",
+      "A code comment does not reach the model, which selects on the description.",
+      "Deleting analyze_content removes a genuinely distinct web capability.",
+      "Combining by call order is arbitrary and does not resolve which tool a request actually needs."
     ],
     "correct": 0,
     "answer": "Rename analyze_content to something like extract_web_results with a web-specific description, so the two tools' purposes no longer overlap and each has a distinct, clear scope that reduces confusion."
@@ -4612,6 +4714,12 @@
       "Add clearer documentation for the mode parameter's valid values.",
       "Have the agent always default to the most commonly used mode."
     ],
+    "optionNotes": [
+      "Correct. Split the overloaded tool into purpose-specific tools, each with a defined input/output contract, so selection is by tool rather than by a hidden mode.",
+      "Cutting the mode values from three to two leaves the same overloaded design with fewer options.",
+      "Better documentation of the mode parameter does not remove the mode-selection problem.",
+      "Defaulting to the common mode ignores the cases that need the others."
+    ],
     "correct": 0,
     "answer": "Split the generic tool into purpose-specific tools with defined input/output contracts — for example, extract_data_points, summarize_content, and verify_claim_against_source — so each has a clear, unambiguous role instead of relying on a mode parameter."
   },
@@ -4626,6 +4734,12 @@
       "Switch to a model with stronger tool-use capabilities.",
       "Immediately rewrite all tool descriptions to be even more detailed.",
       "Review the system prompt for keyword-sensitive wording that might override the tool descriptions."
+    ],
+    "optionNotes": [
+      "Reducing the tool count is a real lever but not the thing to check when descriptions are already precise.",
+      "Switching models is a heavier step than checking whether the prompt is overriding good descriptions.",
+      "Rewriting already-precise descriptions to be even more detailed does not address a competing prompt.",
+      "Correct. When well-differentiated descriptions still misfire, review the system prompt for keyword-sensitive wording that overrides them."
     ],
     "correct": 3,
     "answer": "Review the system prompt for keyword-sensitive instructions that might be creating unintended tool associations and overriding otherwise well-written tool descriptions — the problem may not be the descriptions at all."
@@ -4642,6 +4756,12 @@
       "The tool should return an HTTP 500 status code instead of a normal response.",
       "The tool should throw an unhandled exception that terminates the agent loop."
     ],
+    "optionNotes": [
+      "Prefixing the text with a capitalized \"ERROR\" still relies on the model inferring failure from prose.",
+      "Correct. The MCP isError flag explicitly marks the response as a failure, so the agent recognizes it programmatically.",
+      "Returning an HTTP 500 is not how an MCP tool result signals failure to the agent.",
+      "Throwing an unhandled exception that ends the loop is a transport-level break, not a recoverable signal."
+    ],
     "correct": 1,
     "answer": "The MCP isError flag pattern, which explicitly marks a tool response as a failure rather than relying on the agent to infer failure from the content of the response text alone."
   },
@@ -4656,6 +4776,12 @@
       "Only permission errors need distinct handling; the other three can be merged.",
       "No, these are distinct categories (transient, validation, business, permission) needing distinct handling.",
       "The distinction only matters for logging purposes, not for what the agent sees."
+    ],
+    "optionNotes": [
+      "One generic message for every failure denies the agent the information each type needs.",
+      "Merging three of the four categories still leaves the agent unable to tell a timeout from a policy rejection.",
+      "Correct. Transient, validation, business and permission failures are distinct categories that need distinct handling.",
+      "The distinction matters for the agent's recovery decision, not only for logging."
     ],
     "correct": 2,
     "answer": "No — these represent distinct error categories (transient, validation, business, and permission errors respectively), and distinguishing between them lets the agent make an appropriate response for each, rather than treating every failure identically."
@@ -4672,6 +4798,12 @@
       "The tool should stop returning errors and instead return empty results on any failure.",
       "A separate classifier should be trained to distinguish failure types after the fact."
     ],
+    "optionNotes": [
+      "Correct. A uniform \"Operation failed\" hides whether a failure is retryable, so the agent retries policy rejections and gives up on timeouts.",
+      "A longer backoff does not help when the agent cannot tell which failures are worth retrying at all.",
+      "Returning empty results on failure suppresses the error rather than describing it.",
+      "A separate after-the-fact classifier is heavy machinery for information the tool could simply return."
+    ],
     "correct": 0,
     "answer": "Uniform, generic error responses hide the information the agent needs to make an appropriate recovery decision — without knowing whether a failure is retryable, the agent can't distinguish between a case worth retrying and one that never will be."
   },
@@ -4686,6 +4818,12 @@
       "Structured metadata indicating whether the specific error is retryable.",
       "A longer backoff delay between retry attempts.",
       "An automatic fallback to a different tool after any failure."
+    ],
+    "optionNotes": [
+      "A shorter retry count still retries non-retryable failures, just fewer times.",
+      "Correct. Structured metadata stating whether the specific error is retryable stops wasted retries on things like a missing resource.",
+      "A longer backoff spaces out futile retries without preventing them.",
+      "Falling back to a different tool after any failure is indiscriminate and unrelated to whether a retry could succeed."
     ],
     "correct": 1,
     "answer": "Structured metadata indicating whether the error is retryable, so the agent can skip retrying errors that are fundamentally non-retryable instead of wasting attempts on failures that can't be resolved by simply trying again."
@@ -4702,6 +4840,12 @@
       "An errorCategory field, an isRetryable boolean, and a human-readable description.",
       "Just an HTTP-style numeric status code, since that's a well-understood standard."
     ],
+    "optionNotes": [
+      "A stack trace exposes internals the agent cannot act on.",
+      "A single free-text message gives the agent nothing structured to base a recovery decision on.",
+      "Correct. An errorCategory, an isRetryable boolean, and a human-readable description give the agent what it needs to recover automatically.",
+      "A bare numeric status code is less actionable than named categories and a retryability flag."
+    ],
     "correct": 2,
     "answer": "An errorCategory field (such as transient, validation, or permission), an isRetryable boolean, and a human-readable description — giving the agent both the classification needed for automated decisions and enough context to explain the failure if needed."
   },
@@ -4716,6 +4860,12 @@
       "The agent should be blocked from calling this tool a second time in the same conversation.",
       "The error should be returned as a successful response with a warning message.",
       "A retriable: false flag along with a customer-friendly explanation of the violation."
+    ],
+    "optionNotes": [
+      "Silently accepting a policy-violating refund defeats the rule the tool is enforcing.",
+      "Blocking the tool for the rest of the conversation is a blunt reaction to one legitimate rejection.",
+      "Dressing the rejection as a successful response with a warning is silent error suppression.",
+      "Correct. Return retriable: false with a customer-friendly explanation, so the agent stops retrying and can explain the policy."
     ],
     "correct": 3,
     "answer": "The error response should include a retriable: false flag along with a customer-friendly explanation of the business rule violation, so the agent knows not to retry and can communicate the actual reason to the customer."
@@ -4732,6 +4882,12 @@
       "All errors, regardless of type, should always be propagated to the coordinator for consistency.",
       "The subagent should retry indefinitely until the transient error resolves itself."
     ],
+    "optionNotes": [
+      "Continuous health polling by the coordinator does not change that the subagent escalated a recoverable timeout.",
+      "Correct. The subagent should attempt local recovery for a transient failure and propagate only what it genuinely cannot resolve.",
+      "Propagating every error regardless of type is exactly what caused the pipeline to halt on a transient timeout.",
+      "Retrying indefinitely risks hanging on a failure that will not resolve."
+    ],
     "correct": 1,
     "answer": "The subagent should attempt local recovery for transient failures itself, and only propagate to the coordinator errors it genuinely cannot resolve locally, along with partial results and what was attempted — reserving coordinator involvement for failures that actually need it."
   },
@@ -4747,6 +4903,12 @@
       "Whether the query took longer than a fixed timeout threshold.",
       "Whether the query included any special characters."
     ],
+    "optionNotes": [
+      "Whether the customer is new or returning is irrelevant to interpreting an empty search result.",
+      "Correct. The tool must distinguish an access failure, which may warrant a retry, from a valid empty result, which is a successful query with no matches.",
+      "Query duration does not tell the coordinator whether the search broke or simply found nothing.",
+      "The presence of special characters is unrelated to whether the result represents a failure or an empty match."
+    ],
     "correct": 1,
     "answer": "Access failures (like a backend being unreachable, which may warrant a retry) from valid empty results (a successful query that legitimately found nothing) — conflating these leads the agent to misreport outages as simple non-matches."
   },
@@ -4761,6 +4923,12 @@
       "Each tool needs a longer, more detailed description to compensate.",
       "Too many available tools increases decision complexity and degrades selection reliability.",
       "The agent's context window is too small to hold 18 tool descriptions."
+    ],
+    "optionNotes": [
+      "Alphabetical ordering does not reduce the decision complexity of choosing among 18 tools.",
+      "Longer descriptions do not counteract the selection degradation caused by sheer tool count.",
+      "Correct. Too many available tools increases decision complexity and degrades selection reliability; scope each agent to the few it needs.",
+      "The context window is not the constraint; the problem is selection among too many options."
     ],
     "correct": 2,
     "answer": "Giving an agent access to too many tools degrades tool selection reliability by increasing decision complexity — more available options, most of them irrelevant to any given task, make it harder for the model to consistently pick the right one."
@@ -4836,6 +5004,12 @@
       "Keep fetch_url as-is but add a warning to its description about appropriate use.",
       "Remove fetch_url entirely with no replacement capability.",
       "Replace the generic tool with a constrained alternative that validates URLs before fetching."
+    ],
+    "optionNotes": [
+      "Manual approval on every call is friction that does not constrain what the tool can reach.",
+      "A warning in the description is guidance, not a constraint on which URLs are fetched.",
+      "Removing fetch_url with no replacement takes away a capability the agent legitimately needs.",
+      "Correct. Replace the over-broad tool with a constrained alternative that validates URLs before fetching, bounding what it can access."
     ],
     "correct": 3,
     "answer": "Replace the generic tool with a more constrained alternative — for example, a load_document tool that validates document URLs before fetching — narrowing the tool's scope to what's actually needed rather than leaving an unconstrained general-purpose tool available."
@@ -9187,6 +9361,12 @@
       "By returning an empty result, which the agent interprets as failure.",
       "By returning a string that begins with \"Error:\" so the agent can detect it."
     ],
+    "optionNotes": [
+      "Correct. Setting the isError flag on the tool result lets the agent distinguish a failure from a normal result.",
+      "Throwing an exception is a transport-level break, not the MCP failure signal the agent reasons over.",
+      "An empty result is ambiguous — it can equally mean a successful query with no matches.",
+      "A string starting with \"Error:\" relies on the agent parsing prose rather than a programmatic flag."
+    ],
     "correct": 0,
     "answer": "isError is the protocol's own mechanism for exactly this, and it makes failure a structured fact rather than something the agent has to infer. C is the dangerous answer because it conflates two genuinely different outcomes: a query that failed and a query that succeeded and found nothing are not the same event, and an agent that treats emptiness as error will retry searches that correctly returned no matches. D asks the model to detect failure by reading prose, which is fragile and indistinguishable from a tool that legitimately returns text about an error. B may raise something in your own process, but it is not how the failure is communicated across the protocol boundary to the model."
   },
@@ -9203,6 +9383,12 @@
       "A slow query versus a fast one.",
       "A cached result versus a freshly fetched one."
     ],
+    "optionNotes": [
+      "Correct. The coordinator needs to tell an access failure, possibly worth retrying, from a valid empty result that is simply the answer.",
+      "Transient versus permanent is a finer split that still does not separate a failure from an empty match.",
+      "Query speed says nothing about whether the search broke or found nothing.",
+      "Cached versus fresh is irrelevant to whether the empty response is a failure."
+    ],
     "correct": 0,
     "answer": "These two outcomes look identical from outside and demand opposite responses. A valid empty result is a finding — the answer is genuinely \"nothing matches\" — and retrying it burns time to receive the same correct answer again. An access failure is not a finding at all, and treating it as one silently reports \"no results\" for a source that was never actually consulted, which quietly corrupts the final synthesis. B is a real and useful distinction, but it only applies once you have established that this is an error, which is the very thing being confused here. C and D are unrelated."
   },
@@ -9218,6 +9404,12 @@
       "A generic \"Operation failed\" error, so the agent escalates to a human.",
       "A transient error, so the agent retries in case the window is recalculated.",
       "A successful result with a refund amount of zero."
+    ],
+    "optionNotes": [
+      "Correct. Return an error with retryable false and a customer-friendly explanation, so the agent can explain the policy rather than retry.",
+      "A generic \"Operation failed\" forces a needless escalation and hides the actual, explainable reason.",
+      "Marking a fixed policy rejection as transient guarantees futile retries.",
+      "A successful result with a zero refund misrepresents a rejection as a completed refund."
     ],
     "correct": 0,
     "answer": "This is a business-rule rejection: the call was well-formed, the system worked correctly, and the answer is no. The agent needs two things to respond well — that retrying is pointless, and language it can actually say to the customer. C is the worst option, since it invites the agent to retry a decision that will never change. B destroys the reason, leaving the agent to escalate something it could have explained in one sentence. D reports success for an operation that did not happen, which is the silent-suppression anti-pattern and will confuse everything downstream."
@@ -9259,6 +9451,12 @@
       "It cannot log the failure with enough detail for engineers to debug it later.",
       "It cannot report the failure to the user in the correct language.",
       "It cannot tell how long the tool ran before it failed."
+    ],
+    "optionNotes": [
+      "Correct. Uniform errors leave the agent unable to choose a recovery strategy — retry a timeout, explain a rejection, or escalate.",
+      "Debug logging is a secondary loss; the primary cost is the agent's inability to recover.",
+      "Language of the user-facing report is not what the uniform error primarily costs.",
+      "Tool runtime duration is not the information the agent is missing to recover."
     ],
     "correct": 0,
     "answer": "The agent's next action depends entirely on the kind of failure, and a uniform message erases exactly the information that would determine it. A timeout wants a retry. A policy violation wants an explanation to the customer and no retry at all. A permission error wants escalation. Collapse all three into one string and the agent is guessing — which in practice means retrying things that will never succeed and giving up on things that would have worked. B is a real secondary cost but concerns your engineers, not the agent's decision-making, which is what the error response exists to inform. C and D are peripheral."
