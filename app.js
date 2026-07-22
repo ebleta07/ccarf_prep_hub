@@ -1097,7 +1097,7 @@ function renderFlashcardMcqOptions(card) {
 
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + idx)}</div>
-            <div class="option-text-content">${opt}</div>
+            <div class="option-text-content">${escapeHtml(opt)}</div>
         `;
 
         optionEl.addEventListener('click', (e) => {
@@ -1477,7 +1477,7 @@ function renderMockQuestion() {
 
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + choiceIdx)}</div>
-            <div class="option-text-content">${opt}</div>
+            <div class="option-text-content">${escapeHtml(opt)}</div>
         `;
 
         if (!state.isExamReviewMode) {
