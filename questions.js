@@ -12,6 +12,12 @@ const EXAM_QUESTIONS = [
       "Wrap the input in XML tags to restrict conversational output.",
       "Use structured outputs: pass a JSON schema via 'output_config.format' in the API request."
     ],
+    "optionNotes": [
+      "System-prompt guidelines reduce filler probabilistically but do not guarantee clean output.",
+      "Assistant pre-filling with an opening brace nudges toward JSON but is a workaround, not a guarantee.",
+      "XML tags structure the input; they do not constrain the shape of the output.",
+      "Correct. A JSON schema via output_config.format constrains generation itself, so the response is guaranteed to match and the stray preamble disappears."
+    ],
     "correct": 3,
     "answer": "Use structured outputs: pass a JSON schema via 'output_config.format' in the API request. This constrains generation itself, so the response is guaranteed to match the schema and no preamble text is possible. Assistant pre-filling with a '{' character was the older workaround, but it only reduced the likelihood of filler rather than eliminating it - and on current models (Fable 5, Opus 4.6 through 4.8, Sonnet 4.6 and 5) a prefilled final assistant turn returns a 400 error. System prompt instructions reduce filler but never guarantee its absence."
   },
@@ -83,6 +89,12 @@ const EXAM_QUESTIONS = [
       "In the System Prompt parameters.",
       "In the stop_sequences configuration array.",
       "In the database context injected via RAG."
+    ],
+    "optionNotes": [
+      "Instructions in the first user message are part of the conversation and can be pushed aside by later turns.",
+      "Correct. Behaviour that must hold across every turn — tone, refusals — belongs in the system prompt.",
+      "stop_sequences halt generation; they do not carry standing behavioural rules.",
+      "RAG-injected context supplies knowledge, not the agent's standing conduct."
     ],
     "correct": 1,
     "answer": "In the System Prompt. The system prompt provides overarching behavioral guidelines that persist independently of the standard user message history."
@@ -261,6 +273,12 @@ const EXAM_QUESTIONS = [
       "Yes, but only if passed as a string.",
       "Yes, but only if parsed by Claude Code."
     ],
+    "optionNotes": [
+      "Native to REST is not the point; the question is what the model parses most reliably.",
+      "Correct. Deeply nested JSON is better converted to hierarchical XML, which the model parses more cleanly as prompt context.",
+      "Passing the JSON as a string does not resolve the parsing ambiguity of deep nesting.",
+      "Whether Claude Code parses it is irrelevant to how the model reads nested context."
+    ],
     "correct": 1,
     "answer": "While Claude can read JSON, it is highly recommended to convert complex nested data structures into hierarchical XML tags, as Claude's architecture is explicitly fine-tuned for XML parsing."
   },
@@ -297,6 +315,12 @@ const EXAM_QUESTIONS = [
       "Include explicit formatting constraints: 'Output strictly raw, executable code. Do not include markdown blocks, backticks, or any conversational text.'",
       "Use stop sequences to end the output before markdown formatting starts.",
       "Use Claude 3 Haiku which does not support markdown syntax."
+    ],
+    "optionNotes": [
+      "Temperature zero reduces variance but does not stop the model wrapping code in markdown fences.",
+      "Correct. An explicit formatting constraint — output raw executable code, no markdown — is what removes the fences that break the build.",
+      "A stop sequence at the fence is fragile and trims output rather than preventing the formatting.",
+      "Model choice does not determine whether markdown fences appear."
     ],
     "correct": 1,
     "answer": "Include explicit formatting constraints: 'Output strictly raw, executable code. Do not include markdown blocks, backticks, or any conversational text.'"
@@ -389,6 +413,12 @@ const EXAM_QUESTIONS = [
       "temperature",
       "top_p",
       "stop_sequences"
+    ],
+    "optionNotes": [
+      "Correct. Truncated JSON is the signature of max_tokens set too low, cutting the response off mid-structure.",
+      "Temperature affects randomness, not whether the output is complete.",
+      "top_p adjusts sampling breadth and does not truncate structure.",
+      "stop_sequences would end output at a matched string, not produce incomplete JSON generally."
     ],
     "correct": 0,
     "answer": "The 'max_tokens' parameter. If the generated output exceeds this limit, the response will be abruptly truncated. It should be increased to accommodate the expected JSON size."
@@ -668,6 +698,12 @@ const EXAM_QUESTIONS = [
       "Define the extraction structure as a tool schema and set the 'tool_choice' parameter to 'tool' (specifying the exact tool name).",
       "Set the 'max_tokens' limit to 100 and truncate any assistant responses that do not start with a valid JSON open curly brace character.",
       "Implement a validation middleware that automatically retries the API request with a higher temperature whenever natural language is detected."
+    ],
+    "optionNotes": [
+      "Extensive negative instructions reduce conversational replies probabilistically without guaranteeing it.",
+      "Correct. Define the structure as a tool schema and set tool_choice to force that tool, so the model must return structured data and never prose.",
+      "A tiny max_tokens plus truncation is a brittle hack, not enforcement.",
+      "Retry-on-failure middleware reacts after the fact rather than enforcing the shape up front."
     ],
     "correct": 1,
     "answer": "Define the extraction structure as a tool schema and set the 'tool_choice' parameter to 'tool' (specifying the exact tool name). This forces Claude to use the tool and output the structured JSON arguments."
@@ -1660,6 +1696,12 @@ const EXAM_QUESTIONS = [
       "The API silently ignores the second one",
       "The API treats it as a system prompt"
     ],
+    "optionNotes": [
+      "The API does not automatically merge two same-role messages.",
+      "Correct. Roles are expected to alternate, so two consecutive same-role messages return a validation error in most cases.",
+      "The second message is not silently ignored.",
+      "It is not reinterpreted as a system prompt."
+    ],
     "correct": 1,
     "answer": "Roles must alternate between `user` and `assistant`; consecutive same-role messages are invalid in most cases."
   },
@@ -1674,6 +1716,12 @@ const EXAM_QUESTIONS = [
       "Prefilling the assistant turn with the partial text",
       "Setting `temperature` to 0",
       "Using the `stop_sequences` parameter"
+    ],
+    "optionNotes": [
+      "A second system prompt does not make the model continue a specific partial string.",
+      "Correct. Prefilling the assistant turn with the partial text makes the model continue directly from it.",
+      "Temperature zero affects sampling, not continuation from a given string.",
+      "stop_sequences control where output ends, not where it begins."
     ],
     "correct": 1,
     "answer": "Prefilling the assistant turn lets you seed the start of Claude's response, and it continues from there."
@@ -1747,6 +1795,12 @@ const EXAM_QUESTIONS = [
       "It only works with the `system` prompt, not user messages",
       "It requires the beta header on every request, with no GA option"
     ],
+    "optionNotes": [
+      "Structured outputs constrain generation rather than rewriting the response afterward.",
+      "Correct. output_config.format constrains generation itself, so the response is guaranteed to match the specified JSON schema.",
+      "It is not limited to the system prompt.",
+      "It is not a beta-only feature requiring a header on every request."
+    ],
     "correct": 1,
     "answer": "Structured outputs constrain generation itself (not a post-hoc rewrite), guaranteeing schema-valid output."
   },
@@ -1762,6 +1816,12 @@ const EXAM_QUESTIONS = [
       "Streaming",
       "Citations",
       "Extended thinking"
+    ],
+    "optionNotes": [
+      "Structured outputs can be combined with prompt caching.",
+      "Structured outputs can be combined with streaming.",
+      "Correct. Structured outputs currently cannot be combined with citations in the same request.",
+      "Structured outputs can be combined with extended thinking."
     ],
     "correct": 2,
     "answer": "Citations and structured outputs are explicitly incompatible in the same request — combining them returns a 400 error, since citations need interleaved citation blocks that strict JSON schemas don't accommodate."
@@ -2414,6 +2474,12 @@ const EXAM_QUESTIONS = [
       "`temperature=0.8` to balance structure with semantic problem-solving",
       "`temperature=0.0` to ensure the model behaves deterministically and consistently selects the highest-probability tokens",
       "Temperature is irrelevant; the deterministic behavior is controlled solely by setting the `max_tokens` limit"
+    ],
+    "optionNotes": [
+      "Maximum temperature is the opposite of what deterministic extraction wants.",
+      "A high-but-not-max temperature still introduces the variance that structured extraction should avoid.",
+      "Correct. Temperature 0 makes extraction deterministic and consistent, which is what parsing fixed variables into JSON needs.",
+      "Temperature is not irrelevant here; max_tokens governs length, not determinism."
     ],
     "correct": 2,
     "answer": "For deterministic extraction tasks (like structured credit-report JSON), `temperature=0.0` ensures the model consistently selects the highest-probability token, guaranteeing repeatability and minimizing variance."
@@ -6505,6 +6571,12 @@ const EXAM_QUESTIONS = [
       "Post-process the response with a JSON-repair library to fix malformed output.",
       "Use tool_use with a JSON schema as an input parameter instead of a plain-text instruction."
     ],
+    "optionNotes": [
+      "Lower temperature reduces stray text probabilistically without guaranteeing clean JSON.",
+      "Shouting the instruction in capitals is still a plain-text instruction with a non-zero failure rate.",
+      "A JSON-repair library patches malformed output rather than preventing it.",
+      "Correct. tool_use with a JSON schema as the input parameter makes the output schema-conformant by construction, eliminating the stray text."
+    ],
     "correct": 3,
     "answer": "Use tool_use with a JSON schema as an input parameter, rather than instructing the model to produce JSON as plain text — this is the most reliable approach for guaranteed schema-compliant structured output, eliminating the syntax errors plain-text instruction can still produce."
   },
@@ -6520,6 +6592,12 @@ const EXAM_QUESTIONS = [
       "\"any,\" which guarantees a tool call while still letting the model pick the fitting schema.",
       "\"auto,\" since it gives the model maximum flexibility to decide whether extraction is needed at all.",
       "Forced selection of a single specific tool, decided ahead of time regardless of the document."
+    ],
+    "optionNotes": [
+      "The three settings differ meaningfully; this is not a case where the choice is irrelevant.",
+      "Correct. \"any\" guarantees a tool call while letting the model choose the fitting schema, which suits a document of unknown type that must always yield structured output.",
+      "\"auto\" permits a plain-text reply instead of a tool call, which the requirement forbids.",
+      "Forcing one specific tool welds every document to a single schema when the type varies."
     ],
     "correct": 1,
     "answer": "\"any\" fits, since it guarantees the model calls some tool — meaning some extraction schema — rather than returning conversational text, while still letting the model choose which specific extraction tool fits once it has seen the document."
@@ -6537,6 +6615,12 @@ const EXAM_QUESTIONS = [
       "The extraction should be run twice and the results averaged to catch inconsistencies.",
       "Strict schemas eliminate syntax errors but not semantic errors like values that don't logically add up."
     ],
+    "optionNotes": [
+      "A sum-check field helps, but the underlying point is that strict schemas do not catch semantic errors at all.",
+      "Disabling strict mode reintroduces syntax errors without addressing the semantic one.",
+      "Averaging two runs does not detect line items that fail to sum.",
+      "Correct. Strict schemas eliminate syntax errors but not semantic ones like values that do not logically reconcile, which need a separate check."
+    ],
     "correct": 3,
     "answer": "Strict JSON schemas via tool use eliminate syntax errors — guaranteeing the output structurally matches the schema — but they do not prevent semantic errors, like values that are individually well-formed but collectively inconsistent, such as line items not summing to the total."
   },
@@ -6552,6 +6636,12 @@ const EXAM_QUESTIONS = [
       "Reject any document whose category doesn't match one of the predefined enum values.",
       "Add every conceivable category to the enum list in advance, no matter how unlikely.",
       "Make the category field a fully free-text string with no enum constraint at all."
+    ],
+    "optionNotes": [
+      "Correct. An enum with an \"other\" value plus a free-text detail string handles categories that fall outside the predefined set without forcing a wrong choice.",
+      "Rejecting any document whose category does not match discards valid inputs.",
+      "Enumerating every conceivable category in advance is impossible and bloats the schema.",
+      "A fully free-text field abandons the structure that made the enum useful."
     ],
     "correct": 0,
     "answer": "Use an enum field with an \"other\" value paired with a free-text detail string, so genuinely unanticipated categories can still be captured accurately via the detail field rather than being forced into an inaccurate predefined category or left unconstrained."
@@ -6569,6 +6659,12 @@ const EXAM_QUESTIONS = [
       "Define the tool with no schema and validate the free-form response afterward.",
       "Ask Claude to describe the invoice data conversationally, then manually parse the prose response."
     ],
+    "optionNotes": [
+      "Correct. Define an extraction tool with a JSON schema and read the structured data from the tool_use block, so the extracted data itself is the output.",
+      "Extended thinking produces reasoning, not a schema-conformant structured result.",
+      "A tool with no schema returns free-form output that then has to be validated and parsed.",
+      "A conversational description followed by manual parsing is the fragile text path the tool approach replaces."
+    ],
     "correct": 0,
     "answer": "Define an extraction tool whose input parameters are specified by a JSON schema describing the invoice fields, then extract the structured data directly from the resulting tool_use response — the schema-defined tool call itself becomes the mechanism for producing the output."
   },
@@ -6585,6 +6681,12 @@ const EXAM_QUESTIONS = [
       "tool_choice: \"auto,\" since it allows the most natural document assessment before deciding.",
       "Forcing all three tools to be called simultaneously, then discarding the two irrelevant results."
     ],
+    "optionNotes": [
+      "Correct. tool_choice \"any\" guarantees a call while letting the model select the right schema for the unlabelled document type.",
+      "One unified schema with everything optional loses the type-specific structure the three schemas provide.",
+      "\"auto\" permits a plain-text reply instead of choosing a schema.",
+      "Calling all three tools and discarding two wastes work and still needs a selection step."
+    ],
     "correct": 0,
     "answer": "tool_choice: \"any,\" which guarantees the model calls one of the available extraction tools rather than responding with plain text, while still allowing it to select which of the three schemas actually fits based on its assessment of the document."
   },
@@ -6599,6 +6701,12 @@ const EXAM_QUESTIONS = [
       "Combine the metadata extraction and enrichment logic into a single tool.",
       "Add a prompt instruction stating the calling order explicitly and trust the model to follow it.",
       "Set tool_choice to \"any\" so some tool call is guaranteed, regardless of which one."
+    ],
+    "optionNotes": [
+      "Correct. Forcing tool_choice to name the metadata tool guarantees it runs first, before any enrichment step.",
+      "Merging metadata and enrichment into one tool removes the ordering guarantee rather than providing it.",
+      "A prompt instruction to call in order is guidance the model may not follow.",
+      "\"any\" guarantees some call but not that the metadata tool is the one that runs first."
     ],
     "correct": 0,
     "answer": "Use tool_choice with forced selection, naming the metadata extraction tool specifically, to guarantee it's called first — then handle the enrichment steps in follow-up turns once the metadata is confirmed available."
@@ -6616,6 +6724,12 @@ const EXAM_QUESTIONS = [
       "Design fields that may genuinely be absent as optional or nullable rather than required.",
       "Reduce the schema to only include fields that are always guaranteed to be present in every document."
     ],
+    "optionNotes": [
+      "A post-hoc validation step flags fabrications after they occur rather than preventing them.",
+      "An instruction against fabrication fights a schema that structurally requires a value.",
+      "Correct. Fields that may genuinely be absent should be optional or nullable, so the model can report absence instead of inventing a value.",
+      "Dropping every sometimes-missing field discards information that is present in most documents."
+    ],
     "correct": 2,
     "answer": "Design the fields that may genuinely be absent from source documents as optional or nullable, rather than required — this removes the pressure on the model to fabricate a value just to satisfy a required field when the source information simply isn't present."
   },
@@ -6631,6 +6745,12 @@ const EXAM_QUESTIONS = [
       "Make the date field a free-text string instead of a strictly formatted one.",
       "Reject any document whose dates aren't already in the schema's exact expected format.",
       "Include format normalization rules in the prompt alongside the strict schema."
+    ],
+    "optionNotes": [
+      "A separate date-parsing tool afterward adds a step for something the prompt can handle up front.",
+      "A free-text date field abandons the strict format the schema is there to enforce.",
+      "Rejecting documents whose dates are not already formatted discards valid inputs.",
+      "Correct. Format-normalization rules in the prompt, alongside the strict schema, tell the model how to map varied date expressions onto the required format."
     ],
     "correct": 3,
     "answer": "Include format normalization rules in the prompt alongside the strict output schema, explicitly instructing how to convert the various source date formats into the single format the schema expects, rather than relying on the schema constraint alone."
@@ -6648,6 +6768,12 @@ const EXAM_QUESTIONS = [
       "Keep only the two original options, since sentiment is fundamentally binary.",
       "Require a numeric confidence score alongside the binary choice instead of adding new categories."
     ],
+    "optionNotes": [
+      "Removing the sentiment field gives up on a field that is useful for most documents.",
+      "Correct. Adding an \"unclear\" enum value lets genuinely ambiguous documents be represented honestly instead of forced into positive or negative.",
+      "Sentiment is not fundamentally binary; some documents are genuinely mixed or neutral.",
+      "A confidence score describes certainty but still forces the binary choice the ambiguous cases do not fit."
+    ],
     "correct": 1,
     "answer": "Add an enum value like \"unclear\" (or \"neutral\"/\"mixed,\" as appropriate) to explicitly represent genuinely ambiguous cases, rather than forcing the model to arbitrarily pick between two options that don't actually fit the source content."
   },
@@ -6664,6 +6790,12 @@ const EXAM_QUESTIONS = [
       "A full tool_use schema should always be used for any interaction with an expected answer shape.",
       "Structured output should never be used for questions with a small number of possible answers."
     ],
+    "optionNotes": [
+      "Correct. A full schema is unnecessary overhead for a single yes/no answer; schemas earn their keep on multi-field structured extraction.",
+      "Schema complexity should follow the output's needs, not the source document's complexity.",
+      "A full tool_use schema is not warranted for every interaction with an expected answer shape.",
+      "Structured output is not forbidden for small answer sets; it is simply overkill for a single yes/no."
+    ],
     "correct": 0,
     "answer": "For a genuinely simple case like a single yes/no answer with no further structured data, a full tool_use schema is likely unnecessary overhead — tool_use with JSON schemas is most valuable when guaranteed structural compliance actually matters, such as multi-field structured extraction."
   },
@@ -6678,6 +6810,12 @@ const EXAM_QUESTIONS = [
       "Switch to a different, larger model for the retry attempt only.",
       "Retry with a completely different, simplified version of the schema.",
       "Increase the temperature on the retry attempt to introduce more variation."
+    ],
+    "optionNotes": [
+      "Correct. Appending the specific validation error on retry gives the model what it needs to correct the exact failure, rather than reproducing it.",
+      "A larger model may still repeat the error when it is not shown what was wrong.",
+      "A simplified schema changes the target instead of fixing the extraction against the real one.",
+      "Higher temperature adds variance without addressing the specific validation failure."
     ],
     "correct": 0,
     "answer": "Append the specific validation error to the prompt on retry, including what specifically failed and why, so the model has concrete information to guide its correction — resending the identical request gives the model nothing new to act on."
@@ -6695,6 +6833,12 @@ const EXAM_QUESTIONS = [
       "Recognize retries are ineffective for genuinely absent information; leave it null or flag for review.",
       "Retry using a different extraction schema that doesn't require the field."
     ],
+    "optionNotes": [
+      "Retrying with ever more explicit prompts cannot conjure information the source does not contain.",
+      "More output tokens give the model room to search text that does not hold the value.",
+      "Correct. When the information is genuinely absent, retries are futile — leave the field null or route it to human review.",
+      "A schema that drops the field hides the gap rather than handling it honestly."
+    ],
     "correct": 2,
     "answer": "Recognize that retries are ineffective when the required information is simply absent from the source document, as opposed to being a format or structural error — the field should be left null or flagged for human review rather than retried indefinitely."
   },
@@ -6710,6 +6854,12 @@ const EXAM_QUESTIONS = [
       "Require developers to write a justification every time they dismiss a finding.",
       "A detected_pattern field recording what specific code construct triggered each finding.",
       "Add a confidence score to each finding instead of a pattern field."
+    ],
+    "optionNotes": [
+      "Dropping any finding ever dismissed once discards categories that are usually correct.",
+      "Requiring a justification on every dismissal burdens developers without structuring the data.",
+      "Correct. A detected_pattern field recording which code construct triggered each finding lets the team analyse which patterns get dismissed.",
+      "A confidence score describes certainty, not which construct produced the finding."
     ],
     "correct": 2,
     "answer": "Add a detected_pattern field to each structured finding, recording what specific code construct triggered it — this enables systematic analysis of which patterns correlate with dismissals over time, rather than relying on anecdotal impressions."
@@ -6727,6 +6877,12 @@ const EXAM_QUESTIONS = [
       "Tool use eliminates both categories equally, since strict schemas guarantee overall correctness.",
       "Tool use eliminates syntax errors but not semantic errors requiring content-level checks."
     ],
+    "optionNotes": [
+      "Both categories are affected by whether tool use is employed; they do not depend solely on the prompt.",
+      "This has it backwards — tool use eliminates syntax errors, not semantic ones.",
+      "Tool use does not guarantee overall correctness; it guarantees shape, not meaning.",
+      "Correct. Tool use eliminates syntax errors but not semantic ones, which still require content-level checks."
+    ],
     "correct": 3,
     "answer": "Tool use with a strict JSON schema eliminates syntax errors — malformed JSON — but does not eliminate semantic validation errors, like values that don't logically sum or fields placed inconsistently, since those require checking content and relationships, not just structural conformance."
   },
@@ -6743,6 +6899,12 @@ const EXAM_QUESTIONS = [
       "Only the specific validation errors, without re-including the original document or the failed attempt.",
       "The original document, the failed attempt, and the specific validation errors, all together."
     ],
+    "optionNotes": [
+      "The document alone, without the failed attempt or the errors, omits what the correction must reference.",
+      "A simplified schema changes the target rather than repairing the extraction against the real one.",
+      "The errors alone, without the document, leave the model nothing to re-extract from.",
+      "Correct. Include the original document, the failed attempt, and the specific validation errors together, so the model can correct precisely what went wrong."
+    ],
     "correct": 3,
     "answer": "The original source document, the failed extraction attempt, and the specific validation errors that occurred — giving the model the full context of what it produced, what was expected, and exactly how the two diverged, rather than a bare instruction to try again."
   },
@@ -6757,6 +6919,12 @@ const EXAM_QUESTIONS = [
       "Failures should be routed to human review only if they've failed validation more than three times.",
       "Format mismatches are worth retrying; genuinely absent information should skip straight to human review.",
       "Triage should be based on how many fields failed, not the type of failure."
+    ],
+    "optionNotes": [
+      "Retrying every failure once, regardless of type, wastes attempts on cases no retry can fix.",
+      "A fixed failure count ignores that some failures are unrecoverable from the first attempt.",
+      "Correct. Format mismatches are worth retrying; genuinely absent information should skip straight to human review.",
+      "Field count is a weak signal; the type of failure is what determines whether a retry can help."
     ],
     "correct": 2,
     "answer": "Format or structural mismatches are good candidates for retry, since the model can plausibly self-correct given error feedback — but failures caused by information genuinely absent from the source document should skip retry and go straight to human review, since retrying won't resolve an absence."
@@ -6774,6 +6942,12 @@ const EXAM_QUESTIONS = [
       "Round both totals to the nearest whole number before comparing them.",
       "Reject any invoice where line items exist, requiring a single pre-summed total field instead."
     ],
+    "optionNotes": [
+      "Trusting the stated total blindly is exactly what lets a mismatched invoice through.",
+      "Correct. Extract a calculated_total alongside the stated_total and flag any discrepancy, which makes the mismatch machine-visible.",
+      "Rounding before comparing can hide small but real discrepancies.",
+      "Requiring a pre-summed total discards the line items needed to verify it."
+    ],
     "correct": 1,
     "answer": "Extract a \"calculated_total\" (derived by summing the line items) alongside the invoice's own \"stated_total,\" and flag a discrepancy when they don't match — surfacing the semantic inconsistency directly in the structured output."
   },
@@ -6789,6 +6963,12 @@ const EXAM_QUESTIONS = [
       "Average the two conflicting values together as the extracted result.",
       "Always take the first occurring value in the document and discard the rest silently, as currently done.",
       "Add a conflict_detected boolean field that surfaces inconsistent source data explicitly."
+    ],
+    "optionNotes": [
+      "Rejecting the whole document on any inconsistency discards otherwise usable data.",
+      "Averaging two conflicting values invents a figure neither section stated.",
+      "Silently taking the first value hides the conflict the pipeline should surface.",
+      "Correct. A conflict_detected boolean surfaces the internal inconsistency explicitly, leaving the resolution to a later, better-informed step."
     ],
     "correct": 3,
     "answer": "Add a conflict_detected boolean field to the schema, which the model sets when it encounters inconsistent source data, so the inconsistency is surfaced explicitly rather than being silently resolved by picking one value."
@@ -7930,6 +8110,12 @@ const EXAM_QUESTIONS = [
       "Set temperature to 0 so the model stops generating creative values.",
       "Retry the extraction with a different prompt until a valid tax ID is produced."
     ],
+    "optionNotes": [
+      "Correct. Make the field optional or nullable, so the model can legitimately return null when the invoice prints no tax ID instead of inventing one.",
+      "An instruction against making up values pits guidance against a schema that structurally demands a value.",
+      "Temperature 0 makes the fabricated value less varied, not less fabricated.",
+      "Retrying until a tax ID appears manufactures a value the source never contained."
+    ],
     "correct": 0,
     "answer": "A required field is a contract the model will honor: told that vendor_tax_id must be present, it produces something shaped like a tax ID whether or not the document contains one. Fabrication here is the schema working as specified. Making the field nullable gives the model a truthful way to say the information is absent. B adds an instruction that directly contradicts the schema constraint, and the schema wins. C reduces variance in what gets invented without stopping the invention. D retries in pursuit of information that is not in the document, which cannot succeed."
   },
@@ -7945,6 +8131,12 @@ const EXAM_QUESTIONS = [
       "The retry prompt needs few-shot examples showing how to locate hard-to-find fields.",
       "The schema validation is misconfigured and is rejecting valid extractions.",
       "The retry ceiling is set too low and should be raised."
+    ],
+    "optionNotes": [
+      "Correct. A retry cannot recover information absent from the source; detect that case and route it to human review instead of looping.",
+      "Few-shot examples of locating fields do not help when the field simply is not in the document.",
+      "The validation is working correctly — it is rejecting extractions that are genuinely incomplete.",
+      "Raising the retry ceiling spends more attempts on a case no number of retries can fix."
     ],
     "correct": 0,
     "answer": "Retry-with-error-feedback works when the model had the information and got the output wrong — format mismatches, structural errors, fields put in the wrong place. It cannot work when the information does not exist in the source, because no amount of re-reading conjures it. Distinguishing those two failure modes is the whole point: one is worth retrying, the other should be flagged for human review or accepted as null. B assumes the field is hidden rather than absent, which the inspection has already ruled out. C is contradicted by the loop correctly fixing format errors. D spends more tokens on a loop that cannot converge."
@@ -8002,6 +8194,12 @@ const EXAM_QUESTIONS = [
       "The schema is missing a total field, so the model is inferring one.",
       "tool_choice should be set to \"any\" to force more careful tool invocation.",
       "The model needs a larger context window to hold the full invoice while summing."
+    ],
+    "optionNotes": [
+      "Correct. Strict schemas remove syntax errors but not semantic ones; add a self-check that extracts a computed total and flags it against the stated one.",
+      "The failure is semantic reconciliation, not a missing total field in the schema.",
+      "tool_choice \"any\" governs whether a tool is called, not whether the numbers reconcile.",
+      "A larger context window does not make line items sum correctly."
     ],
     "correct": 0,
     "answer": "A strict schema guarantees the shape of the output — every required field present, every type correct — and that is genuinely why the JSON syntax errors are gone. It guarantees nothing about whether the values are right. Line items that do not sum to the total is a semantic error: perfectly valid JSON carrying wrong numbers. Catching it requires validating meaning, and having the model emit both a calculated total and the total it read off the document turns an invisible error into a detectable discrepancy. B is contradicted by the fact that a total is being extracted. C affects whether a tool is called, not the accuracy of its arguments. D proposes more room for a model that is not running out of room."
