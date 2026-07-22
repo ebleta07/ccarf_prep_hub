@@ -590,6 +590,13 @@ body {
     color: var(--text-primary);
 }
 
+.weak-spot-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
 .weak-spot-tag {
     font-size: 0.7rem;
     padding: 2px 6px;
@@ -598,6 +605,28 @@ body {
     color: var(--danger);
     font-weight: 600;
     flex-shrink: 0;
+}
+
+/* Why the item is on the list: answered wrong under exam conditions, or flagged by hand
+   while studying. The list mixes both, and they call for different follow-up. */
+.weak-spot-origin {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.weak-spot-origin.missed {
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--danger);
+}
+
+.weak-spot-origin.flagged {
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--accent-orange);
 }
 
 /* Study Plan Checklists */

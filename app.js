@@ -174,6 +174,15 @@ const TASK_STATEMENTS = {
     "5.6": "Preserve information provenance and handle uncertainty in multi-source synthesis"
 };
 
+// Compact domain labels for narrow UI (the Needs Review rows, chips).
+const DOMAIN_SHORT = {
+    "Agentic Architecture & Orchestration": "Agentic",
+    "Claude Code Configuration & Workflows": "Claude Code",
+    "Prompt Engineering & Structured Output": "Prompt Eng",
+    "Tool Design & MCP Integration": "Tool Design",
+    "Context Management & Reliability": "Context"
+};
+
 const DOMAINS_LIST = [
     "Agentic Architecture & Orchestration",
     "Claude Code Configuration & Workflows",
@@ -748,10 +757,23 @@ function renderWeakSpotsList() {
         item.className = 'weak-spot-item';
         
         let qShort = q.question.substring(0, 50) + '...';
-        
+
+        // The tag used to be the first word of `category`, which is meaningless for the
+        // course-derived categories — every "Building with API: Module N" item rendered as
+        // "Building", so unrelated questions all looked identically labelled. Show the
+        // blueprint domain instead, which is always one of the five.
+        const domainTag = DOMAIN_SHORT[getQuestionDomain(q)] || 'Other';
+
+        // Say why the item is here. Missed under exam conditions is very different from
+        // flagged by hand while studying, and the list mixes both.
+        const missed = state.examGrades[q.id] === 1;
+        const origin = missed
+            ? '<span class="weak-spot-origin missed">missed</span>'
+            : '<span class="weak-spot-origin flagged">flagged</span>';
+
         item.innerHTML = `
-            <span class="weak-spot-text" title="${q.question}">Q${q.id}: ${qShort}</span>
-            <span class="weak-spot-tag">${q.category.split(' ')[0]}</span>
+            <span class="weak-spot-text" title="${escapeHtml(q.question)}">Q${q.id}: ${escapeHtml(qShort)}</span>
+            <span class="weak-spot-meta">${origin}<span class="weak-spot-tag">${escapeHtml(domainTag)}</span></span>
         `;
         
         item.addEventListener('click', () => {
