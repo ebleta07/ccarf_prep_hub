@@ -7609,5 +7609,1005 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "A. A glob rule is defined once and matches by pattern, so one rule reaches every file of that type across the tree, and there is a single source to keep current. The alternative — a CLAUDE.md per directory — forces copies that inevitably diverge. B is actually the opposite of the benefit: path-scoped rules load conditionally, only for matching files, which is what keeps irrelevant context out. C invents a conflict-resolution rule that is not the point. D confuses a rule file with a hook; rules guide generation, they do not execute."
+  },
+  {
+    "id": 528,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.1",
+    "question": "A support agent's loop terminates the moment a response contains any text block, so it stops mid-task whenever Claude narrates its reasoning before calling another tool. Which TWO changes correct the loop's control flow? (Select TWO.)",
+    "options": [
+      "Drive the loop from stop_reason: keep iterating while it is \"tool_use\" and present the final answer when it is \"end_turn\".",
+      "Treat a response as complete only when the assistant's text contains an explicit completion phrase such as \"resolved\".",
+      "Append each tool's result to the conversation history before the next request, so the model reasons from what the tools actually returned.",
+      "Cap the loop at five iterations and treat reaching the cap as the signal that the agent has finished.",
+      "Inspect only the last content block of each response and ignore any earlier blocks."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "answer": "stop_reason is the designed termination signal, and tool results must be appended to history for the model to act on them — those two together are the agentic loop. Scanning for a completion phrase parses natural language for control flow, a documented anti-pattern. An iteration cap is a safety net, never the primary stopping mechanism. Inspecting only the last block still infers completion from content shape, which is the original bug: a response can carry text and tool_use blocks together."
+  },
+  {
+    "id": 529,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.1",
+    "question": "A team is reviewing an agent that hard-codes the sequence search → analyze → summarize on every request, regardless of what the user asked. Which TWO statements correctly describe the trade-off against a model-driven loop? (Select TWO.)",
+    "options": [
+      "A fixed sequence cannot skip steps that are irrelevant to a given request, so it spends tool calls on work the task did not require.",
+      "A model-driven loop lets Claude choose the next tool from the results so far, which suits requests whose shape is not knowable in advance.",
+      "A fixed sequence is always preferable because deterministic ordering removes the need to inspect stop_reason.",
+      "A model-driven loop removes the need to append tool results to the conversation, since the model tracks its own calls.",
+      "A fixed sequence guarantees higher first-contact resolution because every request receives the full pipeline."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The genuine trade-off is adaptability against predictability: a fixed pipeline wastes calls on irrelevant steps, while a model-driven loop selects the next action from accumulated context. A fixed sequence still needs stop_reason to know when the model has finished. No loop design removes the requirement to append tool results — that is how the model sees them at all. And running the full pipeline on every request does not raise resolution rates; it raises cost and latency."
+  },
+  {
+    "id": 530,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.2",
+    "question": "In a research system, the search and analysis subagents have been given a direct channel to each other to save round-trips. Failures between them are now untraceable and the coordinator cannot explain incomplete reports. Which TWO properties of hub-and-spoke orchestration does this design give up? (Select TWO.)",
+    "options": [
+      "A single place where inter-agent errors are observed and handled consistently.",
+      "Controlled information flow, with the coordinator deciding what each subagent receives.",
+      "The ability for subagents to run in parallel rather than sequentially.",
+      "The isolation of each subagent's context from the others.",
+      "The requirement that allowedTools include \"Task\" before any subagent can be spawned."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Routing everything through the coordinator is what buys observability and controlled routing — a direct channel forfeits exactly those. Parallelism is unaffected: the coordinator can still emit multiple Task calls in one response. Context isolation is a property of how subagents are spawned, not of who talks to whom. And the Task-tool requirement is unchanged by adding a side channel."
+  },
+  {
+    "id": 531,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.2",
+    "question": "A coordinator decomposes every research topic into exactly two subtasks and dispatches them to two subagents. Broad topics come back with visible coverage holes, and the two agents often duplicate each other's sources. Which TWO changes address the causes? (Select TWO.)",
+    "options": [
+      "Partition the scope explicitly, assigning each subagent distinct subtopics or source types so their work does not overlap.",
+      "Have the coordinator evaluate the synthesis for gaps and re-delegate targeted follow-up queries until coverage is sufficient.",
+      "Increase the number of subagents to a fixed eight, so any topic is covered by sheer volume.",
+      "Let each subagent decide independently how to split the overall topic, so decomposition adapts to the material.",
+      "Instruct the synthesis agent to fill any remaining gaps from its own general knowledge."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Overlap is a partitioning failure and coverage holes are a refinement failure, so explicit scope assignment plus an iterative gap-and-re-delegate loop addresses both. A fixed larger fan-out repeats the same unpartitioned overlap at greater cost. Letting each subagent decompose independently is what produced the duplication. Filling gaps from general knowledge manufactures uncited claims in a product whose whole purpose is cited research."
+  },
+  {
+    "id": 532,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.3",
+    "question": "A synthesis subagent is invoked with the prompt \"Synthesize the research findings\" and returns generic prose citing none of the search agent's results. Which TWO facts explain the failure and its fix? (Select TWO.)",
+    "options": [
+      "Subagents do not inherit the coordinator's conversation history, so \"the research findings\" refers to material this agent has never seen.",
+      "The coordinator must pass the actual findings inside the synthesis subagent's prompt.",
+      "The synthesis subagent needs its own web-search tool so it can gather the findings itself.",
+      "Subagent prompts are truncated by default, so the findings were dropped before the agent ran.",
+      "The coordinator must enable extended thinking on the synthesis subagent for it to reason over prior results."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Context isolation is the rule: a subagent sees only what its prompt contains, so the coordinator has to include the findings explicitly. Giving synthesis its own search tool duplicates the search agent's role instead of fixing the handoff, and invites the cross-specialization misuse that scoped tool sets exist to prevent. There is no default truncation of subagent prompts. Extra reasoning capacity over an empty input still produces generic output — the missing ingredient is data."
+  },
+  {
+    "id": 533,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.3",
+    "question": "An architect wants three independent hypotheses explored from one expensive codebase analysis, without any branch's exploration contaminating the others. Which TWO approaches achieve this? (Select TWO.)",
+    "options": [
+      "Fork the session from the completed analysis so each branch inherits the baseline and then evolves independently.",
+      "Emit three Task calls in a single coordinator response, each carrying the analysis summary in its prompt.",
+      "Run the three hypotheses sequentially in one session, asking Claude to forget the previous one before starting the next.",
+      "Re-run the full codebase analysis at the start of each of the three explorations.",
+      "Give one subagent all three hypotheses and ask it to keep its reasoning about each separate."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Forking gives independent branches off a shared baseline, and parallel Task calls with the summary embedded give the same isolation through explicit context passing — both preserve the analysis without re-paying for it. Asking a model to forget is not a mechanism; context cannot be selectively discarded on request. Re-running the analysis three times pays the expensive step repeatedly. One agent holding all three hypotheses is precisely the cross-contamination the requirement rules out."
+  },
+  {
+    "id": 534,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "Policy requires identity verification before any refund. Logs show the agent occasionally calls process_refund using only a customer's stated name. Which TWO measures give the guarantee the business needs? (Select TWO.)",
+    "options": [
+      "A programmatic prerequisite that blocks process_refund until get_customer has returned a verified customer ID.",
+      "A hook that intercepts the outgoing process_refund call and rejects it when no verified ID is present in session state.",
+      "A system prompt line stating that verification is mandatory before any order operation.",
+      "Few-shot examples showing the agent calling get_customer first even when the customer volunteers order details.",
+      "Lowering temperature so the agent follows the documented sequence more consistently."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Financial controls need deterministic enforcement, and both a prerequisite gate and a tool-call interception hook enforce in code — the violating call cannot execute. Prompt instructions and few-shot examples improve the odds but retain a non-zero failure rate, which is what the logs already demonstrate. Temperature is a sampling parameter and has no bearing on compliance."
+  },
+  {
+    "id": 535,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "An agent escalates a billing dispute to a human queue whose agents cannot see the conversation transcript. Which TWO elements must the handoff carry for the customer not to start over? (Select TWO.)",
+    "options": [
+      "The root cause established so far, with the order numbers and amounts the investigation turned up.",
+      "A recommended action, so the human starts from a position rather than from scratch.",
+      "The raw JSON of every tool result gathered during the session.",
+      "A sentiment score describing how frustrated the customer sounded.",
+      "Only the customer's name, so the human forms an unbiased view."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "A structured handoff transfers case state: what was found, the identifiers and figures behind it, and what the agent proposes. Raw tool output transfers unprocessed noise and leaves the analysis to be redone. A sentiment score conveys mood, not case state. Withholding everything but the name discards completed investigation and forces the customer to repeat themselves — the exact failure the protocol exists to prevent."
+  },
+  {
+    "id": 536,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.5",
+    "question": "Order lookups reach the agent from three MCP tools that report timestamps as Unix epochs, ISO 8601 strings, and numeric status codes respectively. The agent misreads dates and statuses. Which TWO statements about a PostToolUse hook here are correct? (Select TWO.)",
+    "options": [
+      "It can normalize each tool's result into one representation before the model ever processes it.",
+      "It fixes the inconsistency deterministically, where a prompt instruction to interpret formats carefully would not.",
+      "It intercepts the agent's outgoing tool calls, so it can also block calls that violate policy.",
+      "It removes the need to append tool results to the conversation history.",
+      "It applies only to built-in tools and cannot transform MCP tool results."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "PostToolUse runs on the result path, so it can normalize heterogeneous formats deterministically — code, not persuasion. Blocking outgoing calls is the job of a pre-call interception hook, not PostToolUse; the two hook points are distinct. Results still have to enter conversation history for the model to reason over them. And hooks are not restricted to built-in tools."
+  },
+  {
+    "id": 537,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.5",
+    "question": "A team must decide which controls belong in hooks rather than in the system prompt. Which TWO rules belong in a hook? (Select TWO.)",
+    "options": [
+      "Refunds above $500 must never execute autonomously and must be redirected to human escalation.",
+      "Personally identifying fields must be stripped from tool results before the model sees them.",
+      "Replies should adopt a warm, plain-English tone with no jargon.",
+      "The agent should prefer lookup_order when the customer supplies an order number.",
+      "Summaries should lead with customer impact and end with the decisions required."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Hooks are for rules that must hold every time: a financial threshold and a data-redaction requirement both carry consequences that a probabilistic instruction cannot underwrite. Tone, tool preference, and summary structure are stylistic and selection guidance — they belong in the system prompt or the tool descriptions, where being followed most of the time is acceptable."
+  },
+  {
+    "id": 538,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.6",
+    "question": "A team is choosing decomposition strategies for two workflows: a release checklist that always audits the same six aspects, and a production incident whose next step depends on each finding. Which TWO pairings are correct? (Select TWO.)",
+    "options": [
+      "Prompt chaining for the release checklist, since the steps are known before the work starts.",
+      "Dynamic adaptive decomposition for the incident, since intermediate findings determine the next subtask.",
+      "Dynamic adaptive decomposition for the release checklist, so it can adjust to each release.",
+      "Prompt chaining for the incident, so the investigation follows a repeatable sequence.",
+      "A single maximal prompt for both, so nothing is lost between steps."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Match the structure to the uncertainty: a fixed sequence suits predictable multi-aspect work, and adaptive decomposition suits investigation where the path emerges from evidence. Applying adaptivity to a fixed checklist pays overhead for flexibility that is never used, and forcing an incident down a script written before the evidence existed is how investigations miss the actual cause. One maximal prompt reproduces the attention dilution that decomposition exists to avoid."
+  },
+  {
+    "id": 539,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.6",
+    "question": "An agent is asked to \"add comprehensive tests to this legacy codebase.\" Nobody knows yet where risk concentrates or what depends on what. Which TWO steps should the decomposition begin with? (Select TWO.)",
+    "options": [
+      "Map the codebase structure to establish what exists and how it fits together.",
+      "Identify the high-impact areas and build a prioritized plan that adapts as dependencies surface.",
+      "Work through the source files in directory order until the budget runs out.",
+      "Generate the full test suite in a single maximal request.",
+      "Restrict the work to files modified in the last month, as a proxy for risk."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Open-ended work starts by understanding the terrain and then prioritizing by impact, letting the plan evolve as discoveries land. Directory order spends effort alphabetically rather than by risk. One maximal request asks a single pass to do what requires discovery. And recency is a poor proxy for risk in legacy code, where the dangerous parts are often precisely the ones nobody has touched."
+  },
+  {
+    "id": 540,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.7",
+    "question": "A developer returns to a week-old investigation session. In the meantime teammates have rewritten several of the files it analyzed. Which TWO responses are sound? (Select TWO.)",
+    "options": [
+      "Start a fresh session seeded with a structured summary of the prior conclusions, discarding the stale tool results.",
+      "If only a couple of files changed, resume the session and tell it explicitly which files are now different so it re-reads those.",
+      "Resume as-is, since the session re-verifies file contents automatically on resume.",
+      "Resume as-is and raise max_tokens so the model can hold both old and new versions.",
+      "Always start from zero exploration, since any resumed context risks staleness."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The choice turns on how much of the prior context is still true: heavy churn means keep the conclusions and drop the evidence, light churn means resume and name what changed for targeted re-analysis. Nothing re-verifies stale tool results automatically — they sit in context as though still accurate. Raising max_tokens addresses output length, not correctness. Always starting fresh throws away a valid technique and re-pays for exploration that was mostly still good."
+  },
+  {
+    "id": 541,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.7",
+    "question": "A developer keeps three long-running investigations in one repository — a performance issue, a security review, and a migration — and wants to move between them across days. Which TWO practices support this? (Select TWO.)",
+    "options": [
+      "Give each investigation its own named session and resume the one being continued by name.",
+      "Fork a session when a single investigation needs to branch into competing approaches from the same baseline.",
+      "Keep all three investigations in one long session so shared codebase context is not re-established.",
+      "Paste the previous day's terminal scrollback as the first message of a new session each morning.",
+      "Rely on the agent recognizing which investigation is being continued from the first question asked."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Named sessions keep separate lines of work separate and resumable; forking handles branching within one line of work. Merging all three into one session is what produces the cross-topic conflation that degrades long conversations. Scrollback is an unstructured substitute for the session's actual state. And nothing lets an agent infer which of three investigations is meant — that is what naming is for."
+  },
+  {
+    "id": 542,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 1,
+    "task": "2.1",
+    "question": "get_customer and lookup_order both carry one-line descriptions and accept similar identifier formats, and the agent routes between them unreliably. Which TWO description changes attack the cause? (Select TWO.)",
+    "options": [
+      "Add boundary language stating when to use each — lookup_order when an order number is present, get_customer to verify identity before account operations.",
+      "Document each tool's expected input formats and give example queries it is meant to handle.",
+      "Prefix both descriptions with \"IMPORTANT:\" so the model weights them more heavily.",
+      "Shorten both descriptions so there is less text for the model to confuse.",
+      "Rely on the tool names alone, since names are the first thing the model reads."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Descriptions are the primary selection mechanism, so the fix is to add discriminating information: explicit boundaries between overlapping tools, plus input formats and example queries that show each tool's territory. Emphasis markers add weight without adding discrimination. Shortening removes information from tools that already have too little. Names help, but they are not where the selection signal lives."
+  },
+  {
+    "id": 543,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 3,
+    "task": "2.1",
+    "question": "A system prompt says \"analyze anything the user shares,\" and the agent now routes web results to analyze_document, which expects uploaded files. The tool descriptions themselves are detailed and accurate. Which TWO fixes are appropriate? (Select TWO.)",
+    "options": [
+      "Review the system prompt for keyword-sensitive wording that overrides well-written tool descriptions.",
+      "Rename the web-facing tool to something specific, such as extract_web_results, with a web-only description.",
+      "Delete analyze_document, since the two tools evidently overlap.",
+      "Add a routing layer that keyword-matches the user's input and pre-selects the tool before the model sees it.",
+      "Move both tools behind a single analyze_anything tool that decides internally which backend to use."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "When descriptions are already good, the remaining causes are prompt wording that creates unintended associations and names that fail to signal territory — so audit the prompt and rename for specificity. Deleting a tool removes a capability rather than the ambiguity. A keyword router bypasses the model's language understanding and is over-engineered for a wording problem. Consolidating into one generic tool recreates exactly the overloaded surface that purpose-specific tools exist to avoid."
+  },
+  {
+    "id": 544,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 1,
+    "task": "2.2",
+    "question": "A refund is rejected because the return window has closed, and the tool reports it with the generic string \"Operation failed.\" The agent retries the call four times, then apologizes without explaining anything. Which TWO fields would let the agent behave correctly? (Select TWO.)",
+    "options": [
+      "An errorCategory of \"business\", distinguishing a policy refusal from a transient outage.",
+      "A customer-facing explanation of the returns policy that the agent can relay.",
+      "A retriable flag set to true, so the agent's retries are at least well-formed.",
+      "A stack trace from the returns service, giving the agent maximum detail.",
+      "An empty result marked as success, so the conversation stays positive."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Categorizing the failure as a business rule stops the futile retry loop, and a human-readable explanation gives the agent something true to tell the customer. Marking a deterministic policy refusal as retryable guarantees the wasted attempts continue. A stack trace exposes internals the agent cannot act on and must not repeat. Reporting failure as success is silent suppression — it converts a refusal into misinformation."
+  },
+  {
+    "id": 545,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 3,
+    "task": "2.3",
+    "question": "Every subagent in a research system receives the same 18-tool catalog. The synthesis agent runs its own web searches and the search agent attempts document parsing. Which TWO changes address this? (Select TWO.)",
+    "options": [
+      "Scope each subagent's tool set to the handful its role actually requires.",
+      "Give synthesis a narrow verify_fact tool for its high-frequency checking need, routing complex cases back through the coordinator.",
+      "Alphabetize the catalog so selection is easier to reason about.",
+      "Add a nineteenth tool whose job is to tell each agent which tool to use.",
+      "Write longer system prompts listing, for each agent, the tools it must ignore."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Large inventories degrade selection and out-of-role tools invite misuse, so the architectural fix is role-scoped tool sets plus a deliberately narrow cross-role tool where a genuine high-frequency need exists. Ordering does not reduce decision complexity. A meta-tool adds selection complexity to solve selection complexity. And asking prompts to enumerate forbidden tools fights an inventory problem that configuration should remove."
+  },
+  {
+    "id": 546,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 3,
+    "task": "2.3",
+    "question": "Which TWO statements about tool_choice are accurate? (Select TWO.)",
+    "options": [
+      "\"any\" requires the model to call some tool but leaves the choice of which to the model.",
+      "Forcing a named tool guarantees that specific tool runs, which suits ordering a prerequisite extraction before enrichment steps.",
+      "\"auto\" guarantees a tool call and differs from \"any\" only in how ties are broken.",
+      "Forcing a named tool prevents the model from calling any other tool for the remainder of the conversation.",
+      "Omitting tool_choice guarantees structured output, since tool use is the default."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "\"any\" compels a call while preserving the model's choice, and a forced named tool pins the first call, which is how a prerequisite step is sequenced ahead of enrichment. \"auto\" permits the model to answer with conversational text instead of calling anything — it guarantees nothing. A forced selection applies to that request, not to the rest of the conversation. And the default behaves like \"auto\", so omitting it is exactly how unstructured text slips through."
+  },
+  {
+    "id": 547,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
+    "task": "2.4",
+    "question": "A team shares a Jira MCP server that needs a token, while one developer runs a personal, unstable server of their own. Which TWO configuration choices are correct? (Select TWO.)",
+    "options": [
+      "Put the shared server in project-scoped .mcp.json, referencing the token through environment variable expansion so no secret is committed.",
+      "Put the personal server in user-scoped ~/.claude.json, where it affects nobody else.",
+      "Put both in .mcp.json, with the token pasted in so teammates need no local setup.",
+      "Put both in ~/.claude.json and document the shared one in the team wiki.",
+      "Put the shared server in CLAUDE.md and the personal one in .claude/commands/."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Scoping follows audience: project-scoped configuration distributes team tooling through version control with ${VAR} expansion keeping credentials out of the repository, and user-scoped configuration keeps experimental servers private. Committing a live token exposes a secret to everyone with repository access. Putting shared infrastructure in personal config turns it into a manual wiki chore that drifts. And neither CLAUDE.md nor the commands directory configures MCP servers."
+  },
+  {
+    "id": 548,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 3,
+    "task": "2.4",
+    "question": "Agents in a documentation system spend many calls discovering what data exists — listing collections, probing for schemas — before real work begins. Which TWO MCP-side changes reduce this overhead? (Select TWO.)",
+    "options": [
+      "Expose the content catalogs — collection hierarchies, schema listings — as MCP resources the agent can consult directly.",
+      "Expand the MCP tools' descriptions to state what each returns, so the agent stops probing to find out.",
+      "Hard-code the current inventory into every system prompt.",
+      "Remove the discovery tools so agents work from whatever they are given.",
+      "Raise the per-session tool-call budget so the exploration is affordable."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Resources exist to give agents visibility into available content without exploratory calls, and richer tool descriptions remove the probing done just to learn what a tool returns. Hard-coding an inventory into the prompt goes stale the moment the data changes. Removing discovery trades wasted calls for blindness. Raising the budget pays for the inefficiency instead of removing it."
+  },
+  {
+    "id": 549,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
+    "task": "2.5",
+    "question": "An agent must (a) locate every file whose name matches **/*.integration.ts and (b) find every call site of a function named reconcileLedger. Which TWO tool selections are correct? (Select TWO.)",
+    "options": [
+      "Glob for the integration test files, since matching file paths against a pattern is Glob's job.",
+      "Grep for reconcileLedger, since searching file contents for an identifier is Grep's job.",
+      "Grep with a filename pattern to find the integration test files.",
+      "Glob for reconcileLedger across file contents.",
+      "Bash running find piped through cat for both, to keep the approach uniform."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The division is clean: Glob matches paths, Grep searches contents. The two swapped options put each tool in the other's territory. Shelling out to find and cat abandons both purpose-built tools for a pipeline that floods context with file contents nobody asked for."
+  },
+  {
+    "id": 550,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
+    "task": "2.5",
+    "question": "An Edit call fails because its anchor text appears in seven places in a generated file, and separately an engineer needs to understand how the billing module works without exhausting context. Which TWO approaches are correct? (Select TWO.)",
+    "options": [
+      "For the failed edit, Read the full file and Write back the modified contents.",
+      "For the billing module, Grep to find entry points and then Read selectively along the traced imports.",
+      "For the failed edit, retry the same Edit until the match resolves.",
+      "For the failed edit, delete six of the seven occurrences so the anchor becomes unique.",
+      "For the billing module, Read every file in the directory upfront so nothing is missed."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Read + Write is the documented fallback when Edit cannot find unique anchor text, and incremental Grep-then-Read is how codebase understanding is built without spending the whole context budget. Retrying a deterministic failure changes nothing — a sevenfold match will not resolve itself. Mutilating the file to satisfy the tool corrupts the code. And reading everything upfront is precisely the exhaustion the incremental pattern avoids."
+  },
+  {
+    "id": 551,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.1",
+    "question": "A new teammate's sessions ignore the team's coding standards, which live in the original developer's ~/.claude/CLAUDE.md. Which TWO steps resolve this? (Select TWO.)",
+    "options": [
+      "Move the standards into the project-level CLAUDE.md so every clone receives them through version control.",
+      "Run /memory in a session to confirm which memory files actually loaded.",
+      "Email the file to the teammate so they can place it in their own home directory.",
+      "Have the teammate reinstall Claude Code to refresh its configuration.",
+      "Paste the standards at the top of each session until they are learned permanently."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "User-level configuration never travels through version control, so team standards belong at project level — and /memory is the diagnostic that shows which memory files a session picked up. Emailing the file distributes configuration by hand and drifts on the next change. Reinstalling addresses software, not file location. And nothing is learned between sessions; manual pasting invites the omission it is meant to prevent."
+  },
+  {
+    "id": 552,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.1",
+    "question": "A monorepo's root CLAUDE.md has grown to 1,800 lines spanning testing, API conventions, deployment, and styling, and every session loads all of it. Which TWO reorganizations are appropriate? (Select TWO.)",
+    "options": [
+      "Split it into topic-specific files under .claude/rules/, such as testing.md and api-conventions.md.",
+      "Use @import in each package's CLAUDE.md to pull in only the standards that package's maintainers need.",
+      "Move the whole file into each developer's user-level CLAUDE.md.",
+      "Convert the file into a slash command developers run when they want the standards applied.",
+      "Delete the file and rely on the model's general knowledge of good practice."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "A monolith is broken up either by topic files under .claude/rules/ or by selective @import in each package, both of which keep instructions modular. Pushing it to user level unshares team configuration and guarantees divergence. Turning always-relevant standards into an opt-in command makes them forgettable. Deleting the file discards hard-won project conventions the model cannot infer."
+  },
+  {
+    "id": 553,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.2",
+    "question": "A team is writing a skill that scaffolds components and produces a great deal of exploratory output on the way. Which TWO frontmatter settings address their stated needs — that it must never run shell commands, and that its exploration must not crowd the main conversation? (Select TWO.)",
+    "options": [
+      "allowed-tools, permitting only the file operations the skill needs and excluding Bash.",
+      "context: fork, so the skill runs in an isolated subagent context and returns only its result.",
+      "argument-hint, so the skill prompts for the component name when invoked bare.",
+      "disable-model-invocation, so only a human can trigger the skill.",
+      "paths, so the skill activates only for files matching a glob."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "allowed-tools is the enforcement mechanism for what a skill may invoke, and context: fork is what keeps verbose exploration out of the main session. argument-hint governs parameter prompting, which is a different need. disable-model-invocation controls who triggers the skill, not what it can do or where its output lands. paths conditions activation on file patterns and does neither."
+  },
+  {
+    "id": 554,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.3",
+    "question": "Test-file conventions need to apply to every *.test.tsx in a codebase, wherever it sits, and the team does not want to maintain a rule file per feature folder. Which TWO statements about path-specific rules apply? (Select TWO.)",
+    "options": [
+      "A single .claude/rules/ file with paths: [\"**/*.test.tsx\"] covers all matching files regardless of directory.",
+      "The rule loads only when Claude works with a matching file, so it costs no context on unrelated work.",
+      "Subdirectory CLAUDE.md files are the better fit, since conventions should live beside the code.",
+      "A rule without a paths field loads only when explicitly invoked.",
+      "Path-scoped rules are evaluated on every tool call, not just on file reads."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Glob-scoped rules are exactly right for conventions that span directories, and their conditional loading is what keeps irrelevant context out of unrelated sessions. Per-directory CLAUDE.md files are the maintenance burden the team wants to avoid, and they miss files in folders nobody remembered. A rule with no paths field loads unconditionally, not on invocation. And path rules trigger when Claude reaches a matching file, not on every tool use."
+  },
+  {
+    "id": 555,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.3",
+    "question": "A team keeps Terraform conventions in the root CLAUDE.md, where they load into every session including pure frontend work. Which TWO outcomes follow from moving them into a path-scoped rule? (Select TWO.)",
+    "options": [
+      "Sessions that never touch infrastructure files stop paying context for infrastructure conventions.",
+      "The conventions still apply automatically when someone does edit a matching file, with no manual step.",
+      "The conventions become opt-in, so a developer must remember to load them.",
+      "The rule overrides any conflicting instruction in the project CLAUDE.md by default.",
+      "Path scoping also restricts which tools Claude may use on those files."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The point of path scoping is conditional loading without losing automatic application: irrelevant sessions stay lean, and matching work still gets the rules. It does not make anything opt-in — that would be a skill. Scoping controls when a rule loads, not how conflicts resolve. And it has no bearing on tool permissions, which are configured separately."
+  },
+  {
+    "id": 556,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.4",
+    "question": "Two tasks arrive: a null-check fix in one function with a clear stack trace, and a state-management library migration touching 40+ files with several viable approaches. Which TWO assignments are correct? (Select TWO.)",
+    "options": [
+      "Direct execution for the null check, which is well-scoped and unambiguous.",
+      "Plan mode for the migration, whose scale and competing approaches warrant design before any file changes.",
+      "Plan mode for the null check, since planning never hurts.",
+      "Direct execution for the migration, since the changes are mechanical once started.",
+      "Plan mode for both, then discard whichever plan proves unnecessary."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The rule is proportionality: direct execution for simple well-understood changes, plan mode where scale, architectural implications, or multiple valid approaches make design-before-commitment valuable. Taxing a one-line fix with planning ceremony wastes effort, and executing a 40-file migration unplanned invites the rework plan mode exists to prevent. Planning both and discarding one is the same tax with extra steps."
+  },
+  {
+    "id": 557,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.4",
+    "question": "A large refactor has an exploration phase that generates thousands of lines of discovery output, followed by planning and implementation. The team wants the main conversation focused on coordination. Which TWO approaches fit? (Select TWO.)",
+    "options": [
+      "Delegate the verbose discovery to the Explore subagent, which returns a summary rather than the transcript.",
+      "Use plan mode for the design decisions, then switch to direct execution once the approach is settled.",
+      "Raise the context window by switching models and continue accumulating discovery output.",
+      "Run the entire refactor in plan mode, including the mechanical file edits.",
+      "Skip exploration and begin editing, planning as problems appear."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Subagent delegation keeps verbose exploration out of the main window, and plan-then-execute matches each phase to the mode it needs. A bigger window postpones the same degradation at higher cost. Keeping mechanical edits in plan mode adds ceremony to work that no longer needs it. And skipping exploration on a large refactor is what produces the mid-flight discovery of unaccounted dependencies."
+  },
+  {
+    "id": 558,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.5",
+    "question": "A developer's prose description of a data transformation is interpreted differently on each attempt, producing inconsistent output shapes. Which TWO techniques most reliably communicate the requirement? (Select TWO.)",
+    "options": [
+      "Supply two or three concrete input/output pairs demonstrating the transformation.",
+      "Write a test suite covering the expected behaviour and edge cases first, then iterate by sharing the failures.",
+      "Restate the prose description at greater length, covering more contingencies.",
+      "Lower the temperature so the wording is interpreted more literally.",
+      "Ask the model to describe its understanding, then approve it and proceed."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Concrete examples and test-driven iteration both replace ambiguous prose with something checkable — an expected output the model can match against. Longer prose compounds the ambiguity rather than resolving it. Temperature affects sampling, not interpretation of an underspecified requirement. And an approved paraphrase still leaves the specification in prose, where the inconsistency originated."
+  },
+  {
+    "id": 559,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.5",
+    "question": "A review turns up two problems caused by one root issue, plus a separate unrelated formatting inconsistency. Which TWO practices reflect sound iterative refinement here? (Select TWO.)",
+    "options": [
+      "Report the two related problems together in one message, since fixing them in isolation would leave the system inconsistent.",
+      "Raise the unrelated formatting issue separately, since it does not interact with the others.",
+      "Report all three at once regardless, since batching is always more efficient.",
+      "Report them strictly one at a time, since a single change per iteration is always clearer.",
+      "Ask the model to find and fix everything itself without naming any of the three."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The distinction is interaction: issues that interact are fixed together so the intermediate state is never inconsistent, while independent issues are handled separately to keep each change attributable. Batching everything ignores that distinction, and strict one-at-a-time forces coupled fixes into an incoherent middle state. Naming nothing forfeits the specific feedback that makes iteration work."
+  },
+  {
+    "id": 560,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.6",
+    "question": "A CI job must run Claude Code non-interactively and emit findings the pipeline can post as inline PR comments. Which TWO flags are required? (Select TWO.)",
+    "options": [
+      "-p (--print), so the run does not wait for interactive input and hang the job.",
+      "--output-format json together with --json-schema, so findings arrive machine-parseable in the shape the pipeline expects.",
+      "--resume, so the job continues the previous run's review session.",
+      "--fork-session, so each CI run branches from a shared baseline.",
+      "--dangerously-skip-permissions, since CI cannot answer permission prompts."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The CI pair is non-interactive execution plus enforced structured output — that is what removes both the hang and the prose parsing. Resuming a prior session imports stale context into an automated run. Forking addresses divergent exploration, not CI invocation. And skipping permissions is a sandbox-safety decision, not what makes output parseable."
+  },
+  {
+    "id": 561,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
+    "task": "4.1",
+    "question": "A review prompt says \"be conservative and report only high-confidence findings,\" and false positives remain high. Which TWO changes actually improve precision? (Select TWO.)",
+    "options": [
+      "Define categorically which issue types to report — bugs, security — and which to skip, such as minor style.",
+      "Replace the vague accuracy instruction with an operational one, for example flagging a comment only when its claimed behaviour contradicts the code.",
+      "Strengthen the wording to \"be extremely conservative\" for emphasis.",
+      "Report everything but sort the findings by the model's self-reported confidence.",
+      "Reduce the number of files reviewed per run so there is less to get wrong."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Precision comes from criteria the model can apply, not from adjectives: explicit include/exclude categories and operational definitions both give a decision rule. Intensifying vague language adds no operational content. Sorting by self-reported confidence reorders noise rather than reducing it, and that confidence is poorly calibrated anyway. Reviewing fewer files applies the same faulty judgement to a smaller surface."
+  },
+  {
+    "id": 562,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
+    "task": "4.1",
+    "question": "One finding category runs at a 70% false-positive rate, and developers have begun dismissing the reviewer's accurate security findings too. Which TWO responses are appropriate? (Select TWO.)",
+    "options": [
+      "Temporarily disable the offending category to protect trust in the categories that work.",
+      "Rewrite that category's criteria with concrete examples of what does and does not qualify, then re-enable it.",
+      "Ship more findings in that category to demonstrate its importance.",
+      "Ask developers to tolerate the noise while the prompt is tuned.",
+      "Rename the category so its findings are read with fresh eyes."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "High false-positive categories are contagious — they teach developers to dismiss everything — so the move is to withdraw the offender while fixing its criteria offline, then restore it. Shipping more of the noise accelerates the trust collapse. Asking humans to absorb a cost that configuration should eliminate pushes the problem onto the wrong party. Renaming relabels the same false positives."
+  },
+  {
+    "id": 563,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
+    "task": "4.2",
+    "question": "A reviewer keeps flagging an intentional idiom the team has agreed on, and detailed prose instructions have not stopped it. Which TWO few-shot practices address this? (Select TWO.)",
+    "options": [
+      "Provide contrasting examples of the accepted idiom alongside genuinely defective code that resembles it.",
+      "Show the reasoning for why each example is or is not reportable, so the judgement generalizes to unseen cases.",
+      "Include twenty or more examples so every variant of the idiom is covered explicitly.",
+      "Add a rule that any code carrying an explanatory comment is acceptable.",
+      "Exclude from review any file containing the idiom."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Few-shot works best when examples are targeted at the genuine ambiguity and show the reasoning, which is what lets the model generalize rather than pattern-match a fixed list. Twenty examples bloat context and dilute the signal of the ones that matter. A comment-based rule is trivially defeated by any commented bug. Excluding those files exempts exactly the code most in need of review."
+  },
+  {
+    "id": 564,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
+    "task": "4.2",
+    "question": "An extraction pipeline returns null for required fields whenever a document departs from the commonest layout — citations inline rather than in a bibliography, methodology embedded rather than sectioned. Which TWO few-shot strategies help? (Select TWO.)",
+    "options": [
+      "Include examples drawn from the varied structures, showing correct extraction from each layout.",
+      "Show how an informally expressed value should be normalized into the schema's expected form.",
+      "Add an instruction never to return null, so the model always supplies a value.",
+      "Restrict the pipeline to documents matching the common layout.",
+      "Increase temperature so the model considers less obvious document structures."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Few-shot examples covering the real variety of layouts, plus demonstrations of normalizing informal values, teach the model where the information lives when the structure shifts. Forbidding null does not create information — it invites fabrication to satisfy the schema. Narrowing the input set abandons the documents the pipeline exists to process. Temperature does not improve structural comprehension."
+  },
+  {
+    "id": 565,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
+    "task": "4.3",
+    "question": "A pipeline asks Claude to \"respond with JSON\" in plain text, and downstream parsing breaks on markdown fences and trailing commentary. Which TWO changes give schema-compliant output by construction? (Select TWO.)",
+    "options": [
+      "Define the extraction as a tool whose input schema is the JSON schema, and read the result from the tool_use block.",
+      "Set tool_choice to \"any\", so the model must call an extraction tool rather than reply with prose.",
+      "Post-process the text with regexes that strip fences and repair syntax.",
+      "Strengthen the instruction to \"respond ONLY with valid JSON, no exceptions\".",
+      "Switch the output format to XML, which models format more carefully."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Tool use with a JSON schema makes the output structurally guaranteed rather than merely requested, and tool_choice: \"any\" closes the remaining path where the model answers conversationally. Regex repair patches symptoms of a fundamentally text-shaped channel. A stronger instruction improves the odds without changing the channel. XML relocates the same free-text problem to different syntax."
+  },
+  {
+    "id": 566,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
+    "task": "4.3",
+    "question": "An invoice schema marks vendor_tax_id and category as required, with category an enum of four values. The model fabricates tax IDs on invoices that lack one, and forces unusual line items into the nearest enum value. Which TWO schema changes address these? (Select TWO.)",
+    "options": [
+      "Make vendor_tax_id optional or nullable, so absence has a legitimate representation.",
+      "Add an \"other\" enum value with a companion detail string for cases outside the four categories.",
+      "Add a prompt instruction never to invent a tax ID.",
+      "Validate tax IDs against a checksum and discard the ones that fail.",
+      "Lower the temperature so invented values are more conservative."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Both failures come from a schema that leaves no honest answer, so both fixes are schema-level: nullable fields let the model report absence, and an extensible \"other\" plus detail handles categories the enum did not anticipate. An instruction pitted against a structural requirement to produce a value loses. Checksum validation catches only malformed fabrications, not plausible ones. Lower temperature makes invented values look more conventional, not less invented."
+  },
+  {
+    "id": 567,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
+    "task": "4.4",
+    "question": "An extraction fails Pydantic validation on two fields and the pipeline resubmits the identical request, receiving the identical invalid output. Which TWO elements should the retry carry, and when should it be skipped? (Select TWO.)",
+    "options": [
+      "The original document, the failed extraction, and the specific validation errors, so the model can self-correct against what went wrong.",
+      "Skip the retry entirely when the required information is simply absent from the source, since no retry can produce it.",
+      "Only the validation errors, keeping the retry cheap.",
+      "A fixed five retries before routing to a human, regardless of the error type.",
+      "A different sample document, to give the model a fresh start."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Retry-with-error-feedback works because the model sees the source, its own failed output, and the precise errors — and the boundary matters: format and structural errors are recoverable, missing information is not. Sending errors without the document removes what the correction must reference. A fixed retry count ignores that distinction and burns attempts on unrecoverable cases. Substituting a different document abandons the extraction rather than repairing it."
+  },
+  {
+    "id": 568,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
+    "task": "4.4",
+    "question": "Since adopting tool use, extractions are always syntactically valid, yet invoices arrive whose line items do not sum to the stated total. Which TWO measures detect this class of error? (Select TWO.)",
+    "options": [
+      "Extract calculated_total alongside stated_total and flag any discrepancy between them.",
+      "Add a conflict_detected boolean the model sets when the source document contradicts itself.",
+      "Tighten the JSON schema further, since stricter schemas eliminate this class of error.",
+      "Re-run each extraction until the figures happen to reconcile.",
+      "Make every numeric field an unconstrained string so nothing can fail validation."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Tool use guarantees shape, not truth, so semantic errors need a semantic validation layer — self-check fields such as a computed total beside the stated one, and an explicit flag for internally inconsistent sources, make discrepancies machine-visible. No amount of schema strictness detects arithmetic that does not reconcile. Re-running until the numbers align selects for coincidence rather than correctness. Unconstrained strings destroy the structure downstream systems depend on."
+  },
+  {
+    "id": 569,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
+    "task": "4.5",
+    "question": "A team is deciding which workloads to move to the Message Batches API. Which TWO statements are accurate? (Select TWO.)",
+    "options": [
+      "Overnight test generation and weekly audit reports suit batch processing, being latency-tolerant and non-blocking.",
+      "Pre-merge checks that developers wait on should stay synchronous, since batches have no latency guarantee.",
+      "Batches are guaranteed to complete within one hour of submission.",
+      "The batch API supports multi-turn tool calling within a single request.",
+      "Batch responses cannot be correlated back to the requests that produced them."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The decision rule runs in both directions: latency-tolerant scheduled work fits the batch profile, and anything a developer is blocked on cannot absorb a window with no SLA. There is no one-hour guarantee — the window extends to 24 hours. Tools cannot be executed mid-request in a batch. And custom_id exists precisely to pair responses with their requests."
+  },
+  {
+    "id": 570,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
+    "task": "4.6",
+    "question": "A team notices that when the session which generated a change also reviews it, the review is conspicuously gentle. Adding \"now critically review your own work\" to that session does not help. Which TWO statements explain this and fix it? (Select TWO.)",
+    "options": [
+      "The session retains the reasoning that produced the code, which biases it against questioning its own decisions.",
+      "Running the review in an independent instance, without the generator's context, is what actually closes the gap.",
+      "The model is being agreeable, so instructing it to be harsher resolves the bias.",
+      "Reviews should be run on a larger model tier, since capability is the limiting factor.",
+      "Generation and review should be separated by a delay so the session's context decays."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "This is a context effect, not a personality or capability one: the generating session carries the rationale that produced the code, so only an instance without that context evaluates it on its own terms. Instructing the same session to be harsher leaves the biasing context in place, which is why the added instruction changed nothing. The same model reviews well when independent, so tier is not the constraint. And session context does not decay with elapsed time."
+  },
+  {
+    "id": 571,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
+    "task": "4.6",
+    "question": "A single-pass review of a 25-file pull request produces uneven depth and misses a bug pattern in one file that it flags correctly in another. Which TWO elements of a multi-pass architecture address this? (Select TWO.)",
+    "options": [
+      "A per-file pass that gives each file focused local analysis, avoiding attention dilution across the diff.",
+      "A separate cross-file integration pass that examines data flow and consistency between files.",
+      "A single pass with the instruction to be equally thorough on every file.",
+      "Reviewing only the files with the largest diffs, where problems concentrate.",
+      "Running the same single-pass review three times and merging the findings."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Splitting the work gives each file undivided attention and then adds an integration pass for the relationships no single-file view can see — that is what fixes both the uneven depth and the missed cross-file inconsistency. Instructing one pass to be uniformly thorough does not create the attention the architecture provides. Filtering by diff size uses a poor proxy for risk. Repeating the same diluted pass repeats its blind spots."
+  },
+  {
+    "id": 572,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 1,
+    "task": "5.1",
+    "question": "In long multi-issue sessions an agent begins misquoting refund amounts and order numbers, while every order lookup dumps 40+ fields into context. Which TWO changes address both problems? (Select TWO.)",
+    "options": [
+      "Extract the transactional facts — amounts, dates, order numbers, statuses — into a persistent case-facts block carried outside the summarized history.",
+      "Trim each tool result to the fields relevant to the current issue before it enters context.",
+      "Summarize the history more aggressively to make room.",
+      "Raise max_tokens so responses have space to restate the figures.",
+      "Ask the customer to repeat the key numbers periodically."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "The pair addresses both causes: precise values are protected from lossy summarization by living in a dedicated facts block, and the bloat is stopped at source by trimming verbose tool output before it accumulates. More aggressive summarization intensifies the exact failure — numbers dissolving into vagueness. max_tokens governs output length, not context fidelity. And asking the customer to repeat figures outsources the system's memory problem to the person it is meant to serve."
+  },
+  {
+    "id": 573,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.1",
+    "question": "A synthesis agent reliably reflects findings from the beginning and end of a long aggregated input but omits material from the middle. Which TWO mitigations are appropriate? (Select TWO.)",
+    "options": [
+      "Place a summary of the key findings at the start of the aggregated input.",
+      "Organize the detailed results under explicit section headers rather than as one continuous block.",
+      "Sort the findings randomly so no position is systematically favoured.",
+      "Submit the full input twice in the same request, so the middle appears near an edge on the second pass.",
+      "Instruct the model to pay equal attention to every part of the input."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Position effects are mitigated structurally: leading with a findings summary puts the essentials where they are reliably read, and explicit headers give the model navigable structure instead of an undifferentiated block. Randomizing order spreads the loss without reducing it. Duplicating the input doubles cost and still buries a middle. And an instruction cannot override a processing characteristic of long inputs."
+  },
+  {
+    "id": 574,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.3",
+    "question": "A web-search subagent must decide what to report when its searches fail or return nothing. Which TWO behaviours are correct? (Select TWO.)",
+    "options": [
+      "Recover locally from transient failures such as timeouts, propagating only what it cannot resolve, together with what it attempted and any partial results.",
+      "Distinguish an access failure from a valid empty result, since the two demand different coordinator decisions.",
+      "Terminate the whole research workflow on any single failure.",
+      "Return empty results marked as success so the pipeline keeps moving.",
+      "Report every problem with a uniform \"search unavailable\" status for consistency."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Resilient propagation is layered and honest: handle locally what is locally fixable, escalate the rest with enough context to act on, and never conflate a broken search with a search that legitimately found nothing. Terminating the workflow makes one failure fatal when partial-result strategies exist. Marking failure as success is silent suppression. A uniform status hides precisely the context recovery decisions depend on."
+  },
+  {
+    "id": 575,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.3",
+    "question": "A coordinator receives partial results because one source was unreachable, and the final report presents its conclusions with no indication of the gap. Which TWO practices correct this? (Select TWO.)",
+    "options": [
+      "Have the subagent return structured error context naming the failure type, what was attempted, and what alternatives exist.",
+      "Annotate the synthesis with coverage notes marking which conclusions are well-supported and which topics have gaps from unavailable sources.",
+      "Have the synthesis agent fill the gap from its own general knowledge so the report reads completely.",
+      "Suppress any conclusion touched by a partial source, so only fully-supported findings appear.",
+      "Report the whole run as failed, since the evidence base is incomplete."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Structured error context lets the coordinator decide intelligently, and coverage annotations carry that honesty through to the reader, who can then weigh the conclusions. Filling gaps from general knowledge manufactures unsourced claims in a cited product. Suppressing every partially-supported conclusion discards genuine findings. Failing the entire run throws away work that was largely successful."
+  },
+  {
+    "id": 576,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 2,
+    "task": "5.4",
+    "question": "Deep into a multi-hour exploration, an agent starts answering from \"typical patterns\" rather than the specific classes it discovered earlier. Which TWO practices counteract this? (Select TWO.)",
+    "options": [
+      "Maintain a scratchpad file of key findings as they are discovered, and have the agent consult it for later questions.",
+      "Delegate verbose investigations to subagents that return summaries, keeping the main session for coordination.",
+      "Switch to a model with a larger context window and continue accumulating.",
+      "Repeat the important questions twice in the same message for emphasis.",
+      "Ask the agent to be more specific in its answers."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Both practices manage what occupies context: a scratchpad persists precise findings outside the degrading conversation, and subagent delegation keeps verbose exploration out of the main window entirely. A larger window postpones the same degradation at higher cost. Repeating questions and asking for specificity add text to an already saturated context without removing any of the noise causing the problem."
+  },
+  {
+    "id": 577,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.5",
+    "question": "An extraction system reports 97% aggregate accuracy and leadership wants to drop human review of high-confidence results. Which TWO steps must come first? (Select TWO.)",
+    "options": [
+      "Segment the accuracy by document type and field, to confirm the average is not masking a failing segment.",
+      "Stand up stratified random sampling of high-confidence extractions to keep measuring the error rate once humans step back.",
+      "Accept the 97% aggregate as sufficient evidence on its own.",
+      "Review only the extractions the model itself flags as uncertain.",
+      "Stop measuring after review is reduced, since the sampling cost no longer earns its keep."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "answer": "Automation becomes defensible when segmentation proves no document type or field is failing behind the average, and when ongoing stratified sampling keeps measuring the population humans no longer see. The aggregate is exactly the number that hides segment failures. Reviewing only self-flagged cases misses the errors the model is confidently wrong about. And stopping measurement removes the instrumentation precisely as risk increases."
   }
 ];
