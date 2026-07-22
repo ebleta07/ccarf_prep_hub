@@ -1259,6 +1259,12 @@
       "In the .claude/skills directory inside the root of the repository.",
       "In a custom shell script in the scripts/ folder."
     ],
+    "optionNotes": [
+      "CLAUDE.md carries always-loaded project facts, not packaged multi-step procedures that only some tasks need.",
+      "A home-directory location is personal to one developer and never travels to teammates through the repository.",
+      "Correct. Skills committed under the repository's .claude/skills directory arrive with every clone, so the whole team gets them automatically.",
+      "A shell script in scripts/ is something a human runs; it is not a mechanism Claude picks up on its own."
+    ],
     "correct": 2,
     "answer": "Project skills go in the .claude/skills directory inside the root of the repository. Project-level skills are committed to version control and shared with anyone who clones the project, unlike CLAUDE.md which loads on every turn or personal skills in ~/.claude/skills."
   },
@@ -1289,6 +1295,12 @@
       "The developer's personal skill in their home directory wins.",
       "Claude Code throws a naming conflict error and refuses to load either skill.",
       "The two skills are merged together in the context window."
+    ],
+    "optionNotes": [
+      "Project scope does not override a developer's own definition of the same name.",
+      "Correct. The developer's personal skill takes precedence, so their own version is what runs inside that project.",
+      "A name collision resolves by precedence rather than failing; neither skill is rejected.",
+      "Skills are selected, not concatenated — merging two definitions of the same name is not what happens."
     ],
     "correct": 1,
     "answer": "The skill priority hierarchy is Enterprise -> Personal -> Project -> Plugins. Because Personal skills have a higher priority than Project-level skills, the developer's personal \"review-code\" skill will win and take precedence over the project-level skill."
@@ -1403,6 +1415,12 @@
       "For global project constraints, compiler configurations, and test commands that Claude must know in every single session.",
       "For custom environment setup scripts that should execute automatically before starting a tool call.",
       "For restricting tool usage to read-only commands during deployment."
+    ],
+    "optionNotes": [
+      "A 300-line checklist needed only occasionally is exactly what a skill is for, since it loads on demand.",
+      "Correct. Constraints, build configuration and test commands that must hold in every session belong in CLAUDE.md, which is always loaded.",
+      "Automatic execution before a tool call is a hook's job; CLAUDE.md is context, not an event handler.",
+      "Restricting tools is a permissions concern and is not enforced by anything written in CLAUDE.md."
     ],
     "correct": 1,
     "answer": "CLAUDE.md loads automatically at the start of every single conversation. It should be used for global, omnipresent project instructions (like strict compiler rules, test commands, or coding style guidelines) that Claude must keep in context at all times, whereas skills are for task-specific instructions."
@@ -2312,6 +2330,12 @@
       "Use direct execution with comprehensive upfront instructions detailing exactly how each service should be structured.",
       "Begin in direct execution mode and only switch to plan mode if you encounter unexpected complexity during implementation."
     ],
+    "optionNotes": [
+      "Correct. Scale, dependency discovery and multiple viable designs are exactly the conditions plan mode exists for.",
+      "Letting the architecture emerge from incremental edits is how a late dependency discovery forces rework.",
+      "Comprehensive upfront instructions assume the right structure is already known, which is what exploration is meant to establish.",
+      "Waiting for complexity to appear ignores that it is already stated in the requirements."
+    ],
     "correct": 0,
     "answer": "Plan mode is designed for exactly this: large-scale change, multiple valid approaches, and architectural decisions, explored safely before anything is committed. Making changes incrementally and letting the implementation reveal dependencies risks costly rework when those dependencies surface late. Writing comprehensive upfront instructions assumes the right structure is already known without exploring the code. And waiting to switch to plan mode only if complexity appears ignores that the complexity is stated in the requirements, not something that might emerge later."
   },
@@ -2593,6 +2617,12 @@
       "Rename the script with a .sh extension so Claude recognizes it as executable.",
       "Move the script into the /usr/local/bin directory."
     ],
+    "optionNotes": [
+      "There is no allowed-scripts list in CLAUDE.md; the failure is an operating-system permission, not a configuration one.",
+      "Correct. The script lacks the execute bit, so granting it with chmod +x is the fix.",
+      "A file extension does not confer permission to execute; the mode bits do.",
+      "Relocating the file changes where it lives without changing whether it may be run."
+    ],
     "correct": 1,
     "answer": "Scripts referenced by a skill need execute permission. Run 'chmod +x' on the script file to grant execute permission."
   },
@@ -2669,6 +2699,12 @@
       "In a Hook that fires on every file save to inject the strict mode flag.",
       "In an MCP server configuration that validates TypeScript settings."
     ],
+    "optionNotes": [
+      "A skill loads on demand, so a standard that must apply in every session would be missed whenever the skill was not invoked.",
+      "Correct. A project-wide standard that always applies belongs in the project's CLAUDE.md, which loads at the start of every session.",
+      "A hook injecting a flag on save enforces one narrow mechanic rather than establishing a standard the model writes to.",
+      "MCP servers expose tools and data; they are not where coding standards live."
+    ],
     "correct": 1,
     "answer": "CLAUDE.md is the correct place for always-on project-wide standards and constraints like TypeScript strict mode. It loads into every conversation, ensuring Claude always respects it."
   },
@@ -2683,6 +2719,12 @@
       "In a Skill, because it's task-specific expertise that's only relevant when doing PR reviews — it would clutter every conversation if placed in CLAUDE.md.",
       "In a Hook, because it should automatically run on every git commit event.",
       "In an MCP server, because it requires external tool integration to validate changes."
+    ],
+    "optionNotes": [
+      "Putting 300 lines in CLAUDE.md spends context on a checklist in every session, including the many that never review a pull request.",
+      "Correct. Task-specific expertise that matters occasionally belongs in a skill, where it loads only when the task calls for it.",
+      "A hook fires on an event; it is not a place to store review expertise.",
+      "An MCP server integrates external systems, which a written checklist does not require."
     ],
     "correct": 1,
     "answer": "It should be in a Skill. A PR review checklist is task-specific knowledge that's only relevant when the developer asks for a code review. Putting it in CLAUDE.md would clutter every conversation unnecessarily."
@@ -2744,6 +2786,12 @@
       "A Hook configured to fire on file save events.",
       "An MCP server that monitors the filesystem."
     ],
+    "optionNotes": [
+      "A skill runs when invoked or judged relevant, which is not the same as firing reliably on every save.",
+      "A CLAUDE.md instruction is guidance the model may follow, not an event handler that always executes.",
+      "Correct. A hook bound to the file-save event runs deterministically every time, which is what \"automatically, every time\" requires.",
+      "An MCP server exposes tools to the agent; it does not observe the filesystem for save events."
+    ],
     "correct": 2,
     "answer": "Hooks are the correct choice. They are event-driven and can be configured to fire on specific events like file saves, making them ideal for automated side effects of Claude's actions."
   },
@@ -2774,6 +2822,12 @@
       "CLAUDE.md for (1) and (2), Hook for (3) and (4), MCP server for (5).",
       "Skills for (1) and (2), Hooks for (3), CLAUDE.md for (4), MCP server for (5)."
     ],
+    "optionNotes": [
+      "Forcing all five needs into skills ignores that only one of them is an on-demand procedure.",
+      "Correct. Each requirement maps to the mechanism built for it: always-on standards to CLAUDE.md, an occasional checklist to a skill, automatic execution to a hook, delegated work to a subagent, and external integration to MCP.",
+      "Folding the occasional checklist into CLAUDE.md loads it in every session, and a hook cannot perform delegated investigation.",
+      "Putting always-on standards in a skill makes them opt-in, and a subagent is not where project context belongs."
+    ],
     "correct": 1,
     "answer": "(1) CLAUDE.md for always-on standards, (2) Skill for the on-demand migration checklist, (3) Hook for auto-testing on file save, (4) Subagent for isolated security audit delegation, (5) MCP server for Jira integration."
   },
@@ -2788,6 +2842,12 @@
       "Forcing everything into one feature (e.g., all into Skills) instead of combining the right feature for each use case.",
       "Having more than 3 skills loaded at the same time.",
       "Using CLAUDE.md and Skills simultaneously in the same project."
+    ],
+    "optionNotes": [
+      "Several MCP servers is a manageable configuration question, not the anti-pattern being warned about.",
+      "Correct. The anti-pattern is forcing everything through one mechanism instead of matching each need to the feature designed for it.",
+      "There is no limit at which loading skills becomes a mistake.",
+      "CLAUDE.md and skills are complementary by design and are meant to be used together."
     ],
     "correct": 1,
     "answer": "Don't force everything into skills (or any single feature) when another option fits better. Each feature handles its own specialty — CLAUDE.md for always-on rules, Skills for on-demand expertise, Hooks for events, Subagents for isolation, MCP for external tools. Combine them instead."
@@ -4792,6 +4852,12 @@
       "The conventions should be moved into a .claude/skills/ file instead.",
       "User-level CLAUDE.md isn't shared via version control; the conventions belong in project-level CLAUDE.md."
     ],
+    "optionNotes": [
+      "Configuration is read at session start; nothing here requires a restart that the new member has not already done.",
+      "Copying the file by hand distributes configuration manually and drifts the moment it changes.",
+      "Moving conventions into a skill makes them load only on demand, which is wrong for standards that always apply.",
+      "Correct. User-level CLAUDE.md never travels through version control, so shared conventions have to live in the project-level file."
+    ],
     "correct": 3,
     "answer": "User-level CLAUDE.md settings apply only to that individual user and are not shared with teammates via version control — the conventions need to be in the project-level CLAUDE.md to reach every team member."
   },
@@ -4807,6 +4873,12 @@
       "Reducing the file to bullet points only, without prose explanations.",
       "Moving the entire file into a single skill that loads on demand.",
       "Splitting the file into a separate CLAUDE.md per package with no cross-references."
+    ],
+    "optionNotes": [
+      "Correct. Selective @import lets each package pull in only the standards its maintainers actually need, keeping the shared material in one place.",
+      "Compressing prose to bullets shortens the file without addressing that most of it is irrelevant to any given developer.",
+      "A single on-demand skill makes always-relevant standards opt-in and easy to forget.",
+      "A per-package file with no cross-references duplicates the shared standards and guarantees they diverge."
     ],
     "correct": 0,
     "answer": "The @import syntax, which lets CLAUDE.md reference external files so each package's maintainers can selectively include only the standards files relevant to their own package, rather than loading one monolithic file for everyone."
@@ -4824,6 +4896,12 @@
       "Convert the entire CLAUDE.md into a series of custom slash commands.",
       "Split into focused, topic-specific files inside .claude/rules/."
     ],
+    "optionNotes": [
+      "One skill with progressive disclosure makes always-relevant standards load only when invoked.",
+      "The memory command inspects what is loaded; it is not a replacement for the instructions themselves.",
+      "Slash commands are invoked deliberately, which is wrong for conventions that should always apply.",
+      "Correct. Topic-specific files under .claude/rules/ keep each concern separate and independently maintainable."
+    ],
     "correct": 3,
     "answer": "Split the large CLAUDE.md into focused, topic-specific files inside .claude/rules/ — for example testing.md, api-conventions.md, and deployment.md — as an alternative to one monolithic file."
   },
@@ -4840,6 +4918,12 @@
       "Move the conventions into a directory-level CLAUDE.md inside /frontend.",
       "Split the conventions into a separate personal CLAUDE.md for frontend developers."
     ],
+    "optionNotes": [
+      "A slash command has to be remembered and invoked, whereas these conventions should simply apply when editing frontend files.",
+      "A clarifying comment still loads the conventions in every session, including backend-only work.",
+      "Correct. A directory-level CLAUDE.md inside /frontend loads when Claude works in that directory and stays out of the way otherwise.",
+      "A personal file is per-developer and unshared, so the team would not get the conventions at all."
+    ],
     "correct": 2,
     "answer": "Move the frontend-specific conventions into a directory-level CLAUDE.md placed inside the /frontend subdirectory itself, so they apply only when working within that directory rather than being loaded for every task."
   },
@@ -4854,6 +4938,12 @@
       "Reference all company-wide standards files via @import, then instruct Claude to ignore the irrelevant ones.",
       "Ask the marketing-site maintainers to remove their conventions from the shared standards.",
       "Use @import to selectively reference only the relevant shared standards file."
+    ],
+    "optionNotes": [
+      "Copying the content duplicates it, so the package's copy silently diverges from the company standard.",
+      "Importing everything and asking Claude to ignore the irrelevant parts still loads all of it into context.",
+      "Changing what other teams publish to suit one package inverts the problem.",
+      "Correct. @import referencing only the relevant shared file pulls in what is needed while leaving the rest out."
     ],
     "correct": 3,
     "answer": "Use @import in the payments package's CLAUDE.md to selectively reference the shared security standards file relevant to their domain, alongside their own package-specific content, rather than pulling in every standards file company-wide."
@@ -4871,6 +4961,12 @@
       "Use the /memory command to verify exactly which memory files are currently loaded.",
       "Ask Claude directly what instructions it's following and trust its self-report."
     ],
+    "optionNotes": [
+      "Comparing behaviour before and after a restart infers the answer from symptoms rather than reading it directly.",
+      "Searching the filesystem finds files that exist, not which ones this session actually loaded.",
+      "Correct. The memory command reports exactly which memory files are loaded, which is the direct answer to the question being asked.",
+      "Asking the model to describe its own instructions is self-report, not evidence."
+    ],
     "correct": 2,
     "answer": "Use the /memory command to verify exactly which memory files are currently loaded, which helps diagnose inconsistent behavior across sessions by showing what's actually in effect rather than guessing based on the file hierarchy alone."
   },
@@ -4887,6 +4983,12 @@
       "A custom slash command that developers must remember to invoke.",
       "A user-level CLAUDE.md customized per developer."
     ],
+    "optionNotes": [
+      "A glob rule works, but it is the more complex tool for conventions that apply uniformly inside one directory.",
+      "Correct. When the scope is exactly one subdirectory with no finer matching needed, a directory-level CLAUDE.md is the simplest fit.",
+      "A slash command must be remembered, turning an always-applicable convention into an opt-in step.",
+      "A user-level file is per-developer and does not express a directory scope at all."
+    ],
     "correct": 1,
     "answer": "A directory-level CLAUDE.md placed inside that specific subdirectory — since the conventions apply uniformly to everything within that directory with no further granularity needed, a directory-scoped CLAUDE.md is a direct, simple fit."
   },
@@ -4902,6 +5004,12 @@
       "Project-level CLAUDE.md must always be at the root; a .claude/CLAUDE.md file is ignored.",
       "Project-level CLAUDE.md must always be inside .claude/CLAUDE.md; a root-level file is ignored.",
       "The location doesn't matter as long as the file is named CLAUDE.md, at any depth."
+    ],
+    "optionNotes": [
+      "Correct. Either the repository root or .claude/CLAUDE.md works; both are recognized project-level locations.",
+      "A file inside .claude/ is not ignored — it is one of the two supported locations.",
+      "A root-level CLAUDE.md is not ignored either; both locations are valid.",
+      "Depth does matter: a file in an arbitrary subdirectory is a directory-level file with a narrower scope, not the project-level one."
     ],
     "correct": 0,
     "answer": "Project-level CLAUDE.md can be placed either directly at the project root or inside .claude/CLAUDE.md — both are valid locations for project-level configuration, unlike user-level configuration which specifically lives in the user's home directory."
@@ -5062,6 +5170,12 @@
       "A custom slash command that must be manually invoked before working on Terraform files.",
       "A directory-level CLAUDE.md inside the terraform folder instead."
     ],
+    "optionNotes": [
+      "Correct. A rule file scoped by a paths glob loads only when Claude touches matching infrastructure files, and stays out of unrelated work.",
+      "A note that the conventions are Terraform-specific still loads them into every session.",
+      "A manually invoked command depends on someone remembering, which unscoped conventions should not require.",
+      "A directory-level file works only if every Terraform file lives under that one directory, which globs do not assume."
+    ],
     "correct": 0,
     "answer": "Create a .claude/rules/ file with YAML frontmatter specifying a paths field with a glob pattern like terraform/**/*, so the rule loads only when editing files matching that pattern rather than being present for every task."
   },
@@ -5077,6 +5191,12 @@
       "The team simply wrote shorter rules than what was previously in CLAUDE.md.",
       "Path-scoped rules only load when a matching file is actually being edited.",
       "Path-specific rules are stored more efficiently on disk than CLAUDE.md files."
+    ],
+    "optionNotes": [
+      "Nothing compresses rule content; the saving comes from not loading it at all.",
+      "The rules carry the same conventions as before, so brevity is not what changed.",
+      "Correct. A path-scoped rule enters context only when a matching file is actually being worked on, so unrelated sessions never pay for it.",
+      "On-disk storage has no bearing on how much context a session consumes."
     ],
     "correct": 2,
     "answer": "Path-scoped rules only load into context when a matching file is actually being edited, rather than being present in every session regardless of relevance — this reduces the irrelevant context and token usage from a monolithic, always-loaded CLAUDE.md."
@@ -5094,6 +5214,12 @@
       "Directory-level CLAUDE.md files would work fine; add one to every directory with a test file.",
       "A custom slash command that developers run manually before writing any test."
     ],
+    "optionNotes": [
+      "Listing every test file by name breaks the moment a new one is added.",
+      "Correct. A glob like **/*.test.tsx matches by file type wherever the file sits, which is what \"scattered throughout\" requires.",
+      "One file per directory is a large ongoing maintenance burden that grows with the codebase.",
+      "A manually run command depends on the developer remembering it before every test."
+    ],
     "correct": 1,
     "answer": "Directory-level CLAUDE.md files are tied to specific directories, but test files aren't confined to one directory — a path-specific rule using a glob pattern like **/*.test.tsx can apply consistently based on file naming regardless of which directory the file lives in."
   },
@@ -5110,6 +5236,12 @@
       "A skill that must be manually invoked before writing any route handler.",
       "A .claude/rules/ file with a paths glob pattern matching only the route handler files."
     ],
+    "optionNotes": [
+      "Calling out route handlers by name in the project file still loads the convention everywhere.",
+      "A directory-level file at the backend root applies to the whole backend, not just the route handlers.",
+      "A manually invoked skill makes an always-applicable convention depend on someone remembering it.",
+      "Correct. A paths glob matching only the route handler files loads the convention exactly where it applies."
+    ],
     "correct": 3,
     "answer": "A .claude/rules/ file with YAML frontmatter specifying a paths glob pattern matching only the route handler files, such as src/api/**/*, so the convention loads only for those specific files rather than the broader backend codebase."
   },
@@ -5124,6 +5256,12 @@
       "A single .claude/rules/ file with a paths glob pattern like **/*.module.css.",
       "A single rule file listing every current feature folder's path explicitly.",
       "A skill invoked manually whenever a new CSS module file is created."
+    ],
+    "optionNotes": [
+      "Adding a file to each new feature folder is the ongoing maintenance the team explicitly wants to avoid.",
+      "Correct. One rule file with a **/*.module.css glob matches by file type wherever it lives, including folders that do not exist yet.",
+      "Listing today's folders explicitly breaks the moment a new feature folder is added.",
+      "A manually invoked skill depends on the developer remembering, which a styling convention should not."
     ],
     "correct": 1,
     "answer": "A single .claude/rules/ file with a paths glob pattern like **/*.module.css, which automatically matches CSS module files anywhere in the project, including new feature folders added later, without per-folder maintenance."
@@ -5141,6 +5279,12 @@
       "Always prefer path-specific rules, since they're the newer and more powerful mechanism.",
       "Always prefer directory-level CLAUDE.md, since it requires no YAML frontmatter to configure."
     ],
+    "optionNotes": [
+      "File count says nothing about whether the files are gathered in one place or spread by type.",
+      "Correct. The question is distribution: a glob rule when conventions follow a file type across directories, a directory-level file when they apply uniformly within one.",
+      "Newer does not mean always better; a directory-level file is simpler when the scope really is one directory.",
+      "Avoiding frontmatter is a convenience, not a reason to pick the wrong scope."
+    ],
     "correct": 1,
     "answer": "If the conventions apply to files defined by type or naming pattern spread across many directories, a path-specific rule with a glob pattern is the better fit; if they apply uniformly to everything within one specific directory, a directory-level CLAUDE.md is the simpler, direct choice."
   },
@@ -5156,6 +5300,12 @@
       "Begin in direct execution mode and switch to plan mode only if complexity turns out higher.",
       "Enter plan mode to explore usage patterns and design an approach before changing anything."
     ],
+    "optionNotes": [
+      "A comprehensive upfront specification presumes the usage patterns are already understood.",
+      "Letting the pattern emerge from the first file risks discovering halfway through that it does not generalize.",
+      "Switching only once complexity appears means the rework has already begun.",
+      "Correct. Explore the usage patterns and settle the approach before touching files, which is what a multi-file migration with a design decision needs."
+    ],
     "correct": 3,
     "answer": "Enter plan mode to explore the codebase's current usage patterns, understand the scope of the migration, and design an implementation approach before making changes — exactly the large-scale, multi-file, architecturally significant task plan mode is designed for."
   },
@@ -5170,6 +5320,12 @@
       "Direct execution, since the change is simple, well-scoped, and already clearly understood.",
       "Direct execution, but only after first drafting a written plan manually.",
       "Plan mode, to be safe, since the stack trace could be misleading."
+    ],
+    "optionNotes": [
+      "Planning every production fix regardless of scope taxes trivial work with ceremony.",
+      "Correct. The cause is understood, the scope is one function, and there is one obvious fix — nothing here needs designing.",
+      "Drafting a written plan by hand reintroduces the overhead that direct execution avoids.",
+      "A clear stack trace pointing at a specific null check is not the ambiguous case that warrants exploration."
     ],
     "correct": 1,
     "answer": "Direct execution, since this is a simple, well-scoped change with a clear fix already understood — plan mode's exploration and design phase would add unnecessary overhead for a task this straightforward."
@@ -5187,6 +5343,12 @@
       "Use fork_session to run discovery as a completely separate, disconnected effort.",
       "Use the Explore subagent to isolate the discovery phase and return a summary."
     ],
+    "optionNotes": [
+      "A smaller output budget makes discovery terser without keeping it out of the main conversation.",
+      "Compacting reclaims room after the noise has already accumulated and been reasoned over.",
+      "Forking creates a disconnected branch, so the findings would not come back to the main effort.",
+      "Correct. The Explore subagent runs discovery in isolation and returns a summary, keeping the transcript out of the main session."
+    ],
     "correct": 3,
     "answer": "Use the Explore subagent to isolate the verbose discovery phase, returning a summary to the main conversation rather than filling the primary context window with every file read and detail encountered."
   },
@@ -5201,6 +5363,12 @@
       "Plan mode for investigation and design, then direct execution once the approach is settled.",
       "Alternate between plan mode and direct execution on every single file change.",
       "Use plan mode for the entire migration, including every mechanical file change."
+    ],
+    "optionNotes": [
+      "Treating the whole migration as routine skips the design decision the developer explicitly wants to make.",
+      "Correct. Plan mode for the part that is genuinely uncertain, then direct execution once the approach is settled and the edits are mechanical.",
+      "Switching modes per file adds overhead on every change without adding any judgement.",
+      "Staying in plan mode through the mechanical edits keeps paying design overhead after the design is done."
     ],
     "correct": 1,
     "answer": "Combine plan mode for the investigation and design phase — exploring the codebase and deciding on the migration approach — with direct execution once the planned approach is settled and the remaining work is mechanical."
@@ -5217,6 +5385,12 @@
       "Plan mode, since the task involves multiple valid approaches with real tradeoffs to weigh.",
       "Plan mode, but only if the team can't decide among themselves beforehand."
     ],
+    "optionNotes": [
+      "Caching strategies differ in infrastructure and failure behaviour; the tradeoffs here are real.",
+      "Implementing the simplest option first commits to an approach before the alternatives have been weighed.",
+      "Correct. Several genuinely different valid approaches with different infrastructure implications is the textbook case for planning first.",
+      "Team disagreement is not the trigger; the design decision exists whether or not anyone is arguing about it."
+    ],
     "correct": 2,
     "answer": "Plan mode is well suited here, since the task involves multiple valid approaches with different tradeoffs — its exploration and design phase helps surface and weigh those options before committing to file changes, rather than committing to one approach by default."
   },
@@ -5231,6 +5405,12 @@
       "Direct execution should be avoided entirely whenever a change isn't confined to a single file.",
       "Plan mode should be used here specifically because 10 is a large number of edit locations.",
       "Whether the task involves architectural decisions or ambiguity, not just the number of files touched."
+    ],
+    "optionNotes": [
+      "A file-count threshold ignores that ten mechanical edits can be simpler than one architectural change.",
+      "Ruling out direct execution beyond a single file taxes routine multi-file work.",
+      "Ten edit locations is not itself a reason to plan when every edit is the same well-understood change.",
+      "Correct. The trigger is architectural ambiguity, not how many files are touched."
     ],
     "correct": 3,
     "answer": "The number of files touched alone isn't the deciding factor — what matters is whether the task involves architectural decisions, multiple valid approaches, or genuine ambiguity; a well-understood, mechanical change with a clear single outcome fits direct execution even across multiple locations."
@@ -5248,6 +5428,12 @@
       "Increase the context window size to accommodate the exploration output without isolation.",
       "Compress the entire refactoring task into a single phase to avoid the issue."
     ],
+    "optionNotes": [
+      "Four separate sessions loses the continuity between phases and re-establishes context each time.",
+      "Correct. Delegating exploration to the Explore subagent keeps the discovery transcript out of the main conversation and returns just the summary.",
+      "A larger window absorbs more noise rather than keeping it out of the coordinating conversation.",
+      "Collapsing four distinct phases into one removes the structure the task actually has."
+    ],
     "correct": 1,
     "answer": "Delegate the verbose exploration phase to the Explore subagent, which isolates that phase's discovery output and returns a concise summary — keeping the main conversation focused on high-level coordination across the remaining phases."
   },
@@ -5262,6 +5448,12 @@
       "Plan mode guarantees zero rework on any task, regardless of its complexity.",
       "Direct execution should have included more frequent commits to make rework easier.",
       "Plan mode would have automatically detected the dependency without any human involvement."
+    ],
+    "optionNotes": [
+      "Correct. Plan mode explores and designs before anything is committed, which is when a hidden dependency is cheap to discover.",
+      "No mode guarantees zero rework; it improves the odds of finding constraints early.",
+      "More frequent commits make rework easier to unwind but do nothing to prevent it.",
+      "Plan mode supports a human exploring and deciding; it does not detect dependencies unaided."
     ],
     "correct": 0,
     "answer": "Plan mode enables safe codebase exploration and design before committing to any actual changes, which would have surfaced the unaccounted-for dependency during the design phase — preventing the costly rework from discovering it only after changes were underway."
@@ -6939,6 +7131,12 @@
       "CLAUDE.md is not read on a fresh clone until the repository has at least one commit from that user.",
       "The conventions exceed the CLAUDE.md size limit and are being silently truncated."
     ],
+    "optionNotes": [
+      "Correct. Instructions in the user-level file belong to that engineer alone and are never distributed through version control.",
+      "The memory command reports what is loaded; it does not fetch configuration that was never in the repository.",
+      "There is no commit-history precondition on reading CLAUDE.md.",
+      "Silent truncation is not what is happening — the file the new engineer needs is not on their machine at all."
+    ],
     "correct": 0,
     "answer": "\"Works for the author, not for anyone else\" is the signature of user-level configuration. Instructions in ~/.claude/CLAUDE.md apply only to that user's machine and are not version-controlled, so a teammate cloning the repo gets nothing. Moving them to project-level (CLAUDE.md at the root, or .claude/CLAUDE.md) puts them under version control where the whole team picks them up. B misuses /memory, which reports which memory files are loaded — useful for diagnosing this, but not a fix. C and D describe mechanisms that do not exist."
   },
@@ -6979,6 +7177,12 @@
       "Plan mode, because any change to production code warrants an explicit plan first.",
       "Plan mode, to explore whether other call sites have the same latent bug before touching anything.",
       "Direct execution, but only after an Explore subagent maps the file's dependencies."
+    ],
+    "optionNotes": [
+      "Correct. A clear stack trace, a single function and one obvious implementation is precisely where planning adds nothing.",
+      "Requiring a plan for every production change applies ceremony uniformly regardless of risk.",
+      "Auditing other call sites is worthwhile work, but it is a separate task rather than a reason to plan this one-line fix.",
+      "Mapping dependencies before a null check is exploration the stack trace has already done."
     ],
     "correct": 0,
     "answer": "Plan mode earns its overhead on tasks with architectural implications: large-scale changes, multiple valid approaches, decisions about structure, edits spanning many files. None of that applies to a one-line null check with a stack trace already pointing at the line. B applies plan mode as a blanket ritual, which costs time on every trivial fix. C describes a legitimate but different task — auditing for a class of bug — and the question scopes the work to this one fix. D adds a discovery step for a file whose problem is already fully diagnosed."
@@ -8281,6 +8485,12 @@
       "A CLAUDE.md in each subdirectory containing that area's conventions.",
       "A skill per code type that the developer invokes before editing files of that type."
     ],
+    "optionNotes": [
+      "Correct. A rule file per area, each scoped by a paths glob, loads only when a matching file is in play, so the three conventions never compete.",
+      "One file with a section per area loads everything every time and leaves the model to infer which section applies.",
+      "A file per subdirectory works only if each area is confined to one directory, and it duplicates as the codebase grows.",
+      "A per-type skill makes an always-applicable convention depend on the developer invoking it first."
+    ],
     "correct": 0,
     "answer": "Path-scoped rules in .claude/rules/ activate on the file being edited — a rule with paths matching your component glob loads for components and stays out of the way otherwise. That is conditional convention loading, and it is exactly the ask. B relies on the model correctly inferring which section applies, which is the guesswork path-scoping removes. C works only while conventions align with the directory tree; it cannot express a convention that spans directories. D makes the developer remember to invoke the right skill for every file, which is precisely the manual step the automatic behavior was meant to eliminate."
   },
@@ -8296,6 +8506,12 @@
       "A CLAUDE.md in each directory that contains test files, repeating the conventions.",
       "The root CLAUDE.md, with a note that it applies to test files.",
       "A pre-commit hook that reformats test files after they are written."
+    ],
+    "optionNotes": [
+      "Correct. A glob like **/*.test.tsx follows the file type wherever it sits, which is what scattered test files require.",
+      "Repeating the conventions in every directory containing a test guarantees they drift apart.",
+      "A note in the root file still loads the conventions in sessions that never touch a test.",
+      "A pre-commit hook reformats after the fact rather than informing how the tests are written."
     ],
     "correct": 0,
     "answer": "A glob like **/*.test.tsx matches by file type regardless of location, which is exactly what you need when the files are spread across the whole tree. B duplicates the same conventions into every directory and drifts out of sync the moment one copy is edited. C loads the test conventions into every interaction, including the many that touch no test file, wasting context and blurring what applies. D enforces formatting after the fact rather than guiding generation, and it addresses only the mechanical subset of conventions."
@@ -8313,6 +8529,12 @@
       "Rule files support more configuration options than CLAUDE.md files.",
       "Subdirectory CLAUDE.md files cannot contain coding conventions."
     ],
+    "optionNotes": [
+      "Correct. A subdirectory file is bound to its directory, whereas a glob follows the file type wherever it appears.",
+      "Both mechanisms load reliably; the difference is what they can express.",
+      "Configuration surface is not the distinction — scope is.",
+      "Subdirectory CLAUDE.md files hold conventions perfectly well; they just cannot follow a file type across the tree."
+    ],
     "correct": 0,
     "answer": "The distinction is scope. A CLAUDE.md governs its own directory subtree, so a convention that must reach every test file, config file, or migration wherever it sits cannot be expressed that way without scattering copies. A path glob is defined once and matches by pattern across the entire tree. B invents a reliability difference that is not the reason. C is not the point — the choice is about where each applies, not how many options it has. D is false; a subdirectory CLAUDE.md can hold conventions, it just cannot reach beyond its directory."
   },
@@ -8329,6 +8551,12 @@
       "The rule file must be placed inside the terraform/ directory to take effect.",
       "Terraform conventions belong in CLAUDE.md, not in a path-scoped rule."
     ],
+    "optionNotes": [
+      "Correct. The pattern has to match where the files genuinely live; if the real paths sit elsewhere, the glob matches nothing and the rule never loads.",
+      "There is no file-type exclusion — a glob matches Terraform files like any other.",
+      "A rule file lives under .claude/rules/ and is scoped by its pattern, not by its own location.",
+      "The mechanism is right for the job; the pattern is simply not matching."
+    ],
     "correct": 0,
     "answer": "Path-scoped rules load only when the edited file matches the glob, so a pattern anchored at terraform/** simply never fires for a file under infra/terraform/ or modules/networking/. The fix is to make the glob describe the real locations — for instance matching **/*.tf regardless of directory. B is false; the mechanism is file-type agnostic. C misunderstands scoping — the rule matches by glob, not by its own location. D would work but abandons the conditional-loading benefit for a convention that is genuinely path-shaped."
   },
@@ -8344,6 +8572,12 @@
       "They are loaded into context on every request, guaranteeing the model always sees them.",
       "They override CLAUDE.md instructions when the two conflict.",
       "They can contain executable code that reformats files automatically."
+    ],
+    "optionNotes": [
+      "Correct. Matching by pattern rather than by location means one rule covers files of a given type wherever they are, including directories added later.",
+      "Glob rules load conditionally rather than on every request; that is the point of scoping them.",
+      "Scoping controls when a rule loads, not how conflicts between instructions resolve.",
+      "Rule files carry instructions, not executable code that reformats anything."
     ],
     "correct": 0,
     "answer": "A glob rule is defined once and matches by pattern, so one rule reaches every file of that type across the tree, and there is a single source to keep current. The alternative — a CLAUDE.md per directory — forces copies that inevitably diverge. B is actually the opposite of the benefit: path-scoped rules load conditionally, only for matching files, which is what keeps irrelevant context out. C invents a conflict-resolution rule that is not the point. D confuses a rule file with a hook; rules guide generation, they do not execute."
