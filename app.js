@@ -126,9 +126,17 @@ function renderAnswer(el, text, question) {
 
     // Cite the objective the item is written against. ~96% of the bank is task-tagged; the
     // remainder are off-blueprint-adjacent mechanics with no clean fit, and cite nothing.
-    const objective = question && TASK_STATEMENTS[question.task]
-        ? `<div class="answer-objective"><span>Objective ${question.task}</span>${escapeHtml(TASK_STATEMENTS[question.task])}</div>`
-        : '';
+    let objective = '';
+    if (question && TASK_STATEMENTS[question.task]) {
+        const doc = TASK_DOCS[question.task];
+        const link = doc
+            ? `<a class="answer-doc" href="${escapeHtml(doc[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(doc[0])} &#8599;</a>`
+            : '';
+        objective = `<div class="answer-objective">`
+            + `<span>Objective ${escapeHtml(question.task)}</span>${escapeHtml(TASK_STATEMENTS[question.task])}`
+            + link
+            + `</div>`;
+    }
 
     el.innerHTML = label + escaped.replace(ANSWER_FORMAT_TAGS, '<$1>') + objective;
 }
@@ -181,6 +189,43 @@ const DOMAIN_SHORT = {
     "Prompt Engineering & Structured Output": "Prompt Eng",
     "Tool Design & MCP Integration": "Tool Design",
     "Context Management & Reliability": "Context"
+};
+
+// Official documentation for each objective, as [label, url]. Every URL was checked to resolve
+// before being added — a citation that 404s is worse than no citation.
+//
+// Objectives 5.2 (escalation), 5.5 (human review and confidence calibration) and 5.6
+// (provenance in multi-source synthesis) are deliberately absent: they are exam-tested
+// practices rather than documented product features, and inventing a plausible-looking link
+// for them would be worse than leaving the reader to the exam guide.
+const TASK_DOCS = {
+    "1.1": ["Agent SDK: the agent loop", "https://code.claude.com/docs/en/agent-sdk/agent-loop"],
+    "1.2": ["Claude Code: subagents", "https://code.claude.com/docs/en/sub-agents"],
+    "1.3": ["Agent SDK: subagents", "https://code.claude.com/docs/en/agent-sdk/subagents"],
+    "1.4": ["Claude Code: hooks guide", "https://code.claude.com/docs/en/hooks-guide"],
+    "1.5": ["Agent SDK: hooks", "https://code.claude.com/docs/en/agent-sdk/hooks"],
+    "1.6": ["Claude Code: common workflows", "https://code.claude.com/docs/en/common-workflows"],
+    "1.7": ["Agent SDK: sessions", "https://code.claude.com/docs/en/agent-sdk/sessions"],
+    "2.1": ["Tool use overview", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"],
+    "2.2": ["Claude Code: MCP", "https://code.claude.com/docs/en/mcp"],
+    "2.3": ["Tool use: tool_choice", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"],
+    "2.4": ["Claude Code: MCP", "https://code.claude.com/docs/en/mcp"],
+    "2.5": ["Claude Code: tools reference", "https://code.claude.com/docs/en/tools-reference"],
+    "3.1": ["Claude Code: memory and CLAUDE.md", "https://code.claude.com/docs/en/memory"],
+    "3.2": ["Claude Code: skills", "https://code.claude.com/docs/en/skills"],
+    "3.3": ["Claude Code: path-specific rules", "https://code.claude.com/docs/en/memory"],
+    "3.4": ["Claude Code: permission modes", "https://code.claude.com/docs/en/permission-modes"],
+    "3.5": ["Claude Code: best practices", "https://code.claude.com/docs/en/best-practices"],
+    "3.6": ["Claude Code: headless mode", "https://code.claude.com/docs/en/headless"],
+    "4.1": ["Claude prompting best practices", "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"],
+    "4.2": ["Claude prompting best practices", "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"],
+    "4.3": ["Structured outputs", "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"],
+    "4.4": ["Structured outputs", "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"],
+    "4.5": ["Message Batches API", "https://platform.claude.com/docs/en/build-with-claude/batch-processing"],
+    "4.6": ["Claude Code: code review", "https://code.claude.com/docs/en/code-review"],
+    "5.1": ["Context windows", "https://platform.claude.com/docs/en/build-with-claude/context-windows"],
+    "5.3": ["Agent SDK: subagents", "https://code.claude.com/docs/en/agent-sdk/subagents"],
+    "5.4": ["Claude Code: large codebases", "https://code.claude.com/docs/en/large-codebases"]
 };
 
 const DOMAINS_LIST = [

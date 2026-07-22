@@ -1152,6 +1152,26 @@ body {
     letter-spacing: 0.02em;
 }
 
+/* Link to the official documentation for this objective. On its own line so it reads as a
+   source note rather than part of the objective's title. */
+.answer-doc {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid transparent;
+}
+
+.answer-doc:hover {
+    border-bottom-color: var(--primary);
+}
+
+.answer-doc:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
 /* Scenario context banner — the production framing above a scenario exam's question block.
    Deliberately quieter than the question text: it is standing context, not the thing being
    asked, and it repeats across every question in the block. */
