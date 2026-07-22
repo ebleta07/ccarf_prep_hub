@@ -8,3 +8,7 @@ __pycache__/
 # Proprietary certification material. The repo is deployed as a public static site,
 # so anything committed here would be publicly downloadable.
 artifice/
+
+# Belt and braces: a copy of the exam guide was once committed at the repo root, where
+# the artifice/ rule never applied, and Vercel served it publicly. Ignore PDFs anywhere.
+*.pdf
