@@ -8548,19 +8548,21 @@ const EXAM_QUESTIONS = [
       "An errorCategory field distinguishing transient, validation, business, and permission failures.",
       "An isRetryable boolean stating whether calling the tool again could succeed.",
       "The upstream service's raw stack trace, giving the agent maximum diagnostic detail.",
-      "An attemptCount the agent compares against a retry ceiling before giving up."
+      "An attemptCount the agent compares against a retry ceiling before giving up.",
+      "An internalRuleId referencing the exact backend policy clause or gateway code that triggered the failure."
     ],
     "optionNotes": [
       "Correct. Naming the failure class is what lets the agent tell a policy refusal apart from an outage and pick a different response for each.",
       "Correct. A retryability flag stops the agent burning attempts on a rejection that will never succeed however many times it is repeated.",
       "A stack trace exposes upstream internals the agent cannot act on and must never relay to a customer.",
-      "An attempt counter caps the damage of bad retry logic without telling the agent whether retrying was ever appropriate."
+      "An attempt counter caps the damage of bad retry logic without telling the agent whether retrying was ever appropriate.",
+      "Internal rule identifiers are opaque backend references that do not tell the agent whether to retry or how to explain the failure to the customer."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "Uniform error strings are the root problem: they give the agent nothing to reason over, so it retries a policy violation as eagerly as a timeout. errorCategory tells the agent what kind of failure occurred, and isRetryable tells it whether retrying is even meaningful — a business-rule rejection is not going to succeed on the second call. C leaks internal detail the model cannot act on and burns context. D tracks how many times the agent has tried, which is bookkeeping the caller should own; it still doesn't tell the agent whether this particular failure is worth retrying."
+    "answer": "Uniform error strings are the root problem: they give the agent nothing to reason over, so it retries a policy violation as eagerly as a timeout. errorCategory tells the agent what kind of failure occurred, and isRetryable tells it whether retrying is even meaningful — a business-rule rejection is not going to succeed on the second call. A raw stack trace or internal rule ID leaks backend details the model cannot act on, and an attempt counter is caller bookkeeping that still fails to tell the agent whether this particular failure is worth retrying."
   },
   {
     "id": 450,
@@ -8582,7 +8584,7 @@ const EXAM_QUESTIONS = [
       "Temperature is a sampling control and has no relationship to policy compliance."
     ],
     "correct": 0,
-    "answer": "Prompt-based guidance — however emphatic — has a non-zero failure rate, and a 3% violation rate on financial operations is exactly that failure rate showing up in production. When a business rule requires guaranteed compliance, enforce it programmatically: a tool-call interception hook cannot be talked out of blocking the call. B and C are more of the probabilistic approach that is already failing. D misunderstands temperature: it reduces sampling variance, but it does not turn instruction-following into a guarantee."
+    "answer": "Prompt-based guidance — however emphatic — has a non-zero failure rate, and a 3% violation rate on financial operations is exactly that failure rate showing up in production. When a business rule requires guaranteed compliance, enforce it programmatically: a tool-call interception hook cannot be talked out of blocking the call. Restating the ceiling in the prompt or adding few-shot examples are more of the probabilistic approach that is already failing. Lowering temperature reduces sampling variance, but it does not turn instruction-following into a guarantee."
   },
   {
     "id": 451,
@@ -8604,7 +8606,7 @@ const EXAM_QUESTIONS = [
       "Instructing the summarizer to preserve all details fights the compression that summarization inherently does."
     ],
     "correct": 0,
-    "answer": "Progressive summarization reliably degrades exactly this class of information: precise numbers, dates, and identifiers get condensed into vague paraphrases like \"around $200.\" The fix is to stop routing those facts through summarization at all — pull them into a structured block that is re-injected verbatim on every turn. B summarizes more frequently, which gives the lossy step more chances to run, not fewer. C postpones the problem to a longer conversation and does nothing for sessions that eventually exceed any window. D is the vague instruction that is already failing; \"important\" is precisely the judgment the summarizer is getting wrong."
+    "answer": "Progressive summarization reliably degrades exactly this class of information: precise numbers, dates, and identifiers get condensed into vague paraphrases like \"around $200.\" The fix is to stop routing those facts through summarization at all — pull them into a structured block that is re-injected verbatim on every turn. Summarizing more frequently gives the lossy step more chances to run, not fewer. Moving to a larger context window only postpones the problem to a longer conversation. Telling the summarizer to preserve \"important\" details repeats the vague instruction that is already failing."
   },
   {
     "id": 452,
@@ -8617,19 +8619,21 @@ const EXAM_QUESTIONS = [
       "The customer explicitly asks to speak to a human.",
       "Policy is silent or ambiguous on the customer's specific request — for example, they want a competitor's price matched, and policy only covers your own site's price adjustments.",
       "The agent's self-reported confidence score for its planned response falls below 0.7.",
-      "Sentiment analysis on the customer's messages detects frustration above a set threshold."
+      "Sentiment analysis on the customer's messages detects frustration above a set threshold.",
+      "The customer's first message raises more than one distinct issue in a single turn."
     ],
     "optionNotes": [
       "Correct. An explicit request for a human is a first-class trigger, honoured immediately rather than answered with another autonomous attempt.",
       "Correct. Where policy is silent the agent has no basis to decide, so improvising is the worst available option.",
       "Self-reported confidence is poorly calibrated — the agent is most confident precisely where it is wrong.",
-      "Sentiment measures mood, not complexity; an angry customer with a simple problem does not need a human."
+      "Sentiment measures mood, not complexity; an angry customer with a simple problem does not need a human.",
+      "Multi-issue messages are handled by decomposing the concerns and investigating each against shared context, not by escalating automatically."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "An explicit request for a human should be honored immediately rather than answered with another attempt at autonomous resolution. A policy gap is the other clear trigger: the agent has no basis to decide, so improvising is the worst option. C and D are the two proxies the exam guide specifically calls unreliable. Self-reported confidence is poorly calibrated — an agent that is wrong about a hard case is usually confidently wrong, so the score is high exactly when you need it to be low. Sentiment measures how upset someone is, which does not correlate with whether the case is actually complex; an angry customer with a simple return does not need a human."
+    "answer": "An explicit request for a human should be honored immediately rather than answered with another attempt at autonomous resolution. A policy gap is the other clear trigger: the agent has no basis to decide, so improvising is the worst option. Self-reported confidence and sentiment scores are the two proxies the exam guide specifically calls unreliable: an agent that is wrong about a hard case is usually confidently wrong, and sentiment measures how upset someone is rather than whether the case is complex. Multi-concern messages are within the agent's scope via task decomposition."
   },
   {
     "id": 453,
@@ -8651,7 +8655,7 @@ const EXAM_QUESTIONS = [
       "Silent truncation is not what is happening — the file the new engineer needs is not on their machine at all."
     ],
     "correct": 0,
-    "answer": "\"Works for the author, not for anyone else\" is the signature of user-level configuration. Instructions in ~/.claude/CLAUDE.md apply only to that user's machine and are not version-controlled, so a teammate cloning the repo gets nothing. Moving them to project-level (CLAUDE.md at the root, or .claude/CLAUDE.md) puts them under version control where the whole team picks them up. B misuses /memory, which reports which memory files are loaded — useful for diagnosing this, but not a fix. C and D describe mechanisms that do not exist."
+    "answer": "\"Works for the author, not for anyone else\" is the signature of user-level configuration. Instructions in ~/.claude/CLAUDE.md apply only to that user's machine and are not version-controlled, so a teammate cloning the repo gets nothing. Moving them to project-level (CLAUDE.md at the root, or .claude/CLAUDE.md) puts them under version control where the whole team picks them up. Running /memory only reports which memory files are loaded — useful for diagnosing this, but not a fix — and neither a fresh-clone restriction nor a silent size-truncation mechanism exists."
   },
   {
     "id": 454,
@@ -8664,19 +8668,21 @@ const EXAM_QUESTIONS = [
       "context: fork, so the skill runs in an isolated sub-agent context and its output does not pollute the main conversation.",
       "allowed-tools, restricted to read-only tools so the skill cannot perform writes.",
       "argument-hint, so developers are prompted for the directory to analyze.",
-      "A smaller model, to reduce the cost of generating verbose output."
+      "A smaller model, to reduce the cost of generating verbose output.",
+      "paths, scoping the skill so it only loads when architecture files are open."
     ],
     "optionNotes": [
       "Correct. Forking runs the skill in an isolated context so its verbose discovery output never reaches the main conversation.",
       "Correct. Restricting the tool set is enforcement rather than instruction, which is what \"must never modify files\" requires.",
       "Argument hints prompt for parameters on bare invocation — useful, but unrelated to output volume or write access.",
-      "A smaller model reduces cost per token; it does not isolate output or prevent writes."
+      "A smaller model reduces cost per token; it does not isolate output or prevent writes.",
+      "Path-scoping controls when a rule file loads; it does not isolate skill output or restrict write access."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "Both settings map directly onto the two stated requirements. context: fork isolates the skill's execution so its verbose discovery output stays out of the main session's context — the standard answer for skills that generate a lot of intermediate noise. allowed-tools restricts what the skill can call, which is how you make \"never modifies files\" a guarantee rather than a hope. C is a real frontmatter option but addresses ergonomics, not either requirement. D reduces cost but does nothing about context pollution or write safety."
+    "answer": "Both settings map directly onto the two stated requirements. context: fork isolates the skill's execution so its verbose discovery output stays out of the main session's context — the standard answer for skills that generate a lot of intermediate noise. allowed-tools restricts what the skill can call, which is how you make \"never modifies files\" a guarantee rather than a hope. argument-hint addresses invocation ergonomics rather than isolation or safety, a smaller model reduces token cost without keeping output out of context or blocking writes, and paths is a rule-loading mechanism rather than an execution boundary."
   },
   {
     "id": 455,
@@ -8698,7 +8704,7 @@ const EXAM_QUESTIONS = [
       "Mapping dependencies before a null check is exploration the stack trace has already done."
     ],
     "correct": 0,
-    "answer": "Plan mode earns its overhead on tasks with architectural implications: large-scale changes, multiple valid approaches, decisions about structure, edits spanning many files. None of that applies to a one-line null check with a stack trace already pointing at the line. B applies plan mode as a blanket ritual, which costs time on every trivial fix. C describes a legitimate but different task — auditing for a class of bug — and the question scopes the work to this one fix. D adds a discovery step for a file whose problem is already fully diagnosed."
+    "answer": "Plan mode earns its overhead on tasks with architectural implications: large-scale changes, multiple valid approaches, decisions about structure, edits spanning many files. None of that applies to a one-line null check with a stack trace already pointing at the line. Using plan mode for every production change turns it into a blanket ritual that wastes time on trivial fixes, auditing other call sites is a separate task beyond this fix's scope, and spawning an Explore subagent adds discovery overhead for a file whose bug is already diagnosed."
   },
   {
     "id": 456,
@@ -8720,7 +8726,7 @@ const EXAM_QUESTIONS = [
       "tool_choice governs whether a tool is called, not whether calls in a response execute together."
     ],
     "correct": 0,
-    "answer": "Parallelism comes from how many Task calls appear in a single assistant response. Multiple tool_use blocks in one response execute concurrently; one call per turn serializes them by construction, which is exactly the 4x latency being observed. B confuses output length with concurrency — the coordinator already knows what it wants to delegate, it is just spreading the calls across turns. C forks sessions for exploring divergent approaches from a shared baseline, not for fanning out subtasks. D forces a tool call to happen but says nothing about how many happen at once."
+    "answer": "Parallelism comes from how many Task calls appear in a single assistant response. Multiple tool_use blocks in one response execute concurrently; one call per turn serializes them by construction, which is exactly the 4x latency being observed. Raising max_tokens confuses output length with concurrency — the coordinator already knows what it wants to delegate, it is just spreading the calls across turns. fork_session branches sessions for exploring divergent approaches from a shared baseline rather than fanning out subtasks, and tool_choice: \"any\" forces a tool call without controlling how many run at once."
   },
   {
     "id": 457,
@@ -8742,7 +8748,7 @@ const EXAM_QUESTIONS = [
       "A richer description of the synthesis agent does not supply the findings it needs to synthesize."
     ],
     "correct": 0,
-    "answer": "Subagents run with isolated context — they do not automatically inherit the coordinator's conversation history or see what sibling agents produced. \"Synthesize the research findings\" names findings the synthesis agent was never given, so it synthesizes whatever it can infer, which is why material silently goes missing. The fix is to include the prior agents' complete findings directly in the synthesis prompt. B would truncate content, but nothing was passed to truncate. C assumes a shared-memory mechanism that does not exist between subagent invocations — that assumption is the misconception being tested. D improves delegation decisions, not the content the subagent receives."
+    "answer": "Subagents run with isolated context — they do not automatically inherit the coordinator's conversation history or see what sibling agents produced. \"Synthesize the research findings\" names findings the synthesis agent was never given, so it synthesizes whatever it can infer, which is why material silently goes missing. The fix is to include the prior agents' complete findings directly in the synthesis prompt. A small context window would truncate content, but nothing was passed to truncate; there is no automatic shared-memory store between subagents; and describing the synthesis agent better in the coordinator's prompt only affects delegation, not the payload it receives."
   },
   {
     "id": 458,
@@ -8755,19 +8761,21 @@ const EXAM_QUESTIONS = [
       "Include both values, explicitly annotated with their source attribution, and let the coordinator decide how to reconcile them.",
       "Include the publication or data-collection date for each figure, so a temporal difference is not later misread as a contradiction.",
       "Select the figure from the more recently published source and discard the other.",
-      "Report the average of the two figures and note the variance."
+      "Report the average of the two figures and note the variance.",
+      "Rank the two sources by publisher authority and pass only the higher-ranked figure downstream."
     ],
     "optionNotes": [
       "Correct. Preserving both values with attribution keeps the reconciliation decision with the coordinator, which has the fuller picture.",
       "Correct. Two figures that look contradictory are often measuring different moments, and only the dates reveal that.",
       "Recency is context, not an override rule — the older source may be the better-founded one.",
-      "Averaging invents a figure no source reported and hides the disagreement rather than surfacing it."
+      "Averaging invents a figure no source reported and hides the disagreement rather than surfacing it.",
+      "Silently picking one source by authority hides a genuine disagreement among credible sources that the coordinator and final report need to see."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "Conflicting data from credible sources is information, not noise, and the analysis agent is the wrong place to resolve it — it lacks the full picture the coordinator has. Preserving both values with attribution keeps the decision where it belongs. Dates matter for the same reason: two figures that look contradictory are often just measured a year apart, and without the date, synthesis will report a conflict that does not exist. C throws away evidence on a heuristic that recency equals correctness. D fabricates a number that appears in none of the sources — the worst outcome for a cited report."
+    "answer": "Conflicting data from credible sources is information, not noise, and the analysis agent is the wrong place to resolve it — it lacks the full picture the coordinator has. Preserving both values with attribution keeps the decision where it belongs. Dates matter for the same reason: two figures that look contradictory are often just measured a year apart, and without the date, synthesis will report a conflict that does not exist. Discarding one figure by recency or publisher ranking throws away valid evidence, and averaging fabricates a number that appears in neither source."
   },
   {
     "id": 459,
@@ -8789,7 +8797,7 @@ const EXAM_QUESTIONS = [
       "Running the test suite observes behaviour, not where the function is called in source."
     ],
     "correct": 0,
-    "answer": "Grep searches file contents for a pattern, which is exactly the shape of \"find every place this name appears.\" B matches file paths, not contents — it finds files named for tax, which is neither necessary nor sufficient for finding callers. C is the anti-pattern the guide warns about: reading everything upfront exhausts context and does not scale. Build understanding incrementally — Grep to find entry points, then Read to follow the ones that matter. D infers call sites indirectly from test coverage, which misses every caller that has no test."
+    "answer": "Grep searches file contents for a pattern, which is exactly the shape of \"find every place this name appears.\" Glob matches file paths rather than contents, so it only finds files named for tax. Reading every file upfront is the anti-pattern the guide warns against: it exhausts context and does not scale — instead, build understanding incrementally with Grep to find entry points, then Read to follow the ones that matter. Running the test suite via Bash infers call sites indirectly from coverage and misses every caller without a test."
   },
   {
     "id": 460,
@@ -8811,7 +8819,7 @@ const EXAM_QUESTIONS = [
       "Rewriting from memory risks losing content the agent never fully saw."
     ],
     "correct": 0,
-    "answer": "Edit depends on matching unique anchor text; when the anchor is ambiguous, the operation cannot safely proceed. Reading the full file and writing it back gives the agent complete, current contents to modify, which sidesteps the uniqueness requirement entirely. B misreads a deterministic failure as a flaky one — the same anchor will be just as ambiguous on the second attempt. C changes the target file, which does not accomplish the edit that was requested. D is the dangerous version of A: writing from memory rather than from a fresh Read is how agents silently destroy content they never saw."
+    "answer": "Edit depends on matching unique anchor text; when the anchor is ambiguous, the operation cannot safely proceed. Reading the full file and writing it back gives the agent complete, current contents to modify, which sidesteps the uniqueness requirement entirely. Retrying the same Edit call treats a deterministic failure as a flaky one, using Glob to find a different file abandons the requested target, and writing the file from memory rather than from a fresh Read risks silently destroying content the agent no longer remembers accurately."
   },
   {
     "id": 461,
@@ -8833,7 +8841,7 @@ const EXAM_QUESTIONS = [
       "Caching discovery between sessions speeds repeats but still pays the cost on first run."
     ],
     "correct": 0,
-    "answer": "MCP resources exist precisely to give an agent visibility into available data without making it go fishing. Exposing the catalog as resources means the agent starts with a map instead of building one call by call. B optimizes the exploration rather than eliminating it. C makes room for the wasted output without preventing the waste. D avoids repeating the exploration but still pays for it once, and stale caches introduce a new correctness problem."
+    "answer": "MCP resources exist precisely to give an agent visibility into available data without making it go fishing. Exposing the catalog as resources means the agent starts with a map instead of building one call by call. Defining more granular tools only optimizes the exploration rather than eliminating it, increasing the context window makes room for wasted output without preventing the waste, and caching exploratory calls between sessions still pays the cost once while introducing cache staleness."
   },
   {
     "id": 462,
@@ -8855,7 +8863,7 @@ const EXAM_QUESTIONS = [
       "A pre-selecting routing layer bypasses the model's own selection rather than reducing the overload."
     ],
     "correct": 0,
-    "answer": "Tool-selection reliability degrades as the candidate set grows — every additional tool adds a way to be wrong. Giving an agent only the tools its role requires is the direct fix, and it is why specialized agents outperform one agent holding every capability. B tries to compensate with prompt text for a problem caused by decision complexity, and the prompt has to grow with every tool added. C forces a tool call without improving which tool gets called. D bypasses the model's language understanding with keyword matching and is over-engineered as a first response."
+    "answer": "Tool-selection reliability degrades as the candidate set grows — every additional tool adds a way to be wrong. Giving an agent only the tools its role requires is the direct fix, and it is why specialized agents outperform one agent holding every capability. Expanding the system prompt tries to compensate in prose for decision complexity that grows with every added tool, setting tool_choice to \"any\" forces a tool call without improving which tool gets picked, and adding a keyword-routing layer bypasses the model's language understanding with brittle heuristics."
   },
   {
     "id": 463,
@@ -8868,19 +8876,21 @@ const EXAM_QUESTIONS = [
       "-p (--print), to run non-interactively so the job never blocks waiting for input.",
       "--output-format json, paired with --json-schema, to emit machine-parseable structured findings.",
       "--resume, to continue the previous review session across CI runs.",
-      "--verbose, to surface more diagnostic detail in the CI logs."
+      "--verbose, to surface more diagnostic detail in the CI logs.",
+      "--continue, to automatically advance past interactive prompts without waiting for stdin."
     ],
     "optionNotes": [
       "Correct. Without non-interactive mode the process waits for input a CI runner will never supply, which is the hang.",
       "Correct. A schema-constrained JSON payload is what replaces free-form prose with something the posting script can parse.",
       "Resuming a prior session carries stale context into an automated run that should start clean each time.",
-      "More diagnostic logging makes the prose output longer without making it parseable."
+      "More diagnostic logging makes the prose output longer without making it parseable.",
+      "--continue reopens the most recent interactive session in the working directory; it does not put Claude Code into non-interactive print mode."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "Both flags are needed, one per symptom. Without -p, Claude Code runs interactively and will sit waiting for input that a CI runner will never provide — that is the hang. --output-format json with --json-schema constrains the output into a structure your script can parse and post as inline comments, replacing free-form prose. C resumes a prior session, which is not what a fresh PR review wants and does nothing for either symptom. D adds log noise; it does not make the job terminate or its output parseable."
+    "answer": "Both flags are needed, one per symptom. Without -p, Claude Code runs interactively and will sit waiting for input that a CI runner will never provide — that is the hang. --output-format json with --json-schema constrains the output into a structure your script can parse and post as inline comments, replacing free-form prose. --resume and --continue reopen prior interactive sessions rather than running a clean non-interactive job, and --verbose only adds log noise without making the output machine-parseable."
   },
   {
     "id": 464,
@@ -8902,7 +8912,7 @@ const EXAM_QUESTIONS = [
       "A larger model does not supply the specific criterion the instruction is missing."
     ],
     "correct": 0,
-    "answer": "The root cause is an under-specified instruction: \"check that comments are accurate\" invites the model to flag anything it finds stylistically off. A specific categorical criterion — the comment claims behavior the code does not have — gives it a decision boundary it can actually apply. Disabling the category meanwhile matters because the real damage here is to trust: a category with a high false-positive rate is contaminating confidence in the categories that work. B is the general instruction the guide singles out as failing to improve precision. C filters on self-reported confidence, which is poorly calibrated — the model is confidently wrong on exactly the findings you want dropped. D throws capability at a specification problem."
+    "answer": "The root cause is an under-specified instruction: \"check that comments are accurate\" invites the model to flag anything it finds stylistically off. A specific categorical criterion — the comment claims behavior the code does not have — gives it a decision boundary it can actually apply. Disabling the category meanwhile matters because the real damage here is to trust: a category with a high false-positive rate is contaminating confidence in the categories that work. Adding \"be conservative\" is the vague instruction the guide singles out as ineffective, filtering on self-reported confidence relies on poorly calibrated scores, and switching to a larger model throws capability at a specification problem."
   },
   {
     "id": 465,
@@ -8924,7 +8934,7 @@ const EXAM_QUESTIONS = [
       "Review quality here is about independence from the generation context, not prompt length."
     ],
     "correct": 0,
-    "answer": "A model that just produced code carries the reasoning that produced it, including whatever faulty assumption caused the bug. Asking it to review its own work in the same session invites it to re-derive the same conclusion rather than challenge it. A second instance with no stake in those decisions — and no memory of them — is measurably better at catching subtle issues than any amount of self-review instruction or extended thinking within the original session. B, C, and D all propose adjustments inside the session that is structurally compromised; the problem is the shared reasoning context, not the budget, the thinking mode, or the prompt length."
+    "answer": "A model that just produced code carries the reasoning that produced it, including whatever faulty assumption caused the bug. Asking it to review its own work in the same session invites it to re-derive the same conclusion rather than challenge it. A second instance with no stake in those decisions — and no memory of them — is measurably better at catching subtle issues than any amount of self-review instruction or extended thinking within the original session. Expanding the context window, toggling extended thinking, or lengthening the review prompt all stay inside the session that is structurally compromised by shared reasoning context."
   },
   {
     "id": 466,
@@ -8946,7 +8956,7 @@ const EXAM_QUESTIONS = [
       "Retrying until a tax ID appears manufactures a value the source never contained."
     ],
     "correct": 0,
-    "answer": "A required field is a contract the model will honor: told that vendor_tax_id must be present, it produces something shaped like a tax ID whether or not the document contains one. Fabrication here is the schema working as specified. Making the field nullable gives the model a truthful way to say the information is absent. B adds an instruction that directly contradicts the schema constraint, and the schema wins. C reduces variance in what gets invented without stopping the invention. D retries in pursuit of information that is not in the document, which cannot succeed."
+    "answer": "A required field is a contract the model will honor: told that vendor_tax_id must be present, it produces something shaped like a tax ID whether or not the document contains one. Fabrication here is the schema working as specified. Making the field nullable gives the model a truthful way to say the information is absent. Adding a prompt rule against fabrication directly contradicts the schema constraint (and the schema wins), setting temperature to 0 reduces variance in what gets invented without stopping the invention, and retrying with a new prompt cannot extract information that is absent from the document."
   },
   {
     "id": 467,
@@ -8968,7 +8978,7 @@ const EXAM_QUESTIONS = [
       "Raising the retry ceiling spends more attempts on a case no number of retries can fix."
     ],
     "correct": 0,
-    "answer": "Retry-with-error-feedback works when the model had the information and got the output wrong — format mismatches, structural errors, fields put in the wrong place. It cannot work when the information does not exist in the source, because no amount of re-reading conjures it. Distinguishing those two failure modes is the whole point: one is worth retrying, the other should be flagged for human review or accepted as null. B assumes the field is hidden rather than absent, which the inspection has already ruled out. C is contradicted by the loop correctly fixing format errors. D spends more tokens on a loop that cannot converge."
+    "answer": "Retry-with-error-feedback works when the model had the information and got the output wrong — format mismatches, structural errors, fields put in the wrong place. It cannot work when the information does not exist in the source, because no amount of re-reading conjures it. Distinguishing those two failure modes is the whole point: one is worth retrying, the other should be flagged for human review or accepted as null. Adding few-shot examples assumes the field is hidden rather than absent, blaming schema validation ignores that the loop correctly fixes format errors, and raising the retry ceiling spends more tokens on a loop that cannot converge."
   },
   {
     "id": 468,
@@ -8981,19 +8991,21 @@ const EXAM_QUESTIONS = [
       "An overnight job summarizing the day's 20,000 support tickets into a morning report.",
       "A weekly compliance audit sweeping an archive of signed contracts.",
       "A pre-merge check that must post results before the CI pipeline can complete.",
-      "An interactive assistant answering customer questions in a live chat window."
+      "An interactive assistant answering customer questions in a live chat window.",
+      "A multi-turn agent session that calls MCP tools between model turns to resolve a live billing dispute."
     ],
     "optionNotes": [
       "Correct. An overnight report is the canonical batch profile: high volume, and nobody waiting on the result.",
       "Correct. A weekly sweep tolerates a processing window measured in hours, which is exactly what the discount buys.",
       "A pre-merge check blocks the pipeline, so it cannot absorb a window with no latency guarantee.",
-      "A live chat window is the least latency-tolerant workload there is."
+      "A live chat window is the least latency-tolerant workload there is.",
+      "The Message Batches API processes single asynchronous requests and cannot execute multi-turn tool-calling loops mid-batch."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "The Batches API trades latency for roughly 50% cost savings, with a processing window of up to 24 hours and no guaranteed latency SLA. That trade is excellent for non-blocking, latency-tolerant work — overnight reports and weekly audits are the canonical cases, since nobody is waiting on the result. C and D are both blocking: a pre-merge check gates the pipeline, and a live chat has a human staring at the screen. Neither can tolerate an unbounded wait, so both need the synchronous API regardless of the cost difference."
+    "answer": "The Batches API trades latency for roughly 50% cost savings, with a processing window of up to 24 hours and no guaranteed latency SLA. That trade is excellent for non-blocking, latency-tolerant work — overnight reports and weekly audits are the canonical cases, since nobody is waiting on the result. Pre-merge checks and live chat windows are both blocking workflows that cannot tolerate an unbounded wait, and interactive multi-turn tool loops require synchronous request-response turns."
   },
   {
     "id": 469,
@@ -9015,7 +9027,7 @@ const EXAM_QUESTIONS = [
       "Re-measuring on a larger model confirms robustness to model choice, not that the aggregate hides a weak segment."
     ],
     "correct": 0,
-    "answer": "A single aggregate number averages over everything, which means it can comfortably conceal a document type that extracts at 60% or a field that is almost never right — as long as the common cases carry the mean. Before automating away human review, you need to know the accuracy is consistent across every segment you are about to stop reviewing, not just on average. B manufactures a better-looking number by discarding cases rather than establishing that any segment is safe. C makes the same undifferentiated metric more precise, which does not surface the segments it is hiding. D changes the model without ever answering the question about coverage."
+    "answer": "A single aggregate number averages over everything, which means it can comfortably conceal a document type that extracts at 60% or a field that is almost never right — as long as the common cases carry the mean. Before automating away human review, you need to know the accuracy is consistent across every segment you are about to stop reviewing, not just on average. Raising the confidence threshold manufactures a higher average by discarding cases rather than proving every segment is safe, enlarging the validation set makes an undifferentiated metric more precise without revealing hidden segments, and re-measuring on a larger model never answers the coverage question."
   },
   {
     "id": 470,
@@ -9037,7 +9049,7 @@ const EXAM_QUESTIONS = [
       "A larger context window does not make line items sum correctly."
     ],
     "correct": 0,
-    "answer": "A strict schema guarantees the shape of the output — every required field present, every type correct — and that is genuinely why the JSON syntax errors are gone. It guarantees nothing about whether the values are right. Line items that do not sum to the total is a semantic error: perfectly valid JSON carrying wrong numbers. Catching it requires validating meaning, and having the model emit both a calculated total and the total it read off the document turns an invisible error into a detectable discrepancy. B is contradicted by the fact that a total is being extracted. C affects whether a tool is called, not the accuracy of its arguments. D proposes more room for a model that is not running out of room."
+    "answer": "A strict schema guarantees the shape of the output — every required field present, every type correct — and that is genuinely why the JSON syntax errors are gone. It guarantees nothing about whether the values are right. Line items that do not sum to the total is a semantic error: perfectly valid JSON carrying wrong numbers. Catching it requires validating meaning, and having the model emit both a calculated total and the total it read off the document turns an invisible error into a detectable discrepancy. Claiming the schema lacks a total field contradicts the scenario, setting tool_choice to \"any\" only governs invocation rather than argument arithmetic, and enlarging the context window does not fix a semantic validation gap."
   },
   {
     "id": 471,
@@ -9059,7 +9071,7 @@ const EXAM_QUESTIONS = [
       "A self-reported JSON flag is still the model asserting completion in content, which is the unreliability being fixed."
     ],
     "correct": 0,
-    "answer": "The API already tells you whether the model is finished: stop_reason is \"tool_use\" when it wants another tool executed and \"end_turn\" when it has nothing left to do. That signal is structural and free. Matching on natural-language phrases is the named anti-pattern here, and the failure shown is exactly why — \"the first step is complete\" is narration, not a verdict, and no phrase list distinguishes the two reliably, which is why B fails too. C substitutes a guess for a signal and silently truncates real work. D is closer in spirit but still routes the decision through model output that can be forgotten or malformed, when a deterministic field is already in the response."
+    "answer": "The API already tells you whether the model is finished: stop_reason is \"tool_use\" when it wants another tool executed and \"end_turn\" when it has nothing left to do. That signal is structural and free. Matching on natural-language phrases is the named anti-pattern here, and the failure shown is exactly why — \"the first step is complete\" is narration, not a verdict, and expanding the phrase list still cannot distinguish narration from completion reliably. Capping the loop at ten iterations substitutes an arbitrary count for a completion signal and silently truncates real work, while asking the model to emit a custom JSON done flag routes the decision through model output that can be omitted or malformed."
   },
   {
     "id": 472,
@@ -9081,7 +9093,7 @@ const EXAM_QUESTIONS = [
       "Plain text appended to the original message has no id, so nothing connects it to the call it answers."
     ],
     "correct": 0,
-    "answer": "A tool_result is meaningful only as a reply to the tool_use block that requested it — they are paired by id, and the assistant turn carrying that block has to be in the history for the pairing to exist. Dropping it (B) breaks the correspondence. C throws away everything the agent has learned, which is precisely what makes the loop an agent rather than a series of unrelated calls. D degrades a structured result into prose, discarding the linkage and inviting the model to re-request the same tool."
+    "answer": "A tool_result is meaningful only as a reply to the tool_use block that requested it — they are paired by id, and the assistant turn carrying that block has to be in the history for the pairing to exist. Dropping the assistant's tool_use turn breaks that id correspondence. Starting a fresh conversation containing only the tool result throws away everything the agent has learned so far, and appending the tool's output as plain text to the original user message discards the structured linkage and invites the model to request the same tool again."
   },
   {
     "id": 473,
@@ -9103,7 +9115,7 @@ const EXAM_QUESTIONS = [
       "Removing the cap entirely leaves nothing to stop a genuinely pathological loop, which is what the cap is legitimately for."
     ],
     "correct": 0,
-    "answer": "Using a cap as the primary stopping condition is an anti-pattern because the cap knows nothing about the task — it fires at five whether the agent is finished or halfway through, which is exactly the silent truncation being seen. Let stop_reason decide completion and keep the cap purely as a circuit breaker for pathological loops. B moves the arbitrary number without making it any less arbitrary. C asks the model to plan around a budget it cannot reliably estimate. D removes the backstop entirely, which is how a malfunctioning agent runs up an unbounded bill."
+    "answer": "Using a cap as the primary stopping condition is an anti-pattern because the cap knows nothing about the task — it fires at five whether the agent is finished or halfway through, which is exactly the silent truncation being seen. Let stop_reason decide completion and keep the cap purely as a circuit breaker for pathological loops. Raising the cap to fifty merely shifts the arbitrary cutoff, telling the model in the system prompt to finish within five steps asks it to plan around a budget it cannot reliably estimate, and removing the cap altogether eliminates the safety backstop against runaway loops."
   },
   {
     "id": 474,
@@ -9125,7 +9137,7 @@ const EXAM_QUESTIONS = [
       "Limiting each tool to one call per conversation is an arbitrary constraint unrelated to how routing decisions are made."
     ],
     "correct": 0,
-    "answer": "The decision tree is brittle because it matches strings, not meaning: \"I still haven't got the jacket I paid for twice\" contains neither trigger phrase but plainly needs both tools. Model-driven decision-making reads the whole context and chooses accordingly, which is the entire point of the loop. B is wasteful and unsafe — most tools have side effects and should not be fired speculatively. C trades a routing problem for a much harder tool-design problem. D describes a constraint the loop does not impose and would not want."
+    "answer": "The decision tree is brittle because it matches strings, not meaning: \"I still haven't got the jacket I paid for twice\" contains neither trigger phrase but plainly needs both tools. Model-driven decision-making reads the whole context and chooses accordingly, which is the entire point of the loop. Calling every available tool in parallel is wasteful and unsafe when tools have side effects, collapsing specialized tools into one general-purpose tool trades routing for an overloaded interface, and restricting each tool to at most one call per conversation would break legitimate multi-order lookups."
   },
   {
     "id": 475,
@@ -9138,19 +9150,21 @@ const EXAM_QUESTIONS = [
       "Checking whether the assistant's text contains a completion phrase such as \"done\" or \"finished\".",
       "Using a fixed iteration cap as the primary stopping mechanism.",
       "Continuing while stop_reason is \"tool_use\" and stopping when it is \"end_turn\".",
-      "Returning tool results to the model and letting it decide whether further work is needed."
+      "Returning tool results to the model and letting it decide whether further work is needed.",
+      "Appending each tool_result block to the conversation history before sending the next request."
     ],
     "optionNotes": [
       "Correct. Scanning assistant text for completion words confuses narration with completion — a model describing progress trips the check.",
       "Correct. A cap terminates on a count rather than on the state of the work, cutting complex tasks short.",
       "This is the designed mechanism, not an anti-pattern: stop_reason is the authoritative signal.",
-      "Returning results and letting the model decide is the agentic loop working as intended."
+      "Returning results and letting the model decide is the agentic loop working as intended.",
+      "Appending tool results to the conversation history is the required mechanism for passing tool outputs back to the model, not a loop-termination anti-pattern."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "Both substitute a proxy for the signal the API already provides. Scanning assistant text for completion words confuses narration with completion — a model describing its progress trips the check. A fixed cap terminates on a count rather than on the state of the work, so it cuts complex tasks short and lets pathological ones run to the limit regardless. C is the correct mechanism, and D is the loop working as designed: the model sees results and reasons about whether it needs more."
+    "answer": "Both anti-patterns substitute a fragile proxy for the termination signal the API already provides. Scanning assistant text for completion words confuses narration with completion — a model describing its progress trips the check. A fixed cap terminates on a count rather than on the state of the work, so it cuts complex tasks short and lets pathological ones run to the limit regardless. Keying off stop_reason (\"tool_use\" vs \"end_turn\"), appending tool_result blocks to history, and letting the model decide whether further work is needed are the core loop working as designed."
   },
   {
     "id": 476,
@@ -9172,7 +9186,7 @@ const EXAM_QUESTIONS = [
       "Tool definitions are indeed re-sent each request, but their absence is not what makes the model repeat calls it already made."
     ],
     "correct": 0,
-    "answer": "An agent's memory of its own work *is* the conversation history. Each tool result is appended so the next turn can build on it; strip that away and every turn starts blind, so the model re-requests information it already has — the exact symptom described. B misattributes a design error to a capacity limit. C invents an expiry that does not exist. D confuses tool definitions with tool results; the definitions are sent every request regardless, and that is not what is being lost here."
+    "answer": "An agent's memory of its own work *is* the conversation history. Each tool result is appended so the next turn can build on it; strip that away and every turn starts blind, so the model re-requests information it already has — the exact symptom described. Moving to a larger context window misattributes a design bug to a capacity limit, tool results do not expire after one turn, and re-sending tool definitions is unrelated to retaining runtime tool results in the message history."
   },
   {
     "id": 477,
@@ -9194,7 +9208,7 @@ const EXAM_QUESTIONS = [
       "Post-processing the final answer is too late — the misreading already happened during reasoning."
     ],
     "correct": 0,
-    "answer": "PostToolUse hooks exist for exactly this: intercept a tool result and transform it before the model processes it. Normalizing once, in code, means the model only ever sees one representation and cannot misread it. B and C both ask the model to perform format conversion as an ongoing reasoning task, which it will do correctly most of the time — and \"most of the time\" is how you get intermittently wrong dates. D is too late: the misreading has already propagated into the agent's decisions, and fixing the wording of the final answer does not undo a refund issued against a misparsed date."
+    "answer": "PostToolUse hooks exist for exactly this: intercept a tool result and transform it before the model processes it. Normalizing once, in code, means the model only ever sees one representation and cannot misread it. Documenting the formats in the system prompt or in each tool's description asks the model to perform format conversion as an ongoing reasoning task, which it will do correctly most of the time — and \"most of the time\" is how you get intermittently wrong dates. Post-processing the final answer is too late: the misreading has already propagated into the agent's decisions, and fixing the wording of the final response does not undo a refund issued against a misparsed date."
   },
   {
     "id": 478,
@@ -9216,7 +9230,7 @@ const EXAM_QUESTIONS = [
       "Removing the summarizer eliminates a capability rather than governing its use."
     ],
     "correct": 0,
-    "answer": "The rule concerns what leaves your system, so it has to be enforced at the boundary where the call goes out. A hook that inspects outgoing tool calls can block or redact deterministically, every time. B is probabilistic: a non-zero failure rate on a compliance rule means eventual disclosure, and the data is gone the moment the call fires. C guards the wrong boundary — the PII already reached the third party; redacting your own output changes nothing. D is effective but throws away the capability rather than governing it."
+    "answer": "The rule concerns what leaves your system, so it has to be enforced at the boundary where the call goes out. A hook that inspects outgoing tool calls can block or redact deterministically, every time. Adding a system prompt rule with few-shot examples is probabilistic, and a non-zero failure rate on a compliance rule means eventual disclosure the moment the call fires. Redacting the agent's final response guards the wrong boundary after the PII has already reached the third party, and removing the summarization tool throws away the capability rather than governing it."
   },
   {
     "id": 479,
@@ -9229,19 +9243,21 @@ const EXAM_QUESTIONS = [
       "Intercept outgoing process_refund calls, block any above $500, and redirect to the human escalation workflow.",
       "Use a PostToolUse hook to normalize each backend's date representation before the model reads the result.",
       "State both rules in the system prompt and reinforce them with few-shot examples.",
-      "Set temperature to 0 so the agent follows both rules deterministically."
+      "Set temperature to 0 so the agent follows both rules deterministically.",
+      "Document the $500 cap and expected ISO-8601 date format inside each tool's description and input schema."
     ],
     "optionNotes": [
       "Correct. Intercepting the outgoing call enforces the threshold in code, so the violating refund can never execute.",
       "Correct. Intercepting the incoming result normalizes formats before the model reasons over them.",
       "Prompt instruction plus examples is the probabilistic approach both requirements were written to rule out.",
-      "Temperature is a sampling parameter and has no bearing on rule compliance or data formatting."
+      "Temperature is a sampling parameter and has no bearing on rule compliance or data formatting.",
+      "Tool descriptions guide model selection and input construction; they cannot deterministically block a policy-violating call or rewrite raw backend payloads."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "Both are correct, and together they illustrate the two directions a hook can work. Blocking the refund intercepts an *outgoing* call to enforce a rule before it takes effect. Normalizing dates intercepts an *incoming* result to transform it before the model reasons over it. C is the probabilistic approach both requirements are trying to escape — a stated rule is followed most of the time, and on financial operations that is not good enough. D misunderstands temperature: it narrows sampling variance, it does not make instruction-following a guarantee."
+    "answer": "Together these two hooks illustrate both directions an Agent SDK hook can operate. Blocking the refund intercepts an outgoing call to enforce a business rule in code before it executes. Normalizing dates uses a PostToolUse hook to transform incoming tool results before the model reasons over them. System prompts, few-shot examples, and tool descriptions remain probabilistic guidance rather than hard enforcement, and setting temperature to 0 only narrows token sampling variance without enforcing compliance or reformatting backend payloads."
   },
   {
     "id": 480,
@@ -9263,7 +9279,7 @@ const EXAM_QUESTIONS = [
       "Repeating the rule in the system prompt adds a second piece of guidance, still with no enforcement."
     ],
     "correct": 0,
-    "answer": "Everything written in a description or a prompt is input to a probabilistic decision. It shifts the model's behaviour; it does not constrain it. A rule that must hold every single time belongs in code that sits between the model and the effect — a hook that inspects the call and refuses it. B invents a truncation that is not the cause. C is not how descriptions work, and even if it were, the rule would still be advisory. D adds a second copy of guidance that is already being ignored, which does not change its nature."
+    "answer": "Everything written in a description or a prompt is input to a probabilistic decision. It shifts the model's behaviour; it does not constrain it. A rule that must hold every single time belongs in code that sits between the model and the effect — a hook that inspects the call and refuses it. Tool descriptions are not being truncated here, nor are they ignored during argument construction, and copying the same rule into the system prompt only duplicates advisory text that still cannot guarantee enforcement."
   },
   {
     "id": 481,
@@ -9285,7 +9301,7 @@ const EXAM_QUESTIONS = [
       "A hook can still surface a reason for the refusal; explainability is not what decides between the two."
     ],
     "correct": 0,
-    "answer": "This is the whole distinction. Prompts influence behaviour; hooks enforce it. The question to ask is whether an occasional violation is tolerable. For a style preference, a prompt is fine. For identity verification before a financial operation, or a refund ceiling, or a PII boundary, it is not — and there the guarantee has to come from code. B is about prompt hygiene, not correctness. C draws the line in the wrong place: a read that exfiltrates data needs enforcement just as much as a write. D describes a nice property of good refusal messages, not the criterion for choosing the mechanism."
+    "answer": "This is the whole distinction. Prompts influence behaviour; hooks enforce it. The question to ask is whether an occasional violation is tolerable. For a style preference, a prompt is fine. For identity verification before a financial operation, or a refund ceiling, or a PII boundary, it is not — and there the guarantee has to come from code. Prompt length is a hygiene concern rather than an enforcement criterion, read operations that exfiltrate sensitive data need deterministic boundaries just as much as writes, and explaining a refusal to the user is a secondary message-design detail rather than the reason to use a hook."
   },
   {
     "id": 482,
@@ -9307,7 +9323,7 @@ const EXAM_QUESTIONS = [
       "max_tokens governs how much the review can write, not how carefully it reads."
     ],
     "correct": 0,
-    "answer": "The two symptoms have two different causes and the split addresses both. Shallow per-file feedback is attention dilution — spreading one pass across twenty files gives each of them a fraction of the model's focus, so a per-file pass restores depth. The missed data-flow bug is invisible at file scope no matter how carefully each file is read, so it needs a pass whose explicit job is cross-file interaction. B leaves one overloaded pass in place. C simply stops reviewing most of the PR. D gives the review room to write more without giving it room to think more carefully about any one file."
+    "answer": "The two symptoms have two different causes and the split addresses both. Shallow per-file feedback is attention dilution — spreading one pass across twenty files gives each of them a fraction of the model's focus, so a per-file pass restores depth. The missed data-flow bug is invisible at file scope no matter how carefully each file is read, so it needs a pass whose explicit job is cross-file interaction. Rewriting the single-pass prompt leaves one overloaded pass in place, reviewing only the largest files skips most of the PR, and raising max_tokens gives the review room to write more without giving it more focus per file."
   },
   {
     "id": 483,
@@ -9329,7 +9345,7 @@ const EXAM_QUESTIONS = [
       "Extract-then-validate is likewise known in advance, with each step's role fixed."
     ],
     "correct": 0,
-    "answer": "The distinguishing question is whether you can name the steps before you start. For the legacy-tests task you cannot: which modules matter, where the coverage holes are, and what depends on what are all things the first pass discovers, and the plan has to adapt as it learns them. B, C, and D are all fixed pipelines — the stages are known upfront and each simply feeds the next, which is exactly the shape prompt chaining is for. Using dynamic decomposition on those adds machinery with nothing to decide."
+    "answer": "The distinguishing question is whether you can name the steps before you start. For the legacy-tests task you cannot: which modules matter, where the coverage holes are, and what depends on what are all things the first pass discovers, and the plan has to adapt as it learns them. Summarizing files in sequence, translating then proofreading, and extracting fields then validating are all fixed pipelines — the stages are known upfront and each simply feeds the next, which is exactly the shape prompt chaining is for. Using dynamic decomposition on those adds machinery with nothing to decide."
   },
   {
     "id": 484,
@@ -9351,7 +9367,7 @@ const EXAM_QUESTIONS = [
       "A uniform quota per file ignores that risk is concentrated, not evenly distributed."
     ],
     "correct": 0,
-    "answer": "Open-ended work needs an orientation phase before a plan can exist: understand the shape of the system, find where testing would actually buy something, then sequence the work — revising as you discover that one module cannot be tested until another is refactored. B and D both impose an arbitrary ordering that ignores impact entirely, spending equal effort on a trivial helper and the core billing logic. C asks for the entire output in one shot, with no exploration and no room to adapt, and produces exactly the shallow, generic tests the word \"comprehensive\" was meant to rule out."
+    "answer": "Open-ended work needs an orientation phase before a plan can exist: understand the shape of the system, find where testing would actually buy something, then sequence the work — revising as you discover that one module cannot be tested until another is refactored. Proceeding alphabetically or writing a fixed number of tests per file imposes an arbitrary ordering that ignores impact entirely, spending equal effort on a trivial helper and core billing logic. Asking for the complete test suite in a single request skips exploration and adaptation, producing shallow, generic tests."
   },
   {
     "id": 485,
@@ -9373,7 +9389,7 @@ const EXAM_QUESTIONS = [
       "Model tier per link is an independent decision and not what validation enables."
     ],
     "correct": 0,
-    "answer": "In a chain, each link's output is the next link's input, so a bad early result is not merely wrong — it is faithfully built upon. By the time something visibly breaks, the symptom sits several steps away from the mistake, which makes it expensive to diagnose and easy to misattribute to the wrong stage. Validating at each boundary catches the error where it happened. B is false; validation adds calls. C invents an API constraint. D is an unrelated optimization that inter-link validation neither enables nor prevents."
+    "answer": "In a chain, each link's output is the next link's input, so a bad early result is not merely wrong — it is faithfully built upon. By the time something visibly breaks, the symptom sits several steps away from the mistake, which makes it expensive to diagnose and easy to misattribute to the wrong stage. Validating at each boundary catches the error where it happened. Inter-link validation does not reduce token consumption, is not required by the API, and is unrelated to whether smaller models are used."
   },
   {
     "id": 486,
@@ -9395,7 +9411,7 @@ const EXAM_QUESTIONS = [
       "Context limits may or may not bind; the attention problem appears well before the window is full."
     ],
     "correct": 0,
-    "answer": "The constraint is attention, not capacity. A model asked to review twenty files at once can physically fit them all, and will still produce noticeably thinner findings on each than if asked about one file at a time — the focus is spread. Splitting restores depth. B is wrong in the other direction: separate passes re-send context and cost more, and that is the price you accept. C is unrelated. D names a limit that is usually not the binding one, which is exactly why teams are surprised when a review that \"fits\" is still shallow."
+    "answer": "The constraint is attention, not capacity. A model asked to review twenty files at once can physically fit them all, and will still produce noticeably thinner findings on each than if asked about one file at a time — the focus is spread. Splitting restores depth. Separate passes actually re-send context and cost more tokens rather than fewer, model tier selection is orthogonal, and context-window capacity is rarely the binding limit when a large single-pass review turns out shallow."
   },
   {
     "id": 487,
@@ -9417,7 +9433,7 @@ const EXAM_QUESTIONS = [
       "Re-reading every previously touched file is far more work than re-reading the three that changed."
     ],
     "correct": 0,
-    "answer": "A resumed session carries forward the tool results from last time, and the agent treats them as current — it has no way to know the file changed underneath it. Naming the changed files gives it exactly the signal it lacks, and scopes the re-analysis to what actually moved. B assumes a freshness check the agent does not perform; the stale content is already in its context and looks authoritative. C is correct but wasteful, discarding a large body of still-valid analysis to fix three files. D is closer, but re-reading everything it touched spends effort on files that never changed."
+    "answer": "A resumed session carries forward the tool results from last time, and the agent treats them as current — it has no way to know the file changed underneath it. Naming the changed files gives it exactly the signal it lacks, and scopes the re-analysis to what actually moved. Assuming the agent re-reads files automatically ignores that the stale content is already in its context and looks authoritative. Starting a fresh session from scratch wastes a large body of still-valid analysis just to fix three files, and re-reading every file touched in the prior session spends effort on files that never changed."
   },
   {
     "id": 488,
@@ -9439,7 +9455,7 @@ const EXAM_QUESTIONS = [
       "Asking for both in one prompt lets the two strategies influence each other in a single reasoning pass."
     ],
     "correct": 0,
-    "answer": "Forking is precisely the divergent-exploration case: one shared prefix of work, two branches that must not contaminate each other. B keeps a single timeline, so the second strategy is proposed by an agent that has already seen and reasoned about the first — the comparison is no longer independent. C pays for the same analysis twice and, worse, may not produce identical baselines to compare against. D collapses the branches into one context where the two strategies influence each other, which is the very thing you are trying to avoid."
+    "answer": "Forking is precisely the divergent-exploration case: one shared prefix of work, two branches that must not contaminate each other. Resuming the same session sequentially keeps a single timeline so the second strategy is proposed by an agent that has already reasoned about the first. Starting two fresh sessions pays for the initial analysis twice and may not produce identical baselines, and asking for both strategies in one session lets the two explorations influence each other in the same context."
   },
   {
     "id": 489,
@@ -9461,7 +9477,7 @@ const EXAM_QUESTIONS = [
       "A summary can carry the reasoning as well as the conclusions; nothing forces you to lose it."
     ],
     "correct": 0,
-    "answer": "Stale tool results are worse than absent ones: the model cannot tell that a file it \"read\" no longer says what it remembers, so it reasons confidently from a picture of a codebase that no longer exists. A structured summary of the *conclusions* keeps what is still true (what you learned, what you decided) while dropping the raw snapshots that have expired. B assumes context is valuable regardless of accuracy. C asks the model to selectively ignore material sitting in its own context, which is unreliable — the content is still there, still influencing it. D confuses conclusions with the evidence behind them; the summary is how you keep the former without the latter."
+    "answer": "Stale tool results are worse than absent ones: the model cannot tell that a file it \"read\" no longer says what it remembers, so it reasons confidently from a picture of a codebase that no longer exists. A structured summary of the *conclusions* keeps what is still true (what you learned, what you decided) while dropping the raw snapshots that have expired. Keeping stale context on the assumption that raw history is always better invites contradictions, asking the model to disregard what sits in its own context is unreliable, and injecting a structured summary is precisely how you preserve earlier conclusions without carrying expired file snapshots."
   },
   {
     "id": 490,
@@ -9483,7 +9499,7 @@ const EXAM_QUESTIONS = [
       "Sessions are not matched by their opening message; re-issuing a prompt starts something new."
     ],
     "correct": 0,
-    "answer": "Naming a session and resuming it by name is what lets several long-running investigations coexist and be picked up individually. B reopens the most recent session, which is convenient but cannot target one of many. C forks — it creates a *new* branch from that session rather than continuing it, which is a different operation with a different purpose. D describes a matching mechanism that does not exist."
+    "answer": "Naming a session and resuming it by name (--resume <session-name>) is what lets several long-running investigations coexist and be picked up individually. --continue reopens whichever session was used most recently and cannot target a specific named investigation among many, fork_session creates a new branch from a session rather than continuing it in place, and re-issuing the opening prompt does not automatically match or restore a prior session."
   },
   {
     "id": 491,
@@ -9505,7 +9521,7 @@ const EXAM_QUESTIONS = [
       "Model size is not the limit when the tool that performs the action is absent."
     ],
     "correct": 0,
-    "answer": "Delegation is not something a model can do by intending to — it is a tool call, and the tool is Task. Omit it from allowedTools and the coordinator has no way to spawn anything, so it does the only thing it can: the work itself. This is a configuration bug wearing the costume of a prompting problem, which is why B is such a tempting dead end — no amount of instruction grants a capability the tool list withholds. C invents a registration step. D blames the model for the absence of a tool."
+    "answer": "Delegation is not something a model can do by intending to — it is a tool call, and the tool is Task. Omit it from allowedTools and the coordinator has no way to spawn anything, so it does the only thing it can: the work itself. This is a configuration bug wearing the costume of a prompting problem, which is why strengthening the prompt is a dead end — no amount of instruction grants a capability the tool list withholds. Subagents do not require a separate runtime registration call, and the model tier is not what prevents a missing tool from being invoked."
   },
   {
     "id": 492,
@@ -9527,7 +9543,7 @@ const EXAM_QUESTIONS = [
       "Removing editing tools everywhere sacrifices legitimate capability to fix one misconfigured agent."
     ],
     "correct": 0,
-    "answer": "Each subagent's AgentDefinition specifies which tools it may use, and scoping that list to the role is the direct fix: a search agent has no business holding an editing tool in the first place. Agents given tools outside their specialization tend to misuse them, and the cure is to not hand them over. B routes a capability question through a prompt instruction, which is advisory. C is far too broad — it would disable legitimate editing by the agents whose job that is. D sacrifices a capability the system needs elsewhere."
+    "answer": "Each subagent's AgentDefinition specifies which tools it may use, and scoping that list to the role is the direct fix: a search agent has no business holding an editing tool in the first place. Agents given tools outside their specialization tend to misuse them, and the cure is to not hand them over. Instructing the coordinator in its prompt is advisory rather than a capability boundary, blocking Edit and Write globally via a hook disables legitimate editing by coding agents, and removing editing tools from every agent sacrifices a capability the system needs elsewhere."
   },
   {
     "id": 493,
@@ -9549,7 +9565,7 @@ const EXAM_QUESTIONS = [
       "Handing over the full history burdens the subagent with context while still not stating the objective."
     ],
     "correct": 0,
-    "answer": "A subagent's value is that it can adapt to what it finds — prescribing the steps in advance throws that away and reduces it to an expensive way of running a script you already wrote. Telling it what a good outcome looks like, and what standard it must meet, lets it adjust when the first three sources turn out to be dead ends. B is the anti-pattern stated plainly. C constrains effort without communicating purpose. D confuses passing necessary context with dictating procedure, and dumping raw history is a poor substitute for stating the goal."
+    "answer": "A subagent's value is that it can adapt to what it finds — prescribing the steps in advance throws that away and reduces it to an expensive way of running a script you already wrote. Telling it what a good outcome looks like, and what standard it must meet, lets it adjust when the first three sources turn out to be dead ends. Listing exact tool calls in order is the rigid-script anti-pattern, setting a strict token budget constrains effort without communicating purpose, and dumping the full conversation history confuses raw context with a clear research goal."
   },
   {
     "id": 494,
@@ -9571,7 +9587,7 @@ const EXAM_QUESTIONS = [
       "Answering all three in one undifferentiated pass is how individual concerns get half-addressed."
     ],
     "correct": 0,
-    "answer": "Multi-concern messages are decomposed, not deflected: split them into their distinct items so each gets a real investigation, run those against the shared context of the same customer and order, then reply once with a resolution covering all three. B pushes the work back onto the customer, which is the outcome first-contact resolution exists to prevent. C escalates on message shape rather than actual difficulty — three straightforward issues are still three straightforward issues. D keeps the concerns tangled together, which is how one of them quietly goes unanswered."
+    "answer": "Multi-concern messages are decomposed, not deflected: split them into their distinct items so each gets a real investigation, run those against the shared context of the same customer and order, then reply once with a resolution covering all three. Resolving only the first concern and asking for separate tickets pushes work back onto the customer and harms first-contact resolution. Escalating immediately reacts to message shape rather than actual difficulty, and answering all three without decomposing them leaves the concerns tangled so one can quietly go unaddressed."
   },
   {
     "id": 495,
@@ -9593,7 +9609,7 @@ const EXAM_QUESTIONS = [
       "An identifier alone assumes the human can reconstruct an investigation the agent has already completed."
     ],
     "correct": 0,
-    "answer": "The human is starting cold, and the handoff is the only bridge. A structured summary gives them what they need to act immediately: who this is, what actually went wrong, what has already been tried (so they do not repeat it), and what the agent believes should happen next. B technically contains the information but buries it, forcing the human to reconstruct the case from scratch — which is the work the handoff was supposed to save. C conveys sentiment and no substance. D makes the human redo the entire investigation the agent just completed."
+    "answer": "The human is starting cold, and the handoff is the only bridge. A structured summary gives them what they need to act immediately: who this is, what actually went wrong, what has already been tried (so they do not repeat it), and what the agent believes should happen next. Forwarding the complete raw transcript buries the signal in noise and forces the human to reconstruct the case from scratch, sending a brief note about customer frustration conveys mood without case state, and passing only the customer identifier forces the human to redo the entire investigation."
   },
   {
     "id": 496,
@@ -9615,7 +9631,7 @@ const EXAM_QUESTIONS = [
       "Re-reading every file before each question is costly and does not address the accumulated context."
     ],
     "correct": 0,
-    "answer": "Retreating to generic language — \"typical patterns\" rather than the actual class names it found an hour ago — is the signature of context degradation in a long session: the specific findings are no longer reliably available to it. A scratchpad file moves those findings out of the conversation and into durable storage the agent can re-read, so they survive regardless of what the context window is doing. B misreads degradation as a sampling problem; temperature has nothing to do with it. C buys time and hits the same wall later, since the issue is degradation over a long session, not a hard capacity limit. D is the expensive version of A that reconstructs raw material instead of preserving conclusions."
+    "answer": "Retreating to generic language — \"typical patterns\" rather than the actual class names it found an hour ago — is the signature of context degradation in a long session: the specific findings are no longer reliably available to it. A scratchpad file moves those findings out of the conversation and into durable storage the agent can re-read, so they survive regardless of what the context window is doing. Lowering temperature misreads context degradation as a sampling problem, switching to a larger context window only postpones the same degradation, and re-reading every file from disk before each question wastes tokens reconstructing raw material instead of persisting conclusions."
   },
   {
     "id": 497,
@@ -9637,7 +9653,7 @@ const EXAM_QUESTIONS = [
       "Running /compact after every tool call churns context constantly instead of keeping discovery out of the main session."
     ],
     "correct": 0,
-    "answer": "Subagent delegation is the standard answer to verbose discovery: the exploration happens in an isolated context, and only the distilled answer comes back. The main agent keeps a clean, high-level view of the work. B enlarges the container without changing what is filling it — the plan still competes with file dumps, just later. C solves the context problem by doing less of the investigation the task requires. D is far too aggressive; compacting after every call destroys working state mid-task and is not a substitute for keeping the noise out in the first place."
+    "answer": "Subagent delegation is the standard answer to verbose discovery: the exploration happens in an isolated context, and only the distilled answer comes back. The main agent keeps a clean, high-level view of the work. Moving to a larger context window enlarges the container without stopping file dumps from competing with the coordination plan, telling the agent to read fewer files compromises the investigation the task requires, and running /compact after every single tool call destroys working state mid-task."
   },
   {
     "id": 498,
@@ -9659,7 +9675,7 @@ const EXAM_QUESTIONS = [
       "Forcing strictly sequential execution limits loss to one agent but slows everything and still loses that agent's work."
     ],
     "correct": 0,
-    "answer": "Structured state persistence is what makes a crash survivable: each agent writes its results somewhere durable, and a manifest tells the coordinator on resume what already exists so it can rebuild the picture and carry on from 80% rather than 0%. B addresses transient failures, not the recovery of work already done when a real crash happens. C replays the process instead of restoring the result, which re-does the expensive part. D reduces the blast radius by giving up parallelism — a real cost, and it still loses the crashed agent's work with no way to recover it."
+    "answer": "Structured state persistence is what makes a crash survivable: each agent writes its results somewhere durable, and a manifest tells the coordinator on resume what already exists so it can rebuild the picture and carry on from 80% rather than 0%. Raising the retry ceiling only helps with transient network errors rather than restoring completed work after a crash, replaying raw conversation transcripts from the start re-runs the expensive work you wanted to save, and running agents strictly sequentially sacrifices parallelism while still losing the crashed agent's in-flight progress."
   },
   {
     "id": 499,
@@ -9681,7 +9697,7 @@ const EXAM_QUESTIONS = [
       "Lowering max_tokens shortens responses but does not reclaim the context already consumed by discovery."
     ],
     "correct": 0,
-    "answer": "/compact is designed for exactly this: the session has accumulated more raw output than it needs, and compaction condenses it while keeping what was concluded. B throws away the thread along with the noise, which is the opposite of the requirement. C reloads the same session — the accumulated context comes back with it, so nothing is reclaimed. D limits how much new output is generated and does nothing about the discovery output already sitting in the context."
+    "answer": "/compact is designed for exactly this: the session has accumulated more raw output than it needs, and compaction condenses it while keeping what was concluded. /clear wipes the conversation thread along with the noise, --resume reloads the existing session with all of its accumulated context intact so nothing is reclaimed, and lowering max_tokens only caps future response length without shrinking the discovery output already sitting in context."
   },
   {
     "id": 500,
@@ -9703,7 +9719,7 @@ const EXAM_QUESTIONS = [
       "Re-running the original searches to recover sources is unreliable and may not reproduce them."
     ],
     "correct": 0,
-    "answer": "Attribution dies at the compression steps: each time findings are summarized into flowing prose, the claim survives and the link back to its source quietly does not. The structural fix is to stop letting summarization touch the mapping — carry claims and their sources as structured data that downstream agents merge rather than rewrite. B blames capacity for what is a format problem; the citations were discarded, not truncated. C asks the synthesis agent to cite sources it was never handed. D tries to reconstruct provenance after the fact, which is guesswork — matching a claim back to a plausible source is not the same as knowing where it came from."
+    "answer": "Attribution dies at the compression steps: each time findings are summarized into flowing prose, the claim survives and the link back to its source quietly does not. The structural fix is to stop letting summarization touch the mapping — carry claims and their sources as structured data that downstream agents merge rather than rewrite. Blaming the synthesis agent's context window misidentifies a format problem as a capacity problem, instructing the synthesis agent in its prompt to cite sources fails when the upstream summaries already stripped them, and re-running web searches at the end attempts to guess provenance after the fact."
   },
   {
     "id": 501,
@@ -9725,7 +9741,7 @@ const EXAM_QUESTIONS = [
       "Escalating to a human works but is a heavier fix than carrying dates that make the difference self-evident."
     ],
     "correct": 0,
-    "answer": "These sources do not disagree — they describe different moments, and without dates the pipeline has no way to see that, so it manufactures a contradiction out of ordinary change over time. Carrying the date in the structured output lets the synthesis step interpret the pair correctly. B happens to discard the older number here, but it applies a recency heuristic that would also discard a genuinely conflicting figure without noticing. C invents a value that appears in neither source. D escalates a conflict that is not a conflict, spending human attention on a problem the pipeline created."
+    "answer": "These sources do not disagree — they describe different moments, and without dates the pipeline has no way to see that, so it manufactures a contradiction out of ordinary change over time. Carrying the date in the structured output lets the synthesis step interpret the pair correctly. Discarding the older figure applies a recency heuristic that would also silently drop a genuinely conflicting figure, averaging the two numbers invents a value that appears in neither source, and escalating to a human reviewer wastes human attention on a false contradiction created by missing metadata."
   },
   {
     "id": 502,
@@ -9738,19 +9754,21 @@ const EXAM_QUESTIONS = [
       "Structure the report so well-established findings are distinguished from contested ones, preserving each source's original characterization.",
       "Render each content type in its natural form — financial data as tables, news as prose, technical findings as structured lists — rather than flattening everything into one format.",
       "Resolve every conflict during synthesis so the report presents a single clean number for each metric.",
-      "Compress each source into a uniform paragraph template so they can be compared like for like."
+      "Compress each source into a uniform paragraph template so they can be compared like for like.",
+      "Collect all source URLs into a single unindexed bibliography at the end of the report rather than tying claims to specific sources."
     ],
     "optionNotes": [
       "Correct. A contested estimate presented with the confidence of a settled fact destroys information the reader needs.",
       "Correct. Format carries meaning — figures forced into prose lose the comparability a table gives.",
       "Resolving every conflict during synthesis presents a false consensus and hides the disagreement.",
-      "A uniform paragraph template flattens exactly the distinctions that make sources worth comparing."
+      "A uniform paragraph template flattens exactly the distinctions that make sources worth comparing.",
+      "An unindexed list of URLs at the end severs claim-to-source provenance, making it impossible to verify which source backs which assertion."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "A report that presents a contested estimate with the same confidence as a settled fact has destroyed information the reader needs, so the structure has to carry that distinction. Likewise, format is information: a table of figures forced into prose, or a nuanced news account forced into bullet points, loses precisely the qualities that made each source worth citing. C is the failure mode A guards against — cleanliness bought by hiding disagreement. D is the failure mode B guards against, and it also strips the source characterizations that A depends on."
+    "answer": "A report that presents a contested estimate with the same confidence as a settled fact destroys information the reader needs, so the structure must preserve that distinction. Likewise, format carries meaning: financial figures forced into prose, or nuanced prose forced into bullet points, lose the qualities that made each source useful. Forcing a single compromise number hides genuine disagreement, flattening sources into a uniform paragraph template strips their structure and context, and dumping URLs into an unindexed bibliography destroys claim-level provenance."
   },
   {
     "id": 503,
@@ -9772,7 +9790,7 @@ const EXAM_QUESTIONS = [
       "Running each extraction twice flags disagreement but does not measure accuracy against ground truth."
     ],
     "correct": 0,
-    "answer": "The automated tier is the one nobody is looking at, which makes it exactly the one that needs sampling — and random sampling is what surfaces failure modes you did not think to look for, since a targeted check only finds what it was designed to find. B reviews the tier that is already being reviewed and tells you nothing about the automated one. C monitors the model's opinion of itself, which is the thing whose reliability is in question. D detects nondeterminism, not error: a model that is confidently and consistently wrong passes this check every time."
+    "answer": "The automated tier is the one nobody is looking at, which makes it exactly the one that needs sampling — and random sampling is what surfaces failure modes you did not think to look for, since a targeted check only finds what it was designed to find. Reviewing only low-confidence extractions inspects the tier humans already review and tells you nothing about the automated tier, tracking average self-reported confidence monitors the model's uncalibrated opinion of itself, and running each extraction twice checks consistency rather than correctness — a model that is consistently wrong passes every time."
   },
   {
     "id": 504,
@@ -9794,7 +9812,7 @@ const EXAM_QUESTIONS = [
       "Asking the model to rate its own calibration compounds the unreliability rather than correcting it."
     ],
     "correct": 0,
-    "answer": "A raw confidence score is an uncalibrated signal, not a probability — but it is not worthless, because it usually still *ranks* cases usefully. Calibrating it against labeled data is what converts that ranking into a threshold you can defend: now you know what 0.9 actually buys you. B leaves the mapping unknown and tunes it by anecdote. C throws away a usable signal and reviews cases at random, wasting scarce reviewer capacity on extractions that were fine. D asks the model to assess the reliability of its own self-assessment, compounding the original problem rather than grounding it."
+    "answer": "A raw confidence score is an uncalibrated signal, not a probability — but it is not worthless, because it usually still *ranks* cases usefully. Calibrating it against labeled data is what converts that ranking into a threshold you can defend: now you know what 0.9 actually buys you. Taking raw scores at face value and tuning thresholds by anecdote leaves the true error rate unknown, discarding confidence scores in favor of flat random routing wastes scarce reviewer capacity on easy documents, and asking the model to rate its own calibration compounds self-assessment with more self-assessment."
   },
   {
     "id": 505,
@@ -9816,7 +9834,7 @@ const EXAM_QUESTIONS = [
       "Newest-document-type-first is a weak proxy; recency does not indicate where errors are."
     ],
     "correct": 0,
-    "answer": "Scarce review capacity should go where the probability of error is highest, and that is driven by two distinct signals: the model being unsure, and the source itself being genuinely hard — a document that contradicts itself will defeat a confident model just as easily as an unsure one. B spends the budget uniformly, which is what you do when you have no signal, and you have two. C uses size as a proxy for difficulty, which it is not — a long clean invoice is easier than a short ambiguous one. D is a reasonable temporary check on new document types but is not a general prioritization rule."
+    "answer": "Scarce review capacity should go where the probability of error is highest, and that is driven by two distinct signals: the model being unsure, and the source itself being genuinely hard — a document that contradicts itself will defeat a confident model just as easily as an unsure one. Sampling uniformly or by document length ignores the confidence and ambiguity signals you already have, prioritizing only the largest documents uses size as a poor proxy for extraction difficulty, and reviewing only recently added document types is a temporary onboarding check rather than an ongoing routing design."
   },
   {
     "id": 506,
@@ -9838,7 +9856,7 @@ const EXAM_QUESTIONS = [
       "Proceeding with the first match and correcting later risks acting on the wrong account's data."
     ],
     "correct": 0,
-    "answer": "Multiple matches mean the agent does not yet know who it is talking to, and the customer can resolve that in one question. Asking is cheap, certain, and entirely normal from the customer's point of view. B picks by heuristic, and a wrong guess here means acting on someone else's account — exactly the misidentification that leads to refunds landing on the wrong order. C escalates something the agent can trivially resolve itself, burning human capacity and the customer's time. D is B with the added assumption that the customer will notice the mistake in time to stop it."
+    "answer": "Multiple matches mean the agent does not yet know who it is talking to, and the customer can resolve that in one question. Asking for an additional identifier is cheap, certain, and entirely normal from the customer's point of view. Picking the most recently active account or the first match by heuristic risks acting on someone else's account and issuing refunds against the wrong order, while escalating to a human immediately wastes human capacity on an ambiguity the customer could clear up in seconds."
   },
   {
     "id": 507,
@@ -9860,7 +9878,7 @@ const EXAM_QUESTIONS = [
       "Asking whether they want escalation before doing anything defers a resolution the agent could simply provide."
     ],
     "correct": 0,
-    "answer": "Frustration is not the same as complexity. This case is straightforward and the agent can fix it now, which is very likely what the customer actually wants — so acknowledge how they feel, then solve it. If they say again that they want a person, honor that immediately. B escalates on sentiment, which is precisely the unreliable proxy: it routes easy cases to humans because the tone was sharp, while a politely worded policy exception sails through. C is efficient and cold, and it reliably escalates a customer who now feels unheard. D makes the customer do the routing work instead of just fixing their problem."
+    "answer": "Frustration is not the same as complexity. This case is straightforward and the agent can fix it now, which is very likely what the customer actually wants — so acknowledge how they feel, then solve it. If they say again that they want a person, honor that immediately. Escalating immediately on frustration uses sentiment as an unreliable proxy for complexity, resolving the issue coldly without acknowledging the customer's frustration makes them feel unheard, and asking them to confirm whether they want escalation forces the customer to do the routing work instead of just fixing their problem."
   },
   {
     "id": 508,
@@ -9882,7 +9900,7 @@ const EXAM_QUESTIONS = [
       "A restated understanding surfaces the ambiguity but does not resolve what the output should actually be."
     ],
     "correct": 0,
-    "answer": "Three attempts at prose have already demonstrated that prose is the problem — natural language leaves room for interpretation exactly where edge cases live, and a fourth, more careful description leaves the same room. Concrete input/output pairs remove the ambiguity by construction: there is nothing to interpret about \"this input produces this output.\" B and C are both more prose, formatted differently. D is genuinely useful for surfacing that a misunderstanding exists, but it does not settle what the correct behavior is — you still have to say, and examples are how you say it unambiguously."
+    "answer": "Three attempts at prose have already demonstrated that prose is the problem — natural language leaves room for interpretation exactly where edge cases live, and a fourth, more careful description leaves the same room. Concrete input/output pairs remove the ambiguity by construction: there is nothing to interpret about \"this input produces this output.\" Rewriting the prose more formally or breaking it into a numbered list is still prose, and asking Claude to restate its understanding helps surface a misunderstanding but still requires concrete examples to specify the exact target behavior."
   },
   {
     "id": 509,
@@ -9904,7 +9922,7 @@ const EXAM_QUESTIONS = [
       "An enumeration of strategies gives options without drawing out which fit your specific requirements."
     ],
     "correct": 0,
-    "answer": "The problem is that you do not know what you do not know, and a model that interrogates the requirements will raise the questions your specification would have silently omitted — how should stale entries be invalidated, what happens when the backing store is unavailable, is a thundering herd on cold start acceptable. B eventually surfaces the gaps as bugs, which is a slower and more expensive way to learn the same things. C encodes your blind spots directly into the spec and faithfully implements them. D produces a catalogue of options without connecting any of them to your actual constraints."
+    "answer": "The problem is that you do not know what you do not know, and a model that interrogates the requirements will raise the questions your specification would have silently omitted — how should stale entries be invalidated, what happens when the backing store is unavailable, is a thundering herd on cold start acceptable. Implementing a first draft to discover gaps as bugs is a slower, more expensive way to surface the same questions, writing a detailed spec upfront encodes your own blind spots directly into the implementation, and asking for a generic catalog of caching strategies fails to connect those options to your system's actual constraints."
   },
   {
     "id": 510,
@@ -9926,7 +9944,7 @@ const EXAM_QUESTIONS = [
       "Running only the existing suite tests what is already covered, not the behaviour you are trying to specify."
     ],
     "correct": 0,
-    "answer": "Writing the tests first fixes the definition of correct before any code exists to bias it, and the failures then become precise, mechanical feedback — far more useful than prose complaints about what looks wrong. B inverts this: tests generated from the implementation encode whatever the implementation does, including its bugs, and will happily pass on broken behavior. C has the same problem in one step, since the model writes both sides to agree with each other. D is ordinary bug-fixing against tests that already exist; it is not iteration toward a new requirement."
+    "answer": "Writing the tests first fixes the definition of correct before any code exists to bias it, and the failures then become precise, mechanical feedback — far more useful than prose complaints about what looks wrong. Generating tests after the implementation inverts this, encoding whatever bugs the implementation already has so the tests happily pass on broken behavior. Generating tests and implementation together in one request has the same flaw since the model writes both sides to agree, and running an existing test suite is ordinary bug-fixing rather than test-driven iteration toward a new requirement."
   },
   {
     "id": 511,
@@ -9948,7 +9966,7 @@ const EXAM_QUESTIONS = [
       "Fixing the interacting pair yourself gives up the assistance on exactly the part that most needs coordination."
     ],
     "correct": 0,
-    "answer": "Interacting problems have to be seen together or the model solves each in a way that breaks the other, and you get thrash: fix the retry, the handler regresses, fix the handler, the retry regresses. Independent problems have no such coupling and are cleaner to iterate on one at a time. B lumps everything together and spreads attention across four unrelated concerns. C splits the interacting pair, which is precisely the split that causes the thrashing. D solves the hard part manually, which is a legitimate choice but not the technique the question is asking about."
+    "answer": "Interacting problems have to be seen together or the model solves each in a way that breaks the other, and you get thrash: fix the retry, the handler regresses, fix the handler, the retry regresses. Independent problems have no such coupling and are cleaner to iterate on one at a time. Sending all four problems in a single message dilutes attention across unrelated concerns, sending all four separately splits the interacting pair and causes the exact regression thrashing you want to avoid, and fixing the interacting pair manually bypasses the iterative prompting pattern being tested."
   },
   {
     "id": 512,
@@ -9970,7 +9988,7 @@ const EXAM_QUESTIONS = [
       "Asking for an explanation surfaces the current handling but still does not specify the correct output."
     ],
     "correct": 0,
-    "answer": "\"Properly\" is doing all the work in that instruction and carrying none of the meaning — a null could reasonably become an empty string, a zero, a skipped row, or a hard failure, and the model is picking one of them. A concrete case with the expected output states which. B repeats an underspecified instruction with more force. C sprays defensive checks without saying what the correct behavior actually is, and will happily null-check its way to the wrong answer. D surfaces the model's current interpretation, which is useful diagnosis but still leaves you needing to specify the right one."
+    "answer": "\"Properly\" is doing all the work in that instruction and carrying none of the meaning — a null could reasonably become an empty string, a zero, a skipped row, or a hard failure, and the model is picking one of them. A concrete case with the expected output states which. Repeating the instruction more emphatically still leaves \"properly\" undefined, asking for defensive null checks everywhere sprays guards without specifying the desired output, and asking the model to explain its current null handling diagnoses what it did without specifying what it should do instead."
   },
   {
     "id": 513,
@@ -9992,7 +10010,7 @@ const EXAM_QUESTIONS = [
       "A string starting with \"Error:\" relies on the agent parsing prose rather than a programmatic flag."
     ],
     "correct": 0,
-    "answer": "isError is the protocol's own mechanism for exactly this, and it makes failure a structured fact rather than something the agent has to infer. C is the dangerous answer because it conflates two genuinely different outcomes: a query that failed and a query that succeeded and found nothing are not the same event, and an agent that treats emptiness as error will retry searches that correctly returned no matches. D asks the model to detect failure by reading prose, which is fragile and indistinguishable from a tool that legitimately returns text about an error. B may raise something in your own process, but it is not how the failure is communicated across the protocol boundary to the model."
+    "answer": "isError is the protocol's own mechanism for exactly this, and it makes failure a structured fact rather than something the agent has to infer. Returning an empty result is dangerous because it conflates a failed query with a successful query that found no matches, causing the agent to retry searches that legitimately returned nothing. Returning a string prefixed with \"Error:\" forces the model to infer failure from prose conventions, and throwing an unhandled exception in the tool process is not how structured tool failures are communicated across the MCP protocol boundary."
   },
   {
     "id": 514,
@@ -10014,7 +10032,7 @@ const EXAM_QUESTIONS = [
       "Cached versus fresh is irrelevant to whether the empty response is a failure."
     ],
     "correct": 0,
-    "answer": "These two outcomes look identical from outside and demand opposite responses. A valid empty result is a finding — the answer is genuinely \"nothing matches\" — and retrying it burns time to receive the same correct answer again. An access failure is not a finding at all, and treating it as one silently reports \"no results\" for a source that was never actually consulted, which quietly corrupts the final synthesis. B is a real and useful distinction, but it only applies once you have established that this is an error, which is the very thing being confused here. C and D are unrelated."
+    "answer": "These two outcomes look identical from outside and demand opposite responses. A valid empty result is a finding — the answer is genuinely \"nothing matches\" — and retrying it burns time to receive the same correct answer again. An access failure is not a finding at all, and treating it as one silently reports \"no results\" for a source that was never actually consulted, which quietly corrupts the final synthesis. Distinguishing transient from permanent errors only matters after you know an error occurred, and query latency or cache status are unrelated to whether the empty response was a failure or a legitimate zero-match result."
   },
   {
     "id": 515,
@@ -10036,7 +10054,7 @@ const EXAM_QUESTIONS = [
       "A successful result with a zero refund misrepresents a rejection as a completed refund."
     ],
     "correct": 0,
-    "answer": "This is a business-rule rejection: the call was well-formed, the system worked correctly, and the answer is no. The agent needs two things to respond well — that retrying is pointless, and language it can actually say to the customer. C is the worst option, since it invites the agent to retry a decision that will never change. B destroys the reason, leaving the agent to escalate something it could have explained in one sentence. D reports success for an operation that did not happen, which is the silent-suppression anti-pattern and will confuse everything downstream."
+    "answer": "This is a business-rule rejection: the call was well-formed, the system worked correctly, and the answer is no. The agent needs two things to respond well — that retrying is pointless (retryable: false), and a customer-friendly explanation it can relay. Marking the error transient is the worst option since it invites the agent to retry a policy decision that will never change, returning a generic \"Operation failed\" string strips the reason and forces unnecessary escalation, and returning success with a zero refund is silent error suppression that misleads downstream steps."
   },
   {
     "id": 516,
@@ -10049,19 +10067,21 @@ const EXAM_QUESTIONS = [
       "The subagent attempts local recovery for the transient failure before involving the coordinator.",
       "If it cannot recover, it propagates the error upward with what it attempted and any partial results it did obtain.",
       "It terminates the entire workflow immediately, since incomplete data makes the final result unreliable.",
-      "It returns an empty result to the coordinator so the pipeline continues without interruption."
+      "It returns an empty result to the coordinator so the pipeline continues without interruption.",
+      "It collapses the timeout into a generic \"search unavailable\" string so the coordinator's error handling stays uniform."
     ],
     "optionNotes": [
       "Correct. A timeout is often transient and the subagent is closest to it, so local recovery avoids escalating noise.",
       "Correct. When recovery genuinely fails, the coordinator needs what was attempted and any partial results to decide what to do next.",
       "Terminating the workflow makes a single recoverable failure fatal when partial-result strategies exist.",
-      "Returning empty as success is silent suppression: failure dressed up as a legitimate finding of nothing."
+      "Returning empty as success is silent suppression: failure dressed up as a legitimate finding of nothing.",
+      "Collapsing failures into a generic status string strips the failure type, attempted query, and partial results that the coordinator needs to adapt its plan."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "Together they describe the correct division of labour. A timeout is often transient, and the subagent is closest to it, so it should try to resolve the problem locally rather than escalating noise. When it genuinely cannot, the coordinator needs enough context to make an intelligent decision — what was attempted, what partial results exist, what might be tried instead. C and D are the two named anti-patterns, and they fail in opposite directions: C lets one recoverable failure destroy an entire run, while D hides the failure entirely, so the coordinator confidently synthesizes a report from a source that was never actually read."
+    "answer": "Together these two behaviors describe the right division of labor. A timeout is often transient, and the subagent is closest to it, so it should attempt local recovery before escalating noise. When it genuinely cannot recover, the coordinator needs structured context — what was attempted and what partial results were obtained — to decide how to proceed. Terminating the whole workflow lets one recoverable failure destroy an entire run, returning an empty result as success silently suppresses the error, and collapsing the error into a generic status string strips the context the coordinator needs."
   },
   {
     "id": 517,
@@ -10083,7 +10103,7 @@ const EXAM_QUESTIONS = [
       "Tool runtime duration is not the information the agent is missing to recover."
     ],
     "correct": 0,
-    "answer": "The agent's next action depends entirely on the kind of failure, and a uniform message erases exactly the information that would determine it. A timeout wants a retry. A policy violation wants an explanation to the customer and no retry at all. A permission error wants escalation. Collapse all three into one string and the agent is guessing — which in practice means retrying things that will never succeed and giving up on things that would have worked. B is a real secondary cost but concerns your engineers, not the agent's decision-making, which is what the error response exists to inform. C and D are peripheral."
+    "answer": "The agent's next action depends entirely on the kind of failure, and a uniform message erases exactly the information that would determine it. A timeout wants a retry. A policy violation wants an explanation to the customer and no retry at all. A permission error wants escalation. Collapse all three into one string and the agent is guessing — which in practice means retrying things that will never succeed and giving up on things that would have worked. Engineer debugging logs, user language localization, and tool execution duration are secondary concerns compared to giving the agent the structured signal it needs to choose the right recovery path."
   },
   {
     "id": 518,
@@ -10105,7 +10125,7 @@ const EXAM_QUESTIONS = [
       "A larger context window is not the need either; the fix is an independent review instance."
     ],
     "correct": 0,
-    "answer": "A model that just wrote the code is carrying the assumptions that produced it, and more thinking within that same frame tends to re-derive the same conclusions more elaborately rather than overturn them. What catches the bug is a reviewer with no stake in those decisions and no memory of making them. That is why B and C both fail: thinking harder and being told to be critical are both applied inside the compromised context. D substitutes a capacity explanation for what is a structural one."
+    "answer": "A model that just wrote the code is carrying the assumptions that produced it, and more thinking within that same frame tends to re-derive the same conclusions more elaborately rather than overturn them. What catches the bug is a reviewer with no stake in those decisions and no memory of making them. Enabling extended thinking or adding an adversarial prompt instruction still operates inside the same compromised session context, and expanding the context window addresses capacity rather than self-review bias."
   },
   {
     "id": 519,
@@ -10127,7 +10147,7 @@ const EXAM_QUESTIONS = [
       "The files do not genuinely differ such that both contradictory verdicts are correct; the pass is diluted."
     ],
     "correct": 0,
-    "answer": "Contradiction across a single pass is the classic symptom of attention spread too thin — the model never holds the whole diff in focus at once, so it judges the same construct differently depending on where in the sweep it appeared. Splitting into per-file passes restores focus locally, and a separate integration pass handles what genuinely spans files. B treats a structural problem as a sampling one; a diluted pass is inconsistent at any temperature. C may help at the margins but leaves one overloaded pass in place. D is the comfortable rationalization and worth resisting — sometimes true, but it should not be the first explanation when the pass is this large."
+    "answer": "Contradiction across a single pass is the classic symptom of attention spread too thin — the model never holds the whole diff in focus at once, so it judges the same construct differently depending on where in the sweep it appeared. Splitting into per-file passes restores focus locally, and a separate integration pass handles what genuinely spans files. Lowering the temperature treats an attention-dilution problem as a sampling problem, defining the pattern in the prompt still leaves one overloaded pass in place, and assuming the contradictions are all contextually valid rationalizes away a classic single-pass failure mode."
   },
   {
     "id": 520,
@@ -10149,7 +10169,7 @@ const EXAM_QUESTIONS = [
       "Style and formatting consistency is a shallow concern compared to the cross-file data-flow issues the integration pass targets."
     ],
     "correct": 0,
-    "answer": "The split exists because the two kinds of defect are found in different ways. Per-file passes catch what is wrong within a file; the integration pass exists for everything that is only visible between files — a caller and callee that disagree about a contract, a value that changes meaning as it crosses a module boundary, a null that becomes possible only because of what another file now does. B is a useful verification step but a different one, and it does not look for anything new. C simply repeats per-file work with a size heuristic. D is real but is not what the integration pass is for."
+    "answer": "The split exists because the two kinds of defect are found in different ways. Per-file passes catch what is wrong within a file; the integration pass exists for everything that is only visible between files — a caller and callee that disagree about a contract, a value that changes meaning as it crosses a module boundary, a null that becomes possible only because of what another file now does. Re-checking per-file findings for false positives is a separate verification step, re-reading the largest files simply repeats per-file work by size, and checking formatting across the diff is not the architectural purpose of the integration pass."
   },
   {
     "id": 521,
@@ -10171,7 +10191,7 @@ const EXAM_QUESTIONS = [
       "Having the model silently drop findings it doubts removes them without any routing signal or oversight."
     ],
     "correct": 0,
-    "answer": "Note the specific use: confidence is being used to *prioritize scarce human attention*, not to autonomously discard findings. That distinction matters, because self-reported confidence is poorly calibrated in absolute terms — it is a bad filter — but it still ranks findings usefully enough to decide what a reviewer should look at first. B routes on severity, which is about consequence if real, not likelihood of being real; a critical-severity false positive still wastes the reviewer. C discards by position, which is arbitrary. D is the dangerous version of A: letting the model silently drop findings turns a ranking signal into a filter, and it will quietly discard true positives it happens to be unsure about."
+    "answer": "Note the specific use: confidence is being used to *prioritize scarce human attention*, not to autonomously discard findings. That distinction matters, because self-reported confidence is poorly calibrated in absolute terms — it is a bad filter — but it still ranks findings usefully enough to decide what a reviewer should look at first. Routing purely on severity measures impact if true rather than likelihood of being a true positive, keeping only the first N findings discards by arbitrary position, and letting the model silently drop findings it doubts turns a ranking signal into an uncalibrated filter that drops real bugs."
   },
   {
     "id": 522,
@@ -10193,7 +10213,7 @@ const EXAM_QUESTIONS = [
       "A small diff still warrants automated review; the point is only that it does not need the multi-pass architecture."
     ],
     "correct": 0,
-    "answer": "Multi-pass is a remedy for a specific ailment: a single pass spread across many files loses depth on each. A 40-line diff across two files has no dilution to counter, so splitting it just multiplies calls and adds the coordination burden of reconciling separate passes over material one pass handles perfectly well. B applies the remedy where there is no ailment. C keeps the more expensive of the two passes for a case where neither is warranted. D overcorrects — the review is still worth doing, just in a single pass."
+    "answer": "Multi-pass is a remedy for a specific ailment: a single pass spread across many files loses depth on each. A 40-line diff across two files has no dilution to counter, so splitting it just multiplies calls and adds the coordination burden of reconciling separate passes over material one pass handles perfectly well. Making multi-pass the universal default adds overhead where there is no dilution, running only the cross-file pass keeps the more expensive pass when one single pass covers both files easily, and skipping automated review altogether overcorrects in the opposite direction."
   },
   {
     "id": 523,
@@ -10215,7 +10235,7 @@ const EXAM_QUESTIONS = [
       "A per-type skill makes an always-applicable convention depend on the developer invoking it first."
     ],
     "correct": 0,
-    "answer": "Path-scoped rules in .claude/rules/ activate on the file being edited — a rule with paths matching your component glob loads for components and stays out of the way otherwise. That is conditional convention loading, and it is exactly the ask. B relies on the model correctly inferring which section applies, which is the guesswork path-scoping removes. C works only while conventions align with the directory tree; it cannot express a convention that spans directories. D makes the developer remember to invoke the right skill for every file, which is precisely the manual step the automatic behavior was meant to eliminate."
+    "answer": "Path-scoped rules in .claude/rules/ activate on the file being edited — a rule with paths matching your component glob loads for components and stays out of the way otherwise. That is conditional convention loading, and it is exactly the ask. Putting every area into one root CLAUDE.md relies on the model inferring which section applies while loading everything into context, placing a CLAUDE.md in each subdirectory only works when conventions align strictly with the folder tree, and creating a skill per code type forces developers to remember to invoke the skill manually."
   },
   {
     "id": 524,
@@ -10237,7 +10257,7 @@ const EXAM_QUESTIONS = [
       "A pre-commit hook reformats after the fact rather than informing how the tests are written."
     ],
     "correct": 0,
-    "answer": "A glob like **/*.test.tsx matches by file type regardless of location, which is exactly what you need when the files are spread across the whole tree. B duplicates the same conventions into every directory and drifts out of sync the moment one copy is edited. C loads the test conventions into every interaction, including the many that touch no test file, wasting context and blurring what applies. D enforces formatting after the fact rather than guiding generation, and it addresses only the mechanical subset of conventions."
+    "answer": "A glob like **/*.test.tsx matches by file type regardless of location, which is exactly what you need when the files are spread across the whole tree. Repeating the conventions in a CLAUDE.md inside every directory duplicates maintenance and drifts out of sync, putting test conventions in the root CLAUDE.md loads them into every session even when no tests are touched, and using a pre-commit hook only reformats code after generation rather than guiding how tests are written."
   },
   {
     "id": 525,
@@ -10259,7 +10279,7 @@ const EXAM_QUESTIONS = [
       "Subdirectory CLAUDE.md files hold conventions perfectly well; they just cannot follow a file type across the tree."
     ],
     "correct": 0,
-    "answer": "The distinction is scope. A CLAUDE.md governs its own directory subtree, so a convention that must reach every test file, config file, or migration wherever it sits cannot be expressed that way without scattering copies. A path glob is defined once and matches by pattern across the entire tree. B invents a reliability difference that is not the reason. C is not the point — the choice is about where each applies, not how many options it has. D is false; a subdirectory CLAUDE.md can hold conventions, it just cannot reach beyond its directory."
+    "answer": "The distinction is scope. A CLAUDE.md governs its own directory subtree, so a convention that must reach every test file, config file, or migration wherever it sits cannot be expressed that way without scattering copies. A path glob is defined once and matches by pattern across the entire tree. Subdirectory CLAUDE.md files are not loaded less reliably, rule files are chosen for glob scoping rather than extra settings, and subdirectory CLAUDE.md files can certainly hold coding conventions — they just cannot reach across directories by file pattern."
   },
   {
     "id": 526,
@@ -10281,7 +10301,7 @@ const EXAM_QUESTIONS = [
       "The mechanism is right for the job; the pattern is simply not matching."
     ],
     "correct": 0,
-    "answer": "Path-scoped rules load only when the edited file matches the glob, so a pattern anchored at terraform/** simply never fires for a file under infra/terraform/ or modules/networking/. The fix is to make the glob describe the real locations — for instance matching **/*.tf regardless of directory. B is false; the mechanism is file-type agnostic. C misunderstands scoping — the rule matches by glob, not by its own location. D would work but abandons the conditional-loading benefit for a convention that is genuinely path-shaped."
+    "answer": "Path-scoped rules load only when the edited file matches the glob, so a pattern anchored at terraform/** simply never fires for a file under infra/terraform/ or modules/networking/. The fix is to make the glob describe the real locations — for instance matching **/*.tf regardless of directory. Path-specific rules are completely file-type agnostic, rule files live in .claude/rules/ rather than inside the target directory, and moving Terraform conventions into root CLAUDE.md abandons conditional loading for a genuinely path-scoped convention."
   },
   {
     "id": 527,
@@ -10303,7 +10323,7 @@ const EXAM_QUESTIONS = [
       "Rule files carry instructions, not executable code that reformats anything."
     ],
     "correct": 0,
-    "answer": "A glob rule is defined once and matches by pattern, so one rule reaches every file of that type across the tree, and there is a single source to keep current. The alternative — a CLAUDE.md per directory — forces copies that inevitably diverge. B is actually the opposite of the benefit: path-scoped rules load conditionally, only for matching files, which is what keeps irrelevant context out. C invents a conflict-resolution rule that is not the point. D confuses a rule file with a hook; rules guide generation, they do not execute."
+    "answer": "A glob rule is defined once and matches by pattern, so one rule reaches every file of that type across the tree, and there is a single source to keep current. The alternative — a CLAUDE.md per directory — forces copies that inevitably diverge. Path-scoped rules load conditionally only for matching files rather than on every request, the benefit is cross-directory pattern matching rather than conflict override priority, and rule files guide generation rather than executing code like a hook."
   },
   {
     "id": 528,
