@@ -1159,20 +1159,29 @@ function renderFlashcardMcqOptions(card) {
         const optionEl = document.createElement('div');
         optionEl.className = 'mcq-option-card';
 
+        const isSelected = selected.includes(idx);
+        const isAnswer = answers.includes(idx);
+        let statusTag = '';
+
         if (state.flashcardMcqAnswered) {
             optionEl.classList.add('disabled');
-            if (answers.includes(idx)) {
+            if (isAnswer) {
                 optionEl.classList.add('correct');
-            } else if (selected.includes(idx)) {
+                if (!isSelected) optionEl.classList.add('missed-correct');
+                statusTag = isSelected
+                    ? '<span class="option-pick-tag picked-correct">✓ Your pick</span>'
+                    : '<span class="option-pick-tag missed">Missed · Correct</span>';
+            } else if (isSelected) {
                 optionEl.classList.add('incorrect');
+                statusTag = '<span class="option-pick-tag picked-wrong">✗ Your pick</span>';
             }
-        } else if (selected.includes(idx)) {
+        } else if (isSelected) {
             optionEl.classList.add('selected');
         }
 
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + idx)}</div>
-            <div class="option-text-content">${escapeHtml(opt)}</div>
+            <div class="option-text-content">${statusTag}${escapeHtml(opt)}</div>
         `;
 
         optionEl.addEventListener('click', (e) => {
@@ -1539,14 +1548,21 @@ function renderMockQuestion() {
         optionEl.className = 'mcq-option-card';
 
         const isSelected = selected.includes(choiceIdx);
+        const isAnswer = answers.includes(choiceIdx);
         if (isSelected) optionEl.classList.add('selected');
 
+        let statusTag = '';
         if (state.isExamReviewMode) {
             optionEl.classList.add('disabled');
-            if (answers.includes(choiceIdx)) {
+            if (isAnswer) {
                 optionEl.classList.add('correct');
+                if (!isSelected) optionEl.classList.add('missed-correct');
+                statusTag = isSelected
+                    ? '<span class="option-pick-tag picked-correct">✓ Your pick</span>'
+                    : '<span class="option-pick-tag missed">Missed · Correct</span>';
             } else if (isSelected) {
                 optionEl.classList.add('incorrect');
+                statusTag = '<span class="option-pick-tag picked-wrong">✗ Your pick</span>';
             }
         }
 
@@ -1558,7 +1574,7 @@ function renderMockQuestion() {
 
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + choiceIdx)}</div>
-            <div class="option-text-content">${escapeHtml(opt)}${note}</div>
+            <div class="option-text-content">${statusTag}${escapeHtml(opt)}${note}</div>
         `;
 
         if (!state.isExamReviewMode) {

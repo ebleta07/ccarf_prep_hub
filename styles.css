@@ -1733,6 +1733,11 @@ body {
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
 }
 
+.mcq-option-card.correct.missed-correct {
+    border-style: dashed !important;
+    background: rgba(16, 185, 129, 0.06) !important;
+}
+
 .mcq-option-card.incorrect {
     border-color: var(--danger) !important;
     background: var(--danger-glow) !important;
@@ -1771,6 +1776,12 @@ body {
     color: white;
 }
 
+.mcq-option-card.correct.missed-correct .option-badge {
+    background: transparent;
+    border: 1.5px dashed var(--success);
+    color: var(--success);
+}
+
 .mcq-option-card.incorrect .option-badge {
     background: var(--danger);
     border-color: transparent;
@@ -1781,6 +1792,36 @@ body {
     font-size: 0.85rem;
     line-height: 1.4;
     color: var(--text-primary);
+}
+
+.option-pick-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.option-pick-tag.picked-correct {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.option-pick-tag.missed {
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--accent-orange);
+    border: 1px dashed rgba(245, 158, 11, 0.5);
+}
+
+.option-pick-tag.picked-wrong {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, 0.45);
 }
 
 /* MCQ Options Wrapper */
