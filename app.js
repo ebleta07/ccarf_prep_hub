@@ -889,6 +889,92 @@ function updateDashboardStats() {
             barFill.style.backgroundColor = 'var(--danger)';
         }
     });
+
+    renderGapAnalysis();
+}
+
+// The mock exam's pass line. The real exam reports a scaled score (pass at 720 of 100–1,000)
+// that is not a straight percentage, so 72% correct is a stand-in, not a conversion.
+const PASS_LINE = 72;
+
+// Below this many graded questions a domain's percentage is noise, so the gap card asks for
+// more data instead of passing a verdict on it.
+const GAP_MIN_ATTEMPTS = 5;
+
+// Rank domains by how many exam questions they are likely to cost you: the shortfall below
+// the pass line times the number of items the domain gets on a 60-question exam. A 10-point
+// gap in Agentic (16 items) outranks the same gap in Context (9 items), which is the
+// trade-off the blueprint weights describe. Reads the same exam grades as the mastery bars,
+// so the two cards can never disagree.
+function renderGapAnalysis() {
+    const body = document.getElementById('gap-analysis-body');
+    const tip = document.getElementById('gap-analysis-tip');
+    if (!body || !tip) return;
+
+    const rows = DOMAINS_LIST.map(d => ({ domain: d, attempted: 0, correct: 0, tasks: {} }));
+    const byDomain = Object.fromEntries(rows.map(r => [r.domain, r]));
+
+    EXAM_QUESTIONS.forEach(q => {
+        const row = byDomain[getQuestionDomain(q)];
+        const grade = state.examGrades[q.id];
+        if (!row || grade === undefined) return;
+        row.attempted++;
+        if (grade === 5) row.correct++;
+        if (q.task) {
+            const t = row.tasks[q.task] = row.tasks[q.task] || { attempted: 0, correct: 0 };
+            t.attempted++;
+            if (grade === 5) t.correct++;
+        }
+    });
+
+    rows.forEach(r => {
+        const examItems = DOMAIN_WEIGHTS[r.domain] * SCENARIO_EXAM_SIZE / 100;
+        r.measured = r.attempted >= GAP_MIN_ATTEMPTS;
+        r.accuracy = r.attempted ? Math.round(r.correct / r.attempted * 100) : 0;
+        r.questionsShort = r.measured ? Math.max(0, PASS_LINE - r.accuracy) / 100 * examItems : 0;
+        if (!r.measured) r.badge = ['medium', 'Needs data'];
+        else if (r.accuracy < 60) r.badge = ['high', 'Big gap'];
+        else if (r.accuracy < PASS_LINE) r.badge = ['medium', 'Below pass'];
+        else if (r.accuracy < 80) r.badge = ['low', 'Just above'];
+        else r.badge = ['low', 'On track'];
+    });
+
+    // Measured shortfalls first, biggest cost first; then domains without enough data, which
+    // are an unknown risk; then domains already at or above the pass line.
+    const tier = r => r.questionsShort > 0 ? 0 : (!r.measured ? 1 : 2);
+    rows.sort((a, b) => tier(a) - tier(b) || b.questionsShort - a.questionsShort
+        || DOMAIN_WEIGHTS[b.domain] - DOMAIN_WEIGHTS[a.domain]);
+
+    body.innerHTML = rows.map(r => `
+        <tr>
+            <td>${escapeHtml(DOMAIN_SHORT[r.domain])} (${DOMAIN_WEIGHTS[r.domain]}%)</td>
+            <td>${r.attempted ? `${r.accuracy}% <span style="color: var(--text-muted); font-size: 0.75rem;">· ${r.attempted} tested</span>` : '<span style="color: var(--text-muted);">—</span>'}</td>
+            <td><span class="gap-badge ${r.badge[0]}">${r.badge[1]}</span></td>
+        </tr>`).join('');
+
+    const focus = rows[0];
+    if (!rows.some(r => r.attempted)) {
+        tip.innerHTML = '💡 <strong>No data yet:</strong> sit a Scenario Exam and this card will rank your domains by how far each is below the pass line.';
+    } else if (focus.questionsShort > 0) {
+        const weakTasks = Object.entries(focus.tasks)
+            .filter(([, t]) => t.attempted >= 3)
+            .map(([id, t]) => ({ id, ...t, accuracy: Math.round(t.correct / t.attempted * 100) }))
+            .sort((a, b) => a.accuracy - b.accuracy)
+            .slice(0, 2)
+            .filter(t => t.accuracy < PASS_LINE);
+        const taskText = weakTasks.length
+            ? ` Weakest objectives: ${weakTasks.map(t =>
+                `<strong>${t.id}</strong> ${escapeHtml(TASK_STATEMENTS[t.id] || '')} (${t.correct}/${t.attempted})`).join('; ')}.`
+            : '';
+        tip.innerHTML = `💡 <strong>Focus next:</strong> ${escapeHtml(focus.domain)}. At ${focus.accuracy}% it costs you about ` +
+            `${focus.questionsShort.toFixed(1)} of its ${DOMAIN_WEIGHTS[focus.domain] * SCENARIO_EXAM_SIZE / 100} questions against the ` +
+            `${PASS_LINE}% pass line on a 60-question exam.${taskText}`;
+    } else if (rows.some(r => !r.measured)) {
+        const unknown = rows.filter(r => !r.measured).map(r => escapeHtml(DOMAIN_SHORT[r.domain]));
+        tip.innerHTML = `💡 <strong>Every measured domain is at or above ${PASS_LINE}%.</strong> Still unmeasured: ${unknown.join(', ')} — sit another exam to cover ${unknown.length === 1 ? 'it' : 'them'}.`;
+    } else {
+        tip.innerHTML = `💡 <strong>Every domain is at or above ${PASS_LINE}%.</strong> Keep sitting Scenario Exams to confirm it holds on questions you have not seen yet.`;
+    }
 }
 
 function renderWeakSpotsList() {
@@ -1822,7 +1908,7 @@ function submitMockExam() {
     saveToStorage('study_mastered', state.mastered);
     
     const finalScorePercent = Math.round((earnedPoints / totalQuestions) * 100);
-    const passScore = 72;
+    const passScore = PASS_LINE;
     const passed = (finalScorePercent >= passScore);
     
     state.examScores.push(finalScorePercent);

@@ -392,42 +392,20 @@
                                     Study Gap Analysis
                                 </h3>
                             </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
-                                Based on your historical project evidence (LangGraph, FastAPI, ChromaDB) and the official exam blueprint:
+                            <p id="gap-analysis-intro" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+                                Ranked from your mock exam results: how far each domain sits below the 72% pass line, weighted by its share of the exam.
                             </p>
                             <table class="gaps-table">
                                 <thead>
                                     <tr>
                                         <th>Domain Topic</th>
+                                        <th>Score</th>
                                         <th>Gap</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Agentic Orchestration (27%)</td>
-                                        <td><span class="gap-badge low">Low Gap</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Claude Code Config (20%)</td>
-                                        <td><span class="gap-badge medium">Medium</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Prompt & Output (20%)</td>
-                                        <td><span class="gap-badge low">Low-Med</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Tool & MCP Integration (18%)</td>
-                                        <td><span class="gap-badge high">Highest Gap</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Context & Reliability (15%)</td>
-                                        <td><span class="gap-badge low">Low Gap</span></td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="gap-analysis-body"></tbody>
                             </table>
-                            <div style="margin-top: 20px; background: rgba(99, 102, 241, 0.05); padding: 12px; border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.1); font-size: 0.8rem; line-height: 1.4; color: #a5b4fc;">
-                                💡 <strong>Mastery Tip:</strong> Dedicate real focus to <strong>Tool Design & MCP</strong> (resources, client vs server) and <strong>Claude Code skill conventions</strong>, as you have built things organically but need to match Anthropic's formal specifications.
-                            </div>
+                            <div id="gap-analysis-tip" style="margin-top: 20px; background: rgba(99, 102, 241, 0.05); padding: 12px; border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.1); font-size: 0.8rem; line-height: 1.4; color: #a5b4fc;"></div>
                         </div>
                     </div>
                 </div>
