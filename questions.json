@@ -26,7 +26,7 @@
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
-    "question": "An engineering team is submitting a 50-page PDF and a complex set of extraction instructions in a single prompt. Claude is missing key instructions. How should the prompt be restructured?",
+    "question": "Your extraction system sends a 50-page contract and a long, detailed set of extraction instructions together in a single prompt, and Claude is missing some of the key instructions. How should the prompt be restructured?",
     "options": [
       "Place instructions at the top of the prompt, followed by the PDF text.",
       "Use explicit XML tags (e.g., <document>, <instructions>) to segment the prompt.",
@@ -1033,7 +1033,7 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.4",
-    "question": "An engineering team wants Claude to read from their local Postgres database and Jira board without writing custom API glue code for every tool. What standard should they adopt?",
+    "question": "Your developer-productivity agent needs to read from the team's local Postgres database and Jira board, and you don't want to write custom API glue code for every tool. What standard should you adopt?",
     "options": [
       "OpenAI Function Calling",
       "The Model Context Protocol (MCP)",
@@ -1116,7 +1116,6 @@
     "id": 85,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
     "task": "2.4",
     "question": "A developer wants to connect Claude Desktop to their local development environment to read files. What do they need to configure?",
     "options": [
@@ -1138,7 +1137,6 @@
     "id": 86,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 4,
     "question": "A team is using an agentic command-line tool built by Anthropic to autonomously refactor a React codebase. What is this tool called?",
     "options": [
       "Claude CLI",
@@ -1287,7 +1285,7 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.4",
-    "question": "An MCP Server requires a secret API key to access GitHub. Where should this API key be stored?",
+    "question": "Your developer-productivity agent connects to a GitHub MCP server that needs a secret API key. Where should this API key be stored?",
     "options": [
       "In the Claude Desktop configuration file.",
       "Stored securely in the environment variables of the MCP Server itself.",
@@ -1393,7 +1391,7 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.4",
-    "question": "How does a developer test an MCP Server locally without needing to build a full custom chat interface?",
+    "question": "You are building an MCP server that will give your developer-productivity agent access to the internal build system. How can you test the server locally before wiring it into the agent, without building a custom chat interface?",
     "options": [
       "Use Claude Desktop Client.",
       "By using the Anthropic MCP Inspector, a local web-based developer tool.",
@@ -1457,7 +1455,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "To avoid filling up the model's context window, how does Claude Code manage available skills when the session starts?",
+    "question": "Your team has added a dozen project skills to the repository, and a teammate worries they will bloat every Claude Code session's context window. How does Claude Code actually handle available skills when a session starts?",
     "options": [
       "It compiles and loads all SKILL.md file contents into the system prompt at startup.",
       "It only loads the name and description frontmatter at startup, performing semantic matching against requests and loading the full content only when confirmed and activated.",
@@ -1563,7 +1561,6 @@
     "id": 107,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
     "task": "3.2",
     "question": "What is the maximum character length for a Claude Code skill name in the SKILL.md frontmatter?",
     "options": [
@@ -1650,7 +1647,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "How does the invocation mechanism of custom Slash Commands in Claude Code differ from that of Agent Skills?",
+    "question": "Your team is deciding whether its new code-review workflow should be packaged as a custom slash command or as a skill. How does the way a slash command is invoked differ from the way a skill is invoked?",
     "options": [
       "Slash commands are triggered automatically by semantic matching, whereas skills must be explicitly called using a slash prefix.",
       "Slash commands run outside the sandbox, whereas skills run inside a restricted container.",
@@ -1672,7 +1669,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "A developer creates a new skill directory  with a valid  file, but when they ask Claude Code to run the deployment checks, the skill fails to load and is not listed in the available skills. What is the most likely troubleshooting step?",
+    "question": "A developer creates a new skill directory, .claude/skills/deploy-checks/, containing a valid SKILL.md file. When they then ask Claude Code to run the deployment checks, the skill does not load and is not listed among the available skills. What is the most likely cause?",
     "options": [
       "The developer must register the skill in the project's CLAUDE.md file.",
       "The developer forgot to restart the Claude Code session to trigger the startup scan.",
@@ -1716,10 +1713,10 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "An architect configures a project skill with . During execution, the developer asks Claude to resolve a bug found by the skill. Claude throws a permission error and refuses to edit the source file. What is the root cause?",
+    "question": "An architect configures a project skill whose SKILL.md frontmatter contains allowed-tools: Read, Grep, Glob. While that skill is active, a developer asks Claude to fix a bug the skill found. Claude reports a permission error and refuses to edit the source file. What is the root cause?",
     "options": [
       "The developer's system user does not have write permissions for the project folder.",
-      "The active skill contains the  frontmatter field, which restricts Claude from using any tools not explicitly listed (like Write or Edit).",
+      "The active skill contains the allowed-tools frontmatter field, which restricts Claude from using any tools not explicitly listed (like Write or Edit).",
       "The project CLAUDE.md file contains a conflicting tool override.",
       "The model being used does not support writing files."
     ],
@@ -1730,7 +1727,7 @@
       "The model is capable of writing files; the restriction is imposed by the skill's configuration."
     ],
     "correct": 1,
-    "answer": "The  parameter in the SKILL.md frontmatter acts as a strict guardrail. Since Write and Edit tools are not explicitly listed in allowed-tools, Claude is blocked from editing files while the skill is active."
+    "answer": "The allowed-tools field in the SKILL.md frontmatter acts as a strict guardrail. Since Write and Edit are not listed in allowed-tools, Claude is blocked from editing files while the skill is active. A filesystem permission problem would surface as an OS error, a CLAUDE.md override is not what constrains an active skill, and the model itself is fully capable of writing files."
   },
   {
     "id": 122,
@@ -1879,7 +1876,6 @@
     "id": 131,
     "category": "Building with API: Module 3 — System Prompts, Temperature, Streaming, Structured Output",
     "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
     "task": "4.3",
     "question": "Which of the following correctly describes `output_config.format` (structured outputs)?",
     "options": [
@@ -2944,7 +2940,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
     "task": "1.5",
-    "question": "An enterprise agent designed using the Claude Agent SDK must integrate with heterogeneous backend databases. One backend returns Unix timestamps (as integers), another returns ISO 8601 string datetimes, and a legacy mainframe returns custom Julian date objects. Passing these un-normalized raw tool outputs to Claude causes reasoning degradation and incorrect multi-step calculations. What is the most architecturally robust way to handle this data normalization?",
+    "question": "Your support agent's MCP tools front three backends: the order system returns Unix timestamps as integers, the billing system returns ISO 8601 strings, and a legacy mainframe returns custom Julian date objects. Passed to Claude raw, these outputs cause it to miscompute refund-window eligibility and other multi-step date calculations. What is the most architecturally robust way to normalize them?",
     "options": [
       "Use few-shot prompt instructions telling Claude to perform the conversions manually within its thinking block.",
       "Implement a `PostToolUse` Agent SDK hook to programmatically normalize heterogeneous database outputs to a unified ISO 8601 format before the results are appended to the conversation context.",
@@ -2966,7 +2962,7 @@
     "domain": "Context Management & Reliability",
     "scenario": 2,
     "task": "5.4",
-    "question": "A debugging agent is exploring how to refactor a slow SQL database query. It has loaded a detailed codebase map into its context. The agent wants to test two divergent, conflicting architectural paths—one adding a multi-column composite index, and another restructuring the query logic as a Common Table Expression (CTE)—without the verbose exploration of one path polluting or corrupting the context baseline of the other. Which feature of the Claude Agent SDK is designed to support this scenario?",
+    "question": "You are using Claude Code to speed up a slow SQL query, and the session has already built a detailed map of the data-access layer. You want to try two conflicting fixes — a multi-column composite index, and a rewrite of the query as a Common Table Expression (CTE) — without the verbose exploration of one path polluting the context the other starts from. Which feature is designed for this?",
     "options": [
       "`--resume` named session command",
       "`fork_session` to create independent, parallel exploration branches from a shared baseline",
@@ -3010,7 +3006,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "What is the recommended FIRST step when a Claude Code skill isn't working as expected?",
+    "question": "A skill your team added to the repository is not behaving as expected in Claude Code. What is the recommended FIRST step?",
     "options": [
       "Delete the skill directory and recreate it from scratch.",
       "Run the agent skills validator tool to catch structural problems before debugging anything else.",
@@ -3032,7 +3028,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "A developer's skill exists and passes validation, but Claude never activates it. According to the Troubleshooting lesson, what is 'almost always' the root cause?",
+    "question": "A skill your team wrote exists and passes validation, but Claude Code never activates it when developers make the requests it was built for. What is almost always the root cause?",
     "options": [
       "The SKILL.md file is missing the 'name' field in its frontmatter.",
       "The skill's description doesn't have enough semantic overlap with the user's actual request phrasing.",
@@ -3096,7 +3092,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "Claude keeps using the wrong skill when a developer makes a request. What does the Troubleshooting lesson say is the cause and the fix?",
+    "question": "Your repository has several project skills, and Claude Code keeps picking the wrong one when a developer makes a request. What is the cause, and what is the fix?",
     "options": [
       "There is a bug in the skill matching algorithm — file an issue on GitHub.",
       "The skill descriptions are too similar to each other — make them more distinct and specific.",
@@ -3160,7 +3156,7 @@
     "category": "Course: Agent Skills — Troubleshooting",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.2",
-    "question": "Which of the following is NOT listed in the Troubleshooting lesson's Quick Checklist as a common skill problem category?",
+    "question": "When a Claude Code skill misbehaves, which of the following is NOT one of the standard problem categories to check?",
     "options": [
       "Not triggering — improve description and add trigger phrases.",
       "Being shadowed — check the priority hierarchy and rename if needed.",
@@ -3174,7 +3170,7 @@
       "Runtime failure is a listed category, addressed by checking dependencies, permissions and paths."
     ],
     "correct": 2,
-    "answer": "The six categories in the quick checklist are: Not triggering, Not loading, Wrong skill used, Being shadowed (priority), Plugin skills missing, and Runtime failure. 'Token limit exceeded' is not one of them."
+    "answer": "The standard categories are: Not triggering, Not loading, Wrong skill used, Being shadowed (priority), Plugin skills missing, and Runtime failure. 'Token limit exceeded' is not one of them."
   },
   {
     "id": 200,
@@ -3182,7 +3178,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "A skill uses a Python package (e.g., 'requests') that isn't installed on the developer's machine. The skill loads but crashes at runtime. What does the lesson recommend?",
+    "question": "A skill your team uses depends on a Python package (requests) that isn't installed on one developer's machine. The skill loads but crashes at runtime. What is the recommended fix?",
     "options": [
       "Claude Code automatically installs missing packages via pip when a skill references them.",
       "Ensure the packages are installed, and add dependency info to the skill description so Claude knows what's needed.",
@@ -3196,7 +3192,7 @@
       "There is no dependencies frontmatter key that triggers automatic installation."
     ],
     "correct": 1,
-    "answer": "If a skill uses external packages, they must be installed on the system. The lesson also recommends adding dependency information to the skill description so Claude knows what's needed and can help the user install them."
+    "answer": "If a skill uses external packages, they must be installed on the system. Adding the dependency information to the skill description also lets Claude know what is needed, so it can help the developer install it."
   },
   {
     "id": 201,
@@ -3245,7 +3241,7 @@
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
-    "question": "A team wants to enforce 'TypeScript strict mode' across their entire project so Claude always uses it. According to the lesson, where should this instruction go?",
+    "question": "A team wants Claude to use TypeScript strict mode in every session across the entire project. Where should this instruction go?",
     "options": [
       "In a dedicated Agent Skill with a description mentioning 'TypeScript'.",
       "In the project's CLAUDE.md file, since it's a project-wide standard that always applies.",
@@ -3371,7 +3367,7 @@
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.2",
-    "question": "According to the lesson, what role do MCP servers play compared to Skills?",
+    "question": "What role do MCP servers play compared to Skills when customizing Claude Code?",
     "options": [
       "MCP servers are a more advanced replacement for Skills.",
       "MCP servers provide external tools and integrations — a different category entirely from Skills, which add knowledge and expertise.",
@@ -3413,7 +3409,7 @@
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
-    "question": "The lesson warns against a specific anti-pattern when customizing Claude Code. What is it?",
+    "question": "Which of the following is an anti-pattern when customizing Claude Code with its various extension features?",
     "options": [
       "Using too many MCP servers in a single project.",
       "Forcing everything into one feature (e.g., all into Skills) instead of combining the right feature for each use case.",
@@ -4146,9 +4142,9 @@
     "id": 245,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 3,
+    "scenario": 4,
     "task": "1.3",
-    "question": "A developer-productivity subagent is spawned to \"fix the failing test\" without being told which test is failing, what the error output was, or which files are relevant — the coordinator assumed the subagent would have access to that information automatically. The subagent has to re-discover everything from scratch. What's the correct practice here?",
+    "question": "Your developer-productivity agent spawns a subagent to \"fix the failing test\" without telling it which test is failing, what the error output was, or which files are relevant — the coordinator assumed the subagent would see that information automatically. The subagent has to re-discover everything from scratch. What's the correct practice here?",
     "options": [
       "Use a more capable model for the subagent so it can infer missing details.",
       "Explicitly provide the specific failing test, error output, and file references in the subagent's prompt.",
@@ -4660,7 +4656,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "A developer is unclear on the practical difference between --resume <session-name> and fork_session, and has been using them interchangeably. How should they actually differ in usage?",
+    "question": "Engineers using your developer-productivity tooling have been treating --resume <session-name> and fork_session as interchangeable. How should they actually differ in usage?",
     "options": [
       "fork_session is simply a faster version of --resume with less overhead.",
       "--resume continues one named thread; fork_session branches off a shared baseline for divergent exploration.",
@@ -6042,7 +6038,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "A developer wants to confirm their understanding: are skills subject to the same project-vs-personal scoping distinction as slash commands and CLAUDE.md, or are they handled completely differently?",
+    "question": "You are rolling out skills to your team alongside the slash commands and CLAUDE.md files it already uses. Do skills follow the same project-vs-personal scoping as slash commands and CLAUDE.md, or are they handled differently?",
     "options": [
       "No, skills can only ever be project-scoped and shared, with no personal-skill equivalent.",
       "Yes, skills follow the same project-vs-personal scoping pattern as commands and CLAUDE.md.",
@@ -7276,7 +7272,7 @@
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
     "task": "4.3",
-    "question": "A developer is building a simple feature that just needs Claude to answer a single yes/no question about a document, with no further structured data required. Is defining a full tool_use schema necessary here, or is it overkill?",
+    "question": "One feature of your extraction system only needs Claude to answer a single yes/no question about each document — is this contract signed? — with no other structured data. Is defining a full tool_use schema necessary here, or is it overkill?",
     "options": [
       "It's likely unnecessary overhead for a case this simple; schemas matter most for multi-field extraction.",
       "The complexity of the schema should always match the complexity of the source document.",
@@ -8986,26 +8982,26 @@
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
     "task": "4.5",
-    "question": "Which TWO of these workloads are a good fit for the Message Batches API?",
+    "question": "Your extraction system makes real-time Claude calls for every workload, and the team wants to move some of them to the Message Batches API for its 50% cost savings. Which TWO of these extraction workloads are a good fit for batch processing? (Select TWO.)",
     "options": [
-      "An overnight job summarizing the day's 20,000 support tickets into a morning report.",
-      "A weekly compliance audit sweeping an archive of signed contracts.",
-      "A pre-merge check that must post results before the CI pipeline can complete.",
-      "An interactive assistant answering customer questions in a live chat window.",
-      "A multi-turn agent session that calls MCP tools between model turns to resolve a live billing dispute."
+      "A nightly job that extracts fields from the day's 20,000 scanned invoices so the finance system has them by the next morning.",
+      "A weekly re-extraction of the signed-contract archive after a new field was added to the schema.",
+      "An intake step that must extract and validate a shipping manifest before the warehouse system will accept a delivery at the dock.",
+      "An upload form that pre-fills the extracted fields while the user waits on the page to confirm them.",
+      "An extraction in which Claude calls a lookup_vendor tool partway through and uses the result before producing the final record."
     ],
     "optionNotes": [
-      "Correct. An overnight report is the canonical batch profile: high volume, and nobody waiting on the result.",
-      "Correct. A weekly sweep tolerates a processing window measured in hours, which is exactly what the discount buys.",
-      "A pre-merge check blocks the pipeline, so it cannot absorb a window with no latency guarantee.",
-      "A live chat window is the least latency-tolerant workload there is.",
-      "The Message Batches API processes single asynchronous requests and cannot execute multi-turn tool-calling loops mid-batch."
+      "Correct. A nightly run is the canonical batch profile: high volume, and nobody waiting on the result until morning.",
+      "Correct. A weekly archive re-extraction tolerates a processing window measured in hours, which is exactly what the discount buys.",
+      "The delivery is blocked until the manifest is validated, so this step cannot absorb a window with no latency guarantee.",
+      "A user waiting on the page is the least latency-tolerant workload there is.",
+      "A batch request cannot execute a tool mid-request and continue, so a multi-turn tool-calling extraction does not fit."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "The Batches API trades latency for roughly 50% cost savings, with a processing window of up to 24 hours and no guaranteed latency SLA. That trade is excellent for non-blocking, latency-tolerant work — overnight reports and weekly audits are the canonical cases, since nobody is waiting on the result. Pre-merge checks and live chat windows are both blocking workflows that cannot tolerate an unbounded wait, and interactive multi-turn tool loops require synchronous request-response turns."
+    "answer": "The Message Batches API trades latency for roughly 50% cost savings, with a processing window of up to 24 hours and no guaranteed latency SLA. That trade suits non-blocking, latency-tolerant work — a nightly invoice run and a weekly archive re-extraction are the canonical cases, since nobody is waiting on the result. A dock-side manifest check and a pre-filled upload form both have someone blocked on the answer, so they cannot tolerate an unbounded wait, and an extraction that must call lookup_vendor mid-request needs the multi-turn tool calling a batch request does not support."
   },
   {
     "id": 469,
@@ -9079,7 +9075,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
     "task": "1.1",
-    "question": "Claude returns a response with stop_reason \"tool_use\". Your application executes the requested tool. What must the next API request contain?",
+    "question": "A customer asks where their order is. Claude's response comes back with stop_reason \"tool_use\" and a request to call lookup_order, which your application then executes against the order backend. What must the next API request to Claude contain?",
     "options": [
       "The full conversation so far, including the assistant turn holding the tool_use block, followed by a user turn carrying the matching tool_result.",
       "Only the tool_result — the assistant's tool_use block does not need to be sent back.",
@@ -9145,7 +9141,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.1",
-    "question": "Which TWO of these are anti-patterns for deciding when an agentic loop should stop?",
+    "question": "You are writing the stopping logic for your developer-productivity agent's loop. Which TWO of these are anti-patterns for deciding when the loop should stop? (Select TWO.)",
     "options": [
       "Checking whether the assistant's text contains a completion phrase such as \"done\" or \"finished\".",
       "Using a fixed iteration cap as the primary stopping mechanism.",
@@ -9216,7 +9212,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
     "task": "1.5",
-    "question": "A compliance rule states that customer PII must never be sent to the third-party summarization tool. Where do you enforce it?",
+    "question": "Your support agent can call a third-party summarization tool to condense long ticket histories before escalation. A compliance rule states that customer PII returned by get_customer must never be sent to that tool. Where do you enforce it?",
     "options": [
       "Intercept the outgoing tool call and block or redact it before it executes.",
       "Add \"never send PII to the summarizer\" to the system prompt, with few-shot examples.",
@@ -9287,7 +9283,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
     "task": "1.5",
-    "question": "What best captures when to reach for a hook rather than a prompt instruction?",
+    "question": "You are deciding which of the support agent's business rules to enforce with Agent SDK hooks and which to leave as system-prompt instructions. What principle should decide whether a rule moves into a hook?",
     "options": [
       "When the rule must hold every time — hooks are deterministic, while prompt instructions carry a non-zero failure rate.",
       "When the rule is long enough that including it would make the system prompt unwieldy.",
@@ -9307,7 +9303,6 @@
     "id": 482,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 5,
     "task": "1.6",
     "question": "A 20-file pull request reviewed in a single pass produces shallow feedback on several files and misses a data-flow bug that spans three of them. What decomposition addresses both symptoms?",
     "options": [
@@ -9331,7 +9326,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.6",
-    "question": "Which task calls for dynamic, adaptive decomposition rather than a fixed prompt chain?",
+    "question": "Your developer-productivity agent receives the following requests. Which one calls for dynamic, adaptive decomposition rather than a fixed prompt chain?",
     "options": [
       "\"Add comprehensive tests to this legacy codebase\" — the subtasks depend on structure and coverage gaps you can only discover as you go.",
       "\"Summarize each file, then produce a combined summary\" — the steps are fully known in advance.",
@@ -9373,7 +9368,6 @@
     "id": 485,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 5,
     "task": "1.6",
     "question": "In a prompt chain, why validate the output between links rather than only at the end?",
     "options": [
@@ -9395,7 +9389,6 @@
     "id": 486,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 5,
     "task": "1.6",
     "question": "Splitting a large multi-file review into per-file passes helps primarily because:",
     "options": [
@@ -9463,7 +9456,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "A long session's tool results have gone stale — the files they describe have since changed substantially. Is it more reliable to resume that session, or start fresh?",
+    "question": "An engineer returns to a long codebase-exploration session whose tool results have gone stale — the files they describe have since changed substantially. Is it more reliable to resume that session, or start fresh?",
     "options": [
       "Start fresh, injecting a structured summary of the conclusions; resuming carries stale tool results forward and the model treats them as current.",
       "Resume — the accumulated context is always more valuable than a summary of it.",
@@ -9485,7 +9478,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "How do you continue a specific, named investigation session across working days?",
+    "question": "An engineer is running a security-review investigation with your agent and wants to pick it up again tomorrow, separately from their other sessions. How do they continue that specific, named session across working days?",
     "options": [
       "--resume <session-name>",
       "--continue, which reopens whichever session was used most recently.",
@@ -9551,7 +9544,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
     "task": "1.3",
-    "question": "Coordinator prompts that spell out step-by-step procedures for their subagents tend to underperform. What should the coordinator specify instead?",
+    "question": "Your coordinator's prompts spell out step-by-step procedures for the web-search and document-analysis subagents, and those subagents produce poor results whenever a source doesn't fit the procedure. What should the coordinator specify instead?",
     "options": [
       "The research goal and the quality criteria for a good result, leaving the subagent to adapt its approach to what it encounters.",
       "An exhaustive list of the exact tool calls the subagent should make, in order.",
@@ -9615,9 +9608,9 @@
     "id": 496,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
-    "scenario": 4,
+    "scenario": 2,
     "task": "5.4",
-    "question": "Deep into a long codebase-exploration session, the agent starts contradicting itself and referring to \"typical patterns in codebases like this\" instead of the specific classes it identified earlier in the same session. What is happening, and what addresses it?",
+    "question": "Deep into a long Claude Code session exploring an unfamiliar part of your codebase, Claude starts contradicting itself and referring to \"typical patterns in codebases like this\" instead of the specific classes it identified earlier in the same session. What is happening, and what addresses it?",
     "options": [
       "Context has degraded over the extended session; have the agent persist key findings to a scratchpad file and consult it, so conclusions outlive the live context.",
       "The model is hallucinating; lower the temperature until it stops inventing patterns.",
@@ -9637,9 +9630,9 @@
     "id": 497,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
-    "scenario": 4,
+    "scenario": 2,
     "task": "5.4",
-    "question": "Your main agent is coordinating a multi-phase refactor, but its context keeps filling with verbose directory listings and full file dumps from discovery work, crowding out the plan it is supposed to be tracking. What is the right structure?",
+    "question": "You are using Claude Code to run a multi-phase refactor, but the main session's context keeps filling with verbose directory listings and full file dumps from discovery work, crowding out the plan it is supposed to be tracking. What is the right structure?",
     "options": [
       "Delegate discovery questions to subagents that return summaries, keeping the main agent's context for coordination.",
       "Move to a model with a larger context window and continue as before.",
@@ -9659,9 +9652,9 @@
     "id": 498,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
-    "scenario": 4,
+    "scenario": 3,
     "task": "5.4",
-    "question": "A long-running multi-agent job crashes at roughly 80% completion. Restarting from the beginning is expensive. What design makes recovery possible?",
+    "question": "Your research system is about 80% of the way through a long multi-source report — the coordinator and four subagents have done most of the work — when the job crashes. Restarting from the beginning is expensive. What design makes recovery possible?",
     "options": [
       "Have each agent export its state to a known location, and have the coordinator load a manifest on resume and inject the recovered state into agent prompts.",
       "Raise the retry ceiling so transient crashes are absorbed automatically.",
@@ -9681,9 +9674,9 @@
     "id": 499,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
-    "scenario": 4,
+    "scenario": 2,
     "task": "5.4",
-    "question": "An extended exploration session has filled with verbose discovery output and you want to reclaim context without losing the thread of the work. Which mechanism fits?",
+    "question": "A long Claude Code exploration session has filled with verbose discovery output, and you want to reclaim context without losing the thread of the work. Which mechanism fits?",
     "options": [
       "/compact, which condenses the session's context while preserving its conclusions.",
       "/clear, which resets the context so the session can start clean.",
@@ -9820,7 +9813,7 @@
     "domain": "Context Management & Reliability",
     "scenario": 6,
     "task": "5.5",
-    "question": "Reviewer capacity is limited. Which extractions should be prioritized for human review?",
+    "question": "Your extraction pipeline's human reviewers can only check a fraction of its output. Which extractions should be prioritized for human review?",
     "options": [
       "Those where the model's confidence is low, and those whose source documents are ambiguous or internally contradictory.",
       "A random sample across all extractions, weighted by document length.",
@@ -9930,7 +9923,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.5",
-    "question": "What does test-driven iteration with Claude look like in practice?",
+    "question": "You are using Claude Code to build a new pricing-calculation module whose edge cases matter. What does test-driven iteration with Claude look like in practice?",
     "options": [
       "Write a test suite first — expected behavior, edge cases, performance requirements — then iterate by feeding the failures back to Claude.",
       "Have Claude write the implementation, then ask it to generate tests covering what it built.",
@@ -9996,7 +9989,7 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
     "task": "2.2",
-    "question": "How should an MCP tool signal to the agent that its execution failed, rather than returning a successful result?",
+    "question": "Your process_refund MCP tool hits a payment-gateway error partway through a refund. How should the tool signal to the agent that the call failed, rather than returning what looks like a successful result?",
     "options": [
       "By setting the isError flag on the tool result, so the agent can distinguish a failure from a successful response.",
       "By throwing an exception, which the SDK surfaces to the agent automatically.",
@@ -10265,7 +10258,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.3",
-    "question": "Why choose a path-specific rule in .claude/rules/ over a subdirectory CLAUDE.md for a convention that must apply to files by type wherever they appear?",
+    "question": "Your team needs a convention to apply to every file of one type, such as all *.test.tsx files, wherever it sits in the repository. Why choose a path-specific rule in .claude/rules/ over a subdirectory CLAUDE.md for it?",
     "options": [
       "A subdirectory CLAUDE.md is bound to its directory, while a glob-scoped rule follows the file type across the whole codebase.",
       "Subdirectory CLAUDE.md files are loaded less reliably than rule files.",
@@ -10309,7 +10302,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.3",
-    "question": "What is the main advantage of glob-pattern rules over directory-level CLAUDE.md files for conventions that must hold consistently across a codebase?",
+    "question": "Your team's testing conventions are copied into directory-level CLAUDE.md files in a dozen feature folders, and the copies have started drifting out of sync. What is the main advantage of moving them to a glob-pattern rule?",
     "options": [
       "They apply by file pattern regardless of directory, so a single rule covers files of a given type wherever they are, with no duplication to drift out of sync.",
       "They are loaded into context on every request, guaranteeing the model always sees them.",
@@ -10358,26 +10351,26 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
     "task": "1.1",
-    "question": "A team is reviewing an agent that hard-codes the sequence search → analyze → summarize on every request, regardless of what the user asked. Which TWO statements correctly describe the trade-off against a model-driven loop? (Select TWO.)",
+    "question": "Your research system currently hard-codes the sequence search → analyze → summarize on every request, regardless of what the user asked. Which TWO statements correctly describe the trade-off against a model-driven loop? (Select TWO.)",
     "options": [
       "A fixed sequence cannot skip steps that are irrelevant to a given request, so it spends tool calls on work the task did not require.",
       "A model-driven loop lets Claude choose the next tool from the results so far, which suits requests whose shape is not knowable in advance.",
       "A fixed sequence is always preferable because deterministic ordering removes the need to inspect stop_reason.",
       "A model-driven loop removes the need to append tool results to the conversation, since the model tracks its own calls.",
-      "A fixed sequence guarantees higher first-contact resolution because every request receives the full pipeline."
+      "A fixed sequence guarantees more comprehensive reports because every request receives the full pipeline."
     ],
     "optionNotes": [
       "Correct. A fixed pipeline runs every stage regardless of relevance, spending calls on work the request never needed.",
       "Correct. A model-driven loop picks the next tool from accumulated results, which suits requests whose shape is not knowable up front.",
       "Deterministic ordering does not remove the need for stop_reason; the loop still has to know when the model is finished.",
       "No loop design removes the requirement to append tool results — that is how the model sees them at all.",
-      "Running every stage on every request raises cost and latency, not resolution rates."
+      "Running every stage on every request raises cost and latency; it does not make reports more comprehensive."
     ],
     "correct": [
       0,
       1
     ],
-    "answer": "The genuine trade-off is adaptability against predictability: a fixed pipeline wastes calls on irrelevant steps, while a model-driven loop selects the next action from accumulated context. A fixed sequence still needs stop_reason to know when the model has finished. No loop design removes the requirement to append tool results — that is how the model sees them at all. And running the full pipeline on every request does not raise resolution rates; it raises cost and latency."
+    "answer": "The genuine trade-off is adaptability against predictability: a fixed pipeline wastes calls on irrelevant steps, while a model-driven loop selects the next action from accumulated context. A fixed sequence still needs stop_reason to know when the model has finished. No loop design removes the requirement to append tool results — that is how the model sees them at all. And running the full pipeline on every request does not make reports more comprehensive; it raises cost and latency."
   },
   {
     "id": 530,
@@ -10815,7 +10808,6 @@
     "id": 546,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
-    "scenario": 3,
     "task": "2.3",
     "question": "Which TWO statements about tool_choice are accurate? (Select TWO.)",
     "options": [
@@ -10871,7 +10863,7 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
     "task": "2.4",
-    "question": "Agents in a documentation system spend many calls discovering what data exists — listing collections, probing for schemas — before real work begins. Which TWO MCP-side changes reduce this overhead? (Select TWO.)",
+    "question": "Your document-analysis subagent spends many calls discovering what material exists — listing document collections, probing for schemas — before any analysis begins. Which TWO MCP-side changes reduce this overhead? (Select TWO.)",
     "options": [
       "Expose the content catalogs — collection hierarchies, schema listings — as MCP resources the agent can consult directly.",
       "Expand the MCP tools' descriptions to state what each returns, so the agent stops probing to find out.",
@@ -11438,7 +11430,7 @@
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
     "task": "4.5",
-    "question": "A team is deciding which workloads to move to the Message Batches API. Which TWO statements are accurate? (Select TWO.)",
+    "question": "Your CI integration makes real-time Claude calls for several workloads, and the team wants to move some of them to the Message Batches API for the cost savings. Which TWO statements should guide that decision? (Select TWO.)",
     "options": [
       "Overnight test generation and weekly audit reports suit batch processing, being latency-tolerant and non-blocking.",
       "Pre-merge checks that developers wait on should stay synchronous, since batches have no latency guarantee.",
