@@ -88,8 +88,9 @@
     "id": 5,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
     "task": "4.3",
-    "question": "You are deploying a customer service agent and need it to universally maintain a professional tone and refuse inappropriate requests across all conversational turns. Where should these instructions reside?",
+    "question": "Your support agent must keep a professional tone and refuse inappropriate requests in every turn of every conversation, whatever the customer writes. Where should these instructions reside?",
     "options": [
       "In the first User message of the conversation history.",
       "In the System Prompt parameters.",
@@ -151,8 +152,9 @@
     "id": 8,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 4,
     "task": "4.1",
-    "question": "A prompt currently states, 'Do not write a long introduction, and do not use complex jargon.' The model struggles to follow these negative constraints. How should this be reframed?",
+    "question": "Your boilerplate generator's prompt for README files says 'Do not write a long introduction, and do not use complex jargon,' and the model struggles to follow these negative constraints. How should this be reframed?",
     "options": [
       "List all things the model should avoid using bullet points in the prompt.",
       "Use positive framing to give the model a concrete task: 'Start your response immediately with the answer. Use simple, 8th-grade level vocabulary.'",
@@ -172,8 +174,9 @@
     "id": 9,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 3,
     "task": "4.2",
-    "question": "When using few-shot prompting, Claude is mistakenly analyzing the text from the examples instead of the user's actual input. How can you prevent this context bleeding?",
+    "question": "You add few-shot examples to the document-analysis subagent's prompt, and it starts analyzing the text of the examples instead of the source document it was actually given. How can you prevent this context bleeding?",
     "options": [
       "Deploy a pre-processing step to change the temperature parameter to 0.0 to force deterministic token paths and prevent example leakage.",
       "Wrap the few-shot examples inside distinct <example> tags and place the actual task data inside a separate, clearly labeled tag like <user_input>.",
@@ -193,7 +196,8 @@
     "id": 10,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
-    "question": "An architect has a prompt consisting of a 10,000-word reference document followed by a 1-sentence instruction at the top. Claude is ignoring the instruction. What should the architect change?",
+    "scenario": 3,
+    "question": "The coordinator sends the document-analysis subagent a 10,000-word source document with a one-sentence instruction placed above it, and the subagent keeps ignoring the instruction. What should change in how that prompt is built?",
     "options": [
       "Move the instruction to the very end of the prompt.",
       "Move the instruction to the very beginning of the prompt.",
@@ -362,8 +366,9 @@
     "id": 19,
     "category": "Prompt Engineering & Formatting",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
     "task": "1.6",
-    "question": "A data pipeline requires Claude to evaluate an email, determine if it is spam, categorize it, and draft a response. Claude occasionally skips the categorization step. What is the solution?",
+    "question": "Your pipeline asks Claude, in a single prompt, to assess whether each incoming email is spam, categorize it, and draft a reply. Claude occasionally skips the categorization step. What is the solution?",
     "options": [
       "Break the task into a numbered sequence and mandate a structured output template (e.g., 'Step 1: Spam Assessment, Step 2: Category, Step 3: Draft').",
       "Increase temperature to give more creativity to categorization.",
@@ -1496,7 +1501,7 @@
     "id": 104,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.2",
     "question": "An architect wants to define a security-sensitive skill that helps new developers onboard by reading codebase logs and directories, but wants to guarantee that Claude cannot edit or write any files while this skill is active. How is this enforced?",
     "options": [
@@ -2065,8 +2070,9 @@
     "id": 141,
     "category": "Building with API: Module 5 — Prompt Engineering Techniques",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 4,
     "task": "4.1",
-    "question": "A prompt asks Claude to \"be helpful with the following task\" with no further detail, and results are inconsistent. What's the most likely fix?",
+    "question": "Your developer-productivity agent wraps engineers' requests in a prompt that only says \"be helpful with the following task,\" and results are inconsistent from run to run. What's the most likely fix?",
     "options": [
       "Increase `max_tokens`",
       "Replace vague instructions with specific, direct, unambiguous directives",
@@ -2762,7 +2768,7 @@
     "id": 181,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.4",
     "question": "You've been assigned to restructure the team's monolithic application into microservices. This will involve changes across dozens of files and requires decisions about service boundaries and module dependencies. Which approach should you take?",
     "options": [
@@ -3644,6 +3650,7 @@
     "id": 222,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
     "task": "1.6",
     "question": "A code-review agent must check every file in a pull request against the same fixed checklist — style, tests, security — in the same order every time, regardless of what it finds. Which task decomposition approach fits best?",
     "options": [
@@ -4272,13 +4279,14 @@
     "id": 251,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
     "task": "1.4",
-    "question": "A workflow requires a document to be validated before it's published, but validation is currently just a step described in the system prompt's instructions (\"please validate before publishing\"). Occasionally, under complex multi-step requests, the agent publishes without validating first. What architectural distinction is at play, and what's the fix?",
+    "question": "Your extraction system must validate each extracted record before it is written to the downstream system, but validation is currently just a step in the system prompt (\"please validate before writing\"). Under complex multi-document requests, the agent occasionally writes a record without validating it first. What architectural distinction is at play, and what's the fix?",
     "options": [
       "Reorder the instructions in the system prompt so validation appears first.",
-      "Add a hook or gate that physically blocks publishing until validation has completed.",
+      "Add a hook or gate that physically blocks the write until validation has completed.",
       "Use a higher-capability model that's less likely to skip steps.",
-      "Add a reminder instruction immediately before the publish step in every prompt."
+      "Add a reminder instruction immediately before the write step in every prompt."
     ],
     "optionNotes": [
       "Reordering instructions changes emphasis, not whether the step can be skipped.",
@@ -4287,7 +4295,7 @@
       "A reminder immediately before the step is one more instruction competing for attention."
     ],
     "correct": 1,
-    "answer": "This is the difference between prompt-based guidance and programmatic enforcement — a hook or prerequisite gate that physically blocks the publish action until validation has completed provides a deterministic guarantee that prompt instructions, however clear, cannot."
+    "answer": "This is the difference between prompt-based guidance and programmatic enforcement — a hook or prerequisite gate that physically blocks the downstream write until validation has completed provides a deterministic guarantee that prompt instructions, however clear, cannot."
   },
   {
     "id": 252,
@@ -4440,6 +4448,7 @@
     "id": 259,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
     "task": "1.6",
     "question": "A single-pass review of a 20-file pull request produces inconsistent depth — some files get thorough feedback, others get superficial comments, and a bug pattern flagged in one file is missed in an identical pattern elsewhere in the same PR. What task decomposition fixes this?",
     "options": [
@@ -4482,8 +4491,9 @@
     "id": 261,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
     "task": "1.6",
-    "question": "A team needs to review every incoming legal contract for the same fixed set of concerns — indemnification clauses, termination terms, and liability caps — with no variation in what needs to be checked. They're deciding between a fixed prompt chain and dynamic adaptive decomposition. Which fits better, and why?",
+    "question": "Your extraction system must check every incoming legal contract for the same fixed set of concerns — indemnification clauses, termination terms, and liability caps — with no variation in what is checked. You are deciding between a fixed prompt chain and dynamic adaptive decomposition. Which fits better, and why?",
     "options": [
       "Prompt chaining, but only if the contracts are under a certain page count.",
       "Neither approach is appropriate; a single-pass review is sufficient for fixed criteria.",
@@ -4633,6 +4643,7 @@
     "id": 268,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 2,
     "task": "1.7",
     "question": "A developer is deciding, at the start of each work session, whether to resume a prior Claude Code session or start a new one with an injected summary. What should drive that decision?",
     "options": [
@@ -4762,8 +4773,9 @@
     "id": 274,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 6,
     "task": "2.1",
-    "question": "Two tools exist: summarize_document (description: \"Summarizes a document\") and extract_key_points (description: \"Extracts key points from a document\"). The agent calls one seemingly at random for requests that could reasonably fit either. What is the underlying issue?",
+    "question": "Your extraction system exposes summarize_document (description: \"Summarizes a document\") and extract_key_points (description: \"Extracts key points from a document\"). The agent calls one seemingly at random for requests that could reasonably fit either. What is the underlying issue?",
     "options": [
       "The agent should be restricted to only one of the two tools.",
       "The two tools should always be called together to cover both cases.",
@@ -4846,8 +4858,9 @@
     "id": 278,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 6,
     "task": "2.1",
-    "question": "A single analyze_document tool currently handles data extraction, summarization, and claim verification all in one, controlled by an internal mode parameter the agent frequently sets incorrectly. What's the recommended fix?",
+    "question": "Your extraction system's single analyze_document tool handles data extraction, summarization, and claim verification, chosen by a mode parameter the agent frequently sets incorrectly. What's the recommended fix?",
     "options": [
       "Split the generic tool into purpose-specific tools, each with a defined input/output contract.",
       "Restrict the mode parameter to only two possible values instead of three.",
@@ -4888,8 +4901,9 @@
     "id": 280,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 6,
     "task": "2.2",
-    "question": "An MCP tool encounters a failure but returns its response the same way it would return a success, with no distinguishing marker, just different text content. The agent sometimes treats the failure text as if it were valid data. What MCP mechanism should the tool use instead?",
+    "question": "When your MCP extraction tool fails to parse a document, it returns the failure the same way it returns a success — no distinguishing marker, just different text. The agent sometimes treats the failure text as extracted content. What MCP mechanism should the tool use instead?",
     "options": [
       "The response should include the word \"ERROR\" in all capital letters at the start of the text.",
       "The MCP isError flag pattern, which explicitly marks the response as a failure.",
@@ -5204,6 +5218,7 @@
     "id": 295,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 6,
     "task": "2.3",
     "question": "An extraction pipeline needs extract_metadata to run before any enrichment tools are called, since enrichment depends on metadata already being present. The agent doesn't reliably call them in this order on its own. What configuration enforces this?",
     "options": [
@@ -5225,6 +5240,7 @@
     "id": 296,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
+    "scenario": 6,
     "task": "2.3",
     "question": "A data-extraction pipeline needs Claude to always call one of several available extraction tools, never simply respond with conversational text, but the document type isn't known in advance so no single tool can be forced by name. What configuration fits?",
     "options": [
@@ -5510,7 +5526,7 @@
     "id": 309,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "2.5",
     "question": "A developer wants to change a single line in a large configuration file, leaving the rest of the file completely untouched. Which built-in tool is best suited for this targeted change, and why?",
     "options": [
@@ -5532,7 +5548,7 @@
     "id": 310,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "2.5",
     "question": "An agent attempts to use Edit to change a specific line, but the target text appears identically in three different places in the file, so Edit can't determine which occurrence is intended and fails. What's the correct fallback?",
     "options": [
@@ -5554,7 +5570,7 @@
     "id": 311,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "2.5",
     "question": "An agent is asked to find where a specific error message string, exactly as it appears in a bug report, originates in the codebase. Which built-in tool is the right starting point?",
     "options": [
@@ -5598,7 +5614,7 @@
     "id": 313,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "2.5",
     "question": "A developer describes their preferred workflow for a file where Edit consistently fails due to repeated boilerplate text throughout the file, and they don't want to keep retrying. What is the recommended fallback approach, described as a specific two-step sequence?",
     "options": [
@@ -5971,7 +5987,7 @@
     "id": 330,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.2",
     "question": "A skill is designed to only analyze and summarize a codebase — it should never modify any files, even accidentally, no matter how its instructions are phrased. What frontmatter configuration guarantees this?",
     "options": [
@@ -6014,7 +6030,7 @@
     "id": 332,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.2",
     "question": "A team is debating whether their detailed database migration procedure should go into CLAUDE.md or become a skill. The procedure is long, detailed, and only relevant on the rare occasions someone is actually doing a migration. Which fits better, and why?",
     "options": [
@@ -6231,7 +6247,7 @@
     "id": 342,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.4",
     "question": "A multi-phase task requires extensive codebase discovery early on — reading dozens of files to understand the current architecture — before any implementation begins. Left unmanaged, this discovery phase risks filling the context window before implementation even starts. What addresses this?",
     "options": [
@@ -6857,10 +6873,11 @@
     "id": 371,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 3,
     "task": "4.2",
-    "question": "A team has written detailed prose instructions describing the exact output format they want from an extraction task, but results still vary in structure from run to run. What technique is most effective for achieving consistently formatted output when detailed instructions alone haven't worked?",
+    "question": "The coordinator describes, in detailed prose, the exact output format it wants back from the web-search subagent, but the subagent's results still vary in structure from run to run. What technique is most effective when detailed instructions alone haven't worked?",
     "options": [
-      "Split the extraction task into multiple smaller sequential prompts.",
+      "Split the search task into multiple smaller sequential prompts.",
       "Rewrite the prose instructions to be even more detailed and exhaustive.",
       "Few-shot examples, showing the desired output format rather than just describing it.",
       "Lower the temperature to zero to force deterministic output."
@@ -6878,8 +6895,9 @@
     "id": 372,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
     "task": "4.2",
-    "question": "A tool-selection agent handles clear-cut requests fine but is inconsistent on genuinely ambiguous ones, where reasonable people might choose different tools. What's an effective way to improve consistency specifically on the ambiguous cases?",
+    "question": "Your support agent handles clear-cut requests well but is inconsistent on genuinely ambiguous ones — \"my order never arrived and I want my money back\" could reasonably start with lookup_order or with process_refund. What's an effective way to improve consistency specifically on the ambiguous cases?",
     "options": [
       "Increase the number of available tools so ambiguous requests have more precise matches.",
       "Add a fallback rule that always defaults to the first tool listed when a request is ambiguous.",
@@ -6899,8 +6917,9 @@
     "id": 373,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
     "task": "4.2",
-    "question": "A developer worries that adding few-shot examples will make the model simply pattern-match to the exact examples given, failing on genuinely new situations that don't closely resemble any of the examples. Is this concern well-founded?",
+    "question": "You plan to add few-shot examples showing the support agent when to escalate and when to resolve. A teammate worries the agent will simply pattern-match to those exact examples and fail on cases that don't resemble any of them. Is this concern well-founded?",
     "options": [
       "No, but only because the model ignores few-shot examples for genuinely novel inputs anyway.",
       "Not generally; well-designed examples showing reasoning help generalization, not just matching.",
@@ -6942,8 +6961,9 @@
     "id": 375,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
     "task": "4.2",
-    "question": "A developer is building few-shot examples for a tool-selection agent's ambiguous cases and wants to know how many examples to include and what they should actually contain to be effective.",
+    "question": "You are writing few-shot examples for the support agent's ambiguous tool-selection cases. How many examples should you include, and what should they contain to be effective?",
     "options": [
       "As many examples as possible, covering every conceivable scenario exhaustively.",
       "Only the chosen output for each example, without any reasoning, to keep the prompt concise.",
@@ -7638,9 +7658,9 @@
     "id": 407,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
-    "scenario": 5,
+    "scenario": 2,
     "task": "4.6",
-    "question": "A developer has the same Claude Code session both implement a feature and immediately review its own implementation for bugs within that same continuous session. The review consistently misses issues that a fresh reviewer would catch. Why?",
+    "question": "You have one Claude Code session implement a feature and then, in that same session, review its own implementation for bugs. The review consistently misses issues a fresh reviewer would catch. Why?",
     "options": [
       "The review step needs to be run with a more capable model than the implementation step.",
       "The model retains reasoning context from generation, making it less likely to question its own decisions.",
@@ -7660,9 +7680,9 @@
     "id": 408,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
-    "scenario": 5,
+    "scenario": 2,
     "task": "4.6",
-    "question": "A team tries adding an explicit instruction — \"now critically review your own work for mistakes\" — to the same session that just generated the code, hoping this closes the self-review gap without needing a separate reviewing instance. Does this fully solve the problem?",
+    "question": "To close that self-review gap, a teammate adds \"now critically review your own work for mistakes\" to the same Claude Code session that just generated the code, hoping to avoid a separate reviewing instance. Does this fully solve the problem?",
     "options": [
       "Yes, an explicit self-review instruction fully closes the gap with independent review.",
       "Yes, but only if extended thinking is also enabled alongside the instruction.",
@@ -7704,9 +7724,9 @@
     "id": 410,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
-    "scenario": 5,
+    "scenario": 2,
     "task": "4.6",
-    "question": "A team wants to genuinely close the self-review gap for their code-generation pipeline, not just add an instruction to the same session. What architecture actually achieves this?",
+    "question": "Your team wants to genuinely close the self-review gap when Claude Code generates code, not just add an instruction to the same session. What architecture actually achieves this?",
     "options": [
       "Add an extended-thinking pass to the same generating session before it finalizes its response.",
       "A second, independent Claude instance with no carried-over reasoning context, dedicated to review.",
@@ -8657,7 +8677,7 @@
     "id": 454,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.2",
     "question": "You are authoring a codebase-analysis skill. It emits a large volume of exploratory output that you do not want accumulating in the main conversation, and it must never modify files. Which TWO frontmatter options address these requirements?",
     "options": [
@@ -8684,7 +8704,7 @@
     "id": 455,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.4",
     "question": "A production bug has a clear stack trace pointing at one function: a date field is not checked for null before being formatted. The fix is a single conditional in a single file. Which approach fits?",
     "options": [
@@ -9303,6 +9323,7 @@
     "id": 482,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
     "task": "1.6",
     "question": "A 20-file pull request reviewed in a single pass produces shallow feedback on several files and misses a data-flow bug that spans three of them. What decomposition addresses both symptoms?",
     "options": [
@@ -9368,8 +9389,9 @@
     "id": 485,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
     "task": "1.6",
-    "question": "In a prompt chain, why validate the output between links rather than only at the end?",
+    "question": "Your CI pipeline chains three prompts — summarize the diff, review each changed file, then draft the pull-request comment. Why validate the output between links rather than only at the end?",
     "options": [
       "An error in an early link is otherwise carried forward and compounded by every later step, and the eventual failure surfaces far from its cause.",
       "Validating between links reduces the total number of tokens the chain consumes.",
@@ -9389,8 +9411,9 @@
     "id": 486,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
     "task": "1.6",
-    "question": "Splitting a large multi-file review into per-file passes helps primarily because:",
+    "question": "Your CI review splits a large multi-file pull request into per-file passes. This helps primarily because:",
     "options": [
       "Analyzing many files in one pass dilutes attention across them, so each file receives a fraction of the scrutiny it would get alone.",
       "It reduces the total token cost of the review.",
@@ -9410,7 +9433,7 @@
     "id": 487,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "1.7",
     "question": "You analyzed a codebase in a session yesterday, then made substantial changes to three of the files it examined. You want to resume that session and continue. What should you do?",
     "options": [
@@ -9432,7 +9455,7 @@
     "id": 488,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "1.7",
     "question": "You want to compare two refactoring strategies starting from the same completed codebase analysis, without repeating that analysis. Which mechanism fits?",
     "options": [
@@ -9877,7 +9900,7 @@
     "id": 508,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.5",
     "question": "You have described a data transformation to Claude in prose three times, each time more carefully, and gotten three different interpretations of the edge cases. What is the most effective next step?",
     "options": [
@@ -9965,7 +9988,7 @@
     "id": 512,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.5",
     "question": "Claude's migration script mishandles null values in one column. You have twice told it to \"handle nulls properly\" and it still gets the edge case wrong. What is most likely to fix it?",
     "options": [
@@ -10646,7 +10669,7 @@
     "id": 540,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "1.7",
     "question": "A developer returns to a week-old investigation session. In the meantime teammates have rewritten several of the files it analyzed. Which TWO responses are sound? (Select TWO.)",
     "options": [
@@ -10673,7 +10696,7 @@
     "id": 541,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
-    "scenario": 4,
+    "scenario": 2,
     "task": "1.7",
     "question": "A developer keeps three long-running investigations in one repository — a performance issue, a security review, and a migration — and wants to move between them across days. Which TWO practices support this? (Select TWO.)",
     "options": [
@@ -10996,7 +11019,7 @@
     "id": 553,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.2",
     "question": "A team is writing a skill that scaffolds components and produces a great deal of exploratory output on the way. Which TWO frontmatter settings address their stated needs — that it must never run shell commands, and that its exploration must not crowd the main conversation? (Select TWO.)",
     "options": [
@@ -11077,7 +11100,7 @@
     "id": 556,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.4",
     "question": "Two tasks arrive: a null-check fix in one function with a clear stack trace, and a state-management library migration touching 40+ files with several viable approaches. Which TWO assignments are correct? (Select TWO.)",
     "options": [
@@ -11104,7 +11127,7 @@
     "id": 557,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
+    "scenario": 4,
     "task": "3.4",
     "question": "A large refactor has an exploration phase that generates thousands of lines of discovery output, followed by planning and implementation. The team wants the main conversation focused on coordination. Which TWO approaches fit? (Select TWO.)",
     "options": [

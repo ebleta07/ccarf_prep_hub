@@ -65,19 +65,29 @@ digit must match the question's domain (1→Agentic, 2→Tool Design, 3→Claude
 4→Prompt Eng, 5→Context Mgmt). Use these tags to find under-covered objectives
 before writing new questions — every objective currently has at least 7.
 
-`scenario` maps a question to one of the exam guide's six production scenarios. ~51% of the
+`scenario` maps a question to one of the exam guide's six production scenarios. ~60% of the
 bank is tagged; the rest are context-free definition and mechanics questions with no production
 setting for a scenario to frame, and are deliberately left untagged — tagging one of those makes
-a scenario block read as a grab-bag. A scenario only draws questions whose `domain` it lists as
-primary in the guide (S1 Agentic/Tool/Context, S2 Claude Code/Context, S3 Agentic/Tool/Context,
-S4 Tool/Claude Code/Agentic, S5 Claude Code/Prompt, S6 Prompt/Context) — that constraint is
-what keeps a scenario block coherent, so respect it when tagging new questions.
+a scenario block read as a grab-bag. A tagged question's stem must be written *inside* its
+scenario ("Your support agent…", "Your CI job…"), the way the guide's sample questions are — a
+generic stem under a scenario banner is what reads as unclear.
+
+The guide lists "primary" domains per scenario (S1 Agentic/Tool/Context, S2 Claude Code/Context,
+S3 Agentic/Tool/Context, S4 Tool/Claude Code/Agentic, S5 Claude Code/Prompt, S6 Prompt/Context),
+but they are **not exclusive**. The blueprint weights hold whichever 4 scenarios are drawn, so
+every domain must be reachable from scenarios outside its primary list — otherwise a draw
+without S5 and S6 has no Prompt Engineering at all. A small, deliberate set of off-primary tags
+exists for this (Prompt in S1–S4, Agentic in S2/S5/S6, Tool in S2/S6, Claude Code in S4). Do not
+strip them: the Scenario Exam can produce exact blueprint counts for all 15 four-scenario
+combinations only because of them. A full-length practice set written against the guide places
+domains across scenarios the same way.
 
 Four invariants that are easy to break:
 
 - **`questions.json` and `questions.js` must stay byte-identical** in content. Editing one without the other means the site silently serves stale questions. Always write both.
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
-- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios and fills a ~15-question block from each, so an untagged question never appears in that mode. Each scenario pool must hold at least 15 questions or the mode silently falls back to a domain-weighted draw. Pool *depth* is what governs how repetitive the mode feels, since a block is 15 seats however shallow the pool: at 28 questions Scenario 1 repeats 65% of a block across 8 sittings, while Scenario 4 at 56 repeats 38%. Scenario 1 is the thinnest today and the one to deepen next.
+- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios, gives each a 15-question block, and uses `allocateScenarioSeats()` (a max-flow over scenario × domain) to hit the blueprint's 16/11/12/12/9 exactly. It draws only from combinations that can reach those counts, so if retagging leaves a combination short, that combination silently stops appearing and the scenario mix is no longer uniform. After changing tags, check that all 15 combinations still place 60 seats. An untagged question never appears in that mode. Pool *depth* governs how repetitive the mode feels; Scenario 1 (40 questions) is the thinnest and the one to deepen next.
+- **Multiple-response items are capped** at 20% of any mock exam (`MAX_MULTI_RESPONSE_SHARE`). A full-length practice set written by someone who sat the exam has 11 in 60 and calls single-answer the most common format; uncapped, the scenario pools put up to 26 multiple-response items on one exam.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
 
 **Every question in the bank is on-blueprint.** Off-blueprint material was deleted, not tagged and hidden, so `domain` is always one of the five. The `"Out of Scope"` value still exists in `app.js` as a safety net — a question with a missing or unrecognized domain falls back to it and is excluded from exams — but nothing in the bank should carry it.

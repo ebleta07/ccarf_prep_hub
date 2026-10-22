@@ -250,8 +250,9 @@ const DOMAIN_WEIGHTS = {
 // different shape from a domain-weighted drill even at the same item count.
 //
 // `context` is the guide's own framing text, shown above every question in its block.
-// `primaryDomains` is the guide's list, used when tagging questions — a scenario draws only
-// from questions whose domain it actually frames.
+// The guide lists "primary" domains per scenario, but they are not exclusive: the live exam
+// keeps blueprint proportions whichever 4 scenarios come up, so every domain has to be
+// reachable from other scenarios too (see drawScenarioExam).
 const SCENARIO_CONTEXTS = {
     1: {
         name: "Customer Support Resolution Agent",
@@ -285,7 +286,7 @@ const SCENARIO_IDS = [1, 2, 3, 4, 5, 6];
 const SCENARIOS_PER_EXAM = 4;
 const SCENARIO_EXAM_SIZE = 60;
 
-// Only ~40% of the bank carries a scenario tag; the rest are mechanics questions with no
+// Only ~60% of the bank carries a scenario tag; the rest are mechanics questions with no
 // production context to frame them. A scenario exam draws exclusively from the tagged pool.
 function getQuestionScenario(question) {
     return SCENARIO_CONTEXTS[question.scenario] ? question.scenario : null;
@@ -390,17 +391,153 @@ function orderByCoverage(pool) {
     return [...shuffled(unseen), ...shuffled(wrong), ...shuffled(correct)];
 }
 
-// Build a scenario exam: pick SCENARIOS_PER_EXAM scenarios, split the item count between
-// them, and fill each block from that scenario's pool.
+// Multiple-response items are the minority format: the guide says each item states how many to
+// select, and a full-length practice set written against the guide carries 11 in 60. Left
+// alone, the scenario pools put anywhere from 4 to 26 on an exam, so every draw caps them.
+const MAX_MULTI_RESPONSE_SHARE = 0.2;
+
+function multiResponseBudget(questionCount) {
+    return { left: Math.floor(questionCount * MAX_MULTI_RESPONSE_SHARE) };
+}
+
+// Take up to `want` questions from `ordered` (already in coverage order), letting through only
+// as many multiple-response items as `budget.left` allows. A multiple-response item is used
+// past the cap only when nothing else is left, so the cap can never leave a seat empty.
+function takeWithResponseCap(ordered, want, budget, taken) {
+    const picked = [];
+    const deferred = [];
+    for (const q of ordered) {
+        if (picked.length >= want) break;
+        if (taken.has(q.id)) continue;
+        if (isMultiResponse(q)) {
+            if (budget.left <= 0) { deferred.push(q); continue; }
+            budget.left--;
+        }
+        picked.push(q);
+        taken.add(q.id);
+    }
+    for (const q of deferred) {
+        if (picked.length >= want) break;
+        picked.push(q);
+        taken.add(q.id);
+    }
+    return picked;
+}
+
+// Split a scenario exam's seats into a scenario x domain grid that hits the blueprint's domain
+// counts exactly, without asking any scenario for more questions of a domain than it holds.
 //
-// Within a block the seats are apportioned across the domains the scenario actually frames,
-// in blueprint proportion, so a scenario exam still leans on Agentic Architecture the way the
-// real one does instead of over-drawing whichever domain happens to be deepest in the pool.
+// This is a transportation problem, solved as max-flow: source -> scenario (block size) ->
+// domain (questions available) -> sink (blueprint quota). It starts from a proportional
+// allocation — each block takes a share of a domain in proportion to how much of that domain it
+// holds — and augmenting paths then reroute seats until every quota is met or provably cannot
+// be. Starting proportional keeps blocks mixed instead of the lopsided answer a bare max-flow
+// tends to find.
+//
+// Returns { cells: {scenario: {domain: n}}, placed } where `placed` < sum of quotas means the
+// chosen scenarios cannot reproduce the blueprint.
+function allocateScenarioSeats(chosen, blockSizes, quotas, avail) {
+    const cells = {};
+    chosen.forEach(s => {
+        cells[s] = {};
+        DOMAINS_LIST.forEach(d => cells[s][d] = 0);
+    });
+
+    DOMAINS_LIST.forEach(d => {
+        const supply = chosen.reduce((sum, s) => sum + (avail[s][d] || 0), 0);
+        if (!supply) return;
+        chosen.forEach(s => {
+            cells[s][d] = Math.min(avail[s][d] || 0,
+                Math.floor(quotas[d] * (avail[s][d] || 0) / supply));
+        });
+    });
+    chosen.forEach(s => {
+        let over = DOMAINS_LIST.reduce((sum, d) => sum + cells[s][d], 0) - blockSizes[s];
+        while (over > 0) {
+            const biggest = DOMAINS_LIST.reduce((a, b) => cells[s][a] >= cells[s][b] ? a : b);
+            cells[s][biggest]--;
+            over--;
+        }
+    });
+
+    const blockUsed = s => DOMAINS_LIST.reduce((sum, d) => sum + cells[s][d], 0);
+    const domainUsed = d => chosen.reduce((sum, s) => sum + cells[s][d], 0);
+
+    // Augmenting path search over the residual graph. A path runs
+    //   source -> s0 -> d0 <- s1 -> d1 <- s2 ... -> dk -> sink
+    // where each "<-" moves an existing seat of that domain off a scenario so the scenario can
+    // take a seat of the next domain instead. Scenarios and domains are visited in random order
+    // so repeated exams over the same scenarios do not always settle on the same grid.
+    const augment = () => {
+        const prev = new Map();
+        const seen = new Set();
+        const queue = [];
+        shuffled(chosen).forEach(s => {
+            if (blockUsed(s) < blockSizes[s]) {
+                queue.push(['s', s]);
+                seen.add('s' + s);
+            }
+        });
+        while (queue.length) {
+            const [kind, node] = queue.shift();
+            if (kind === 's') {
+                for (const d of shuffled(DOMAINS_LIST)) {
+                    if (seen.has('d' + d) || cells[node][d] >= (avail[node][d] || 0)) continue;
+                    seen.add('d' + d);
+                    prev.set('d' + d, node);
+                    if (domainUsed(d) < quotas[d]) {
+                        // Walk back, applying +1 on forward edges and -1 on reverse edges.
+                        let dom = d;
+                        let sc = node;
+                        while (true) {
+                            cells[sc][dom]++;
+                            const back = prev.get('s' + sc);
+                            if (back === undefined) return true;
+                            cells[sc][back]--;
+                            dom = back;
+                            sc = prev.get('d' + back);
+                        }
+                    }
+                    queue.push(['d', d]);
+                }
+            } else {
+                for (const s of shuffled(chosen)) {
+                    if (seen.has('s' + s) || cells[s][node] <= 0) continue;
+                    seen.add('s' + s);
+                    prev.set('s' + s, node);
+                    queue.push(['s', s]);
+                }
+            }
+        }
+        return false;
+    };
+    while (augment()) { /* keep rerouting until no path remains */ }
+
+    const placed = chosen.reduce((sum, s) => sum + blockUsed(s), 0);
+    return { cells, placed };
+}
+
+function choose(arr, k) {
+    if (k === 0) return [[]];
+    if (arr.length < k) return [];
+    const [head, ...rest] = arr;
+    return [...choose(rest, k - 1).map(c => [head, ...c]), ...choose(rest, k)];
+}
+
+// Build a scenario exam the way the guide describes the live one: 4 of the 6 scenarios, about
+// 15 questions framed by each, and the five domains in blueprint proportion (16/11/12/12/9 at
+// 60 items) — the guide's weights are "the approximate proportion of scored items drawn from
+// each domain", whichever scenarios come up.
+//
+// Which scenarios can supply which domains depends on how the bank is tagged, and a
+// combination with no Prompt Engineering in any of its pools cannot produce a blueprint exam.
+// So the 4 scenarios are drawn at random from the combinations that can reproduce the
+// blueprint exactly, falling back to the closest combinations only if none can.
+//
 // Blocks stay contiguous — the live exam frames a run of questions with one scenario, and
 // answering them together is the thing this mode exists to rehearse.
 //
-// Returns { questions, scenarioOrder }. Scenarios whose pool cannot fill their seats hand the
-// remainder back to the other blocks rather than shortening the exam.
+// Returns { questions, scenarioOrder }.
 function drawScenarioExam(questionCount) {
     const pools = {};
     SCENARIO_IDS.forEach(id => pools[id] = []);
@@ -411,83 +548,55 @@ function drawScenarioExam(questionCount) {
         if (scenario && DOMAIN_WEIGHTS[getQuestionDomain(q)]) pools[scenario].push(q);
     });
 
-    const stocked = SCENARIO_IDS.filter(id => pools[id].length > 0);
-    const chosen = shuffled(stocked).slice(0, SCENARIOS_PER_EXAM);
-    if (!chosen.length) return { questions: [], scenarioOrder: [] };
-
-    // Even split across the chosen scenarios, then trim any block to the questions it has and
-    // redistribute what it could not take.
-    let seats = largestRemainder(questionCount, chosen.map(id => ({ key: id, weight: 1 })));
-    let spare = 0;
-    chosen.forEach(id => {
-        const capped = Math.min(seats[id], pools[id].length);
-        spare += seats[id] - capped;
-        seats[id] = capped;
-    });
-    while (spare > 0) {
-        const room = chosen.filter(id => seats[id] < pools[id].length);
-        if (!room.length) break;
-        room.forEach(id => {
-            if (spare <= 0) return;
-            seats[id]++;
-            spare--;
-        });
-    }
-
+    const avail = {};
     const byScenarioDomain = {};
-    chosen.forEach(id => {
-        const byDomain = {};
+    SCENARIO_IDS.forEach(id => {
+        avail[id] = {};
+        byScenarioDomain[id] = {};
         pools[id].forEach(q => {
             const d = getQuestionDomain(q);
-            (byDomain[d] = byDomain[d] || []).push(q);
+            (byScenarioDomain[id][d] = byScenarioDomain[id][d] || []).push(q);
+            avail[id][d] = (avail[id][d] || 0) + 1;
         });
-        byScenarioDomain[id] = byDomain;
     });
 
-    // Domains are not spread evenly over the six scenarios — the guide makes Context
-    // Management primary in four of them but Prompt Engineering primary in only two. Weighting
-    // each block by the raw blueprint share therefore draws the widely-framed domains once per
-    // block and overshoots them across the exam. Dividing each domain's weight by the number of
-    // chosen blocks that can supply it spreads the same blueprint share across those blocks
-    // instead of repeating it in each.
-    const blocksWith = {};
-    DOMAINS_LIST.forEach(d => {
-        blocksWith[d] = chosen.filter(id => (byScenarioDomain[id][d] || []).length).length;
-    });
+    const stocked = SCENARIO_IDS.filter(id => pools[id].length > 0);
+    const perExam = Math.min(SCENARIOS_PER_EXAM, stocked.length);
+    if (!perExam) return { questions: [], scenarioOrder: [] };
 
+    const quotas = getDomainTargets(questionCount);
+    const plans = choose(stocked, perExam).map(combo => {
+        const sizes = largestRemainder(questionCount, shuffled(combo).map(id => ({ key: id, weight: 1 })));
+        return { combo, sizes, ...allocateScenarioSeats(combo, sizes, quotas, avail) };
+    });
+    const best = Math.max(...plans.map(p => p.placed));
+    const plan = shuffled(plans.filter(p => p.placed === best))[0];
+    const chosen = shuffled(plan.combo);
+
+    const budget = multiResponseBudget(questionCount);
+    const taken = new Set();
     const questions = [];
-    chosen.forEach(id => {
-        const pool = pools[id];
-        const want = seats[id];
-        if (!want) return;
-
-        const byDomain = byScenarioDomain[id];
-        const present = DOMAINS_LIST
-            .filter(d => byDomain[d] && byDomain[d].length)
-            .map(d => ({ key: d, weight: DOMAIN_WEIGHTS[d] / blocksWith[d] }));
-        const targets = largestRemainder(want, present);
-
+    chosen.forEach((id, i) => {
+        // Spread the multiple-response allowance over the blocks so one scenario cannot take it all.
+        const blockBudget = { left: Math.floor(budget.left / (chosen.length - i)) };
+        const spent = blockBudget.left;
         const block = [];
-        const taken = new Set();
-        present.forEach(({ key }) => {
-            orderByCoverage(byDomain[key]).slice(0, targets[key] || 0).forEach(q => {
-                block.push(q);
-                taken.add(q.id);
-            });
+        DOMAINS_LIST.forEach(d => {
+            const want = plan.cells[id][d];
+            if (want) block.push(...takeWithResponseCap(orderByCoverage(byScenarioDomain[id][d]), want, blockBudget, taken));
         });
 
-        // A domain quota larger than that domain's slice of the pool leaves the block short;
-        // top it up from whatever else the scenario has.
-        if (block.length < want) {
-            orderByCoverage(pool.filter(q => !taken.has(q.id)))
-                .slice(0, want - block.length)
-                .forEach(q => block.push(q));
+        // Only reached when the bank cannot reproduce the blueprint: fill the block from
+        // whatever else the scenario holds rather than shorten the exam.
+        if (block.length < plan.sizes[id]) {
+            block.push(...takeWithResponseCap(orderByCoverage(pools[id]), plan.sizes[id] - block.length, blockBudget, taken));
         }
 
+        budget.left -= spent - blockBudget.left;
         questions.push(...shuffled(block));
     });
 
-    return { questions, scenarioOrder: chosen.filter(id => seats[id] > 0) };
+    return { questions, scenarioOrder: chosen };
 }
 
 // Return a copy of `question` with its options in a fresh random order and `correct` remapped
@@ -1428,19 +1537,22 @@ function startMockExam(questionCount, mode = 'domain') {
     if (domainTargets) {
         // Draw each domain's quota, favouring questions not yet seen so that successive
         // exams work through the bank instead of resampling the same questions.
+        // Domains are visited in random order so the multiple-response cap does not always
+        // run out on the same domain.
+        const budget = multiResponseBudget(questionCount);
+        const taken = new Set();
         let shortfall = 0;
-        DOMAINS_LIST.forEach(d => {
+        shuffled(DOMAINS_LIST).forEach(d => {
             const want = domainTargets[d] || 0;
-            const pool = orderByCoverage(grouped[d]);
-            selected.push(...pool.slice(0, want));
-            shortfall += Math.max(0, want - pool.length);
+            const picked = takeWithResponseCap(orderByCoverage(grouped[d]), want, budget, taken);
+            selected.push(...picked);
+            shortfall += want - picked.length;
         });
 
         if (shortfall > 0) {
-            const taken = new Set(selected.map(q => q.id));
             const spare = orderByCoverage(
-                EXAM_QUESTIONS.filter(q => grouped[getQuestionDomain(q)] && !taken.has(q.id)));
-            selected.push(...spare.slice(0, shortfall));
+                EXAM_QUESTIONS.filter(q => grouped[getQuestionDomain(q)]));
+            selected.push(...takeWithResponseCap(spare, shortfall, budget, taken));
         }
 
         // Shuffle final list so questions from different domains are naturally interspersed
@@ -1752,7 +1864,7 @@ function submitMockExam() {
     badgeEl.textContent = passed ? "EXAM PASSED" : "EXAM FAILED";
     badgeEl.className = passed ? "pass-fail-text pass" : "pass-fail-text fail";
     
-    document.getElementById('results-summary-text').textContent = `You scored ${earnedPoints} out of ${totalQuestions} points (${finalScorePercent}%). The official Architect exam passing score is ~720 / 1000 (72%).`;
+    document.getElementById('results-summary-text').textContent = `You scored ${earnedPoints} out of ${totalQuestions} points (${finalScorePercent}%). The real exam passes at a scaled score of 720 on a 100–1,000 scale; scaled scores are not a straight percentage, so this mock uses 72% correct as its pass line.`;
     
     const breakdownContainer = document.getElementById('results-domain-breakdown');
     breakdownContainer.innerHTML = '';
