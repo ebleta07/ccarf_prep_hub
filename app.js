@@ -675,15 +675,7 @@ function loadLocalStorage() {
 function repairSkippedGrades() {
     if (localStorage.getItem('study_skipped_grades_repaired')) return;
     if (state.examAttempts && state.examAttempts.length) {
-        const answered = {};
-        const skipped = new Set();
-        state.examAttempts.forEach(attempt => {
-            (attempt.questions || []).forEach((q, idx) => {
-                const selection = (attempt.userSelections || {})[idx];
-                if (hasSelection(selection)) answered[q.id] = isSelectionCorrect(q, selection);
-                else skipped.add(q.id);
-            });
-        });
+        const { answered, skipped } = replayAttempts(state.examAttempts);
 
         skipped.forEach(id => {
             if (id in answered) return;
@@ -702,6 +694,70 @@ function repairSkippedGrades() {
         saveToStorage('study_bookmarks', state.bookmarks);
     }
     localStorage.setItem('study_skipped_grades_repaired', '1');
+}
+
+// Walk saved attempts oldest first. `answered` maps each question id to whether its most
+// recent *answered* appearance was correct; `skipped` holds every id that was left blank
+// at least once (it may also be in `answered`).
+function replayAttempts(attempts) {
+    const answered = {};
+    const skipped = new Set();
+    attempts.forEach(attempt => {
+        (attempt.questions || []).forEach((q, idx) => {
+            const selection = (attempt.userSelections || {})[idx];
+            if (hasSelection(selection)) answered[q.id] = isSelectionCorrect(q, selection);
+            else skipped.add(q.id);
+        });
+    });
+    return { answered, skipped };
+}
+
+// Remove an attempt from history and take its answers out of mastery. Each question it
+// contained falls back to its result in the remaining attempts, or to unseen if no other
+// attempt answered it. The attempt's score leaves the average too.
+function deleteExamAttempt(attemptIdx) {
+    const attempt = state.examAttempts[attemptIdx];
+    if (!attempt) return;
+    const label = `${attempt.dateStr || new Date(attempt.timestamp).toLocaleString()} (${attempt.earnedPoints}/${attempt.totalQuestions})`;
+    if (!confirm(`Delete the ${label} attempt? Its answers stop counting toward mastery and the gap analysis. This cannot be undone.`)) return;
+
+    state.examAttempts.splice(attemptIdx, 1);
+    // examScores predates attempt records and is not index-aligned with them, so remove the
+    // most recent matching score rather than the one at this index.
+    const scoreIdx = state.examScores.lastIndexOf(attempt.score);
+    if (scoreIdx !== -1) state.examScores.splice(scoreIdx, 1);
+
+    const { answered } = replayAttempts(state.examAttempts);
+    (attempt.questions || []).forEach(q => {
+        if (q.id in answered) {
+            const isCorrect = answered[q.id];
+            state.examGrades[q.id] = isCorrect ? 5 : 1;
+            state.mastered[q.id] = isCorrect;
+            state.bookmarks[q.id] = !isCorrect;
+        } else {
+            delete state.examGrades[q.id];
+            delete state.mastered[q.id];
+            delete state.bookmarks[q.id];
+        }
+    });
+
+    saveToStorage('study_exam_attempts', state.examAttempts);
+    saveToStorage('study_exam_scores', state.examScores);
+    saveToStorage('study_exam_grades', state.examGrades);
+    saveToStorage('study_mastered', state.mastered);
+    saveToStorage('study_bookmarks', state.bookmarks);
+    renderExamHistory();
+    updateDashboardStats();
+}
+
+// Legacy attempts are bare scores with no question record, so deleting one only removes it
+// from the history and the average.
+function deleteLegacyScore(scoreIdx) {
+    if (!confirm(`Delete legacy attempt ${scoreIdx + 1} (${state.examScores[scoreIdx]}%)? This cannot be undone.`)) return;
+    state.examScores.splice(scoreIdx, 1);
+    saveToStorage('study_exam_scores', state.examScores);
+    renderExamHistory();
+    updateDashboardStats();
 }
 
 // Exam grades used to be mixed in with flashcard grades. Rebuild them from the saved
@@ -772,10 +828,11 @@ function initNavigation() {
 }
 
 function switchTab(tabId) {
+    // Leaving mid-exam pauses it rather than throwing it away; it can be resumed from the
+    // Mock Exams tab. Reviewing a past attempt has nothing to keep, so that just closes.
     if (state.isExamActive && tabId !== 'mockexams') {
-        const leave = confirm("A mock exam is currently active. Leaving this page will cancel your current exam. Are you sure?");
-        if (!leave) return;
-        cancelMockExam();
+        if (state.isExamReviewMode) cancelMockExam();
+        else pauseMockExam();
     }
 
     state.activeTab = tabId;
@@ -1576,6 +1633,7 @@ function initMockExams() {
     });
     
     startBtn.addEventListener('click', () => {
+        if (loadExamProgress() && !confirm('You have a paused exam. Starting a new one discards it. Continue?')) return;
         if (selectedMode === 'scenario') {
             startMockExam(SCENARIO_EXAM_SIZE, 'scenario');
             return;
@@ -1595,7 +1653,18 @@ function initMockExams() {
     // onclick and addEventListener are independent channels and would both fire, which
     // previously caused reviewing an attempt to re-submit and duplicate it in history.
     document.getElementById('mock-submit-btn').addEventListener('click', handleMockSubmitClick);
-    
+
+    document.getElementById('mock-pause-btn').addEventListener('click', pauseMockExam);
+    document.getElementById('mock-resume-btn').addEventListener('click', resumeMockExam);
+    document.getElementById('mock-discard-btn').addEventListener('click', () => {
+        if (!confirm('Discard the paused exam? Its answers are not recorded anywhere.')) return;
+        clearExamProgress();
+        renderPausedExam();
+    });
+    // Closing the tab, or the browser discarding it while the computer sleeps, must not
+    // lose the exam: save on the way out so it can be resumed next time.
+    window.addEventListener('pagehide', saveExamProgress);
+
     // Results
     document.getElementById('results-close-btn').addEventListener('click', () => {
         document.getElementById('mock-results-screen').style.display = 'none';
@@ -1616,6 +1685,7 @@ function initMockExams() {
 }
 
 function startMockExam(questionCount, mode = 'domain') {
+    clearExamProgress();
     state.isExamActive = true;
     state.isExamReviewMode = false;
     state.examMode = mode;
@@ -1866,6 +1936,93 @@ function renderMockQuestion() {
     });
     
     document.getElementById('mock-prev-btn').disabled = (idx === 0);
+
+    // Every answer and every move between questions goes through here.
+    saveExamProgress();
+}
+
+// --- Pause and resume ---
+//
+// An in-progress exam lives in localStorage so it survives pausing, switching tabs, closing
+// the browser or the computer sleeping. The questions are stored as drawn — with their
+// options already shuffled — so a resumed exam is exactly the one that was paused. The clock
+// only runs while the exam is on screen. The real exam has no pause; this is a study aid.
+const EXAM_PROGRESS_KEY = 'study_exam_in_progress';
+
+function saveExamProgress() {
+    if (!state.isExamActive || state.isExamReviewMode || !state.examQuestions.length) return;
+    saveToStorage(EXAM_PROGRESS_KEY, {
+        questions: state.examQuestions,
+        selections: state.examUserSelections,
+        index: state.currentExamIndex,
+        timeRemaining: state.examTimeRemaining,
+        totalTime: state.examTotalTime,
+        mode: state.examMode,
+        scenarioOrder: state.examScenarioOrder,
+        savedAt: Date.now()
+    });
+}
+
+function loadExamProgress() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(EXAM_PROGRESS_KEY));
+        return saved && saved.questions && saved.questions.length ? saved : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function clearExamProgress() {
+    localStorage.removeItem(EXAM_PROGRESS_KEY);
+}
+
+function pauseMockExam() {
+    if (!state.isExamActive || state.isExamReviewMode) return;
+    clearInterval(state.examTimer);
+    saveExamProgress();
+    state.isExamActive = false;
+    document.getElementById('mock-active-screen').style.display = 'none';
+    document.getElementById('mock-start-screen').style.display = 'block';
+    renderExamHistory();
+}
+
+function resumeMockExam() {
+    const saved = loadExamProgress();
+    if (!saved) return renderPausedExam();
+
+    state.isExamActive = true;
+    state.isExamReviewMode = false;
+    state.reviewReturnTo = null;
+    state.examQuestions = saved.questions;
+    state.examUserSelections = saved.selections || {};
+    state.currentExamIndex = saved.index || 0;
+    state.examTimeRemaining = saved.timeRemaining;
+    state.examTotalTime = saved.totalTime;
+    state.examMode = saved.mode || 'domain';
+    state.examScenarioOrder = saved.scenarioOrder || [];
+
+    updateMockSubmitButton();
+    showMockActiveScreen();
+}
+
+function renderPausedExam() {
+    const card = document.getElementById('mock-paused-card');
+    if (!card) return;
+    const saved = loadExamProgress();
+    if (!saved) {
+        card.style.display = 'none';
+        return;
+    }
+
+    const answered = saved.questions.filter((_, idx) => hasSelection((saved.selections || {})[idx])).length;
+    const mins = Math.floor(saved.timeRemaining / 60);
+    const secs = String(saved.timeRemaining % 60).padStart(2, '0');
+    const kind = saved.mode === 'scenario' ? 'Scenario Exam' : `${saved.questions.length}-question exam`;
+    card.style.display = 'block';
+    document.getElementById('mock-paused-summary').textContent =
+        `${answered}/${saved.questions.length} answered · ${mins}:${secs} left`;
+    document.getElementById('mock-paused-note').textContent =
+        `${kind}, paused ${new Date(saved.savedAt).toLocaleString()}. Resume to pick up at question ${(saved.index || 0) + 1}.`;
 }
 
 function prevMockQuestion() {
@@ -1888,18 +2045,24 @@ function startMockTimer() {
     const displayEl = document.getElementById('mock-timer-value');
     const timerBox = document.getElementById('mock-timer');
     timerBox.classList.remove('warning');
-    
-    state.examTimer = setInterval(() => {
-        state.examTimeRemaining--;
-        
+
+    const renderTime = () => {
         const mins = Math.floor(state.examTimeRemaining / 60);
         const secs = state.examTimeRemaining % 60;
         displayEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        
-        if (state.examTimeRemaining < (state.examTotalTime * 0.1)) {
-            timerBox.classList.add('warning');
-        }
-        
+        timerBox.classList.toggle('warning', state.examTimeRemaining < (state.examTotalTime * 0.1));
+    };
+    // Draw immediately: a resumed exam would otherwise show the previous value for a second.
+    renderTime();
+
+    state.examTimer = setInterval(() => {
+        state.examTimeRemaining--;
+        renderTime();
+
+        // Answers are saved as they change; this only keeps the clock current in case the
+        // tab is closed without a pagehide event (a crash, or a phone killing the browser).
+        if (state.examTimeRemaining % 10 === 0) saveExamProgress();
+
         if (state.examTimeRemaining <= 0) {
             clearInterval(state.examTimer);
             alert("Time is up! The mock exam will be submitted automatically.");
@@ -1915,6 +2078,7 @@ function submitMockExam() {
 
     clearInterval(state.examTimer);
     state.isExamActive = false;
+    clearExamProgress();
     
     let totalQuestions = state.examQuestions.length;
     let earnedPoints = 0;
@@ -2134,6 +2298,7 @@ function renderExamHistory() {
     // Coverage is shown on the same screen and must refresh even with no history yet,
     // so render it before the early return below.
     renderCoverage();
+    renderPausedExam();
 
     const section = document.getElementById('mock-history-section');
     const list = document.getElementById('mock-history-list');
@@ -2182,6 +2347,12 @@ function renderExamHistory() {
                         width: auto;
                         color: white;
                     ">🔍 Review</button>
+                    <button class="secondary-btn delete-past-btn" data-index="${idx}" title="Delete this attempt" aria-label="Delete this attempt" style="
+                        padding: 6px 10px;
+                        font-size: 0.8rem;
+                        border-radius: 6px;
+                        width: auto;
+                    ">🗑</button>
                 </div>
             `,
             isLegacy: false,
@@ -2222,9 +2393,16 @@ function renderExamHistory() {
                             width: auto;
                             color: var(--text-muted);
                         ">🔒 Review Locked</button>
+                        <button class="secondary-btn delete-legacy-btn" data-index="${i}" title="Delete this attempt" aria-label="Delete this attempt" style="
+                            padding: 6px 10px;
+                            font-size: 0.8rem;
+                            border-radius: 6px;
+                            width: auto;
+                        ">🗑</button>
                     </div>
                 `,
-                isLegacy: true
+                isLegacy: true,
+                scoreIdx: i
             });
         }
     }
@@ -2250,6 +2428,13 @@ function renderExamHistory() {
         if (!row.isLegacy) {
             item.querySelector('.review-past-btn').addEventListener('click', () => {
                 loadAndReviewAttempt(row.idx);
+            });
+            item.querySelector('.delete-past-btn').addEventListener('click', () => {
+                deleteExamAttempt(row.idx);
+            });
+        } else {
+            item.querySelector('.delete-legacy-btn').addEventListener('click', () => {
+                deleteLegacyScore(row.scoreIdx);
             });
         }
         

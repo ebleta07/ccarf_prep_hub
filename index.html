@@ -549,6 +549,18 @@
                             Practice under simulated exam conditions. Every exam is drawn to the official domain weights (16/11/12/12/9 on a 60-item exam), and multiple-response items are capped near 1 in 5, since single-answer items are the most common format. Questions you have not seen yet are drawn first, then ones you previously got wrong &mdash; so successive exams work through the bank rather than repeating themselves.
                         </p>
 
+                        <div id="mock-paused-card" class="mock-coverage" style="display: none; border-color: var(--primary);">
+                            <div class="mock-coverage-head">
+                                <span>⏸ Paused exam</span>
+                                <span id="mock-paused-summary"></span>
+                            </div>
+                            <div class="mock-coverage-note" id="mock-paused-note"></div>
+                            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 12px;">
+                                <button class="primary-btn" id="mock-resume-btn" style="width: auto; padding: 8px 20px;">▶ Resume Exam</button>
+                                <button class="secondary-btn" id="mock-discard-btn" style="width: auto; padding: 8px 20px;">Discard</button>
+                            </div>
+                        </div>
+
                         <div id="mock-coverage" class="mock-coverage">
                             <div class="mock-coverage-head">
                                 <span id="mock-coverage-label">Bank coverage</span>
@@ -667,6 +679,7 @@
                                 </svg>
                                 <span id="mock-timer-value">120:00</span>
                             </div>
+                            <button class="secondary-btn" id="mock-pause-btn" style="width: 100%; padding: 10px; font-size: 0.85rem;">⏸ Pause &amp; Save</button>
                             
                             <div class="card-container" style="flex-grow: 1;">
                                 <div class="card-header" style="margin-bottom: 12px; padding-bottom: 8px;">
