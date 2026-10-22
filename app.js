@@ -662,7 +662,46 @@ function loadLocalStorage() {
     state.examAttempts = JSON.parse(localStorage.getItem('study_exam_attempts')) || [];
 
     backfillExamGrades();
+    repairSkippedGrades();
     calculateStreak();
+}
+
+// Submitting an exam used to record every unanswered question as wrong, so one abandoned
+// attempt could mark dozens of questions "wrong" that were never actually answered. Replay
+// the saved attempts once, oldest first, and make each question's grade its most recent
+// *answered* result. Questions that were only ever skipped go back to unseen, and the
+// "needs review" flag and mastery the skip set on them are cleared with it. Questions with
+// no attempt record are left exactly as they are.
+function repairSkippedGrades() {
+    if (localStorage.getItem('study_skipped_grades_repaired')) return;
+    if (state.examAttempts && state.examAttempts.length) {
+        const answered = {};
+        const skipped = new Set();
+        state.examAttempts.forEach(attempt => {
+            (attempt.questions || []).forEach((q, idx) => {
+                const selection = (attempt.userSelections || {})[idx];
+                if (hasSelection(selection)) answered[q.id] = isSelectionCorrect(q, selection);
+                else skipped.add(q.id);
+            });
+        });
+
+        skipped.forEach(id => {
+            if (id in answered) return;
+            delete state.examGrades[id];
+            delete state.mastered[id];
+            delete state.bookmarks[id];
+        });
+        Object.entries(answered).forEach(([id, isCorrect]) => {
+            if (state.examGrades[id] === 1 && isCorrect) state.bookmarks[id] = false;
+            state.examGrades[id] = isCorrect ? 5 : 1;
+            state.mastered[id] = isCorrect;
+        });
+
+        saveToStorage('study_exam_grades', state.examGrades);
+        saveToStorage('study_mastered', state.mastered);
+        saveToStorage('study_bookmarks', state.bookmarks);
+    }
+    localStorage.setItem('study_skipped_grades_repaired', '1');
 }
 
 // Exam grades used to be mixed in with flashcard grades. Rebuild them from the saved
@@ -1895,6 +1934,11 @@ function submitMockExam() {
         earnedPoints += gradeValue;
         countByDomain[domain]++;
         scoreByDomain[domain] += gradeValue;
+
+        // A skipped question scores zero on this exam, as on the real one, but it is no
+        // evidence about what you know: recording it as wrong let one abandoned attempt drag
+        // every domain's mastery down. Leave it unseen so it is drawn again first.
+        if (!hasSelection(state.examUserSelections[idx])) return;
 
         // Exam results are the authoritative record of mastery — this is the only place
         // examGrades is written. Flashcard self-grading deliberately does not touch it.
