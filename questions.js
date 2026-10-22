@@ -9413,21 +9413,21 @@ const EXAM_QUESTIONS = [
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
     "task": "1.6",
-    "question": "Your CI review splits a large multi-file pull request into per-file passes. This helps primarily because:",
+    "question": "Your CI job reviews a 25-file pull request in a single pass. The first few files get detailed findings, later files get one-line comments, and a null-handling bug in file 19 goes unflagged even though the identical bug was flagged in file 3. The team splits the review into one pass per file and the problem goes away. Why does splitting fix it?",
     "options": [
-      "Analyzing many files in one pass dilutes attention across them, so each file receives a fraction of the scrutiny it would get alone.",
-      "It reduces the total token cost of the review.",
-      "It allows the individual passes to run on a smaller model.",
-      "It is the only way to stay under the context window limit."
+      "A single pass spreads the model's attention across every file, so each one gets only a fraction of the scrutiny it would get reviewed on its own.",
+      "Per-file passes use fewer tokens overall, which leaves more output budget for detailed findings on each file.",
+      "The 25 files exceeded the context window, so the later files were truncated before the model could read them.",
+      "Smaller inputs make the model's output deterministic, so the same bug pattern is always flagged the same way."
     ],
     "optionNotes": [
-      "Correct. One pass across many files divides the model's attention, so each file receives only a fraction of it.",
-      "Splitting into several passes generally increases total tokens rather than reducing them.",
-      "The per-pass model tier is a separate choice and not the reason splitting helps.",
-      "Context limits may or may not bind; the attention problem appears well before the window is full."
+      "Correct. One pass divides the model's attention across all 25 files; a per-file pass gives each file the full depth of review.",
+      "Separate passes re-send shared context, so they usually cost more tokens, not fewer — and token budget is not what made the later files shallow.",
+      "A 25-file diff normally fits in the context window; the later files were read but reviewed thinly, which is an attention problem, not truncation.",
+      "Splitting does not make sampling deterministic; the bug is flagged consistently because each file now gets full attention."
     ],
     "correct": 0,
-    "answer": "The constraint is attention, not capacity. A model asked to review twenty files at once can physically fit them all, and will still produce noticeably thinner findings on each than if asked about one file at a time — the focus is spread. Splitting restores depth. Separate passes actually re-send context and cost more tokens rather than fewer, model tier selection is orthogonal, and context-window capacity is rarely the binding limit when a large single-pass review turns out shallow."
+    "answer": "The constraint is attention, not capacity. A model asked to review 25 files at once can fit them all, and will still give each one noticeably thinner scrutiny than it would alone — which is why depth fades across the PR and a bug caught in file 3 slips through in file 19. Splitting into per-file passes restores that depth (a separate integration pass then covers cross-file issues). Separate passes usually cost more tokens, not fewer; the files were not truncated, since they fit in context and were simply reviewed thinly; and splitting does not make output deterministic."
   },
   {
     "id": 487,
@@ -9765,7 +9765,7 @@ const EXAM_QUESTIONS = [
     "domain": "Context Management & Reliability",
     "scenario": 3,
     "task": "5.6",
-    "question": "Which TWO practices preserve the integrity of a multi-source synthesis report?",
+    "question": "Your report-generation subagent is combining findings from financial filings, news coverage, and technical papers, and some of those sources disagree with each other. Which TWO practices preserve the integrity of the final report? (Select TWO.)",
     "options": [
       "Structure the report so well-established findings are distinguished from contested ones, preserving each source's original characterization.",
       "Render each content type in its natural form — financial data as tables, news as prose, technical findings as structured lists — rather than flattening everything into one format.",
@@ -10078,7 +10078,7 @@ const EXAM_QUESTIONS = [
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
     "task": "2.2",
-    "question": "A subagent's tool call times out mid-task. Which TWO behaviors are correct?",
+    "question": "Your web-search subagent's search tool times out partway through researching one subtopic of a report. Which TWO behaviors are correct? (Select TWO.)",
     "options": [
       "The subagent attempts local recovery for the transient failure before involving the coordinator.",
       "If it cannot recover, it propagates the error upward with what it attempted and any partial results it did obtain.",
