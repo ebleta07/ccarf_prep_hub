@@ -409,24 +409,62 @@ function taskKey(q) {
     return q.task || ('id:' + q.id);
 }
 
+// Content words from a question's correct option(s). Even inside one task statement, the bank
+// holds sibling items that test the same sub-skill (e.g., single-answer and multiple-response
+// variants on `-p` + `--output-format json`, or two framings of retained reasoning context in
+// self-review). Scoring candidates by their max Jaccard overlap against already-chosen correct
+// answers lets `takeWithResponseCap` prefer a fresh sub-skill whenever one is available.
+const ANSWER_STOP_WORDS = new Set([
+    'the','and','for','that','with','from','this','into','when','only','each','both','are','was',
+    'were','have','has','had','not','but','can','will','its','their','they','them','than','then',
+    'also','more','most','some','such','what','which','where','while','after','before','between',
+    'through','during','without','within','across','using','used','use','make','makes','made'
+]);
+
+function answerTokens(q) {
+    const text = correctIndices(q).map(i => q.options[i] || '').join(' ').toLowerCase();
+    const words = text.match(/[a-z0-9_]{3,}/g) || [];
+    return new Set(words.filter(w => !ANSWER_STOP_WORDS.has(w)));
+}
+
+function maxAnswerOverlap(q, chosenSets) {
+    if (!chosenSets || !chosenSets.length) return 0;
+    const a = answerTokens(q);
+    if (!a.size) return 0;
+    let max = 0;
+    for (const b of chosenSets) {
+        if (!b.size) continue;
+        let inter = 0;
+        for (const w of a) if (b.has(w)) inter++;
+        const jaccard = inter / (a.size + b.size - inter);
+        if (jaccard > max) max = jaccard;
+    }
+    return max;
+}
+
 // Take up to `want` questions from `ordered` (already in coverage order), letting through only
 // as many multiple-response items as `budget.left` allows. A multiple-response item is used
 // past the cap only when nothing else is left, so the cap can never leave a seat empty.
 //
-// `taskUse` counts how many items of each task statement the exam already holds. Each seat goes
-// to the eligible question whose task is least used so far; coverage order breaks ties, so new
-// and missed questions still come first among equally-represented objectives.
+// `taskUse` counts how many items of each task statement the exam already holds, and
+// `taskUse._answers` tracks the token sets of correct answers already on the exam. Candidates
+// whose correct answer strongly overlaps (>= 0.32 Jaccard) an already-picked answer receive a
+// soft penalty (+10 effective task use) so the draw picks a distinct sub-skill first, while
+// still falling back to them if nothing else can fill the seat.
 function takeWithResponseCap(ordered, want, budget, taken, taskUse = {}) {
     const picked = [];
     const deferred = [];
+    const chosenSets = taskUse._answers || (taskUse._answers = []);
     const remaining = ordered.filter(q => !taken.has(q.id));
     while (picked.length < want) {
         let bestIdx = -1;
-        let bestUse = Infinity;
+        let bestScore = Infinity;
         remaining.forEach((q, i) => {
             if (isMultiResponse(q) && budget.left <= 0) return;
             const use = taskUse[taskKey(q)] || 0;
-            if (use < bestUse) { bestUse = use; bestIdx = i; }
+            const simPenalty = maxAnswerOverlap(q, chosenSets) >= 0.32 ? 10 : 0;
+            const score = use + simPenalty;
+            if (score < bestScore) { bestScore = score; bestIdx = i; }
         });
         if (bestIdx < 0) break;
         const [q] = remaining.splice(bestIdx, 1);
@@ -434,6 +472,7 @@ function takeWithResponseCap(ordered, want, budget, taken, taskUse = {}) {
         picked.push(q);
         taken.add(q.id);
         taskUse[taskKey(q)] = (taskUse[taskKey(q)] || 0) + 1;
+        chosenSets.push(answerTokens(q));
     }
     // Over the cap: only multiple-response items are left, so take them least-used task first.
     remaining.forEach(q => { if (isMultiResponse(q)) deferred.push(q); });
@@ -443,6 +482,7 @@ function takeWithResponseCap(ordered, want, budget, taken, taskUse = {}) {
         picked.push(q);
         taken.add(q.id);
         taskUse[taskKey(q)] = (taskUse[taskKey(q)] || 0) + 1;
+        chosenSets.push(answerTokens(q));
     }
     return picked;
 }

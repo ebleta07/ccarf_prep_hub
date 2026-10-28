@@ -284,6 +284,422 @@
     [
       "a developer is estimating costs based on a 75,000-word dataset. roughly how many tokens does this represent?",
       "A developer is estimating costs based on a 75,000-word dataset. Roughly how many tokens does this represent?"
+    ],
+    [
+      "a developer is building a backend service that relies on claude to extract data. the application fails because claude occasionally adds introductory text before the json payload. which architectural pattern resolves this?",
+      "A developer is building a backend service that relies on Claude to extract data. The application fails because Claude occasionally adds introductory text before the JSON payload. Which architectural pattern resolves this?"
+    ],
+    [
+      "during qa testing, a claude-based document summarizer occasionally misinterprets xml tags if they are clustered together. what formatting error is the most likely cause?",
+      "During QA testing, a Claude-based document summarizer occasionally misinterprets XML tags if they are clustered together. What formatting error is the most likely cause?"
+    ],
+    [
+      "your support agent must keep a professional tone and refuse inappropriate requests in every turn of every conversation, whatever the customer writes. where should these instructions reside?",
+      "Your support agent must keep a professional tone and refuse inappropriate requests in every turn of every conversation, whatever the customer writes. Where should these instructions reside?"
+    ],
+    [
+      "a healthcare chatbot is providing plausible but incorrect medical advice when asked about topics not present in its knowledge base. how should the prompt be modified to enforce grounding?",
+      "A healthcare chatbot is providing plausible but incorrect medical advice when asked about topics not present in its knowledge base. How should the prompt be modified to enforce grounding?"
+    ],
+    [
+      "you are simulating a multi-actor conversation (e.g., support agent and customer) using few-shot examples, but claude begins generating the customer's replies as well. which parameter prevents this?",
+      "You are simulating a multi-actor conversation (e.g., Support Agent and Customer) using few-shot examples, but Claude begins generating the Customer's replies as well. Which parameter prevents this?"
+    ],
+    [
+      "an application needs to pass a complex nested json object as context to claude. is this recommended?",
+      "An application needs to pass a complex nested JSON object as context to Claude. Is this recommended?"
+    ],
+    [
+      "to optimize both instruction-following and prompt caching, how should a prompt containing a large reference manual and a user query be ordered?",
+      "To optimize both instruction-following and prompt caching, how should a prompt containing a large reference manual and a user query be ordered?"
+    ],
+    [
+      "an automated grading system using claude occasionally makes basic arithmetic errors. how can you programmatically improve its accuracy without human intervention?",
+      "An automated grading system using Claude occasionally makes basic arithmetic errors. How can you programmatically improve its accuracy without human intervention?"
+    ],
+    [
+      "an application is trying to continue a previous conversation but receives an api error. the payload sends the previous assistant response as a 'user' role. why does this fail?",
+      "An application is trying to continue a previous conversation but receives an API error. The payload sends the previous assistant response as a 'user' role. Why does this fail?"
+    ],
+    [
+      "a developer is passing their system instructions as the first 'user' message in the messages array. is this the correct architectural pattern?",
+      "A developer is passing their system instructions as the first 'user' message in the messages array. Is this the correct architectural pattern?"
+    ],
+    [
+      "an application attempts to start a new chat session by passing an 'assistant' greeting message to claude to set the context. why will this request fail?",
+      "An application attempts to start a new chat session by passing an 'assistant' greeting message to Claude to set the context. Why will this request fail?"
+    ],
+    [
+      "a system routes urgent customer service inquiries. the routing logic is simple, but volume is massive and requires sub-second latency. which model is architecturally best?",
+      "A system routes urgent customer service inquiries. The routing logic is simple, but volume is massive and requires sub-second latency. Which model is architecturally best?"
+    ],
+    [
+      "a global application receives user queries in japanese and must query a database in english. how should the translation step be handled?",
+      "A global application receives user queries in Japanese and must query a database in English. How should the translation step be handled?"
+    ],
+    [
+      "a developer is defining a 'search_database' tool for claude. which schema standard must be used to define the tool's input parameters?",
+      "A developer is defining a 'search_database' tool for Claude. Which schema standard must be used to define the tool's input parameters?"
+    ],
+    [
+      "after executing a tool, the application appends the 'tool_result' to the message array and sends it. claude returns an error. what is the most likely cause?",
+      "After executing a tool, the application appends the 'tool_result' to the message array and sends it. Claude returns an error. What is the most likely cause?"
+    ],
+    [
+      "an application provides an 'analyze_image_metadata' tool. can claude pass image data to this tool?",
+      "An application provides an 'analyze_image_metadata' tool. Can Claude pass image data to this tool?"
+    ],
+    [
+      "which of the following is not a valid data type for a tool's json schema parameter: 'string', 'boolean', 'array', 'function'?",
+      "Which of the following is NOT a valid data type for a tool's JSON schema parameter: 'string', 'boolean', 'array', 'function'?"
+    ],
+    [
+      "an application uses a 'generate_chart' tool which creates a png. can the application return the generated image back to claude to look at?",
+      "An application uses a 'generate_chart' tool which creates a PNG. Can the application return the generated image back to Claude to look at?"
+    ],
+    [
+      "what is the architectural definition of a 'sequential tool use' pattern?",
+      "What is the architectural definition of a 'Sequential Tool Use' pattern?"
+    ],
+    [
+      "a pipeline involves checking if an email is in english, and if so, routing it to a complex analysis agent. which model should handle the language check step?",
+      "A pipeline involves checking if an email is in English, and if so, routing it to a complex analysis agent. Which model should handle the language check step?"
+    ],
+    [
+      "a financial firm requires deep reasoning for stock analysis but wants to keep costs low. which architectural pattern provides the best cost-to-performance ratio?",
+      "A financial firm requires deep reasoning for stock analysis but wants to keep costs low. Which architectural pattern provides the best cost-to-performance ratio?"
+    ],
+    [
+      "in an mcp architecture, what is the fundamental difference between an mcp client and an mcp server?",
+      "In an MCP architecture, what is the fundamental difference between an MCP Client and an MCP Server?"
+    ],
+    [
+      "a security team is worried about an ai agent having unrestricted write access to a database via an mcp server. how does mcp handle authorization?",
+      "A security team is worried about an AI agent having unrestricted write access to a database via an MCP server. How does MCP handle authorization?"
+    ],
+    [
+      "a developer wants to connect claude desktop to their local development environment to read files. what do they need to configure?",
+      "A developer wants to connect Claude Desktop to their local development environment to read files. What do they need to configure?"
+    ],
+    [
+      "a team is using an agentic command-line tool built by anthropic to autonomously refactor a react codebase. what is this tool called?",
+      "A team is using an agentic command-line tool built by Anthropic to autonomously refactor a React codebase. What is this tool called?"
+    ],
+    [
+      "in an agentic architecture, what distinguishes an 'agent' from a standard 'chatbot'?",
+      "In an agentic architecture, what distinguishes an 'Agent' from a standard 'Chatbot'?"
+    ],
+    [
+      "a developer writes a system prompt forcing the model to output a block evaluating the current state before deciding which tool to call. which architectural framework is this?",
+      "A developer writes a system prompt forcing the model to output a block evaluating the current state before deciding which tool to call. Which architectural framework is this?"
+    ],
+    [
+      "an enterprise wants to test a new claude-based customer service agent before deploying it to production. what is the standard architectural approach for evaluation?",
+      "An enterprise wants to test a new Claude-based customer service agent before deploying it to production. What is the standard architectural approach for evaluation?"
+    ],
+    [
+      "an autonomous agent encounters a 404 error from a tool, tries the tool again, gets another 404, and gets stuck in an infinite loop. how is this prevented?",
+      "An autonomous agent encounters a 404 error from a tool, tries the tool again, gets another 404, and gets stuck in an infinite loop. How is this prevented?"
+    ],
+    [
+      "a legal application uses one claude prompt to draft a contract, and a separate claude prompt to review the contract for missing clauses and return feedback to the first prompt. what is this pattern called?",
+      "A legal application uses one Claude prompt to draft a contract, and a separate Claude prompt to review the contract for missing clauses and return feedback to the first prompt. What is this pattern called?"
+    ],
+    [
+      "your developer-productivity agent connects to a github mcp server that needs a secret api key. where should this api key be stored?",
+      "Your developer-productivity agent connects to a GitHub MCP server that needs a secret API key. Where should this API key be stored?"
+    ],
+    [
+      "an agent fails to complete a task because a required tool is returning a schema validation error. what is the most effective prompt engineering fix?",
+      "An agent fails to complete a task because a required tool is returning a schema validation error. What is the most effective prompt engineering fix?"
+    ],
+    [
+      "an architecture deploys a central 'manager' claude that delegates research tasks to five parallel 'researcher' claudes, then compiles their findings. what is this called?",
+      "An architecture deploys a central 'Manager' Claude that delegates research tasks to five parallel 'Researcher' Claudes, then compiles their findings. What is this called?"
+    ],
+    [
+      "in the model context protocol, what is the function of a 'prompt' primitive?",
+      "In the Model Context Protocol, what is the function of a 'Prompt' primitive?"
+    ],
+    [
+      "you are building an mcp server that will give your developer-productivity agent access to the internal build system. how can you test the server locally before wiring it into the agent, without building a custom chat interface?",
+      "You are building an MCP server that will give your developer-productivity agent access to the internal build system. How can you test the server locally before wiring it into the agent, without building a custom chat interface?"
+    ],
+    [
+      "a claude certified architect is designing a production system. what is the ultimate principle they must follow regarding tool use?",
+      "A Claude Certified Architect is designing a production system. What is the ultimate principle they must follow regarding Tool Use?"
+    ],
+    [
+      "a software team wants to establish a set of shared code quality guidelines and documentation templates that are automatically available to anyone who clones the repository. where should these guidelines be placed?",
+      "A software team wants to establish a set of shared code quality guidelines and documentation templates that are automatically available to anyone who clones the repository. Where should these guidelines be placed?"
+    ],
+    [
+      "your team has added a dozen project skills to the repository, and a teammate worries they will bloat every claude code session's context window. how does claude code actually handle available skills when a session starts?",
+      "Your team has added a dozen project skills to the repository, and a teammate worries they will bloat every Claude Code session's context window. How does Claude Code actually handle available skills when a session starts?"
+    ],
+    [
+      "a developer has created a personal skill named \"review-code\" in their home directory. a repository they clone also contains a project-level skill named \"review-code\". if the developer triggers this skill within that project directory, which skill will take precedence?",
+      "A developer has created a personal skill named \"review-code\" in their home directory. A repository they clone also contains a project-level skill named \"review-code\". If the developer triggers this skill within that project directory, which skill will take precedence?"
+    ],
+    [
+      "a developer is writing a complex deployment skill that contains extensive references, environment checklists, and verification scripts, exceeding 2,000 lines. what is the best practice for structuring this skill to optimize context window usage?",
+      "A developer is writing a complex deployment skill that contains extensive references, environment checklists, and verification scripts, exceeding 2,000 lines. What is the best practice for structuring this skill to optimize context window usage?"
+    ],
+    [
+      "an engineering team wants to execute custom environment-checks before claude code starts running any terminal commands. where should they place this configuration?",
+      "An engineering team wants to execute custom environment-checks before Claude Code starts running any terminal commands. Where should they place this configuration?"
+    ],
+    [
+      "what is the maximum character length for a claude code skill name in the skill.md frontmatter?",
+      "What is the maximum character length for a Claude Code skill name in the SKILL.md frontmatter?"
+    ],
+    [
+      "when implementing a prompt evaluation pipeline at scale, what is the best practice for grading model outputs without human intervention?",
+      "When implementing a prompt evaluation pipeline at scale, what is the best practice for grading model outputs without human intervention?"
+    ],
+    [
+      "a developer creates a new skill directory, .claude/skills/deploy-checks/, containing a valid skill.md file. when they then ask claude code to run the deployment checks, the skill does not load and is not listed among the available skills. what is the most likely cause?",
+      "A developer creates a new skill directory, .claude/skills/deploy-checks/, containing a valid SKILL.md file. When they then ask Claude Code to run the deployment checks, the skill does not load and is not listed among the available skills. What is the most likely cause?"
+    ],
+    [
+      "what happens if two consecutive messages in the `messages` array have the same `role`?",
+      "What happens if two consecutive messages in the `messages` array have the same `role`?"
+    ],
+    [
+      "a developer wants claude's response to build directly on a partial string they've already written. which technique fits?",
+      "A developer wants Claude's response to build directly on a partial string they've already written. Which technique fits?"
+    ],
+    [
+      "which content type can appear inside a single `user` message's `content` array alongside text?",
+      "Which content type can appear inside a single `user` message's `content` array alongside text?"
+    ],
+    [
+      "what is the effect of setting `stop_sequences` in a request?",
+      "What is the effect of setting `stop_sequences` in a request?"
+    ],
+    [
+      "where does the system prompt go in a messages api request?",
+      "Where does the system prompt go in a Messages API request?"
+    ],
+    [
+      "a production support bot needs consistent, low-variance answers to policy questions. what temperature setting best fits?",
+      "A production support bot needs consistent, low-variance answers to policy questions. What temperature setting best fits?"
+    ],
+    [
+      "which of the following correctly describes `output_config.format` (structured outputs)?",
+      "Which of the following correctly describes `output_config.format` (structured outputs)?"
+    ],
+    [
+      "what is the primary purpose of building a test dataset before deploying a prompt to production?",
+      "What is the primary purpose of building a test dataset before deploying a prompt to production?"
+    ],
+    [
+      "in an automated grading (eval) pipeline, what is a common pattern for scoring free-text model outputs against expected answers?",
+      "In an automated grading (eval) pipeline, what is a common pattern for scoring free-text model outputs against expected answers?"
+    ],
+    [
+      "why is it risky to evaluate a prompt using only a handful of hand-picked \"easy\" examples?",
+      "Why is it risky to evaluate a prompt using only a handful of hand-picked \"easy\" examples?"
+    ],
+    [
+      "what's a reasonable strategy for generating a larger, more diverse eval dataset when you only have a handful of real examples?",
+      "What's a reasonable strategy for generating a larger, more diverse eval dataset when you only have a handful of real examples?"
+    ],
+    [
+      "a prompt scores well on your eval set but underperforms in production. what's the most likely explanation?",
+      "A prompt scores well on your eval set but underperforms in production. What's the most likely explanation?"
+    ],
+    [
+      "what is \"multishot prompting\"?",
+      "What is \"multishot prompting\"?"
+    ],
+    [
+      "which practice best describes giving claude a \"role\" via the system prompt?",
+      "Which practice best describes giving Claude a \"role\" via the system prompt?"
+    ],
+    [
+      "what is \"chain of thought\" prompting primarily used to improve?",
+      "What is \"chain of thought\" prompting primarily used to improve?"
+    ],
+    [
+      "what's the difference between a client tool and a server tool?",
+      "What's the difference between a client tool and a server tool?"
+    ],
+    [
+      "roughly how long is batch request/response data retained after batch creation?",
+      "Roughly how long is batch request/response data retained after batch creation?"
+    ],
+    [
+      "a developer wants claude to answer questions using live, current information from the internet. which built-in feature fits directly, without building custom infrastructure?",
+      "A developer wants Claude to answer questions using live, current information from the internet. Which built-in feature fits directly, without building custom infrastructure?"
+    ],
+    [
+      "what happens if the web search tool hits a rate limit or similar issue mid-request?",
+      "What happens if the web search tool hits a rate limit or similar issue mid-request?"
+    ],
+    [
+      "what problem was mcp designed to solve?",
+      "What problem was MCP designed to solve?"
+    ],
+    [
+      "in mcp's architecture, what is the relationship between an mcp server and an mcp client?",
+      "In MCP's architecture, what is the relationship between an MCP server and an MCP client?"
+    ],
+    [
+      "using the claude api's built-in mcp connector (the `mcp_servers` parameter), which transport/deployment model is supported?",
+      "Using the Claude API's built-in MCP connector (the `mcp_servers` parameter), which transport/deployment model is supported?"
+    ],
+    [
+      "of the full mcp specification's capabilities (tools, resources, prompts), which does the claude api's built-in mcp connector currently support?",
+      "Of the full MCP specification's capabilities (tools, resources, prompts), which does the Claude API's built-in MCP connector currently support?"
+    ],
+    [
+      "how does a developer authenticate to an mcp server that requires oauth through the mcp connector?",
+      "How does a developer authenticate to an MCP server that requires OAuth through the MCP connector?"
+    ],
+    [
+      "what is the purpose of the `tool_configuration` object (with `allowed_tools`) in an mcp server definition?",
+      "What is the purpose of the `tool_configuration` object (with `allowed_tools`) in an MCP server definition?"
+    ],
+    [
+      "an agent is connected to a large number of mcp servers, and the full tool definitions for all of them are loaded into context up front, consuming a significant share of the context window before any work begins. what is a reasonable mitigation?",
+      "An agent is connected to a large number of MCP servers, and the full tool definitions for all of them are loaded into context up front, consuming a significant share of the context window before any work begins. What is a reasonable mitigation?"
+    ],
+    [
+      "what best describes claude code?",
+      "What best describes Claude Code?"
+    ],
+    [
+      "what is the \"agent loop\" in the context of computer use?",
+      "What is the \"agent loop\" in the context of computer use?"
+    ],
+    [
+      "an engineer is building a dynamic backend router in python that forwards incoming customer requests to claude using the official anthropic sdk. the system prompt is determined dynamically based on the topic. the engineer writes the following helper function: ```python def call_claude(messages, system_prompt=none): response = client.messages.create( model=\"claude-3-5-sonnet\", max_tokens=1000, messages=messages, system=system_prompt ) return response.content[0].text ``` during testing, when a request is made without a specialized topic (causing `system_prompt` to resolve to `none`), the application crashes. what is the root cause of this failure and the architecturally sound fix?",
+      "An engineer is building a dynamic backend router in Python that forwards incoming customer requests to Claude using the official Anthropic SDK. The system prompt is determined dynamically based on the topic. The engineer writes the following helper function: ```python def call_claude(messages, system_prompt=None): response = client.messages.create( model=\"claude-3-5-sonnet\", max_tokens=1000, messages=messages, system=system_prompt ) return response.content[0].text ``` During testing, when a request is made without a specialized topic (causing `system_prompt` to resolve to `None`), the application crashes. What is the root cause of this failure and the architecturally sound fix?"
+    ],
+    [
+      "a skill your team added to the repository is not behaving as expected in claude code. what is the recommended first step?",
+      "A skill your team added to the repository is not behaving as expected in Claude Code. What is the recommended FIRST step?"
+    ],
+    [
+      "a skill your team wrote exists and passes validation, but claude code never activates it when developers make the requests it was built for. what is almost always the root cause?",
+      "A skill your team wrote exists and passes validation, but Claude Code never activates it when developers make the requests it was built for. What is almost always the root cause?"
+    ],
+    [
+      "a skill doesn't appear when a developer asks claude 'what skills are available?' which two structural requirements should they check first?",
+      "A skill doesn't appear when a developer asks Claude 'what skills are available?' Which two structural requirements should they check first?"
+    ],
+    [
+      "what terminal command can a developer run to see detailed skill loading errors and diagnose why a skill isn't being discovered?",
+      "What terminal command can a developer run to see detailed skill loading errors and diagnose why a skill isn't being discovered?"
+    ],
+    [
+      "your repository has several project skills, and claude code keeps picking the wrong one when a developer makes a request. what is the cause, and what is the fix?",
+      "Your repository has several project skills, and Claude Code keeps picking the wrong one when a developer makes a request. What is the cause, and what is the fix?"
+    ],
+    [
+      "a developer has a personal skill named 'code-review', but it's always being ignored. they discover an enterprise-managed skill with the same name. what are the two recommended options?",
+      "A developer has a personal skill named 'code-review', but it's always being ignored. They discover an enterprise-managed skill with the same name. What are the two recommended options?"
+    ],
+    [
+      "a skill loads successfully but fails during execution with a 'permission denied' error on a helper script. what is the fix?",
+      "A skill loads successfully but fails during execution with a 'permission denied' error on a helper script. What is the fix?"
+    ],
+    [
+      "when a claude code skill misbehaves, which of the following is not one of the standard problem categories to check?",
+      "When a Claude Code skill misbehaves, which of the following is NOT one of the standard problem categories to check?"
+    ],
+    [
+      "a skill your team uses depends on a python package (requests) that isn't installed on one developer's machine. the skill loads but crashes at runtime. what is the recommended fix?",
+      "A skill your team uses depends on a Python package (requests) that isn't installed on one developer's machine. The skill loads but crashes at runtime. What is the recommended fix?"
+    ],
+    [
+      "what should a developer do when plugin skills don't appear after installation?",
+      "What should a developer do when plugin skills don't appear after installation?"
+    ],
+    [
+      "how do agent skills differ from subagents in terms of execution context?",
+      "How do Agent Skills differ from Subagents in terms of execution context?"
+    ],
+    [
+      "what is the key distinction between hooks and skills in terms of their activation mechanism?",
+      "What is the key distinction between Hooks and Skills in terms of their activation mechanism?"
+    ],
+    [
+      "which claude code feature should be used to automatically run a linter every time claude saves a file?",
+      "Which Claude Code feature should be used to automatically run a linter every time Claude saves a file?"
+    ],
+    [
+      "a single-pass review of a 20-file pull request produces inconsistent depth — some files get thorough feedback, others get superficial comments, and a bug pattern flagged in one file is missed in an identical pattern elsewhere in the same pr. what task decomposition fixes this?",
+      "A single-pass review of a 20-file pull request produces inconsistent depth — some files get thorough feedback, others get superficial comments, and a bug pattern flagged in one file is missed in an identical pattern elsewhere in the same PR. What task decomposition fixes this?"
+    ],
+    [
+      "a team wants a /deploy-checklist slash command that walks through their standard pre-deployment checklist, available to everyone who works on the repository without any individual setup step. where and how should this be created?",
+      "A team wants a /deploy-checklist slash command that walks through their standard pre-deployment checklist, available to everyone who works on the repository without any individual setup step. Where and how should this be created?"
+    ],
+    [
+      "a team wants api route handler files to follow a specific error-handling convention, but this convention shouldn't apply to any other part of the codebase, including other backend files that aren't route handlers. how should this be scoped?",
+      "A team wants API route handler files to follow a specific error-handling convention, but this convention shouldn't apply to any other part of the codebase, including other backend files that aren't route handlers. How should this be scoped?"
+    ],
+    [
+      "a team's styling conventions should apply to every css module file in the project (*.module.css), no matter which feature folder it lives in, and they want to avoid maintaining a separate rule file per feature folder as new folders are added over time. what glob-based approach handles this without ongoing maintenance?",
+      "A team's styling conventions should apply to every CSS module file in the project (*.module.css), no matter which feature folder it lives in, and they want to avoid maintaining a separate rule file per feature folder as new folders are added over time. What glob-based approach handles this without ongoing maintenance?"
+    ],
+    [
+      "a ci pipeline step runs claude \"review this diff for potential bugs\" as part of an automated build, but the job hangs and eventually times out. logs show claude code is waiting for interactive input that will never come in an automated environment. what single change fixes this?",
+      "A CI pipeline step runs claude \"Review this diff for potential bugs\" as part of an automated build, but the job hangs and eventually times out. Logs show Claude Code is waiting for interactive input that will never come in an automated environment. What single change fixes this?"
+    ],
+    [
+      "a team wants their ci-invoked claude code code review to post findings as individual inline comments on specific lines of a pull request, which requires machine-parseable output rather than a prose paragraph. what cli configuration produces this?",
+      "A team wants their CI-invoked Claude Code code review to post findings as individual inline comments on specific lines of a pull request, which requires machine-parseable output rather than a prose paragraph. What CLI configuration produces this?"
+    ],
+    [
+      "you have one claude code session implement a feature and then, in that same session, review its own implementation for bugs. the review consistently misses issues a fresh reviewer would catch. why?",
+      "You have one Claude Code session implement a feature and then, in that same session, review its own implementation for bugs. The review consistently misses issues a fresh reviewer would catch. Why?"
+    ],
+    [
+      "to close that self-review gap, a teammate adds \"now critically review your own work for mistakes\" to the same claude code session that just generated the code, hoping to avoid a separate reviewing instance. does this fully solve the problem?",
+      "To close that self-review gap, a teammate adds \"now critically review your own work for mistakes\" to the same Claude Code session that just generated the code, hoping to avoid a separate reviewing instance. Does this fully solve the problem?"
+    ],
+    [
+      "a single-pass review of a 20-file pull request produces uneven depth of feedback and misses a bug pattern in one file that's flagged correctly in another. what multi-pass architecture addresses both the uneven depth and the missed cross-file inconsistency?",
+      "A single-pass review of a 20-file pull request produces uneven depth of feedback and misses a bug pattern in one file that's flagged correctly in another. What multi-pass architecture addresses both the uneven depth and the missed cross-file inconsistency?"
+    ],
+    [
+      "your team wants to genuinely close the self-review gap when claude code generates code, not just add an instruction to the same session. what architecture actually achieves this?",
+      "Your team wants to genuinely close the self-review gap when Claude Code generates code, not just add an instruction to the same session. What architecture actually achieves this?"
+    ],
+    [
+      "a long exploration session's context has filled up considerably with verbose discovery output, and the developer wants to continue the session without losing the session's overall progress or having to start over. what command addresses this specifically?",
+      "A long exploration session's context has filled up considerably with verbose discovery output, and the developer wants to continue the session without losing the session's overall progress or having to start over. What command addresses this specifically?"
+    ],
+    [
+      "an extraction system reports 97% overall accuracy, which looks excellent at a glance. a closer look reveals accuracy on one specific, less common document type is actually only 60%, but that document type is rare enough that it barely moves the overall aggregate number. what does this illustrate?",
+      "An extraction system reports 97% overall accuracy, which looks excellent at a glance. A closer look reveals accuracy on one specific, less common document type is actually only 60%, but that document type is rare enough that it barely moves the overall aggregate number. What does this illustrate?"
+    ],
+    [
+      "a team wants to reduce the amount of human review their extraction pipeline requires, to save on reviewer time. before making that reduction, what should they verify?",
+      "A team wants to reduce the amount of human review their extraction pipeline requires, to save on reviewer time. Before making that reduction, what should they verify?"
+    ],
+    [
+      "a team is deciding whether to fully automate processing for extractions the model reports as high-confidence, removing human review from that category entirely. what should happen before making that decision?",
+      "A team is deciding whether to fully automate processing for extractions the model reports as high-confidence, removing human review from that category entirely. What should happen before making that decision?"
+    ],
+    [
+      "your pipeline has claude generate code and then, in the same session, review its own output. the reviews consistently miss issues that a fresh review instance catches immediately. why?",
+      "Your pipeline has Claude generate code and then, in the same session, review its own output. The reviews consistently miss issues that a fresh review instance catches immediately. Why?"
+    ],
+    [
+      "a 20-file pull request reviewed in a single pass produces shallow feedback on several files and misses a data-flow bug that spans three of them. what decomposition addresses both symptoms?",
+      "A 20-file pull request reviewed in a single pass produces shallow feedback on several files and misses a data-flow bug that spans three of them. What decomposition addresses both symptoms?"
+    ],
+    [
+      "your ci job reviews a 25-file pull request in a single pass. the first few files get detailed findings, later files get one-line comments, and a null-handling bug in file 19 goes unflagged even though the identical bug was flagged in file 3. the team splits the review into one pass per file and the problem goes away. why does splitting fix it?",
+      "Your CI job reviews a 25-file pull request in a single pass. The first few files get detailed findings, later files get one-line comments, and a null-handling bug in file 19 goes unflagged even though the identical bug was flagged in file 3. The team splits the review into one pass per file and the problem goes away. Why does splitting fix it?"
+    ],
+    [
+      "a ci job must run claude code non-interactively and emit findings the pipeline can post as inline pr comments. which two flags are required? (select two.)",
+      "A CI job must run Claude Code non-interactively and emit findings the pipeline can post as inline PR comments. Which TWO flags are required? (Select TWO.)"
     ]
   ],
   "_removal_notes": [
@@ -308,6 +724,117 @@
         72
       ],
       "reason": "off-blueprint: correct answer tests raw API mechanics or cost math (HTTP 429/529 status codes, client read timeout, the usage/token-count object, or word-to-token cost estimation) that none of the 30 task statements cover"
+    }
+  ],
+  "removals": [
+    {
+      "ids_at_removal": [
+        1,
+        4,
+        5,
+        6,
+        13,
+        14,
+        15,
+        20,
+        25,
+        31,
+        36,
+        39,
+        40,
+        42,
+        46,
+        50,
+        53,
+        55,
+        56,
+        71,
+        80,
+        82,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        91,
+        92,
+        94,
+        95,
+        96,
+        97,
+        99,
+        100,
+        101,
+        102,
+        103,
+        105,
+        106,
+        107,
+        109,
+        115,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        131,
+        133,
+        134,
+        135,
+        136,
+        137,
+        139,
+        140,
+        142,
+        145,
+        148,
+        149,
+        150,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        159,
+        160,
+        163,
+        172,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        205,
+        207,
+        208,
+        259,
+        328,
+        337,
+        338,
+        357,
+        358,
+        407,
+        408,
+        409,
+        410,
+        435,
+        437,
+        440,
+        442,
+        465,
+        482,
+        486,
+        560
+      ],
+      "reason": "audit: removed off-blueprint course trivia, contradictory items, and near-verbatim duplicate clones"
     }
   ]
 }

@@ -47,10 +47,10 @@ The authoritative spec is the official exam guide PDF (kept in the gitignored `a
 
 `optionNotes` is a per-option "why this is right or wrong", shown against the option
 itself while reviewing an attempt. It is **parallel to `options`**, so anything that
-reorders one must reorder the other — `withShuffledOptions()` already does. All 60
-multiple-response items carry notes; single-answer items rely on `answer` alone.
-Notes on correct options open with "Correct." and the merge script enforces that the
-prefix matches `correct`, which is a cheap guard against a mis-paired array.
+reorders one must reorder the other — `withShuffledOptions()` already does. Every item
+in the bank carries `optionNotes`. Notes on correct options open with "Correct." and
+the merge script enforces that the prefix matches `correct`, which is a cheap guard
+against a mis-paired array.
 
 **Never write an option letter into `answer` or `optionNotes`.** Exam options are
 shuffled per attempt, so "Option B" names whichever option happened to be second when
@@ -59,13 +59,12 @@ via `describeOptions()`. 141 explanations had to be rewritten to remove letter
 references before shuffling could be turned on; do not reintroduce them.
 
 `task` maps a question to one of the exam guide's 30 task statements (e.g. "2.2",
-"5.6"). ~96% of the bank is tagged; the rest are genuinely off-blueprint-adjacent
-mechanics with no clean fit and are deliberately left untagged. The task's first
+"5.6"). Every item in the bank is tagged with its task statement. The task's first
 digit must match the question's domain (1→Agentic, 2→Tool Design, 3→Claude Code,
 4→Prompt Eng, 5→Context Mgmt). Use these tags to find under-covered objectives
-before writing new questions — every objective currently has at least 10.
+before writing new questions — every objective currently has at least 11.
 
-`scenario` maps a question to one of the exam guide's six production scenarios. ~60% of the
+`scenario` maps a question to one of the exam guide's six production scenarios. ~86% of the
 bank is tagged; the rest are context-free definition and mechanics questions with no production
 setting for a scenario to frame, and are deliberately left untagged — tagging one of those makes
 a scenario block read as a grab-bag. A tagged question's stem must be written *inside* its
@@ -77,7 +76,7 @@ S3 Agentic/Tool/Context, S4 Tool/Claude Code/Agentic, S5 Claude Code/Prompt, S6 
 but they are **not exclusive**. The blueprint weights hold whichever 4 scenarios are drawn, so
 every domain must be reachable from scenarios outside its primary list — otherwise a draw
 without S5 and S6 has no Prompt Engineering at all. A small, deliberate set of off-primary tags
-exists for this (Prompt in S1–S4, Agentic in S2/S5/S6, Tool in S2/S6, Claude Code in S4). Do not
+exists for this (Prompt in S1–S4, Agentic in S2/S5/S6, Tool in S2/S6, Claude Code in S1/S3/S4/S6). Do not
 strip them: the Scenario Exam can produce exact blueprint counts for all 15 four-scenario
 combinations only because of them. A full-length practice set written against the guide places
 domains across scenarios the same way.
@@ -86,8 +85,8 @@ Four invariants that are easy to break:
 
 - **`questions.json` and `questions.js` must stay byte-identical** in content. Editing one without the other means the site silently serves stale questions. Always write both.
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
-- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios, gives each a 15-question block, and uses `allocateScenarioSeats()` (a max-flow over scenario × domain) to hit the blueprint's 16/11/12/12/9 exactly. It draws only from combinations that can reach those counts, so if retagging leaves a combination short, that combination silently stops appearing and the scenario mix is no longer uniform. After changing tags, check that all 15 combinations still place 60 seats. An untagged question never appears in that mode. Pool *depth* governs how repetitive the mode feels; Scenario 1 (43 questions) is the thinnest and the one to deepen next.
-- **`task` spreads every draw across the 30 objectives.** `takeWithResponseCap()` gives each seat to the question whose task statement is least used on the exam so far (coverage order breaks ties), and `drawScenarioExam()` allocates seats against task-capped supply so a scenario × domain cell that is one objective deep cannot take a whole domain's quota. Without this, one sitting carried 7 items on 3.6 and 7 on 1.6 and read as repeated answers. Task *breadth* inside each scenario × domain cell is what limits Scenario-mode variety now — when adding scenario-tagged questions, prefer objectives the cell does not already cover.
+- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios, gives each a 15-question block, and uses `allocateScenarioSeats()` (a max-flow over scenario × domain) to hit the blueprint's 16/11/12/12/9 exactly. It draws only from combinations that can reach those counts, so if retagging leaves a combination short, that combination silently stops appearing and the scenario mix is no longer uniform. After changing tags, check that all 15 combinations still place 60 seats. An untagged question never appears in that mode. Pool *depth* governs how repetitive the mode feels; Scenario 1 (48 questions) is the thinnest and the one to deepen next.
+- **`task` spreads every draw across the 30 objectives, and `maxAnswerOverlap()` prevents sibling answers.** `takeWithResponseCap()` gives each seat to the question whose task statement is least used on the exam so far, penalizes candidates whose correct answer shares `>= 32%` content-word Jaccard overlap with an already-chosen question, and breaks remaining ties by coverage order. `drawScenarioExam()` allocates seats against task-capped supply so a scenario × domain cell that is one objective deep cannot take a whole domain's quota. Without this, one sitting carried 7 items on 3.6 and 7 on 1.6 and read as repeated answers. Task *breadth* inside each scenario × domain cell is what limits Scenario-mode variety now — when adding scenario-tagged questions, prefer objectives the cell does not already cover.
 - **Multiple-response items are capped** at 20% of any mock exam (`MAX_MULTI_RESPONSE_SHARE`). A full-length practice set written by someone who sat the exam has 11 in 60 and calls single-answer the most common format; uncapped, the scenario pools put up to 26 multiple-response items on one exam.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
 
@@ -103,7 +102,7 @@ Judge scope against the **task statements**, not a domain's name. That distincti
 - Computer Use
 - `max_tokens` limits, latency/TTFT, streaming
 
-`excluded_questions.json` records the 59 questions deleted on these grounds. `parse_mock_exam.py` consults it and refuses to re-import them — without that, deleting a markdown-sourced question is futile, since the importer identifies questions by text and would treat the deletion as a new question to append. To restore one, delete its entry and re-run the importer.
+`excluded_questions.json` records the 163 questions deleted on these grounds. `parse_mock_exam.py` consults it and refuses to re-import them — without that, deleting a markdown-sourced question is futile, since the importer identifies questions by text and would treat the deletion as a new question to append. To restore one, delete its entry and re-run the importer.
 
 ## parse_mock_exam.py
 
