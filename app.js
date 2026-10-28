@@ -400,26 +400,49 @@ function multiResponseBudget(questionCount) {
     return { left: Math.floor(questionCount * MAX_MULTI_RESPONSE_SHARE) };
 }
 
+// The guide says "exam items are written against these objectives" — the 30 task statements —
+// so an exam should sample across them, not stack one. Without this, a scenario block draws
+// from whatever its pool is deepest in: one sitting put 7 CI-flag items (task 3.6) and 7
+// decomposition items (task 1.6) on the same exam, and the same lesson read as a repeat.
+// An untagged question counts as its own objective so it never crowds out anything.
+function taskKey(q) {
+    return q.task || ('id:' + q.id);
+}
+
 // Take up to `want` questions from `ordered` (already in coverage order), letting through only
 // as many multiple-response items as `budget.left` allows. A multiple-response item is used
 // past the cap only when nothing else is left, so the cap can never leave a seat empty.
-function takeWithResponseCap(ordered, want, budget, taken) {
+//
+// `taskUse` counts how many items of each task statement the exam already holds. Each seat goes
+// to the eligible question whose task is least used so far; coverage order breaks ties, so new
+// and missed questions still come first among equally-represented objectives.
+function takeWithResponseCap(ordered, want, budget, taken, taskUse = {}) {
     const picked = [];
     const deferred = [];
-    for (const q of ordered) {
-        if (picked.length >= want) break;
-        if (taken.has(q.id)) continue;
-        if (isMultiResponse(q)) {
-            if (budget.left <= 0) { deferred.push(q); continue; }
-            budget.left--;
-        }
+    const remaining = ordered.filter(q => !taken.has(q.id));
+    while (picked.length < want) {
+        let bestIdx = -1;
+        let bestUse = Infinity;
+        remaining.forEach((q, i) => {
+            if (isMultiResponse(q) && budget.left <= 0) return;
+            const use = taskUse[taskKey(q)] || 0;
+            if (use < bestUse) { bestUse = use; bestIdx = i; }
+        });
+        if (bestIdx < 0) break;
+        const [q] = remaining.splice(bestIdx, 1);
+        if (isMultiResponse(q)) budget.left--;
         picked.push(q);
         taken.add(q.id);
+        taskUse[taskKey(q)] = (taskUse[taskKey(q)] || 0) + 1;
     }
+    // Over the cap: only multiple-response items are left, so take them least-used task first.
+    remaining.forEach(q => { if (isMultiResponse(q)) deferred.push(q); });
+    deferred.sort((a, b) => (taskUse[taskKey(a)] || 0) - (taskUse[taskKey(b)] || 0));
     for (const q of deferred) {
         if (picked.length >= want) break;
         picked.push(q);
         taken.add(q.id);
+        taskUse[taskKey(q)] = (taskUse[taskKey(q)] || 0) + 1;
     }
     return picked;
 }
@@ -565,9 +588,34 @@ function drawScenarioExam(questionCount) {
     if (!perExam) return { questions: [], scenarioOrder: [] };
 
     const quotas = getDomainTargets(questionCount);
+    // Seats are allocated against task-capped supply: a cell counts at most `cap` questions per
+    // task statement. Some cells are one objective deep — Scenario 5's Claude Code pool is all
+    // task 3.6 — and allocating against raw counts let such a cell take 6-7 seats of the same
+    // lesson. Capping makes the max-flow route those seats to a scenario with more objectives
+    // instead. Each combination uses the tightest cap that still places every seat, so the cap
+    // never removes a combination from the draw.
+    const cappedAvail = cap => {
+        const out = {};
+        SCENARIO_IDS.forEach(id => {
+            out[id] = {};
+            Object.entries(byScenarioDomain[id]).forEach(([d, qs]) => {
+                const perTask = {};
+                qs.forEach(q => perTask[taskKey(q)] = (perTask[taskKey(q)] || 0) + 1);
+                out[id][d] = Object.values(perTask).reduce((sum, n) => sum + Math.min(n, cap), 0);
+            });
+        });
+        return out;
+    };
+    const TASK_CAPS = [2, 3, 4, 5, Infinity];
+    const availByCap = TASK_CAPS.map(cap => cap === Infinity ? avail : cappedAvail(cap));
     const plans = choose(stocked, perExam).map(combo => {
         const sizes = largestRemainder(questionCount, shuffled(combo).map(id => ({ key: id, weight: 1 })));
-        return { combo, sizes, ...allocateScenarioSeats(combo, sizes, quotas, avail) };
+        let plan;
+        for (const a of availByCap) {
+            plan = { combo, sizes, ...allocateScenarioSeats(combo, sizes, quotas, a) };
+            if (plan.placed === questionCount) break;
+        }
+        return plan;
     });
     const best = Math.max(...plans.map(p => p.placed));
     const plan = shuffled(plans.filter(p => p.placed === best))[0];
@@ -575,6 +623,7 @@ function drawScenarioExam(questionCount) {
 
     const budget = multiResponseBudget(questionCount);
     const taken = new Set();
+    const taskUse = {};
     const questions = [];
     chosen.forEach((id, i) => {
         // Spread the multiple-response allowance over the blocks so one scenario cannot take it all.
@@ -583,13 +632,13 @@ function drawScenarioExam(questionCount) {
         const block = [];
         DOMAINS_LIST.forEach(d => {
             const want = plan.cells[id][d];
-            if (want) block.push(...takeWithResponseCap(orderByCoverage(byScenarioDomain[id][d]), want, blockBudget, taken));
+            if (want) block.push(...takeWithResponseCap(orderByCoverage(byScenarioDomain[id][d]), want, blockBudget, taken, taskUse));
         });
 
         // Only reached when the bank cannot reproduce the blueprint: fill the block from
         // whatever else the scenario holds rather than shorten the exam.
         if (block.length < plan.sizes[id]) {
-            block.push(...takeWithResponseCap(orderByCoverage(pools[id]), plan.sizes[id] - block.length, blockBudget, taken));
+            block.push(...takeWithResponseCap(orderByCoverage(pools[id]), plan.sizes[id] - block.length, blockBudget, taken, taskUse));
         }
 
         budget.left -= spent - blockBudget.left;
@@ -1736,10 +1785,11 @@ function startMockExam(questionCount, mode = 'domain') {
         // run out on the same domain.
         const budget = multiResponseBudget(questionCount);
         const taken = new Set();
+        const taskUse = {};
         let shortfall = 0;
         shuffled(DOMAINS_LIST).forEach(d => {
             const want = domainTargets[d] || 0;
-            const picked = takeWithResponseCap(orderByCoverage(grouped[d]), want, budget, taken);
+            const picked = takeWithResponseCap(orderByCoverage(grouped[d]), want, budget, taken, taskUse);
             selected.push(...picked);
             shortfall += want - picked.length;
         });
@@ -1747,7 +1797,7 @@ function startMockExam(questionCount, mode = 'domain') {
         if (shortfall > 0) {
             const spare = orderByCoverage(
                 EXAM_QUESTIONS.filter(q => grouped[getQuestionDomain(q)]));
-            selected.push(...takeWithResponseCap(spare, shortfall, budget, taken));
+            selected.push(...takeWithResponseCap(spare, shortfall, budget, taken, taskUse));
         }
 
         // Shuffle final list so questions from different domains are naturally interspersed

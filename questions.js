@@ -11689,5 +11689,533 @@ const EXAM_QUESTIONS = [
       1
     ],
     "answer": "Automation becomes defensible when segmentation proves no document type or field is failing behind the average, and when ongoing stratified sampling keeps measuring the population humans no longer see. The aggregate is exactly the number that hides segment failures. Reviewing only self-flagged cases misses the errors the model is confidently wrong about. And stopping measurement removes the instrumentation precisely as risk increases."
+  },
+  {
+    "id": 578,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.1",
+    "question": "Your CI job runs Claude Code on a build runner to review pull requests. A senior developer wrote the team's review criteria into ~/.claude/CLAUDE.md on their laptop, and reviews they run locally apply those criteria — but the CI reviews ignore them entirely. What is the right fix?",
+    "options": [
+      "Copy the developer's ~/.claude/CLAUDE.md into the runner image's home directory as a build step, so the runner loads it too.",
+      "Move the review criteria into the repository's project-level CLAUDE.md so every checkout, including the CI runner, loads them.",
+      "Run the CI job with --resume pointing at the developer's latest local review session, so it inherits the criteria they applied.",
+      "Add a project slash command that tells Claude to fetch the developer's personal CLAUDE.md before it starts reviewing."
+    ],
+    "correct": 1,
+    "answer": "User-level instructions in ~/.claude/CLAUDE.md apply only to that user on that machine and are not shared through version control, so the CI runner never sees them. Team review criteria belong in the project-level CLAUDE.md, which travels with the repository to every checkout — the runner included. Baking one person's home-directory file into the runner image works by accident and drifts the moment they edit it locally. Resuming a personal session imports stale, unrelated context into an automated run. A command that fetches a personal file still ties shared standards to one developer's machine."
+  },
+  {
+    "id": 579,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.1",
+    "question": "Your monorepo's CI review job runs Claude Code against both the payments/ and web/ packages. The single root CLAUDE.md has grown to 1,500 lines mixing PCI rules, frontend accessibility rules, and general style, and reviews of web/ changes now raise false positives citing PCI requirements. How should you restructure the configuration?",
+    "options": [
+      "Add a sentence at the top of the root CLAUDE.md telling Claude to ignore any rules that do not apply to the package under review.",
+      "Move all of the standards into each reviewer's user-level ~/.claude/CLAUDE.md, so every reviewer can tailor what they load.",
+      "Split the standards into focused files and have each package's CLAUDE.md @import only the files relevant to that package.",
+      "Keep the single file but pass it to every CI run with --json-schema, so the review output stays consistently structured."
+    ],
+    "correct": 2,
+    "answer": "The @import syntax keeps CLAUDE.md modular: each package's CLAUDE.md pulls in only the standards its maintainers know apply, so web/ reviews never load PCI rules in the first place. Asking Claude to ignore irrelevant rules leaves them in context, competing for attention, and is exactly the kind of instruction that is followed inconsistently. User-level files are not shared and are never seen by the CI runner. --json-schema shapes the output format; it does nothing about which standards are applied."
+  },
+  {
+    "id": 580,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.1",
+    "question": "A teammate tries to reproduce a puzzling CI review locally by running the same prompt in an interactive Claude Code session, but gets noticeably different findings from the CI job. Before changing any configuration, what should they do to check whether the two runs are even working from the same instructions?",
+    "options": [
+      "Run /memory in the local session to see exactly which memory files are loaded, and compare with CI.",
+      "Re-run the CI job with --verbose and compare the length of its log against the local session's transcript.",
+      "Delete their local ~/.claude directory first, so the local session starts from the same clean state as a runner.",
+      "Ask Claude in the local session to describe the review standards it remembers applying in earlier runs."
+    ],
+    "correct": 0,
+    "answer": "The /memory command shows which memory files — user, project, and directory-level CLAUDE.md, plus imports — are loaded in the session, which is the direct way to diagnose inconsistent behavior across environments. Log length says nothing about which instructions were loaded. Wiping the local configuration destroys the evidence before you have looked at it. Claude does not carry memory between sessions, so asking what it remembers produces a plausible guess rather than the loaded configuration."
+  },
+  {
+    "id": 581,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.2",
+    "question": "Before pushing, each developer on your team runs a 'pre-review' prompt that mimics the CI review so they can fix issues early. Everyone keeps their own copy of the prompt, the copies have drifted, and local results no longer match CI. How should you make one shared version available to the whole team?",
+    "options": [
+      "Have each developer save the prompt as a command in ~/.claude/commands/, and agree to keep the copies in sync.",
+      "Paste the pre-review prompt into CLAUDE.md, so it is loaded into every developer's session automatically.",
+      "Store the prompt as a CI artifact, and have developers download the latest copy before each local run.",
+      "Create a project-scoped slash command in .claude/commands/ and commit it, so everyone runs one version."
+    ],
+    "correct": 3,
+    "answer": "Project-scoped commands in .claude/commands/ are shared through version control, so every developer gets the same command and changes to it are reviewed like any other code. Commands in ~/.claude/commands/ are personal — that is the drift you already have. CLAUDE.md is loaded into every session regardless of task, so it is the wrong home for an on-demand workflow. Downloading a CI artifact before each run is a manual step that will be skipped."
+  },
+  {
+    "id": 582,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.2",
+    "question": "Your team has a project skill that reproduces the CI review locally by analyzing the whole repository. It works, but it dumps thousands of lines of intermediate analysis into the developer's conversation, and the rest of the session gets sluggish and unfocused. What change to the skill fixes this while keeping its result available?",
+    "options": [
+      "Add allowed-tools to the skill's frontmatter, so it can only read files and cannot write anything into the session.",
+      "Add context: fork to the skill's SKILL.md frontmatter, so it runs in an isolated sub-agent and returns a result.",
+      "Add an argument-hint, so developers must name a single file before the skill runs and the output stays short.",
+      "Move the skill's instructions into CLAUDE.md, so they are already loaded when the session starts and need no output."
+    ],
+    "correct": 1,
+    "answer": "context: fork runs the skill in an isolated sub-agent context, so its verbose intermediate output stays out of the main conversation and only the result comes back. Restricting allowed-tools limits what the skill can do but not how much it writes into the conversation. An argument-hint prompts for a parameter; narrowing to one file changes what the skill is for. Moving the instructions into CLAUDE.md loads them into every session and still produces the same output in the main context."
+  },
+  {
+    "id": 583,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.2",
+    "question": "Your team's 'generate-tests' skill, used locally to draft tests before CI runs, is supposed to only read source files and write new test files. During one run it executed a shell command that deleted a shared fixtures directory. How do you guarantee the skill cannot do this again?",
+    "options": [
+      "Add a line to the skill's instructions stating that it must never delete files or run destructive shell commands.",
+      "Add context: fork to the skill's frontmatter, so anything it does stays contained inside its own sub-agent.",
+      "Configure allowed-tools in the skill's frontmatter to permit only the read and write tools it actually needs.",
+      "Add an argument-hint asking developers to confirm the target directory each time before the skill is allowed to run."
+    ],
+    "correct": 2,
+    "answer": "allowed-tools in the SKILL.md frontmatter restricts which tools the skill can use while it runs, so a skill limited to reading and writing files simply cannot call Bash. An instruction not to delete things is guidance, not a guarantee. context: fork isolates the conversation context, not the file system — a forked sub-agent can still delete files. An argument-hint asks for a parameter; it does not remove any capability."
+  },
+  {
+    "id": 584,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.3",
+    "question": "Your CI review should apply the team's testing conventions whenever a change touches test files. Test files live all over the repository — *.test.ts next to source files, plus several __tests__ folders. How should you configure Claude Code so these conventions load for test files and stay out of context otherwise?",
+    "options": [
+      "Create a .claude/rules/ file whose YAML frontmatter paths list globs such as \"**/*.test.ts\" and \"**/__tests__/**\".",
+      "Place a CLAUDE.md containing the conventions in every directory that currently holds test files, so each one picks them up.",
+      "Add the conventions to the root CLAUDE.md under a clear heading stating that they apply only when tests are changed.",
+      "Put the conventions in a skill, and ask reviewers to invoke it whenever they notice that a change touches test files."
+    ],
+    "correct": 0,
+    "answer": "Path-scoped rules in .claude/rules/ use glob patterns in their paths frontmatter, so they load only when matching files are being worked on — regardless of which directory those files are in. Per-directory CLAUDE.md files have to be duplicated everywhere and miss any new test folder. The root CLAUDE.md loads for every change, test or not. A skill depends on someone remembering to invoke it, which a CI review cannot rely on."
+  },
+  {
+    "id": 585,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.4",
+    "question": "You are about to change how your CI review output is parsed, and first need Claude Code to find every place across about 60 workflow files and helper scripts that reads the review output. In a previous attempt the raw search results filled the context window before any changes were made. How should you run the discovery phase?",
+    "options": [
+      "Paste all 60 files into a single prompt, so Claude can see every reader of the review output at the same time.",
+      "Skip discovery, and let Claude fix each parsing failure as the CI runs start reporting them after the change.",
+      "Run /compact after every few files during the search, so the raw search results never pile up in context.",
+      "Delegate the search to the Explore subagent so verbose discovery stays isolated and only a summary returns."
+    ],
+    "correct": 3,
+    "answer": "The Explore subagent isolates verbose discovery output in its own context and returns a summary, preserving the main conversation for the actual change. Pasting all the files in is the same context exhaustion with extra steps. Skipping discovery turns a planned change into production breakages found one at a time. /compact helps recover from a full context, but compacting repeatedly mid-search throws away detail the change depends on; isolation avoids the problem rather than cleaning up after it."
+  },
+  {
+    "id": 586,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.5",
+    "question": "You are using Claude Code to fix the script that posts CI findings as PR comments. You have found three problems. Two of them interact: renaming the findings' line field broke the parser, and the line-to-diff mapping reads that same field. The third, a typo in a log message, is unrelated. How should you hand these to Claude?",
+    "options": [
+      "Describe all three in a single message, since sending every known problem together is always the most efficient approach.",
+      "Describe the two interacting problems together in one detailed message, and handle the unrelated typo separately.",
+      "Fix them one at a time in separate messages, starting with whichever problem was found first, to keep each change small.",
+      "Fix only the parser for now, then re-run CI and check whether the other two problems still appear afterwards."
+    ],
+    "correct": 1,
+    "answer": "Problems whose fixes interact should be described together in one detailed message, so Claude can design a fix that satisfies both; fixed separately, the second fix can undo or conflict with the first. Independent problems such as the typo are better handled on their own. Bundling everything is not always better — unrelated issues add noise to the interacting ones. Strictly sequential fixes risk exactly the conflict between the two linked problems. Fixing one and waiting on CI postpones a problem you already know about."
+  },
+  {
+    "id": 587,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.5",
+    "question": "Your team wants to add a step that reuses CI review results across commits on the same pull request, so unchanged files are not re-reviewed. Nobody on the team has built result reuse like this before. Before Claude Code writes any implementation, what is the most effective way to use it?",
+    "options": [
+      "Ask it to implement the step right away, so the team can learn what the real problems are from a first working version.",
+      "Give it a one-line goal and let it choose the whole design itself, since it has seen many caching implementations.",
+      "Have Claude interview you first, asking questions that surface issues like invalidation and failure modes up front.",
+      "Ask it to write the step and a matching test suite together in one pass, so the code and the tests agree with each other."
+    ],
+    "correct": 2,
+    "answer": "In an unfamiliar domain, the interview pattern has Claude ask questions that surface considerations you have not anticipated — when cached results go stale, how a force-push should invalidate them, what happens if the store is unavailable — before any code is written. Building first and learning from it means discovering those questions as production bugs. A one-line goal leaves every one of those design decisions to guesswork. Writing tests and code together lets them agree with each other while both miss the same unasked question."
+  },
+  {
+    "id": 588,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.1",
+    "question": "Your CI review agent, built on the Agent SDK, loops calling tools until it decides the review is finished. Its loop exits when the assistant's text contains the phrase \"review complete\". On large pull requests the agent sometimes writes \"review complete for the first file\" and the job ends with most files unreviewed. What is the correct fix?",
+    "options": [
+      "Continue the loop while stop_reason is \"tool_use\", and end it only once stop_reason becomes \"end_turn\".",
+      "Change the trigger phrase to something that is far less likely to appear mid-review, such as \"ALL FILES DONE\".",
+      "Replace the phrase check with a fixed cap of 25 iterations per review, which is enough for even large pull requests.",
+      "End the loop whenever a response contains any assistant text, since the agent only writes prose when it is finished."
+    ],
+    "correct": 0,
+    "answer": "The loop should be controlled by stop_reason: when it is \"tool_use\", run the requested tools, append the results, and continue; when it is \"end_turn\", the model has finished. Parsing natural-language signals is an anti-pattern — a rarer phrase only makes the failure rarer, not impossible. A fixed iteration cap as the primary stop either truncates large reviews or wastes turns on small ones. Assistant text often appears alongside tool calls, so its presence is not a completion signal."
+  },
+  {
+    "id": 589,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.5",
+    "question": "Your CI review agent pulls commit history from a git tool that returns Unix timestamps, and linked tickets from an issue-tracker MCP server that returns ISO 8601 strings. The agent regularly misjudges which change came first and attributes bugs to the wrong commit. What is the most reliable fix?",
+    "options": [
+      "Add a system-prompt instruction that explains both timestamp formats and exactly how to compare one with the other.",
+      "Ask the agent to restate every timestamp in ISO 8601 before it starts reasoning about the order of events.",
+      "Add a PostToolUse hook that converts every timestamp to a single format before the agent sees the tool results.",
+      "Remove timestamps from both tools' results, so the agent orders events by their position in the results instead."
+    ],
+    "correct": 2,
+    "answer": "A PostToolUse hook intercepts tool results before the model processes them, so it can normalize heterogeneous formats deterministically and the agent only ever reasons over one representation. A prompt explanation or asking the model to convert first both leave the conversion to the model, which is the step that is failing. Removing timestamps discards the very information needed to order events."
+  },
+  {
+    "id": 590,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.4",
+    "question": "Your CI agent can call approve_pull_request. Team policy is that it must run the test suite and see it pass before approving, and the system prompt says so clearly. Audits show it occasionally approves without having run the tests. What should you change?",
+    "options": [
+      "Repeat the testing requirement at the end of the system prompt as well as the beginning, so it is harder to overlook.",
+      "Add few-shot examples to the prompt showing the agent running the test suite before every single approval.",
+      "Lower the temperature, so the agent follows its system-prompt instructions more consistently from run to run.",
+      "Add a programmatic gate that blocks approve_pull_request until run_tests has actually returned a passing result."
+    ],
+    "correct": 3,
+    "answer": "When an ordering rule must hold every time, prompt instructions alone have a non-zero failure rate. A programmatic prerequisite blocks the downstream call until the earlier step has actually completed, making a skipped test run impossible rather than unlikely. Repeating the instruction, adding examples, or lowering temperature can all reduce the failure rate, but none of them guarantees compliance."
+  },
+  {
+    "id": 591,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.7",
+    "question": "Yesterday a developer spent an afternoon investigating a flaky CI failure in a named Claude Code session, and the analysis was mostly sound. Overnight, teammates merged changes to two of the files the session had analyzed. What is the best way to continue this morning?",
+    "options": [
+      "Resume the named session with --resume, and tell it exactly which two files changed so it re-analyzes just those.",
+      "Resume the named session and carry on without mentioning the merges, since yesterday's analysis was sound.",
+      "Start a brand-new session and redo the entire investigation from scratch, so nothing stale can carry over.",
+      "Use fork_session to branch from yesterday's session, and let each branch discover the overnight changes itself."
+    ],
+    "correct": 0,
+    "answer": "When prior context is mostly still valid, resume the named session and inform it about the specific changes so it re-analyzes only those files. Resuming silently leaves stale tool results in context, and the agent will reason from file contents that no longer exist. Starting from scratch discards a sound analysis to fix two stale files. fork_session is for exploring divergent approaches from a shared baseline, not for catching up on changes."
+  },
+  {
+    "id": 592,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.3",
+    "question": "Your CI review coordinator delegates to three subagents — security, performance, and style — using the Task tool. Each review is independent, yet the job takes three times as long as any single review, because the coordinator emits one Task call, waits for the result, then emits the next. How should the coordinator spawn them?",
+    "options": [
+      "Combine the three reviews into one subagent with a longer prompt that covers security, performance, and style together.",
+      "Emit all three Task calls in a single coordinator response, so the three independent subagents run in parallel.",
+      "Keep the sequential calls, but pass each subagent the previous subagent's findings so it can skip repeated work.",
+      "Remove \"Task\" from allowedTools and have the coordinator perform all three reviews itself in one long turn."
+    ],
+    "correct": 1,
+    "answer": "Emitting multiple Task tool calls in a single coordinator response spawns the subagents in parallel; spreading them across separate turns serializes work that has no dependencies. Merging them into one subagent loses the specialization and its focused context. Passing findings forward keeps the sequential delay and couples reviews that are meant to be independent. Removing Task from allowedTools disables subagents entirely."
+  },
+  {
+    "id": 593,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
+    "task": "1.1",
+    "question": "Your extraction agent works through a document by calling page-reading and validation tools in a loop. The loop always stops after three iterations. Short invoices extract cleanly, but long contracts come back with fields missing from later pages, even though the model was still requesting tools when the loop ended. What should change?",
+    "options": [
+      "Raise the cap to ten iterations, so that even the longest contracts have enough room to finish extracting.",
+      "Stop the loop as soon as the model's response includes any extracted field values, since that means it has finished.",
+      "Drive the loop by stop_reason — continue on \"tool_use\", stop on \"end_turn\" — and keep any cap only as a safety limit.",
+      "Ask the model to say \"EXTRACTION DONE\" when it has finished, and stop the loop as soon as that phrase appears."
+    ],
+    "correct": 2,
+    "answer": "An arbitrary iteration cap as the primary stopping mechanism cuts off work the model has not finished; stop_reason tells you whether it is requesting another tool (\"tool_use\") or done (\"end_turn\"). A cap can remain as a backstop against runaway loops, but it should not be what normally ends the loop. A higher cap just moves the truncation to a longer document. Partial extracted values appear long before the work is complete, and parsing a natural-language completion phrase is a known anti-pattern."
+  },
+  {
+    "id": 594,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
+    "task": "1.5",
+    "question": "Your extraction agent can call write_to_ledger. A business rule says invoices above $10,000 must never be written without human approval. The system prompt states this rule, and the agent follows it about 98% of the time. What should you implement?",
+    "options": [
+      "Move the rule to the very top of the system prompt and mark it as critical, so the agent weighs it above everything else.",
+      "Add a hook that intercepts write_to_ledger calls, blocks writes above $10,000, and routes them for human approval.",
+      "Ask the model to report its confidence before each write, and skip any write where its confidence is below 0.9.",
+      "Run a nightly job that finds ledger writes above $10,000 and reverses them, so a human can then review each one."
+    ],
+    "correct": 1,
+    "answer": "When a business rule needs guaranteed compliance, a hook that intercepts the outgoing tool call can deterministically block a policy-violating action and redirect it to an alternative workflow such as human approval. Prompt emphasis improves the odds but keeps the failure rate above zero. Self-reported confidence does not measure whether the amount exceeds a threshold. A nightly reversal lets the violation happen and then tries to undo it after downstream systems may already have acted on it."
+  },
+  {
+    "id": 595,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
+    "task": "1.2",
+    "question": "Your extraction system uses a coordinator with five specialist subagents: invoice, contract, receipt, tax-form, and line-item reconciliation. The coordinator currently sends every document through all five, so even a one-page receipt passes through the contract and tax-form specialists. What design change makes the coordinator effective?",
+    "options": [
+      "Have the coordinator analyze each document and invoke only the subagents that document actually requires.",
+      "Merge the five specialists into one general extraction agent, so that routing documents is no longer needed at all.",
+      "Let the subagents pass each document between themselves until one of them recognizes it as its own type.",
+      "Keep routing every document through all five specialists, but run them in parallel to hide the extra time."
+    ],
+    "correct": 0,
+    "answer": "A coordinator's job includes deciding which subagents to invoke based on what the input requires, rather than always routing through the full pipeline. Merging the specialists discards their focused prompts and tools. Peer-to-peer handoffs bypass the coordinator, losing observability and consistent error handling. Running every specialist in parallel hides the latency but still does irrelevant work and invites spurious extractions from specialists that should never have seen the document."
+  },
+  {
+    "id": 596,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
+    "task": "1.3",
+    "question": "In your extraction system, the coordinator passes extracted values to a validation subagent as a plain-text paragraph. When validation finds that the line items don't sum to the stated total, it cannot say which document or page each figure came from, so reviewers have to search for them by hand. How should the coordinator pass this context?",
+    "options": [
+      "Ask the validation subagent to infer where each value came from, based on how the value is worded in the paragraph.",
+      "Give the validation subagent the coordinator's full conversation history, so it can see where each value was found.",
+      "Have the validation subagent re-extract every value from the original documents itself, recording sources as it goes.",
+      "Pass a structured format that keeps each value separate from its metadata, such as document name and page number."
+    ],
+    "correct": 3,
+    "answer": "Using a structured format that keeps content separate from metadata — document name, page number, source location — preserves attribution as context moves between agents. Subagents don't inherit the coordinator's history automatically, and dumping all of it in is noisy and still leaves the source mapping implicit. Inferring sources from wording is guesswork. Re-extracting duplicates the extraction step to recover information the coordinator already had."
+  },
+  {
+    "id": 597,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
+    "task": "1.4",
+    "question": "When an extraction fails validation after retries, your system escalates it to a human reviewer. The reviewer receives only the document ID and the message \"validation failed\", so they redo the whole extraction by hand. Reviewers have no access to the agent's conversation. What should the escalation include?",
+    "options": [
+      "The complete agent transcript, so the reviewer can read through everything the agent did and decide for themselves.",
+      "A one-line severity rating, so reviewers can triage the queue faster and pick up the most urgent cases first.",
+      "A structured handoff with the extracted fields, which checks failed and why, source locations, and a recommendation.",
+      "Nothing more: escalated cases should be handled from scratch, so the reviewer stays unbiased by the agent's work."
+    ],
+    "correct": 2,
+    "answer": "A structured handoff summary gives a reviewer who lacks the transcript everything needed to act: what was extracted, what failed and why, where in the document to look, and what the agent recommends. A raw transcript technically contains this but forces the reviewer to dig for it. A severity rating helps triage but not resolution. Starting from scratch wastes the correct work and the diagnosis the system has already done."
+  },
+  {
+    "id": 598,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.6",
+    "question": "Your system extracts a contract's total value from a packet containing the original agreement, which states $1.2M, and a later amendment, which states $1.45M. The extraction currently outputs whichever figure it reads first. What should the extraction output instead?",
+    "options": [
+      "Always output the larger of the two values, since amendments usually increase the total value of a contract.",
+      "Both values, each with its source document and effective date, and with the discrepancy between them annotated.",
+      "The average of the two values, flagged as an estimate, so downstream systems always receive a single number.",
+      "Leave the field empty, since a value that conflicting sources disagree on cannot be trusted by downstream systems."
+    ],
+    "correct": 1,
+    "answer": "When credible sources disagree, annotate the conflict with source attribution rather than choosing one value arbitrarily — and capture dates, because what looks like a contradiction is often a temporal difference: here the amendment supersedes the original. Keeping both with their sources and dates lets downstream logic or a reviewer resolve it correctly. Picking the larger value is a heuristic that is wrong whenever an amendment reduces the total. An average is a number neither document states. Leaving the field empty throws away information that resolves the question."
+  },
+  {
+    "id": 599,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.1",
+    "question": "Your pipeline extracts each section of a 300-page filing separately, then concatenates every section's results into one long input for a final consolidation step. The consolidated record reliably includes figures from the first and last sections but often drops figures from the middle. What change best addresses this?",
+    "options": [
+      "Put a key-findings summary at the start of the input, and organize the section results under explicit headers.",
+      "Shuffle the order of the sections on each run, so that no single section is consistently stuck in the middle.",
+      "Concatenate the raw section text instead of the extracted results, so that no detail is lost before consolidation.",
+      "Run the consolidation step twice, and keep whichever of the two outputs contains the larger number of fields."
+    ],
+    "correct": 0,
+    "answer": "Models reliably process the beginning and end of long inputs but may miss material in the middle. Putting a key-findings summary up front and organizing the details under explicit section headers mitigates that position effect. Shuffling only moves which sections get lost, and makes failures non-reproducible. Raw text makes the input longer and the middle larger. Running twice and keeping the longer output rewards volume, not correctness."
+  },
+  {
+    "id": 600,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.3",
+    "question": "An extraction subagent fetches exhibits referenced in a contract. When the document store times out, the subagent returns an empty exhibit list marked as success, and the coordinator records \"no exhibits\" for the contract. What should the subagent do instead?",
+    "options": [
+      "Fail the entire extraction workflow immediately, so that a timeout in the document store can never go unnoticed.",
+      "Return a generic \"exhibit lookup unavailable\" status, and leave it to the coordinator to decide what to do next.",
+      "Retry indefinitely until the document store responds, so the subagent never has to report a failure at all.",
+      "Retry locally; if it still fails, return a structured access-failure error with what was tried and partial results."
+    ],
+    "correct": 3,
+    "answer": "An access failure such as a timeout is different from a valid empty result, and reporting it as success silently corrupts the record. Subagents should recover locally from transient failures, and when they cannot, propagate structured context — failure type, what was attempted, partial results — so the coordinator can decide whether to retry, proceed with a gap annotated, or escalate. Terminating the entire workflow over one failure is the opposite anti-pattern. A generic status hides the context the coordinator needs. Retrying indefinitely can hang the pipeline."
+  },
+  {
+    "id": 601,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.2",
+    "question": "Your extraction system matches each invoice's vendor name against the ERP. For one invoice, the name \"Apex Supply\" matches three vendor records, and the system currently picks the one with the most recent activity. What should it do instead?",
+    "options": [
+      "Pick the vendor whose name most closely matches the exact spelling and punctuation printed on the invoice.",
+      "Pick the vendor with the largest outstanding balance, since that vendor is statistically the most likely payee.",
+      "Disambiguate with other identifiers on the document, such as tax ID, and route it to review if still ambiguous.",
+      "Create a new vendor record for this invoice, so it can be processed without delay and reconciled later."
+    ],
+    "correct": 2,
+    "answer": "Multiple matches call for clarification with additional identifiers rather than selection by heuristic. Most recent activity, closest spelling, and largest balance are all heuristics that will sometimes pay the wrong vendor. The tax ID and remit-to address on the invoice can resolve the match deterministically, and if they cannot, the case goes to a human. Creating a new record adds a duplicate vendor and hides the ambiguity instead of resolving it."
+  },
+  {
+    "id": 602,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 6,
+    "task": "5.1",
+    "question": "To match invoices to purchase orders, your extraction agent calls lookup_purchase_order, which returns about 60 fields per order. Only five matter for matching: PO number, vendor ID, line items, amounts, and status. On invoices that reference many orders, the context fills up and matching accuracy drops. What should you do?",
+    "options": [
+      "Switch to a model with a larger context window, so that all 60 fields from every lookup always fit comfortably.",
+      "Trim each lookup result down to the fields relevant to matching before it enters the agent's context window.",
+      "Summarize the full lookup results in prose after every few calls, so older results take up less room in context.",
+      "Limit the agent to at most three purchase-order lookups per invoice, so the context can never fill up."
+    ],
+    "correct": 1,
+    "answer": "Tool results accumulate in context and consume space out of all proportion to their relevance. Trimming each result to the fields the task needs keeps the useful signal and drops the noise. A larger window postpones the problem and still buries the five relevant fields among 55 irrelevant ones. Prose summaries risk losing the exact numbers and IDs that matching depends on. Capping lookups leaves invoices that reference more orders unmatched."
+  },
+  {
+    "id": 603,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 1,
+    "task": "3.2",
+    "question": "Your team built a project skill, /replay-ticket, that replays a past customer support ticket through the resolution agent so you can debug its tool calls. It needs a ticket ID, but developers often invoke it with no arguments, and the skill then picks an arbitrary recent ticket. What is the best fix?",
+    "options": [
+      "Add an argument-hint to the skill's frontmatter, so developers are prompted for the ticket ID when they omit it.",
+      "Add a note to CLAUDE.md reminding every developer to pass a ticket ID whenever they invoke the skill.",
+      "Add context: fork to the skill's frontmatter, so each replay runs in its own isolated sub-agent context.",
+      "Have the skill default to the most recent escalated ticket when no ID is given, since those are debugged most."
+    ],
+    "correct": 0,
+    "answer": "argument-hint frontmatter prompts the developer for the required parameter when they invoke the skill without arguments, which is the problem described. A CLAUDE.md reminder depends on people reading and remembering it. context: fork isolates the skill's output but does nothing about the missing input. A different default still replays a ticket the developer did not ask for."
+  },
+  {
+    "id": 604,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 1,
+    "task": "3.4",
+    "question": "A customer was refunded a negative amount because your support agent's process_refund handler doesn't reject values below zero. The stack trace points to the exact function, and the fix is a single validation check. How should you use Claude Code for this?",
+    "options": [
+      "Enter plan mode, and have Claude explore the whole refund flow before it proposes any change to the handler.",
+      "Delegate the fix to the Explore subagent, so the main conversation's context stays clean while it works.",
+      "Use direct execution: ask Claude to add the validation check to that one function, plus a test that covers it.",
+      "Write a design document for the refund subsystem first, then hand that document to Claude to implement from."
+    ],
+    "correct": 2,
+    "answer": "Direct execution suits simple, well-scoped changes like adding one validation check to a known function, especially with a clear stack trace. Plan mode is for large-scale or architectural changes with several valid approaches; here it adds a planning phase to a one-line fix. The Explore subagent isolates verbose discovery, and there is nothing to discover. A design document is ceremony out of proportion to the change."
+  },
+  {
+    "id": 605,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 1,
+    "task": "3.1",
+    "question": "Your support-agent repository has a single 2,000-line CLAUDE.md covering MCP tool-handler conventions, escalation-prompt style, testing practice, and deployment steps. Contributors can't find what they need, and edits to one topic keep conflicting with another. How should you reorganize it?",
+    "options": [
+      "Move it into each developer's ~/.claude/CLAUDE.md, so that everyone can trim it down to the parts they use.",
+      "Split it into focused topic files in .claude/rules/, such as tool-handlers.md, testing.md, and deployment.md.",
+      "Convert every section into a separate slash command, so developers invoke only the topic they currently need.",
+      "Keep the single file, but add a detailed table of contents at the top so contributors can find each topic quickly."
+    ],
+    "correct": 1,
+    "answer": "The .claude/rules/ directory exists for organizing topic-specific rule files as an alternative to a monolithic CLAUDE.md; focused files are easier to find, own, and edit without conflicts. Moving the content to user-level files stops it being shared and lets copies drift. Slash commands are on-demand workflows, not standing conventions that should always apply. A table of contents helps navigation but leaves the edit conflicts and the monolith in place."
+  },
+  {
+    "id": 606,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 3,
+    "task": "3.4",
+    "question": "Your research system is currently one large agent. You want to restructure it into a coordinator with search, analysis, synthesis, and report subagents. The change touches about 40 files, and there are two credible designs for how subagents should exchange findings. How should you approach this in Claude Code?",
+    "options": [
+      "Use direct execution, and let Claude restructure the files one by one, adjusting the design as it goes along.",
+      "Ask Claude to implement both designs in full, on separate branches, and then keep whichever one works better.",
+      "Split the work into 40 single-file requests, so each change stays small and easy to review on its own.",
+      "Use plan mode to explore the codebase and compare the two designs first, then execute the plan you choose."
+    ],
+    "correct": 3,
+    "answer": "Plan mode is designed for architectural changes across many files with multiple valid approaches. It lets Claude explore and lay out a design you can review before anything is modified, and then you switch to execution to implement the plan. Direct execution commits to an approach before the trade-off is understood, risking costly rework across 40 files. Building both designs doubles the work to answer a question a plan would settle. Forty isolated requests lose the cross-file view the restructuring needs."
+  },
+  {
+    "id": 607,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 3,
+    "task": "3.5",
+    "question": "You are building the module that formats citations in your research system's final reports. Claude Code's first attempts handle the common cases but break on missing publication dates, multiple authors, and non-English titles. What iteration approach gives the most reliable progress?",
+    "options": [
+      "Write tests covering the expected formats and those edge cases first, then iterate by sharing failures with Claude.",
+      "Describe the citation style again in more detailed prose, and ask Claude to try another full rewrite of the module.",
+      "Ask Claude to review its own code in the same session for any edge cases it may have missed on the first attempts.",
+      "Fix the remaining edge cases by hand, since Claude has already got the common cases right and that is the bulk."
+    ],
+    "correct": 0,
+    "answer": "Test-driven iteration — writing tests for the expected behavior and edge cases before implementing, then sharing failures — gives Claude concrete, verifiable targets and shows exactly what is still wrong after each pass. More prose is what already produced inconsistent results. Self-review in the same session tends to confirm its own assumptions. Hand-fixing abandons the iteration loop and leaves no tests protecting the edge cases later."
+  },
+  {
+    "id": 608,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 3,
+    "task": "3.3",
+    "question": "Each subagent in your research system has its prompt files in its own folder: agents/search/prompts/, agents/synthesis/prompts/, and so on. The team has conventions for writing these prompts that should apply whenever someone edits a prompt file, but they are irrelevant to the rest of the codebase. How should you configure this?",
+    "options": [
+      "Add the conventions to the root CLAUDE.md, so they are always available whenever anyone edits a prompt file.",
+      "Copy a CLAUDE.md containing the conventions into each agent's prompts folder, so every folder picks them up.",
+      "Create a .claude/rules/ file whose paths frontmatter uses a glob such as \"agents/*/prompts/**\" to match them all.",
+      "Put the conventions in a skill, and ask contributors to invoke that skill before they start editing a prompt."
+    ],
+    "correct": 2,
+    "answer": "A path-scoped rule with a glob pattern loads its conventions only when matching files are being edited, across every agent's folder, and keeps them out of context everywhere else. The root CLAUDE.md loads them for unrelated work. Copies in each folder drift apart and must be remembered for every new agent. A skill depends on contributors remembering to invoke it."
+  },
+  {
+    "id": 609,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 6,
+    "task": "3.5",
+    "question": "You asked Claude Code to write the date-normalization step for your extraction pipeline, with the instruction \"normalize all dates to ISO 8601\". The results are inconsistent: \"03/04/25\" is read sometimes as March and sometimes as April, and \"4th March 2025\" is left unchanged. What should you do next?",
+    "options": [
+      "Rewrite the instruction with much stronger emphasis, such as \"ALWAYS convert every single date to ISO 8601\".",
+      "Provide two or three concrete input/output examples, including the ambiguous formats and the outputs you expect.",
+      "Ask Claude to choose whichever interpretation seems most common for each date, and to note its assumption.",
+      "Remove dates from the extraction schema until the source documents are standardized by their senders."
+    ],
+    "correct": 1,
+    "answer": "When a prose description is interpreted inconsistently, two or three concrete input/output examples are the most effective way to communicate the expected transformation — including which convention resolves \"03/04/25\". Emphasis doesn't remove the ambiguity the prose leaves open. \"Most common\" is a heuristic that guarantees some dates are wrong. Dropping the field avoids the problem rather than solving it."
+  },
+  {
+    "id": 610,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 6,
+    "task": "3.2",
+    "question": "Your team follows a 12-step procedure for adding a new document type to the extraction system: schema, few-shot examples, validators, review-routing rules, and tests. It is used a few times a month. Someone proposes adding the full procedure to CLAUDE.md so Claude always knows it. What is the better choice?",
+    "options": [
+      "Add it to CLAUDE.md as proposed, since always-loaded instructions can never be missed when they are needed.",
+      "Add it to each developer's ~/.claude/CLAUDE.md, so only the people who add document types ever load it.",
+      "Keep it on a wiki page, and paste it into the Claude Code session manually whenever someone needs it.",
+      "Package it as a project skill in .claude/skills/, so it loads on demand when someone adds a document type."
+    ],
+    "correct": 3,
+    "answer": "Skills are for task-specific workflows invoked on demand; CLAUDE.md is for universal standards that should always be loaded. A procedure used a few times a month would sit in every session's context the rest of the time. User-level files are not shared, so the procedure drifts between developers. Pasting from a wiki is manual and inconsistent. A project skill is versioned with the code and available to everyone, without loading into every session."
   }
 ];

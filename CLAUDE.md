@@ -63,7 +63,7 @@ references before shuffling could be turned on; do not reintroduce them.
 mechanics with no clean fit and are deliberately left untagged. The task's first
 digit must match the question's domain (1→Agentic, 2→Tool Design, 3→Claude Code,
 4→Prompt Eng, 5→Context Mgmt). Use these tags to find under-covered objectives
-before writing new questions — every objective currently has at least 7.
+before writing new questions — every objective currently has at least 10.
 
 `scenario` maps a question to one of the exam guide's six production scenarios. ~60% of the
 bank is tagged; the rest are context-free definition and mechanics questions with no production
@@ -86,7 +86,8 @@ Four invariants that are easy to break:
 
 - **`questions.json` and `questions.js` must stay byte-identical** in content. Editing one without the other means the site silently serves stale questions. Always write both.
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
-- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios, gives each a 15-question block, and uses `allocateScenarioSeats()` (a max-flow over scenario × domain) to hit the blueprint's 16/11/12/12/9 exactly. It draws only from combinations that can reach those counts, so if retagging leaves a combination short, that combination silently stops appearing and the scenario mix is no longer uniform. After changing tags, check that all 15 combinations still place 60 seats. An untagged question never appears in that mode. Pool *depth* governs how repetitive the mode feels; Scenario 1 (40 questions) is the thinnest and the one to deepen next.
+- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios, gives each a 15-question block, and uses `allocateScenarioSeats()` (a max-flow over scenario × domain) to hit the blueprint's 16/11/12/12/9 exactly. It draws only from combinations that can reach those counts, so if retagging leaves a combination short, that combination silently stops appearing and the scenario mix is no longer uniform. After changing tags, check that all 15 combinations still place 60 seats. An untagged question never appears in that mode. Pool *depth* governs how repetitive the mode feels; Scenario 1 (43 questions) is the thinnest and the one to deepen next.
+- **`task` spreads every draw across the 30 objectives.** `takeWithResponseCap()` gives each seat to the question whose task statement is least used on the exam so far (coverage order breaks ties), and `drawScenarioExam()` allocates seats against task-capped supply so a scenario × domain cell that is one objective deep cannot take a whole domain's quota. Without this, one sitting carried 7 items on 3.6 and 7 on 1.6 and read as repeated answers. Task *breadth* inside each scenario × domain cell is what limits Scenario-mode variety now — when adding scenario-tagged questions, prefer objectives the cell does not already cover.
 - **Multiple-response items are capped** at 20% of any mock exam (`MAX_MULTI_RESPONSE_SHARE`). A full-length practice set written by someone who sat the exam has 11 in 60 and calls single-answer the most common format; uncapped, the scenario pools put up to 26 multiple-response items on one exam.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
 
