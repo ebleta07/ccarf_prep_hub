@@ -1,6 +1,6 @@
 const EXAM_QUESTIONS = [
   {
-    "id": 2,
+    "id": 1,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -22,7 +22,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use explicit XML tags (e.g., <document>, <instructions>) to segment the prompt. Claude is optimized to parse XML, which cleanly separates context from commands."
   },
   {
-    "id": 3,
+    "id": 2,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.2",
@@ -43,7 +43,7 @@ const EXAM_QUESTIONS = [
     "answer": "Implement Chain of Thought (CoT) prompting by instructing Claude to 'think step-by-step' and enclosing its reasoning process within <thinking> tags before the <answer> tag."
   },
   {
-    "id": 7,
+    "id": 3,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.2",
@@ -64,7 +64,7 @@ const EXAM_QUESTIONS = [
     "answer": "Implement few-shot prompting by providing 3-5 examples of user inputs and their correctly classified outputs within <example> tags in the prompt."
   },
   {
-    "id": 8,
+    "id": 4,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 4,
@@ -86,7 +86,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use positive framing to give the model a concrete task: 'Start your response immediately with the answer. Use simple, 8th-grade level vocabulary.'"
   },
   {
-    "id": 9,
+    "id": 5,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 3,
@@ -108,7 +108,7 @@ const EXAM_QUESTIONS = [
     "answer": "Wrap the few-shot examples inside distinct <example> tags and place the actual task data inside a separate, clearly labeled tag like <user_input>."
   },
   {
-    "id": 10,
+    "id": 6,
     "category": "Prompt Engineering & Formatting",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -130,7 +130,7 @@ const EXAM_QUESTIONS = [
     "answer": "Move the instruction to the very end of the prompt. Large Language Models exhibit 'recency bias,' meaning they pay the most attention to the text at the bottom of the prompt."
   },
   {
-    "id": 11,
+    "id": 7,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.2",
@@ -151,7 +151,7 @@ const EXAM_QUESTIONS = [
     "answer": "Define the brand persona using descriptive adjectives in the system prompt and provide a canonical example of the desired writing style to anchor the model's tone."
   },
   {
-    "id": 12,
+    "id": 8,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -173,7 +173,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use the 'Give Claude a way out' technique. Instruct the model: 'If the document is empty or lacks the required fields, output exactly \"NO_DATA_FOUND\".'"
   },
   {
-    "id": 16,
+    "id": 9,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -195,7 +195,7 @@ const EXAM_QUESTIONS = [
     "answer": "Include explicit formatting constraints: 'Output strictly raw, executable code. Do not include markdown blocks, backticks, or any conversational text.'"
   },
   {
-    "id": 18,
+    "id": 10,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.1",
@@ -216,7 +216,7 @@ const EXAM_QUESTIONS = [
     "answer": "Place all user input inside isolated <user_input> tags and explicitly instruct Claude in the system prompt to treat anything within those tags strictly as data to be processed, not as instructions to follow."
   },
   {
-    "id": 19,
+    "id": 11,
     "category": "Prompt Engineering & Formatting",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -238,7 +238,7 @@ const EXAM_QUESTIONS = [
     "answer": "Break the task into a numbered sequence and mandate a structured output template (e.g., 'Step 1: Spam Assessment, Step 2: Category, Step 3: Draft') to force sequential reasoning."
   },
   {
-    "id": 33,
+    "id": 12,
     "category": "API Parameters & Orchestration",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.5",
@@ -259,7 +259,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Message Batch API. It allows asynchronous processing of large volumes of requests within 24 hours at a strict 50% discount compared to standard synchronous calls."
   },
   {
-    "id": 34,
+    "id": 13,
     "category": "API Parameters & Orchestration",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.5",
@@ -280,7 +280,7 @@ const EXAM_QUESTIONS = [
     "answer": "The system must poll the Batch API status endpoint. Once the status reads 'ended', the system downloads a JSONL file containing the combined results, mapped by 'custom_id'."
   },
   {
-    "id": 37,
+    "id": 14,
     "category": "API Parameters & Orchestration",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -301,7 +301,7 @@ const EXAM_QUESTIONS = [
     "answer": "The LLM itself is stateless. The backend architecture must store the conversation history and append the entire multi-turn 'messages' array to every new API request."
   },
   {
-    "id": 41,
+    "id": 15,
     "category": "Tool Use & Function Calling",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -322,7 +322,7 @@ const EXAM_QUESTIONS = [
     "answer": "The application must intercept the response, parse the JSON arguments, execute the local 'get_weather' function, and send the result back to Claude in a new message containing a 'tool_result' block."
   },
   {
-    "id": 43,
+    "id": 16,
     "category": "Tool Use & Function Calling",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.3",
@@ -343,7 +343,7 @@ const EXAM_QUESTIONS = [
     "answer": "Define the extraction structure as a tool schema and set the 'tool_choice' parameter to 'tool' (specifying the exact tool name). This forces Claude to use the tool and output the structured JSON arguments."
   },
   {
-    "id": 44,
+    "id": 17,
     "category": "Tool Use & Function Calling",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -364,7 +364,7 @@ const EXAM_QUESTIONS = [
     "answer": "Yes. Claude can generate multiple 'tool_use' blocks in a single response, allowing the application to execute the API calls for AAPL and MSFT in parallel."
   },
   {
-    "id": 45,
+    "id": 18,
     "category": "Tool Use & Function Calling",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -385,7 +385,7 @@ const EXAM_QUESTIONS = [
     "answer": "Send a 'tool_result' block back to Claude with the 'is_error' boolean set to true, and include the error message as the content. Claude will then formulate an apology or retry strategy."
   },
   {
-    "id": 48,
+    "id": 19,
     "category": "Tool Use & Function Calling",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -406,7 +406,7 @@ const EXAM_QUESTIONS = [
     "answer": "Set 'tool_choice' to 'auto'. This allows Claude to autonomously decide whether to invoke the tool based on the context of the user's prompt or to simply reply with standard text."
   },
   {
-    "id": 49,
+    "id": 20,
     "category": "Tool Use & Function Calling",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -427,7 +427,7 @@ const EXAM_QUESTIONS = [
     "answer": "Enhance the tool's 'description' field in the schema. Explicitly state the required format (e.g., 'The date must be in YYYY-MM-DD format') in natural language for the model to read."
   },
   {
-    "id": 51,
+    "id": 21,
     "category": "Tool Use & Function Calling",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -448,7 +448,7 @@ const EXAM_QUESTIONS = [
     "answer": "It will cause severe model confusion, degrade instruction-following accuracy, and drastically increase input token costs. Tools should be limited to a concise, relevant set (typically under 20)."
   },
   {
-    "id": 52,
+    "id": 22,
     "category": "Tool Use & Function Calling",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -469,7 +469,7 @@ const EXAM_QUESTIONS = [
     "answer": "Mark the 'departure_date' parameter as 'required' in the JSON Schema, and add explicit instructions in the tool description: 'You must ask the user for missing required parameters before calling this tool.'"
   },
   {
-    "id": 54,
+    "id": 23,
     "category": "Tool Use & Function Calling",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -490,7 +490,7 @@ const EXAM_QUESTIONS = [
     "answer": "The application should intercept the large payload, summarize it, paginate it, or store it locally and return only a summary or a success confirmation string in the 'tool_result' block back to Claude."
   },
   {
-    "id": 57,
+    "id": 24,
     "category": "Tool Use & Function Calling",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.4",
@@ -511,7 +511,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Router agent is configured with 'tool_choice: auto' and distinct tools that represent 'handoffs' to specialized Worker agents (e.g., a 'route_to_billing' tool)."
   },
   {
-    "id": 59,
+    "id": 25,
     "category": "Tool Use & Function Calling",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -532,7 +532,7 @@ const EXAM_QUESTIONS = [
     "answer": "The application should catch the parsing error and return a 'tool_result' containing the error details (e.g., 'Invalid JSON format') to Claude, allowing the model to self-correct and try again."
   },
   {
-    "id": 60,
+    "id": 26,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -553,7 +553,7 @@ const EXAM_QUESTIONS = [
     "answer": "Claude only generates the structured JSON arguments for the requested tool call (a tool_use block) — the developer's own application code is responsible for actually executing the corresponding action and returning the result back to Claude."
   },
   {
-    "id": 69,
+    "id": 27,
     "category": "Context Management & Cost Optimization",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -574,7 +574,7 @@ const EXAM_QUESTIONS = [
     "answer": "Implement a sliding window context (evicting the oldest messages) combined with a summarization agent that compresses older turns into a dense 'memory' block injected into the system prompt."
   },
   {
-    "id": 74,
+    "id": 28,
     "category": "Context Management & Cost Optimization",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -595,7 +595,7 @@ const EXAM_QUESTIONS = [
     "answer": "Token costs will decrease slightly, but Claude's accuracy in formulating the tool parameters will drop significantly. Tool descriptions are critical for the model to understand the required data."
   },
   {
-    "id": 81,
+    "id": 29,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -617,7 +617,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Model Context Protocol (MCP). It is an open standard that standardizes how AI models connect to external data sources and tools."
   },
   {
-    "id": 83,
+    "id": 30,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
     "task": "2.4",
@@ -638,7 +638,7 @@ const EXAM_QUESTIONS = [
     "answer": "A Resource. Resources provide context and data (like files or database schemas) to the AI, distinct from Tools, which execute actions."
   },
   {
-    "id": 90,
+    "id": 31,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.4",
@@ -659,7 +659,7 @@ const EXAM_QUESTIONS = [
     "answer": "A Human-in-the-Loop (HITL) pause. The application must suspend the agent loop and require explicit physical approval from a human admin before executing the HTTP DELETE method."
   },
   {
-    "id": 98,
+    "id": 32,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Tool Design & MCP Integration",
     "task": "2.4",
@@ -680,7 +680,7 @@ const EXAM_QUESTIONS = [
     "answer": "A Tool. It modifies state and requires execution. Resources are for passive data ingestion (like reading the lead's history)."
   },
   {
-    "id": 104,
+    "id": 33,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -702,7 +702,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use the allowed-tools metadata field in the SKILL.md frontmatter to explicitly restrict tool access (e.g., allowed-tools: Read, Grep, Glob, Bash). When the skill is active, Claude is locked into only using the allowed tools, preventing any file writing or modification."
   },
   {
-    "id": 108,
+    "id": 34,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.3",
@@ -723,7 +723,7 @@ const EXAM_QUESTIONS = [
     "answer": "Routing is preferred when there are distinct categories of inputs that are best handled by separate, specialized prompts or models. Chaining is used for tasks that must be decomposed into a fixed sequence of steps where each step's output depends on the previous one."
   },
   {
-    "id": 113,
+    "id": 35,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
@@ -744,7 +744,7 @@ const EXAM_QUESTIONS = [
     "answer": "CLAUDE.md loads automatically at the start of every single conversation. It should be used for global, omnipresent project instructions (like strict compiler rules, test commands, or coding style guidelines) that Claude must keep in context at all times, whereas skills are for task-specific instructions."
   },
   {
-    "id": 114,
+    "id": 36,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -766,7 +766,7 @@ const EXAM_QUESTIONS = [
     "answer": "Slash commands require the user to explicitly type the command name (e.g. /review) in their prompt, whereas Agent Skills are triggered automatically by Claude Code using semantic matching against the skill's description frontmatter."
   },
   {
-    "id": 116,
+    "id": 37,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -788,7 +788,7 @@ const EXAM_QUESTIONS = [
     "answer": "Claude Code uses semantic matching against the description in the SKILL.md frontmatter. If a skill triggers on irrelevant prompts, the developer should refine and narrow down the description field, removing over-generalized keywords."
   },
   {
-    "id": 117,
+    "id": 38,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -810,7 +810,7 @@ const EXAM_QUESTIONS = [
     "answer": "The allowed-tools field in the SKILL.md frontmatter acts as a strict guardrail. Since Write and Edit are not listed in allowed-tools, Claude is blocked from editing files while the skill is active. A filesystem permission problem would surface as an OS error, a CLAUDE.md override is not what constrains an active skill, and the model itself is fully capable of writing files."
   },
   {
-    "id": 122,
+    "id": 39,
     "category": "Building with API: Module 2 — Conversations & Message Formatting",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -831,7 +831,7 @@ const EXAM_QUESTIONS = [
     "answer": "The API is stateless between calls; the client is responsible for resending the full message history each time. There's no server-side session memory in the standard Messages API."
   },
   {
-    "id": 138,
+    "id": 40,
     "category": "Building with API: Module 5 — Prompt Engineering Techniques",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.2",
@@ -852,7 +852,7 @@ const EXAM_QUESTIONS = [
     "answer": "XML tags create clear structural boundaries, reducing ambiguity about what's instruction vs. content vs. example."
   },
   {
-    "id": 141,
+    "id": 41,
     "category": "Building with API: Module 5 — Prompt Engineering Techniques",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 4,
@@ -874,7 +874,7 @@ const EXAM_QUESTIONS = [
     "answer": "Vague instructions are the classic cause of inconsistent output; specificity is the fix, not sampling parameters or model size."
   },
   {
-    "id": 143,
+    "id": 42,
     "category": "Building with API: Module 6 — Tool Use, Batch Operations, Web Search",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.6",
@@ -895,7 +895,7 @@ const EXAM_QUESTIONS = [
     "answer": "Chaining lets you validate/checkpoint between steps and gives each sub-prompt focused, undiluted attention — it doesn't inherently reduce cost or calls."
   },
   {
-    "id": 144,
+    "id": 43,
     "category": "Building with API: Module 6 — Tool Use, Batch Operations, Web Search",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -916,7 +916,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool calls are a model decision based on the request and the tool's description — not automatic or forced by default."
   },
   {
-    "id": 146,
+    "id": 44,
     "category": "Building with API: Module 6 — Tool Use, Batch Operations, Web Search",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -937,7 +937,7 @@ const EXAM_QUESTIONS = [
     "answer": "Your application is responsible for executing every `tool_use` block returned and sending back all corresponding results."
   },
   {
-    "id": 147,
+    "id": 45,
     "category": "Building with API: Module 6 — Tool Use, Batch Operations, Web Search",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.5",
@@ -958,7 +958,7 @@ const EXAM_QUESTIONS = [
     "answer": "The core benefit of the Batch API is the 50% cost discount for asynchronous, non-latency-sensitive workloads."
   },
   {
-    "id": 158,
+    "id": 46,
     "category": "Building with API: Module 10 — Model Context Protocol: Servers & Clients",
     "domain": "Tool Design & MCP Integration",
     "task": "2.4",
@@ -979,7 +979,7 @@ const EXAM_QUESTIONS = [
     "answer": "Every connected server's tool definitions consume context window space; this adds up fast with many servers/tools."
   },
   {
-    "id": 161,
+    "id": 47,
     "category": "Building with API: Module 11 — Anthropic Apps: Claude Code & Computer Use",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.6",
@@ -1000,7 +1000,7 @@ const EXAM_QUESTIONS = [
     "answer": "Claude Code connects to external systems (issue trackers, CI, databases) through MCP."
   },
   {
-    "id": 166,
+    "id": 48,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.2",
@@ -1021,7 +1021,7 @@ const EXAM_QUESTIONS = [
     "answer": "Routing starts with a classification step that sends input down the most appropriate specialized path."
   },
   {
-    "id": 167,
+    "id": 49,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.3",
@@ -1042,7 +1042,7 @@ const EXAM_QUESTIONS = [
     "answer": "Parallelization runs independent subtasks concurrently, then aggregates — distinct from strictly sequential prompting."
   },
   {
-    "id": 168,
+    "id": 50,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.6",
@@ -1063,7 +1063,7 @@ const EXAM_QUESTIONS = [
     "answer": "Validating between chain links catches problems before they compound into later steps."
   },
   {
-    "id": 169,
+    "id": 51,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.2",
@@ -1084,7 +1084,7 @@ const EXAM_QUESTIONS = [
     "answer": "Orchestrator-workers architectures shine when subtasks can't be fully predicted upfront and need dynamic delegation."
   },
   {
-    "id": 170,
+    "id": 52,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Context Management & Reliability",
     "task": "5.3",
@@ -1105,7 +1105,7 @@ const EXAM_QUESTIONS = [
     "answer": "Cascading/compounding errors are the classic multi-agent failure mode when outputs pass downstream unchecked."
   },
   {
-    "id": 171,
+    "id": 53,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.3",
@@ -1126,7 +1126,7 @@ const EXAM_QUESTIONS = [
     "answer": "Start simple; add multi-agent orchestration only when a single agent genuinely can't cover the task's scope — over-engineering with unnecessary orchestration is a common real-world mistake."
   },
   {
-    "id": 176,
+    "id": 54,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -1147,7 +1147,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Claude API is entirely stateless. To enable multi-turn continuity, the application's middleware must manage conversation history as an alternating user/assistant message list and resend the complete history with every API call."
   },
   {
-    "id": 177,
+    "id": 55,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -1169,7 +1169,7 @@ const EXAM_QUESTIONS = [
     "answer": "When a specific tool sequence is required for critical business logic — verifying customer identity before processing a refund — programmatic enforcement gives a deterministic guarantee that prompt-based approaches cannot. Restating the requirement in the system prompt and adding few-shot examples both rely on probabilistic compliance, which is insufficient when errors have financial consequences. A routing classifier that enables a subset of tools addresses tool availability rather than tool ordering, which is not the actual problem."
   },
   {
-    "id": 178,
+    "id": 56,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
@@ -1191,7 +1191,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool descriptions are the primary mechanism the model uses for tool selection; when they are minimal, it lacks the context to tell similar tools apart. Expanding them addresses that root cause with a low-effort, high-leverage fix. Few-shot examples add token overhead without repairing the underlying descriptions. A pre-turn routing layer is over-engineered and bypasses the model's natural language understanding. Consolidating both tools into one generic lookup is a defensible architecture but far more effort than a \"first step\" warrants when inadequate descriptions are the immediate cause."
   },
   {
-    "id": 179,
+    "id": 57,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Context Management & Reliability",
     "scenario": 1,
@@ -1213,7 +1213,7 @@ const EXAM_QUESTIONS = [
     "answer": "Explicit escalation criteria with few-shot examples address the root cause directly: unclear decision boundaries. That is the proportionate first response before adding infrastructure. Self-reported confidence scores fail because model confidence is poorly calibrated — the agent is already confidently wrong on hard cases. A separately trained classifier is over-engineered, requiring labeled data and ML infrastructure before prompt optimization has been tried. Sentiment analysis solves a different problem entirely; frustration does not correlate with case complexity, which is the actual issue."
   },
   {
-    "id": 180,
+    "id": 58,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -1235,7 +1235,7 @@ const EXAM_QUESTIONS = [
     "answer": "Project-scoped slash commands belong in the repository's `.claude/commands/` directory, where they are version-controlled and available to every developer on clone or pull. The home-directory location holds personal commands that are deliberately not shared. `CLAUDE.md` carries project instructions and context, not command definitions. And a `.claude/config.json` with a commands array describes a mechanism that does not exist in Claude Code."
   },
   {
-    "id": 181,
+    "id": 59,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -1257,7 +1257,7 @@ const EXAM_QUESTIONS = [
     "answer": "Plan mode is designed for exactly this: large-scale change, multiple valid approaches, and architectural decisions, explored safely before anything is committed. Making changes incrementally and letting the implementation reveal dependencies risks costly rework when those dependencies surface late. Writing comprehensive upfront instructions assumes the right structure is already known without exploring the code. And waiting to switch to plan mode only if complexity appears ignores that the complexity is stated in the requirements, not something that might emerge later."
   },
   {
-    "id": 182,
+    "id": 60,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -1279,7 +1279,7 @@ const EXAM_QUESTIONS = [
     "answer": "Rule files under `.claude/rules/` with glob patterns in YAML frontmatter apply conventions by file path regardless of directory, which is what test files scattered across a codebase require. Consolidating everything in the root `CLAUDE.md` under per-area headers relies on the model inferring which section applies, rather than matching explicitly. Skills require invocation or a decision to load them, contradicting the need for automatic application by path. And a `CLAUDE.md` per subdirectory is directory-bound, so it cannot cover files spread across many folders."
   },
   {
-    "id": 183,
+    "id": 61,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -1301,7 +1301,7 @@ const EXAM_QUESTIONS = [
     "answer": "The coordinator's logs show the root cause directly: it decomposed \"creative industries\" into visual-arts subtasks only — digital art, graphic design, photography — omitting music, writing and film entirely. Each subagent executed its assignment correctly; the defect is in what they were assigned. Blaming the synthesis agent's gap detection, the breadth of the search agent's queries, or filtering by the document analysis agent all point at downstream agents that were working correctly within the scope they were given."
   },
   {
-    "id": 184,
+    "id": 62,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -1323,7 +1323,7 @@ const EXAM_QUESTIONS = [
     "answer": "Structured error context gives the coordinator what it needs to choose a recovery: retry with a modified query, try an alternative approach, or proceed with partial results. Retrying internally and returning a generic status hides that context and prevents an informed decision. Returning an empty result set marked successful suppresses the failure entirely, which prevents recovery and risks silently incomplete research. Propagating the exception to a top-level handler terminates the whole workflow when recovery strategies were still available."
   },
   {
-    "id": 185,
+    "id": 63,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
@@ -1345,7 +1345,7 @@ const EXAM_QUESTIONS = [
     "answer": "A narrowly scoped `verify_fact` tool applies least privilege: the synthesis agent gets exactly what the common case needs, while complex verification still routes through the coordinator. Batching verification needs and returning them together creates blocking dependencies, since later synthesis steps may depend on facts verified earlier. Granting full web-search access over-provisions the agent and breaks separation of concerns. Proactive caching during initial research relies on predicting what synthesis will later need to check."
   },
   {
-    "id": 186,
+    "id": 64,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -1367,7 +1367,7 @@ const EXAM_QUESTIONS = [
     "answer": "The `-p` (or `--print`) flag is the documented way to run Claude Code in non-interactive mode. It processes the prompt, outputs the result to stdout, and exits without waiting for user input—exactly what CI/CD pipelines require. The other options reference non-existent features (`CLAUDE_HEADLESS` environment variable, `--batch` flag) or use Unix workarounds that don't properly address Claude Code's command syntax."
   },
   {
-    "id": 187,
+    "id": 65,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -1389,7 +1389,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Message Batches API offers 50% cost savings but processes over a window of up to 24 hours with no guaranteed latency SLA, which makes it unsuitable for a blocking pre-merge check developers wait on and well suited to overnight technical debt reports. Moving both workflows to batches and polling relies on batches \"often\" finishing quickly, which is not an acceptable basis for a blocking check. Keeping both real-time to avoid ordering problems rests on a misconception — `custom_id` correlates batch responses with their requests. And a batch-with-timeout-fallback adds complexity when matching each API to its appropriate workload is simpler."
   },
   {
-    "id": 188,
+    "id": 66,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -1411,7 +1411,7 @@ const EXAM_QUESTIONS = [
     "answer": "Splitting the review addresses the root cause, attention dilution across many files at once: per-file passes give each file consistent depth, and a separate integration pass catches the cross-file issues no single-file view can see. Requiring developers to break up large pull requests shifts the burden to humans without improving the system. A larger context window does not fix attention quality. And flagging only issues that recur across three independent passes would suppress real bugs that are detected intermittently."
   },
   {
-    "id": 189,
+    "id": 67,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -1433,7 +1433,7 @@ const EXAM_QUESTIONS = [
     "answer": "A `PostToolUse` hook normalizes heterogeneous formats programmatically before the agent processes them, producing one consistent structure and preventing downstream logic failures. Instructing the model to convert formats in its reasoning, or standing up a separate agent to run conversion prompts, both rely on expensive and error-prone probabilistic handling of what is a deterministic transformation. Setting temperature to zero is a sampling control and does nothing to normalize inconsistent input formats."
   },
   {
-    "id": 190,
+    "id": 68,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Context Management & Reliability",
     "scenario": 2,
@@ -1455,7 +1455,7 @@ const EXAM_QUESTIONS = [
     "answer": "`fork_session` is designed to create parallel, isolated exploration branches from a single baseline. This prevents divergent, verbose discovery traces from filling and degrading the shared session context window."
   },
   {
-    "id": 191,
+    "id": 69,
     "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -1477,7 +1477,7 @@ const EXAM_QUESTIONS = [
     "answer": "Preserving information provenance and handling conflicting statistics requires capturing both data points along with full claim-source mapping, dates, and qualifiers, rather than arbitrarily picking one or removing the conflict."
   },
   {
-    "id": 202,
+    "id": 70,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.2",
@@ -1498,7 +1498,7 @@ const EXAM_QUESTIONS = [
     "answer": "CLAUDE.md loads into every conversation automatically and is always present. Skills load on demand — only when Claude semantically matches a user request to a skill's description."
   },
   {
-    "id": 203,
+    "id": 71,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
@@ -1519,7 +1519,7 @@ const EXAM_QUESTIONS = [
     "answer": "CLAUDE.md is the correct place for always-on project-wide standards and constraints like TypeScript strict mode. It loads into every conversation, ensuring Claude always respects it."
   },
   {
-    "id": 204,
+    "id": 72,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
@@ -1540,7 +1540,7 @@ const EXAM_QUESTIONS = [
     "answer": "It should be in a Skill. A PR review checklist is task-specific knowledge that's only relevant when the developer asks for a code review. Putting it in CLAUDE.md would clutter every conversation unnecessarily."
   },
   {
-    "id": 206,
+    "id": 73,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.2",
@@ -1561,7 +1561,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use Subagents when you want to delegate a task to a separate execution context, need different tool access than the main conversation, or want isolation between delegated work and your main context."
   },
   {
-    "id": 209,
+    "id": 74,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.2",
@@ -1582,7 +1582,7 @@ const EXAM_QUESTIONS = [
     "answer": "MCP servers provide external tools and integrations — they are an entirely different category from Skills. Skills add knowledge and expertise, while MCP servers connect Claude to external capabilities."
   },
   {
-    "id": 210,
+    "id": 75,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
@@ -1603,7 +1603,7 @@ const EXAM_QUESTIONS = [
     "answer": "(1) CLAUDE.md for always-on standards, (2) Skill for the on-demand migration checklist, (3) Hook for auto-testing on file save, (4) Subagent for isolated security audit delegation, (5) MCP server for Jira integration."
   },
   {
-    "id": 211,
+    "id": 76,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
@@ -1624,7 +1624,7 @@ const EXAM_QUESTIONS = [
     "answer": "Don't force everything into skills (or any single feature) when another option fits better. Each feature handles its own specialty — CLAUDE.md for always-on rules, Skills for on-demand expertise, Hooks for events, Subagents for isolation, MCP for external tools. Combine them instead."
   },
   {
-    "id": 212,
+    "id": 77,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -1645,7 +1645,7 @@ const EXAM_QUESTIONS = [
     "answer": "Check stop_reason returned by the API — continue the loop when it is 'tool_use' and terminate when it is 'end_turn' — rather than parsing assistant text for completion phrases. Text-based signals are unreliable because phrasing varies."
   },
   {
-    "id": 213,
+    "id": 78,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -1666,7 +1666,7 @@ const EXAM_QUESTIONS = [
     "answer": "The tool result was never appended to the conversation history before the next API call, so Claude has no information about what happened and cannot reason about it in the next turn."
   },
   {
-    "id": 214,
+    "id": 79,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.2",
@@ -1687,7 +1687,7 @@ const EXAM_QUESTIONS = [
     "answer": "Route all inter-subagent communication through the coordinator. A hub-and-spoke architecture keeps the coordinator as the single point of observability, error handling, and information routing — direct subagent-to-subagent channels break that."
   },
   {
-    "id": 215,
+    "id": 80,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -1709,7 +1709,7 @@ const EXAM_QUESTIONS = [
     "answer": "The coordinator should analyze each query's complexity and dynamically select only the subagents actually needed for that query, rather than always routing through the full pipeline regardless of what the request requires."
   },
   {
-    "id": 216,
+    "id": 81,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -1731,7 +1731,7 @@ const EXAM_QUESTIONS = [
     "answer": "allowedTools must explicitly include \"Task\" for a coordinator to be permitted to spawn subagents. Without it in the allowlist, the coordinator has no authorization to invoke the Task tool at all, regardless of what other tools it has."
   },
   {
-    "id": 217,
+    "id": 82,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -1753,7 +1753,7 @@ const EXAM_QUESTIONS = [
     "answer": "Subagents do not automatically inherit the coordinator's conversation history or share memory between invocations. The coordinator must explicitly include the complete prior findings directly in the subagent's prompt."
   },
   {
-    "id": 218,
+    "id": 83,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.4",
@@ -1774,7 +1774,7 @@ const EXAM_QUESTIONS = [
     "answer": "Add a programmatic prerequisite — a hook or gate — that blocks the withdrawal tool call until an identity-verification tool has returned a confirmed result. Prompt instructions alone have a non-zero failure rate and are insufficient for deterministic compliance requirements like this one."
   },
   {
-    "id": 219,
+    "id": 84,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -1796,7 +1796,7 @@ const EXAM_QUESTIONS = [
     "answer": "Compile a structured handoff summary — customer details, root cause analysis, and a recommended action — rather than forwarding the raw transcript. The human agent lacks the context the AI agent built up over the conversation and needs it presented directly, not buried in a transcript."
   },
   {
-    "id": 220,
+    "id": 85,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -1817,7 +1817,7 @@ const EXAM_QUESTIONS = [
     "answer": "Implement a PostToolUse hook that normalizes the heterogeneous data formats into a consistent shape before the results reach the model, rather than relying on the model to interpret inconsistent formats correctly on every turn."
   },
   {
-    "id": 221,
+    "id": 86,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -1839,7 +1839,7 @@ const EXAM_QUESTIONS = [
     "answer": "Implement a tool-call interception hook that blocks process_refund calls above $500 and redirects to the escalation workflow. This provides a guaranteed compliance boundary that prompt instructions alone cannot provide."
   },
   {
-    "id": 222,
+    "id": 87,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
@@ -1861,7 +1861,7 @@ const EXAM_QUESTIONS = [
     "answer": "Prompt chaining: a fixed sequential pipeline of steps is appropriate because the review criteria and their order are predictable and don't need to change based on what's discovered along the way."
   },
   {
-    "id": 223,
+    "id": 88,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -1883,7 +1883,7 @@ const EXAM_QUESTIONS = [
     "answer": "Dynamic adaptive decomposition: first map the codebase's structure, identify high-impact areas, then build a prioritized plan that adapts as dependencies and gaps are discovered — a fixed pipeline can't be written for a task whose shape isn't known in advance."
   },
   {
-    "id": 224,
+    "id": 89,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -1905,7 +1905,7 @@ const EXAM_QUESTIONS = [
     "answer": "Inform the resumed session about the specific file changes so Claude performs targeted re-analysis, rather than assuming prior tool results and findings are still valid after time has passed and other people have made changes."
   },
   {
-    "id": 225,
+    "id": 90,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -1927,7 +1927,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use fork_session to create independent branches from the shared analysis baseline, so each refactoring strategy can be explored in its own isolated context without interference from the other."
   },
   {
-    "id": 226,
+    "id": 91,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -1948,7 +1948,7 @@ const EXAM_QUESTIONS = [
     "answer": "Using an iteration cap as the primary stopping mechanism instead of relying on stop_reason. A cap can be a reasonable safety net, but the loop's fundamental exit condition should be end_turn — making the cap primary forces genuinely necessary work to be cut short."
   },
   {
-    "id": 227,
+    "id": 92,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.3",
@@ -1969,7 +1969,7 @@ const EXAM_QUESTIONS = [
     "answer": "The agentic loop should let Claude reason about which tool to call next based on context (model-driven decision-making), rather than following a pre-configured, fixed tool sequence regardless of the actual request."
   },
   {
-    "id": 228,
+    "id": 93,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -1990,7 +1990,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool results must be appended as tool_result content blocks correlated to the originating tool_use id, not as generic freeform text — Claude's ability to reason about the result depends on the API's structured connection between the call and its result."
   },
   {
-    "id": 229,
+    "id": 94,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -2011,7 +2011,7 @@ const EXAM_QUESTIONS = [
     "answer": "Explicitly handle \"tool_use\" and \"end_turn\" as the two meaningful states, and treat other stop_reason values like \"max_tokens\" as a distinct case requiring different handling, rather than lumping every non-\"tool_use\" value into \"done.\""
   },
   {
-    "id": 230,
+    "id": 95,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.1",
@@ -2032,7 +2032,7 @@ const EXAM_QUESTIONS = [
     "answer": "stop_reason is the authoritative signal for whether Claude intends to call a tool (\"tool_use\") or has finished (\"end_turn\") — inferring intent from the shape of the response text is unreliable regardless of the heuristic used."
   },
   {
-    "id": 231,
+    "id": 96,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -2054,7 +2054,7 @@ const EXAM_QUESTIONS = [
     "answer": "A pre-configured decision tree can only match single predefined trigger phrases and picks one branch, whereas letting Claude reason over the full context lets it recognize the message requires multiple tools and call them appropriately, not based on a keyword match."
   },
   {
-    "id": 232,
+    "id": 97,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2076,7 +2076,7 @@ const EXAM_QUESTIONS = [
     "answer": "The coordinator, not the individual subagents, should own task decomposition, delegation, and result aggregation — subagents deciding their own scope independently removes the single point of oversight needed for complete, non-redundant coverage."
   },
   {
-    "id": 233,
+    "id": 98,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2098,7 +2098,7 @@ const EXAM_QUESTIONS = [
     "answer": "The coordinator's task decomposition was too narrow, capturing only a subset of the broad topic's actual scope — this is a specific risk with broad research topics, where an incomplete decomposition silently produces an incomplete final report even though every subagent executes its assignment correctly."
   },
   {
-    "id": 234,
+    "id": 99,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2120,7 +2120,7 @@ const EXAM_QUESTIONS = [
     "answer": "An iterative refinement loop, where the coordinator evaluates the synthesis output for coverage gaps, re-delegates to search and analysis subagents with targeted follow-up queries, and re-invokes synthesis until coverage is sufficient — rather than treating the first pass as final."
   },
   {
-    "id": 235,
+    "id": 100,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2142,7 +2142,7 @@ const EXAM_QUESTIONS = [
     "answer": "The coordinator should partition the research scope across subagents by assigning distinct subtopics or source types to each — for example, direct competitors to one agent and adjacent market entrants to another — rather than giving multiple agents the same broad assignment."
   },
   {
-    "id": 236,
+    "id": 101,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2164,7 +2164,7 @@ const EXAM_QUESTIONS = [
     "answer": "The coordinator should analyze each query's actual requirements and dynamically decide which subagents to invoke, rather than routing every request through the same fixed set regardless of complexity — uniformity for its own sake trades away real cost and latency savings on simpler requests."
   },
   {
-    "id": 237,
+    "id": 102,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.2",
@@ -2185,7 +2185,7 @@ const EXAM_QUESTIONS = [
     "answer": "A hub-and-spoke architecture, where the coordinator manages all inter-subagent communication and error handling centrally — this gives the coordinator, rather than each isolated subagent, the full picture needed to make a sensible recovery decision."
   },
   {
-    "id": 238,
+    "id": 103,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2207,7 +2207,7 @@ const EXAM_QUESTIONS = [
     "answer": "Result aggregation is properly the coordinator's responsibility, not an individual subagent's — the coordinator, which orchestrated the delegation in the first place, should own reconciling and merging subagent outputs before any downstream synthesis or writing occurs."
   },
   {
-    "id": 239,
+    "id": 104,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2229,7 +2229,7 @@ const EXAM_QUESTIONS = [
     "answer": "Routing all subagent communication through the coordinator (hub-and-spoke architecture) gives full observability into every step of the pipeline — a decentralized, direct-communication design would not offer this same traceability."
   },
   {
-    "id": 240,
+    "id": 105,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.3",
@@ -2250,7 +2250,7 @@ const EXAM_QUESTIONS = [
     "answer": "Each subagent type should have its own AgentDefinition — its own description, system prompt, and tool restrictions — rather than all subagent types sharing one generic configuration differentiated only by runtime task text."
   },
   {
-    "id": 241,
+    "id": 106,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2272,7 +2272,7 @@ const EXAM_QUESTIONS = [
     "answer": "Emit multiple Task tool calls within a single coordinator response, rather than issuing them across separate sequential turns — this lets independent subagents run in parallel instead of being serialized unnecessarily."
   },
   {
-    "id": 242,
+    "id": 107,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2294,7 +2294,7 @@ const EXAM_QUESTIONS = [
     "answer": "The search subagent should return structured data that separates content from metadata — distinct fields for the claim, source URL, document name, and page number — rather than a single unstructured prose block, so downstream agents can preserve attribution reliably."
   },
   {
-    "id": 243,
+    "id": 108,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2316,7 +2316,7 @@ const EXAM_QUESTIONS = [
     "answer": "Coordinator prompts should specify research goals and quality criteria rather than rigid step-by-step procedural instructions — this gives subagents adaptability to handle situations the fixed procedure didn't anticipate, while still working toward the right outcome."
   },
   {
-    "id": 244,
+    "id": 109,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2338,7 +2338,7 @@ const EXAM_QUESTIONS = [
     "answer": "Fork-based session management lets each subagent branch off from the same shared analysis baseline independently, so each hypothesis is explored in its own isolated context without cross-contamination, while avoiding redoing the expensive initial analysis for each branch."
   },
   {
-    "id": 245,
+    "id": 110,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2360,7 +2360,7 @@ const EXAM_QUESTIONS = [
     "answer": "Subagent context must be explicitly provided in the prompt at spawn time — including the specific failing test, error output, and relevant file references — since subagents do not automatically inherit the coordinator's context or memory from prior invocations."
   },
   {
-    "id": 246,
+    "id": 111,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2382,7 +2382,7 @@ const EXAM_QUESTIONS = [
     "answer": "Each subagent's AgentDefinition should restrict tool access to only what that subagent's role actually requires, rather than granting broad access by default — scoping tools to the role reduces the chance of misuse when instructions are ambiguous."
   },
   {
-    "id": 247,
+    "id": 112,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -2404,7 +2404,7 @@ const EXAM_QUESTIONS = [
     "answer": "Any agent — coordinator or subagent — that needs to spawn further subagents must have \"Task\" explicitly included in its own allowedTools; the permission is scoped to whichever agent is attempting the delegation, not granted automatically to every agent in the system."
   },
   {
-    "id": 248,
+    "id": 113,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -2425,7 +2425,7 @@ const EXAM_QUESTIONS = [
     "answer": "Prompt instructions alone have a non-zero failure rate, which is unacceptable when the consequence of failure is serious — this calls for programmatic enforcement, such as a hook that intercepts and blocks specific-dosage language before a response is sent, rather than relying solely on instructions."
   },
   {
-    "id": 249,
+    "id": 114,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.4",
@@ -2446,7 +2446,7 @@ const EXAM_QUESTIONS = [
     "answer": "Decompose the multi-concern request into its distinct individual items, investigate each one using shared context so information gathered for one doesn't need to be re-fetched for another, and then synthesize a single unified resolution addressing all three concerns together."
   },
   {
-    "id": 250,
+    "id": 115,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -2468,7 +2468,7 @@ const EXAM_QUESTIONS = [
     "answer": "A structured handoff summary should include specifics such as the customer's identifying details, the root cause of the issue as determined by the agent's investigation, and a recommended next action — not a vague one-line note that forces the human to redo the investigation."
   },
   {
-    "id": 251,
+    "id": 116,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -2490,7 +2490,7 @@ const EXAM_QUESTIONS = [
     "answer": "This is the difference between prompt-based guidance and programmatic enforcement — a hook or prerequisite gate that physically blocks the downstream write until validation has completed provides a deterministic guarantee that prompt instructions, however clear, cannot."
   },
   {
-    "id": 252,
+    "id": 117,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.4",
@@ -2511,7 +2511,7 @@ const EXAM_QUESTIONS = [
     "answer": "Programmatic enforcement is warranted where deterministic compliance is required — such as identity verification before financial operations — because prompt instructions have a non-zero failure rate; for low-stakes actions where an occasional imperfect result has no real consequence, prompt-based guidance is a proportionate choice."
   },
   {
-    "id": 253,
+    "id": 118,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -2532,7 +2532,7 @@ const EXAM_QUESTIONS = [
     "answer": "If the business rule requires a guaranteed compliance boundary that must never be violated regardless of how the request is phrased, a hook provides that deterministic guarantee, whereas prompt instructions only shift the probability of compliance without guaranteeing it."
   },
   {
-    "id": 254,
+    "id": 119,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -2553,7 +2553,7 @@ const EXAM_QUESTIONS = [
     "answer": "A PostToolUse hook can intercept the tool's result and strip out the sensitive internal-only fields before the data reaches the model, transforming the raw tool output into a safe, filtered version without needing to modify the tool's implementation."
   },
   {
-    "id": 255,
+    "id": 120,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -2574,7 +2574,7 @@ const EXAM_QUESTIONS = [
     "answer": "A tool call interception hook that inspects outgoing delete_file calls and blocks any call whose target path matches the protected pattern, before the tool actually executes — this enforces the restriction regardless of the agent's reasoning path."
   },
   {
-    "id": 256,
+    "id": 121,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -2595,7 +2595,7 @@ const EXAM_QUESTIONS = [
     "answer": "If failing to follow the rule would have a real consequence and the rule must hold every time without exception, it needs a hook for guaranteed enforcement; if occasional deviation is tolerable, prompt-based guidance is proportionate and sufficient."
   },
   {
-    "id": 257,
+    "id": 122,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -2616,7 +2616,7 @@ const EXAM_QUESTIONS = [
     "answer": "A PostToolUse hook that normalizes all three pricing formats into a single consistent representation before the data reaches the model, rather than expecting the model to correctly interpret and reconcile inconsistent formats on every turn."
   },
   {
-    "id": 258,
+    "id": 123,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.5",
@@ -2637,7 +2637,7 @@ const EXAM_QUESTIONS = [
     "answer": "Blocking a policy-violating tool call needs to happen before the tool executes, while normalizing tool results happens after the tool has already run (PostToolUse) — these are two distinct interception points, and an after-the-fact hook can't prevent an action that already executed."
   },
   {
-    "id": 260,
+    "id": 124,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.3",
@@ -2658,7 +2658,7 @@ const EXAM_QUESTIONS = [
     "answer": "An adaptive investigation plan, where the agent generates its next subtasks based on what it discovers at each step, rather than following a fixed checklist regardless of intermediate findings — this lets the agent stop unnecessary work once the root cause is found."
   },
   {
-    "id": 261,
+    "id": 125,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -2680,7 +2680,7 @@ const EXAM_QUESTIONS = [
     "answer": "Prompt chaining fits better here, since the review criteria are fixed, predictable, and identical across every contract — dynamic adaptive decomposition is suited to open-ended tasks where the right subtasks can't be known in advance, which isn't the case here."
   },
   {
-    "id": 262,
+    "id": 126,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.6",
@@ -2701,7 +2701,7 @@ const EXAM_QUESTIONS = [
     "answer": "Dynamic adaptive decomposition fits, since the actual subtasks needed depend entirely on what's discovered during investigation — a fixed prompt chain would require knowing the right sequence of checks in advance, which isn't possible for an open-ended diagnostic task like this."
   },
   {
-    "id": 263,
+    "id": 127,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "task": "1.6",
@@ -2722,7 +2722,7 @@ const EXAM_QUESTIONS = [
     "answer": "For genuinely open-ended tasks, the right subtasks can't be fully known in advance — a rigid checklist either misses situations it wasn't designed for or wastes effort completing irrelevant steps once the real issue is found, while an adaptive plan stays relevant to what's actually discovered."
   },
   {
-    "id": 264,
+    "id": 128,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2744,7 +2744,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use --resume with the specific session name for the security review, which continues that particular named conversation directly, rather than risking ambiguity by resuming without specifying which of the three sessions is intended."
   },
   {
-    "id": 265,
+    "id": 129,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2766,7 +2766,7 @@ const EXAM_QUESTIONS = [
     "answer": "Starting a new session with a structured summary of what was previously learned is more reliable than resuming with stale tool results, since resuming would carry forward outdated file contents and test outputs that no longer reflect the current state of the codebase."
   },
   {
-    "id": 266,
+    "id": 130,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2788,7 +2788,7 @@ const EXAM_QUESTIONS = [
     "answer": "fork_session, to create two independent branches from the shared analysis baseline, so each testing strategy can be explored and evaluated on its own without contaminating the other's context or file changes."
   },
   {
-    "id": 267,
+    "id": 131,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2810,7 +2810,7 @@ const EXAM_QUESTIONS = [
     "answer": "Explicitly inform the resumed session about which specific files changed since the last session, so Claude performs targeted re-analysis of just those files, rather than assuming the previously analyzed state of every file is still accurate."
   },
   {
-    "id": 268,
+    "id": 132,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 2,
@@ -2832,7 +2832,7 @@ const EXAM_QUESTIONS = [
     "answer": "Resume when the prior context — including tool results and file state — is still mostly valid and hasn't gone stale; start fresh with an injected structured summary when the prior tool results are stale, such as after significant time has passed or other changes were made to relevant files."
   },
   {
-    "id": 269,
+    "id": 133,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2854,7 +2854,7 @@ const EXAM_QUESTIONS = [
     "answer": "--resume continues a specific named prior conversation as a single ongoing thread, while fork_session creates a new, independent branch from a shared baseline so multiple divergent approaches can be explored separately without affecting each other — they serve different purposes and aren't interchangeable."
   },
   {
-    "id": 270,
+    "id": 134,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2876,7 +2876,7 @@ const EXAM_QUESTIONS = [
     "answer": "fork_session lets each of the three approaches branch off from the single already-completed analysis baseline, avoiding the need to redo that expensive initial work for every approach, while still keeping each approach's subsequent exploration isolated from the others."
   },
   {
-    "id": 271,
+    "id": 135,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -2898,7 +2898,7 @@ const EXAM_QUESTIONS = [
     "answer": "Starting completely fresh with no prior context at all, when the prior context was actually still valid, discards genuinely useful information and forces redundant re-exploration — --resume (or a fresh session with an injected summary, when appropriate) preserves useful prior understanding instead of throwing it away by default."
   },
   {
-    "id": 272,
+    "id": 136,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -2919,7 +2919,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool descriptions are the primary mechanism Claude uses to select between tools; with descriptions this minimal, there isn't enough information to reliably differentiate when each tool applies, so selection becomes effectively arbitrary."
   },
   {
-    "id": 273,
+    "id": 137,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -2940,7 +2940,7 @@ const EXAM_QUESTIONS = [
     "answer": "The description should specify the input formats it accepts, example queries, and edge cases such as multiple-match or no-match scenarios — boundary information the current description omits entirely, leaving the model to guess."
   },
   {
-    "id": 274,
+    "id": 138,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 6,
@@ -2962,7 +2962,7 @@ const EXAM_QUESTIONS = [
     "answer": "The two descriptions overlap heavily in what they claim to do, giving the model no clear basis for choosing between them — ambiguous or overlapping descriptions are a direct cause of tool misrouting."
   },
   {
-    "id": 275,
+    "id": 139,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -2983,7 +2983,7 @@ const EXAM_QUESTIONS = [
     "answer": "The system prompt's wording is keyword-sensitive and is overriding the well-written tool description, creating an unintended association that pulls the agent toward search_web regardless of whether the request actually needs it."
   },
   {
-    "id": 276,
+    "id": 140,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -3004,7 +3004,7 @@ const EXAM_QUESTIONS = [
     "answer": "Clearly differentiate the tool's purpose, expected inputs and outputs, and specifically when to use it versus similar alternative tools — a description should answer both what a tool does and when Claude should reach for it over other options."
   },
   {
-    "id": 277,
+    "id": 141,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -3025,7 +3025,7 @@ const EXAM_QUESTIONS = [
     "answer": "Rename analyze_content to something like extract_web_results with a web-specific description, so the two tools' purposes no longer overlap and each has a distinct, clear scope that reduces confusion."
   },
   {
-    "id": 278,
+    "id": 142,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 6,
@@ -3047,7 +3047,7 @@ const EXAM_QUESTIONS = [
     "answer": "Split the generic tool into purpose-specific tools with defined input/output contracts — for example, extract_data_points, summarize_content, and verify_claim_against_source — so each has a clear, unambiguous role instead of relying on a mode parameter."
   },
   {
-    "id": 279,
+    "id": 143,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -3068,7 +3068,7 @@ const EXAM_QUESTIONS = [
     "answer": "Review the system prompt for keyword-sensitive instructions that might be creating unintended tool associations and overriding otherwise well-written tool descriptions — the problem may not be the descriptions at all."
   },
   {
-    "id": 280,
+    "id": 144,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 6,
@@ -3090,7 +3090,7 @@ const EXAM_QUESTIONS = [
     "answer": "The MCP isError flag pattern, which explicitly marks a tool response as a failure rather than relying on the agent to infer failure from the content of the response text alone."
   },
   {
-    "id": 281,
+    "id": 145,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -3111,7 +3111,7 @@ const EXAM_QUESTIONS = [
     "answer": "No — these represent distinct error categories (transient, validation, business, and permission errors respectively), and distinguishing between them lets the agent make an appropriate response for each, rather than treating every failure identically."
   },
   {
-    "id": 282,
+    "id": 146,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -3132,7 +3132,7 @@ const EXAM_QUESTIONS = [
     "answer": "Uniform, generic error responses hide the information the agent needs to make an appropriate recovery decision — without knowing whether a failure is retryable, the agent can't distinguish between a case worth retrying and one that never will be."
   },
   {
-    "id": 283,
+    "id": 147,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -3153,7 +3153,7 @@ const EXAM_QUESTIONS = [
     "answer": "Structured metadata indicating whether the error is retryable, so the agent can skip retrying errors that are fundamentally non-retryable instead of wasting attempts on failures that can't be resolved by simply trying again."
   },
   {
-    "id": 284,
+    "id": 148,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -3174,7 +3174,7 @@ const EXAM_QUESTIONS = [
     "answer": "An errorCategory field (such as transient, validation, or permission), an isRetryable boolean, and a human-readable description — giving the agent both the classification needed for automated decisions and enough context to explain the failure if needed."
   },
   {
-    "id": 285,
+    "id": 149,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -3195,7 +3195,7 @@ const EXAM_QUESTIONS = [
     "answer": "The error response should include a retriable: false flag along with a customer-friendly explanation of the business rule violation, so the agent knows not to retry and can communicate the actual reason to the customer."
   },
   {
-    "id": 286,
+    "id": 150,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -3216,7 +3216,7 @@ const EXAM_QUESTIONS = [
     "answer": "The subagent should attempt local recovery for transient failures itself, and only propagate to the coordinator errors it genuinely cannot resolve locally, along with partial results and what was attempted — reserving coordinator involvement for failures that actually need it."
   },
   {
-    "id": 287,
+    "id": 151,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.2",
@@ -3237,7 +3237,7 @@ const EXAM_QUESTIONS = [
     "answer": "Access failures (like a backend being unreachable, which may warrant a retry) from valid empty results (a successful query that legitimately found nothing) — conflating these leads the agent to misreport outages as simple non-matches."
   },
   {
-    "id": 288,
+    "id": 152,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -3258,7 +3258,7 @@ const EXAM_QUESTIONS = [
     "answer": "Giving an agent access to too many tools degrades tool selection reliability by increasing decision complexity — more available options, most of them irrelevant to any given task, make it harder for the model to consistently pick the right one."
   },
   {
-    "id": 289,
+    "id": 153,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -3279,7 +3279,7 @@ const EXAM_QUESTIONS = [
     "answer": "Agents given tools outside their specialization tend to misuse them — the synthesis agent having web-search access encourages behavior outside its intended role, undermining the separation of concerns the multi-agent design was built around."
   },
   {
-    "id": 290,
+    "id": 154,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -3300,7 +3300,7 @@ const EXAM_QUESTIONS = [
     "answer": "Scoped tool access — giving each agent only the tools needed for its specific role, with limited cross-role tools reserved for specific high-frequency needs — rather than broad access for flexibility, which increases the risk of misuse and selection errors."
   },
   {
-    "id": 291,
+    "id": 155,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -3321,7 +3321,7 @@ const EXAM_QUESTIONS = [
     "answer": "\"auto\" lets the model choose whether to call a tool at all or return conversational text instead; \"any\" forces the model to call some tool but lets it pick which one; forced selection (naming a specific tool) requires that exact tool to be called."
   },
   {
-    "id": 292,
+    "id": 156,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -3342,7 +3342,7 @@ const EXAM_QUESTIONS = [
     "answer": "Restrict each subagent's tool set to only those tools relevant to its own role, preventing the cross-specialization misuse that comes from an agent having access to tools outside what its role actually requires."
   },
   {
-    "id": 293,
+    "id": 157,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.1",
@@ -3363,7 +3363,7 @@ const EXAM_QUESTIONS = [
     "answer": "Replace the generic tool with a more constrained alternative — for example, a load_document tool that validates document URLs before fetching — narrowing the tool's scope to what's actually needed rather than leaving an unconstrained general-purpose tool available."
   },
   {
-    "id": 294,
+    "id": 158,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
@@ -3385,7 +3385,7 @@ const EXAM_QUESTIONS = [
     "answer": "Give the synthesis agent a scoped tool for the specific high-frequency need — such as a limited verify_fact tool — while still routing genuinely complex verifications through the coordinator to the web-search agent as before."
   },
   {
-    "id": 295,
+    "id": 159,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 6,
@@ -3407,7 +3407,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use tool_choice with forced selection (specifying extract_metadata by name) to ensure that specific tool is called first, then process the subsequent enrichment steps in follow-up turns once metadata is available."
   },
   {
-    "id": 296,
+    "id": 160,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 6,
@@ -3429,7 +3429,7 @@ const EXAM_QUESTIONS = [
     "answer": "Set tool_choice to \"any,\" which guarantees the model calls some tool rather than returning conversational text, while still letting it choose which of the available extraction tools fits the document, since the specific type isn't known ahead of time."
   },
   {
-    "id": 297,
+    "id": 161,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3451,7 +3451,7 @@ const EXAM_QUESTIONS = [
     "answer": "The shared Jira server belongs in the project-level .mcp.json, so it's version-controlled and available to the whole team; the personal experimental server belongs in the user-level ~/.claude.json, so it stays private to that developer."
   },
   {
-    "id": 298,
+    "id": 162,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3473,7 +3473,7 @@ const EXAM_QUESTIONS = [
     "answer": "Environment variable expansion, such as referencing ${GITHUB_TOKEN} in .mcp.json rather than a literal token value — the actual secret lives in each developer's local environment, never in the committed configuration file itself."
   },
   {
-    "id": 299,
+    "id": 163,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3495,7 +3495,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tools from all configured MCP servers are discovered at connection time and become available to the agent simultaneously — the agent doesn't need to be told which server to check; it selects among all currently available tools based on the request."
   },
   {
-    "id": 300,
+    "id": 164,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3517,7 +3517,7 @@ const EXAM_QUESTIONS = [
     "answer": "MCP resources, which can expose a content catalog — such as a summary of issue categories, statuses, or a documentation hierarchy — directly to the agent, giving it visibility into what's available without requiring exploratory tool calls."
   },
   {
-    "id": 301,
+    "id": 165,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3539,7 +3539,7 @@ const EXAM_QUESTIONS = [
     "answer": "Configure the server in the project-scoped .mcp.json with the authentication token referenced via environment variable expansion, so the server itself is shared and version-controlled while each developer's actual token remains local to their own environment."
   },
   {
-    "id": 302,
+    "id": 166,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3561,7 +3561,7 @@ const EXAM_QUESTIONS = [
     "answer": "The user-scoped ~/.claude.json, which keeps personal or experimental MCP servers private to that individual developer and separate from the project-level configuration the whole team shares."
   },
   {
-    "id": 303,
+    "id": 167,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3583,7 +3583,7 @@ const EXAM_QUESTIONS = [
     "answer": "Enhance the MCP tool's description to explain its capabilities and outputs in more detail — a vague or under-described MCP tool will lose out to a familiar built-in tool like Grep, even when objectively more capable, if its description doesn't make that advantage clear."
   },
   {
-    "id": 304,
+    "id": 168,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3605,7 +3605,7 @@ const EXAM_QUESTIONS = [
     "answer": "Choose the existing community MCP server for standard integrations like Jira, reserving custom server implementations for genuinely team-specific workflows that an off-the-shelf server doesn't cover."
   },
   {
-    "id": 305,
+    "id": 169,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3627,7 +3627,7 @@ const EXAM_QUESTIONS = [
     "answer": "Expose the documentation hierarchy as an MCP resource — a content catalog the agent can inspect directly — rather than forcing it to discover the available categories indirectly through trial-and-error tool calls."
   },
   {
-    "id": 306,
+    "id": 170,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3649,7 +3649,7 @@ const EXAM_QUESTIONS = [
     "answer": "Yes — tools from every configured MCP server are available to the agent simultaneously once connected, so the model may reach for any of them based on its judgment of relevance, not just the server most recently added or the one the developer had in mind for a specific task."
   },
   {
-    "id": 307,
+    "id": 171,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3671,7 +3671,7 @@ const EXAM_QUESTIONS = [
     "answer": "Grep, which searches file contents for patterns like function names, error messages, or import statements — exactly the kind of content-based search needed to find every call site of a specific function."
   },
   {
-    "id": 308,
+    "id": 172,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3693,7 +3693,7 @@ const EXAM_QUESTIONS = [
     "answer": "Glob, which matches file paths by name or extension pattern — exactly suited to finding files like **/*.test.tsx based on their naming convention rather than their content."
   },
   {
-    "id": 309,
+    "id": 173,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 2,
@@ -3715,7 +3715,7 @@ const EXAM_QUESTIONS = [
     "answer": "Edit, which is designed for targeted modifications using unique text matching — it changes only the specific matched text rather than requiring the full file to be read and rewritten, unlike Read followed by Write."
   },
   {
-    "id": 310,
+    "id": 174,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 2,
@@ -3737,7 +3737,7 @@ const EXAM_QUESTIONS = [
     "answer": "Fall back to Read followed by Write — loading the full file contents, then writing back the modified version — since Edit specifically requires the anchor text to be unique, and Read+Write can handle a full-file rewrite even when the target text isn't unique."
   },
   {
-    "id": 311,
+    "id": 175,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 2,
@@ -3759,7 +3759,7 @@ const EXAM_QUESTIONS = [
     "answer": "Grep, since it searches file contents for patterns like specific strings or error messages — the fastest way to locate exactly where that error message text originates in the source."
   },
   {
-    "id": 312,
+    "id": 176,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3781,7 +3781,7 @@ const EXAM_QUESTIONS = [
     "answer": "Glob fits, since the task is about matching file names by pattern (**/*.config.json) rather than searching file contents — Grep would be the wrong choice since there's no specific text content being searched for, only a naming pattern."
   },
   {
-    "id": 313,
+    "id": 177,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 2,
@@ -3803,7 +3803,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use Read to load the full file's contents first, then use Write to save the modified version back — this reliable two-step fallback works even when Edit's requirement for unique anchor text can't be satisfied due to repeated content."
   },
   {
-    "id": 314,
+    "id": 178,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3825,7 +3825,7 @@ const EXAM_QUESTIONS = [
     "answer": "Start with Grep to find entry points related to the feature, then use Read to follow imports and trace flows from there — building understanding incrementally based on what's actually relevant, rather than reading the entire codebase upfront."
   },
   {
-    "id": 315,
+    "id": 179,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3847,7 +3847,7 @@ const EXAM_QUESTIONS = [
     "answer": "First identify all the exported names the function is re-exported under across the wrapper modules, then search for each of those names individually across the codebase — a single search for the original name alone would miss usages that go through a re-exported alias."
   },
   {
-    "id": 316,
+    "id": 180,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -3869,7 +3869,7 @@ const EXAM_QUESTIONS = [
     "answer": "Bash, since running the test suite is an execution task, not a content-search or file-pattern-matching task — Grep and Glob are suited to locating text or files, not to invoking and observing the results of running a command."
   },
   {
-    "id": 317,
+    "id": 181,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -3891,7 +3891,7 @@ const EXAM_QUESTIONS = [
     "answer": "User-level CLAUDE.md settings apply only to that individual user and are not shared with teammates via version control — the conventions need to be in the project-level CLAUDE.md to reach every team member."
   },
   {
-    "id": 318,
+    "id": 182,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -3913,7 +3913,7 @@ const EXAM_QUESTIONS = [
     "answer": "The @import syntax, which lets CLAUDE.md reference external files so each package's maintainers can selectively include only the standards files relevant to their own package, rather than loading one monolithic file for everyone."
   },
   {
-    "id": 319,
+    "id": 183,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -3935,7 +3935,7 @@ const EXAM_QUESTIONS = [
     "answer": "Split the large CLAUDE.md into focused, topic-specific files inside .claude/rules/ — for example testing.md, api-conventions.md, and deployment.md — as an alternative to one monolithic file."
   },
   {
-    "id": 320,
+    "id": 184,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -3957,7 +3957,7 @@ const EXAM_QUESTIONS = [
     "answer": "Move the frontend-specific conventions into a directory-level CLAUDE.md placed inside the /frontend subdirectory itself, so they apply only when working within that directory rather than being loaded for every task."
   },
   {
-    "id": 321,
+    "id": 185,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
@@ -3978,7 +3978,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use @import in the payments package's CLAUDE.md to selectively reference the shared security standards file relevant to their domain, alongside their own package-specific content, rather than pulling in every standards file company-wide."
   },
   {
-    "id": 322,
+    "id": 186,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4000,7 +4000,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use the /memory command to verify exactly which memory files are currently loaded, which helps diagnose inconsistent behavior across sessions by showing what's actually in effect rather than guessing based on the file hierarchy alone."
   },
   {
-    "id": 323,
+    "id": 187,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4022,7 +4022,7 @@ const EXAM_QUESTIONS = [
     "answer": "A directory-level CLAUDE.md placed inside that specific subdirectory — since the conventions apply uniformly to everything within that directory with no further granularity needed, a directory-scoped CLAUDE.md is a direct, simple fit."
   },
   {
-    "id": 324,
+    "id": 188,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4044,7 +4044,7 @@ const EXAM_QUESTIONS = [
     "answer": "Project-level CLAUDE.md can be placed either directly at the project root or inside .claude/CLAUDE.md — both are valid locations for project-level configuration, unlike user-level configuration which specifically lives in the user's home directory."
   },
   {
-    "id": 325,
+    "id": 189,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4066,7 +4066,7 @@ const EXAM_QUESTIONS = [
     "answer": "~/.claude/commands/, since this is a personal command not meant to be shared via version control — placing it in the project's .claude/commands/ would make it available to every teammate who clones the repo."
   },
   {
-    "id": 326,
+    "id": 190,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -4088,7 +4088,7 @@ const EXAM_QUESTIONS = [
     "answer": "context: fork, which runs the skill in an isolated sub-agent context — the skill's verbose intermediate output stays contained there rather than polluting the main conversation, with only the final result surfacing back."
   },
   {
-    "id": 327,
+    "id": 191,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4110,7 +4110,7 @@ const EXAM_QUESTIONS = [
     "answer": "Create a personal variant in ~/.claude/skills/ with a different name from the shared project skill — this avoids both modifying the shared team version and creating a naming conflict that could shadow the project skill for others."
   },
   {
-    "id": 329,
+    "id": 192,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4132,7 +4132,7 @@ const EXAM_QUESTIONS = [
     "answer": "context: fork, since it runs the skill's exploratory brainstorming in an isolated sub-agent context — this keeps the noisy back-and-forth out of the main conversation, surfacing back only what's actually useful for the decision."
   },
   {
-    "id": 330,
+    "id": 193,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -4154,7 +4154,7 @@ const EXAM_QUESTIONS = [
     "answer": "Configure allowed-tools in the skill's frontmatter to limit it to read-only tools such as Read, Grep, and Glob, which restricts what Claude can do while the skill is active regardless of how its instructions might otherwise be interpreted."
   },
   {
-    "id": 331,
+    "id": 194,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.2",
@@ -4175,7 +4175,7 @@ const EXAM_QUESTIONS = [
     "answer": "argument-hint, which prompts developers for required parameters when they invoke the skill without arguments — helping ensure the necessary input, like the ticket number, is actually supplied rather than assumed or guessed."
   },
   {
-    "id": 332,
+    "id": 195,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -4197,7 +4197,7 @@ const EXAM_QUESTIONS = [
     "answer": "A skill, since it loads on demand only when relevant to the current task — CLAUDE.md loads into every single conversation regardless of relevance, which would waste context on sessions that have nothing to do with migrations."
   },
   {
-    "id": 333,
+    "id": 196,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4219,7 +4219,7 @@ const EXAM_QUESTIONS = [
     "answer": "Yes — skills follow the same project-vs-personal scoping pattern, living in .claude/skills/ for project-scoped, team-shared skills or in the user's personal directory for individual skills, consistent with commands and CLAUDE.md."
   },
   {
-    "id": 334,
+    "id": 197,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4241,7 +4241,7 @@ const EXAM_QUESTIONS = [
     "answer": "Create a .claude/rules/ file with YAML frontmatter specifying a paths field with a glob pattern like terraform/**/*, so the rule loads only when editing files matching that pattern rather than being present for every task."
   },
   {
-    "id": 335,
+    "id": 198,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4263,7 +4263,7 @@ const EXAM_QUESTIONS = [
     "answer": "Path-scoped rules only load into context when a matching file is actually being edited, rather than being present in every session regardless of relevance — this reduces the irrelevant context and token usage from a monolithic, always-loaded CLAUDE.md."
   },
   {
-    "id": 336,
+    "id": 199,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4285,7 +4285,7 @@ const EXAM_QUESTIONS = [
     "answer": "Directory-level CLAUDE.md files are tied to specific directories, but test files aren't confined to one directory — a path-specific rule using a glob pattern like **/*.test.tsx can apply consistently based on file naming regardless of which directory the file lives in."
   },
   {
-    "id": 339,
+    "id": 200,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -4307,7 +4307,7 @@ const EXAM_QUESTIONS = [
     "answer": "If the conventions apply to files defined by type or naming pattern spread across many directories, a path-specific rule with a glob pattern is the better fit; if they apply uniformly to everything within one specific directory, a directory-level CLAUDE.md is the simpler, direct choice."
   },
   {
-    "id": 340,
+    "id": 201,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.4",
@@ -4328,7 +4328,7 @@ const EXAM_QUESTIONS = [
     "answer": "Enter plan mode to explore the codebase's current usage patterns, understand the scope of the migration, and design an implementation approach before making changes — exactly the large-scale, multi-file, architecturally significant task plan mode is designed for."
   },
   {
-    "id": 341,
+    "id": 202,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.4",
@@ -4349,7 +4349,7 @@ const EXAM_QUESTIONS = [
     "answer": "Direct execution, since this is a simple, well-scoped change with a clear fix already understood — plan mode's exploration and design phase would add unnecessary overhead for a task this straightforward."
   },
   {
-    "id": 342,
+    "id": 203,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -4371,7 +4371,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use the Explore subagent to isolate the verbose discovery phase, returning a summary to the main conversation rather than filling the primary context window with every file read and detail encountered."
   },
   {
-    "id": 343,
+    "id": 204,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.4",
@@ -4392,7 +4392,7 @@ const EXAM_QUESTIONS = [
     "answer": "Combine plan mode for the investigation and design phase — exploring the codebase and deciding on the migration approach — with direct execution once the planned approach is settled and the remaining work is mechanical."
   },
   {
-    "id": 344,
+    "id": 205,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.4",
@@ -4413,7 +4413,7 @@ const EXAM_QUESTIONS = [
     "answer": "Plan mode is well suited here, since the task involves multiple valid approaches with different tradeoffs — its exploration and design phase helps surface and weigh those options before committing to file changes, rather than committing to one approach by default."
   },
   {
-    "id": 345,
+    "id": 206,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.4",
@@ -4434,7 +4434,7 @@ const EXAM_QUESTIONS = [
     "answer": "The number of files touched alone isn't the deciding factor — what matters is whether the task involves architectural decisions, multiple valid approaches, or genuine ambiguity; a well-understood, mechanical change with a clear single outcome fits direct execution even across multiple locations."
   },
   {
-    "id": 346,
+    "id": 207,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -4456,7 +4456,7 @@ const EXAM_QUESTIONS = [
     "answer": "Delegate the verbose exploration phase to the Explore subagent, which isolates that phase's discovery output and returns a concise summary — keeping the main conversation focused on high-level coordination across the remaining phases."
   },
   {
-    "id": 347,
+    "id": 208,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.4",
@@ -4477,7 +4477,7 @@ const EXAM_QUESTIONS = [
     "answer": "Plan mode enables safe codebase exploration and design before committing to any actual changes, which would have surfaced the unaccounted-for dependency during the design phase — preventing the costly rework from discovering it only after changes were underway."
   },
   {
-    "id": 348,
+    "id": 209,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4498,7 +4498,7 @@ const EXAM_QUESTIONS = [
     "answer": "Provide 2-3 concrete input/output examples demonstrating exactly the expected transformation — concrete examples communicate expected transformations more reliably than prose descriptions alone, which are prone to inconsistent interpretation."
   },
   {
-    "id": 349,
+    "id": 210,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4519,7 +4519,7 @@ const EXAM_QUESTIONS = [
     "answer": "Write a test suite first covering the expected behavior, edge cases, and performance requirements, then iterate by sharing test failures with Claude to guide progressive improvement — rather than describing requirements in prose alone."
   },
   {
-    "id": 350,
+    "id": 211,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4540,7 +4540,7 @@ const EXAM_QUESTIONS = [
     "answer": "The interview pattern — having Claude ask clarifying questions to surface considerations the developer may not have anticipated, such as cache invalidation strategy or failure modes, before any implementation work starts."
   },
   {
-    "id": 351,
+    "id": 212,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4561,7 +4561,7 @@ const EXAM_QUESTIONS = [
     "answer": "Address the interacting validation bug and type error together in a single detailed message, since fixing them separately risks one fix interfering with the other, while the unrelated formatting issue can be handled as a separate, independent fix."
   },
   {
-    "id": 352,
+    "id": 213,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -4583,7 +4583,7 @@ const EXAM_QUESTIONS = [
     "answer": "Provide 2-4 targeted few-shot examples for the ambiguous scenarios, showing the reasoning for why one action was chosen over plausible alternatives — this helps Claude generalize the underlying judgment to similar novel cases."
   },
   {
-    "id": 353,
+    "id": 214,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4604,7 +4604,7 @@ const EXAM_QUESTIONS = [
     "answer": "Provide a specific test case with example input containing the null value and the expected correct output for that case — a concrete test case communicates exactly what correct handling looks like far more reliably than describing the edge case in prose."
   },
   {
-    "id": 354,
+    "id": 215,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4625,7 +4625,7 @@ const EXAM_QUESTIONS = [
     "answer": "Address both the race condition and the related error-handling adjustment together in a single detailed message, since the two interact directly — fixing them sequentially in isolation risks leaving the system inconsistent partway through."
   },
   {
-    "id": 355,
+    "id": 216,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4646,7 +4646,7 @@ const EXAM_QUESTIONS = [
     "answer": "The interview pattern, having Claude ask questions about the unresolved design considerations — such as the rate-limiting scope and violation-handling behavior — so these get decided deliberately before implementation."
   },
   {
-    "id": 356,
+    "id": 217,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.5",
@@ -4667,7 +4667,7 @@ const EXAM_QUESTIONS = [
     "answer": "Share the specific test failure with Claude to guide the next iteration — showing exactly which case failed and how lets Claude correct the specific gap, which is the core mechanic of test-driven iterative refinement."
   },
   {
-    "id": 359,
+    "id": 218,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -4689,7 +4689,7 @@ const EXAM_QUESTIONS = [
     "answer": "CLAUDE.md should document the project's testing standards, fixture conventions, and review criteria, since CLAUDE.md is the mechanism for providing this kind of project context to CI-invoked Claude Code."
   },
   {
-    "id": 360,
+    "id": 219,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -4711,7 +4711,7 @@ const EXAM_QUESTIONS = [
     "answer": "The same session retains reasoning context from generation, making it less likely to question its own prior decisions — an independent review instance, without that carried-over reasoning context, is more effective at catching subtle issues."
   },
   {
-    "id": 361,
+    "id": 220,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -4733,7 +4733,7 @@ const EXAM_QUESTIONS = [
     "answer": "Include the prior review findings in context when re-running the review, and instruct Claude to report only new or still-unaddressed issues — avoiding re-surfacing the same findings as duplicate comments on every subsequent run."
   },
   {
-    "id": 362,
+    "id": 221,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -4755,7 +4755,7 @@ const EXAM_QUESTIONS = [
     "answer": "Provide the existing test files in context so test generation is aware of what's already covered, avoiding suggestions of duplicate scenarios that are already handled by the existing test suite."
   },
   {
-    "id": 363,
+    "id": 222,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -4777,7 +4777,7 @@ const EXAM_QUESTIONS = [
     "answer": "Document testing standards, what counts as a valuable test criterion, and available fixtures in CLAUDE.md — giving CI-invoked Claude Code the context needed to generate higher-value tests rather than defaulting to trivial coverage."
   },
   {
-    "id": 364,
+    "id": 223,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -4799,7 +4799,7 @@ const EXAM_QUESTIONS = [
     "answer": "-p to run non-interactively in the pipeline, combined with --output-format json and --json-schema to enforce machine-parseable structured output — together these let the pipeline run automatically and produce output suitable for programmatic posting."
   },
   {
-    "id": 365,
+    "id": 224,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -4821,7 +4821,7 @@ const EXAM_QUESTIONS = [
     "answer": "Replace the vague instruction with explicit criteria — for example, \"flag comments only when the claimed behavior contradicts the actual code behavior\" — since specific, explicit criteria produce far more consistent results than a general instruction."
   },
   {
-    "id": 366,
+    "id": 225,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -4843,7 +4843,7 @@ const EXAM_QUESTIONS = [
     "answer": "General instructions like \"be conservative\" or \"only report high-confidence findings\" don't give the model concrete criteria to apply — they fail to improve precision the way specific, categorical criteria defining exactly which issues to report do."
   },
   {
-    "id": 367,
+    "id": 226,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -4865,7 +4865,7 @@ const EXAM_QUESTIONS = [
     "answer": "High false-positive rates in one category undermine developer trust in the tool overall, including in categories where it's actually accurate — a single unreliable category can poison confidence in the whole system, not just itself."
   },
   {
-    "id": 368,
+    "id": 227,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -4887,7 +4887,7 @@ const EXAM_QUESTIONS = [
     "answer": "Write specific review criteria that explicitly define which issues to report (such as bugs and security concerns) versus which to skip (such as minor style and local patterns), rather than relying on the model's own confidence-based filtering."
   },
   {
-    "id": 369,
+    "id": 228,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -4909,7 +4909,7 @@ const EXAM_QUESTIONS = [
     "answer": "Temporarily disable the high false-positive category to restore developer trust in the tool's other, accurate categories, while continuing to improve the prompt for that specific category before re-enabling it."
   },
   {
-    "id": 370,
+    "id": 229,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -4931,7 +4931,7 @@ const EXAM_QUESTIONS = [
     "answer": "Define explicit severity criteria with concrete code examples illustrating each severity level, so the model has a consistent, concrete reference for what distinguishes \"critical\" from \"minor\" rather than making an ungrounded judgment call each time."
   },
   {
-    "id": 371,
+    "id": 230,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 3,
@@ -4953,7 +4953,7 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot examples, which are the most effective technique for achieving consistently formatted, actionable output when detailed prose instructions alone produce inconsistent results — showing the desired format tends to work better than describing it."
   },
   {
-    "id": 372,
+    "id": 231,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 1,
@@ -4975,7 +4975,7 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot examples that demonstrate how to handle the ambiguous cases specifically — showing the reasoning for a chosen action in unclear situations helps the model generalize appropriate judgment to similar ambiguous cases."
   },
   {
-    "id": 373,
+    "id": 232,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 1,
@@ -4997,7 +4997,7 @@ const EXAM_QUESTIONS = [
     "answer": "Not generally — well-designed few-shot examples, especially ones that show the reasoning behind a choice rather than just the input-output pair, help the model generalize the underlying judgment to novel patterns, not just match the specific examples provided."
   },
   {
-    "id": 374,
+    "id": 233,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5019,7 +5019,7 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot examples showing correct handling of the varied, informal ways measurements appear in source documents — including examples of when the source is genuinely vague and shouldn't be converted into a fabricated precise number."
   },
   {
-    "id": 375,
+    "id": 234,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 1,
@@ -5041,7 +5041,7 @@ const EXAM_QUESTIONS = [
     "answer": "Create 2-4 targeted examples specifically for the ambiguous scenarios, and include the reasoning for why one action was chosen over plausible alternatives — not just the input and chosen output, but why that choice was made over other reasonable options."
   },
   {
-    "id": 376,
+    "id": 235,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -5063,7 +5063,7 @@ const EXAM_QUESTIONS = [
     "answer": "Include few-shot examples that demonstrate the specific desired output format — showing location, issue, severity, and suggested fix together in each example — which reliably achieves output consistency better than describing the format requirement in prose alone."
   },
   {
-    "id": 377,
+    "id": 236,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -5085,7 +5085,7 @@ const EXAM_QUESTIONS = [
     "answer": "Provide few-shot examples that specifically distinguish this acceptable pattern from genuine issues that superficially resemble it — showing both the acceptable version and a genuinely problematic variant helps the model generalize the distinction while still catching real issues."
   },
   {
-    "id": 378,
+    "id": 237,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5107,7 +5107,7 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot examples demonstrating correct extraction from documents with varied structures, including examples specifically covering inline-citation formats alongside bibliography-based ones, so the model has seen how to handle both structural patterns correctly."
   },
   {
-    "id": 379,
+    "id": 238,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5129,7 +5129,7 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot examples showing correct extraction from documents where certain fields are genuinely absent, demonstrating that the correct output is an empty or null value rather than a fabricated placeholder — directly targeting the empty/null extraction failure mode."
   },
   {
-    "id": 380,
+    "id": 239,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5151,7 +5151,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use tool_use with a JSON schema as an input parameter, rather than instructing the model to produce JSON as plain text — this is the most reliable approach for guaranteed schema-compliant structured output, eliminating the syntax errors plain-text instruction can still produce."
   },
   {
-    "id": 381,
+    "id": 240,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5173,7 +5173,7 @@ const EXAM_QUESTIONS = [
     "answer": "\"any\" fits, since it guarantees the model calls some tool — meaning some extraction schema — rather than returning conversational text, while still letting the model choose which specific extraction tool fits once it has seen the document."
   },
   {
-    "id": 382,
+    "id": 241,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5195,7 +5195,7 @@ const EXAM_QUESTIONS = [
     "answer": "Strict JSON schemas via tool use eliminate syntax errors — guaranteeing the output structurally matches the schema — but they do not prevent semantic errors, like values that are individually well-formed but collectively inconsistent, such as line items not summing to the total."
   },
   {
-    "id": 383,
+    "id": 242,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5217,7 +5217,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use an enum field with an \"other\" value paired with a free-text detail string, so genuinely unanticipated categories can still be captured accurately via the detail field rather than being forced into an inaccurate predefined category or left unconstrained."
   },
   {
-    "id": 384,
+    "id": 243,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5239,7 +5239,7 @@ const EXAM_QUESTIONS = [
     "answer": "Define an extraction tool whose input parameters are specified by a JSON schema describing the invoice fields, then extract the structured data directly from the resulting tool_use response — the schema-defined tool call itself becomes the mechanism for producing the output."
   },
   {
-    "id": 385,
+    "id": 244,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5261,7 +5261,7 @@ const EXAM_QUESTIONS = [
     "answer": "tool_choice: \"any,\" which guarantees the model calls one of the available extraction tools rather than responding with plain text, while still allowing it to select which of the three schemas actually fits based on its assessment of the document."
   },
   {
-    "id": 386,
+    "id": 245,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.3",
@@ -5282,7 +5282,7 @@ const EXAM_QUESTIONS = [
     "answer": "Use tool_choice with forced selection, naming the metadata extraction tool specifically, to guarantee it's called first — then handle the enrichment steps in follow-up turns once the metadata is confirmed available."
   },
   {
-    "id": 387,
+    "id": 246,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5304,7 +5304,7 @@ const EXAM_QUESTIONS = [
     "answer": "Design the fields that may genuinely be absent from source documents as optional or nullable, rather than required — this removes the pressure on the model to fabricate a value just to satisfy a required field when the source information simply isn't present."
   },
   {
-    "id": 388,
+    "id": 247,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5326,7 +5326,7 @@ const EXAM_QUESTIONS = [
     "answer": "Include format normalization rules in the prompt alongside the strict output schema, explicitly instructing how to convert the various source date formats into the single format the schema expects, rather than relying on the schema constraint alone."
   },
   {
-    "id": 389,
+    "id": 248,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5348,7 +5348,7 @@ const EXAM_QUESTIONS = [
     "answer": "Add an enum value like \"unclear\" (or \"neutral\"/\"mixed,\" as appropriate) to explicitly represent genuinely ambiguous cases, rather than forcing the model to arbitrarily pick between two options that don't actually fit the source content."
   },
   {
-    "id": 390,
+    "id": 249,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5370,7 +5370,7 @@ const EXAM_QUESTIONS = [
     "answer": "For a genuinely simple case like a single yes/no answer with no further structured data, a full tool_use schema is likely unnecessary overhead — tool_use with JSON schemas is most valuable when guaranteed structural compliance actually matters, such as multi-field structured extraction."
   },
   {
-    "id": 391,
+    "id": 250,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.4",
@@ -5391,7 +5391,7 @@ const EXAM_QUESTIONS = [
     "answer": "Append the specific validation error to the prompt on retry, including what specifically failed and why, so the model has concrete information to guide its correction — resending the identical request gives the model nothing new to act on."
   },
   {
-    "id": 392,
+    "id": 251,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5413,7 +5413,7 @@ const EXAM_QUESTIONS = [
     "answer": "Recognize that retries are ineffective when the required information is simply absent from the source document, as opposed to being a format or structural error — the field should be left null or flagged for human review rather than retried indefinitely."
   },
   {
-    "id": 393,
+    "id": 252,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -5435,7 +5435,7 @@ const EXAM_QUESTIONS = [
     "answer": "Add a detected_pattern field to each structured finding, recording what specific code construct triggered it — this enables systematic analysis of which patterns correlate with dismissals over time, rather than relying on anecdotal impressions."
   },
   {
-    "id": 394,
+    "id": 253,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5457,7 +5457,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool use with a strict JSON schema eliminates syntax errors — malformed JSON — but does not eliminate semantic validation errors, like values that don't logically sum or fields placed inconsistently, since those require checking content and relationships, not just structural conformance."
   },
   {
-    "id": 395,
+    "id": 254,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5479,7 +5479,7 @@ const EXAM_QUESTIONS = [
     "answer": "The original source document, the failed extraction attempt, and the specific validation errors that occurred — giving the model the full context of what it produced, what was expected, and exactly how the two diverged, rather than a bare instruction to try again."
   },
   {
-    "id": 396,
+    "id": 255,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.4",
@@ -5500,7 +5500,7 @@ const EXAM_QUESTIONS = [
     "answer": "Format or structural mismatches are good candidates for retry, since the model can plausibly self-correct given error feedback — but failures caused by information genuinely absent from the source document should skip retry and go straight to human review, since retrying won't resolve an absence."
   },
   {
-    "id": 397,
+    "id": 256,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5522,7 +5522,7 @@ const EXAM_QUESTIONS = [
     "answer": "Extract a \"calculated_total\" (derived by summing the line items) alongside the invoice's own \"stated_total,\" and flag a discrepancy when they don't match — surfacing the semantic inconsistency directly in the structured output."
   },
   {
-    "id": 398,
+    "id": 257,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5544,7 +5544,7 @@ const EXAM_QUESTIONS = [
     "answer": "Add a conflict_detected boolean field to the schema, which the model sets when it encounters inconsistent source data, so the inconsistency is surfaced explicitly rather than being silently resolved by picking one value."
   },
   {
-    "id": 399,
+    "id": 258,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.5",
@@ -5565,7 +5565,7 @@ const EXAM_QUESTIONS = [
     "answer": "Roughly 50% cost savings compared to standard synchronous requests, with results available once processing completes or after 24 hours, whichever comes first — but with no guaranteed latency SLA for how quickly any individual batch will complete within that window."
   },
   {
-    "id": 400,
+    "id": 259,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -5587,7 +5587,7 @@ const EXAM_QUESTIONS = [
     "answer": "No — batch processing is appropriate for non-blocking, latency-tolerant workloads like overnight reports or weekly audits, but inappropriate for blocking workflows like a pre-merge check developers actively wait on, since batch offers no guaranteed latency SLA."
   },
   {
-    "id": 401,
+    "id": 260,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.5",
@@ -5608,7 +5608,7 @@ const EXAM_QUESTIONS = [
     "answer": "No — the Batch API does not support multi-turn tool calling within a single request, meaning it can't execute a tool mid-request and return results back into the same request the way a synchronous agentic loop can."
   },
   {
-    "id": 402,
+    "id": 261,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5630,7 +5630,7 @@ const EXAM_QUESTIONS = [
     "answer": "The custom_id field, which correlates each batch request with its corresponding response — assigning a unique custom_id per document at submission time lets the team reliably match results back regardless of the order responses actually arrive in."
   },
   {
-    "id": 403,
+    "id": 262,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.5",
@@ -5651,7 +5651,7 @@ const EXAM_QUESTIONS = [
     "answer": "The nightly report is a good fit for the Batch API, since it's non-blocking and latency-tolerant — it just needs to be ready by morning. The real-time chat should stay on the standard synchronous API, since it requires immediate responses that batch's uncertain timing can't guarantee."
   },
   {
-    "id": 404,
+    "id": 263,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "task": "4.5",
@@ -5672,7 +5672,7 @@ const EXAM_QUESTIONS = [
     "answer": "Roughly every 4 hours — since the batch can take up to 24 hours to process, submitting every 4 hours ensures even a batch submitted right after the previous window closes still completes well within the 30-hour guarantee."
   },
   {
-    "id": 405,
+    "id": 264,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5694,7 +5694,7 @@ const EXAM_QUESTIONS = [
     "answer": "Identify the 12 failed documents by their custom_id, and resubmit only those, with an appropriate modification such as chunking the oversized documents — rather than wastefully resubmitting all 500 documents including the 488 that already succeeded."
   },
   {
-    "id": 406,
+    "id": 265,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -5716,7 +5716,7 @@ const EXAM_QUESTIONS = [
     "answer": "Not ideal — it's better to refine the prompt on a smaller sample set first to maximize first-pass success before batch-processing the full volume, since testing on the full batch risks a poor first-pass success rate and costly iterative resubmission at scale."
   },
   {
-    "id": 411,
+    "id": 266,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -5738,7 +5738,7 @@ const EXAM_QUESTIONS = [
     "answer": "A single pass across many files dilutes the model's attention across all of them at once, leading to uneven depth; splitting into per-file passes gives each file dedicated, undiluted attention, while a separate integration pass specifically handles cross-file concerns a per-file pass alone wouldn't catch."
   },
   {
-    "id": 412,
+    "id": 267,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -5760,7 +5760,7 @@ const EXAM_QUESTIONS = [
     "answer": "Run a verification pass where the model self-reports a confidence level alongside each finding, enabling calibrated review routing — lower-confidence findings can be routed to human review, while higher-confidence findings proceed without adding unnecessary review load."
   },
   {
-    "id": 413,
+    "id": 268,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -5781,7 +5781,7 @@ const EXAM_QUESTIONS = [
     "answer": "Progressive summarization risks condensing critical numerical values, percentages, dates, and customer-stated expectations into vague, unusable summaries — the details that matter get lost exactly when the history containing them gets compressed away."
   },
   {
-    "id": 414,
+    "id": 269,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -5802,7 +5802,7 @@ const EXAM_QUESTIONS = [
     "answer": "The \"lost in the middle\" effect — models reliably process information at the beginning and end of long inputs but may omit findings from middle sections, even when stated just as clearly as content at the edges."
   },
   {
-    "id": 415,
+    "id": 270,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -5823,7 +5823,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool results accumulate in context and consume tokens disproportionately to their actual relevance — a tool returning far more fields than typically needed means most of what's accumulating isn't pulling its weight, crowding out more important information."
   },
   {
-    "id": 416,
+    "id": 271,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -5844,7 +5844,7 @@ const EXAM_QUESTIONS = [
     "answer": "Extract the transactional facts into a persistent \"case facts\" block included in each prompt, kept outside the summarized history — this keeps the critical numbers stable and accurate rather than subject to drift through repeated summarization."
   },
   {
-    "id": 417,
+    "id": 272,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -5865,7 +5865,7 @@ const EXAM_QUESTIONS = [
     "answer": "Trim verbose tool outputs to only the relevant fields before they accumulate in context — keeping only the return-relevant fields from an order lookup rather than all 40+ fields the tool returns, reducing the disproportionate token cost of irrelevant data."
   },
   {
-    "id": 418,
+    "id": 273,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.1",
@@ -5886,7 +5886,7 @@ const EXAM_QUESTIONS = [
     "answer": "Place key findings summaries at the beginning of the aggregated input, and organize the remaining detailed results with explicit section headers — this helps mitigate position effects where content buried in a long, unstructured input is more likely underweighted."
   },
   {
-    "id": 419,
+    "id": 274,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -5908,7 +5908,7 @@ const EXAM_QUESTIONS = [
     "answer": "Modify the upstream agents to return structured data — key facts, citations, relevance scores — instead of verbose content and full reasoning chains, when the downstream agent receiving that output has a limited context budget."
   },
   {
-    "id": 420,
+    "id": 275,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 1,
@@ -5930,7 +5930,7 @@ const EXAM_QUESTIONS = [
     "answer": "A customer explicitly requesting a human, a policy exception or genuine gap where policy doesn't address the specific situation, and cases where the agent is unable to make meaningful progress — these are the appropriate triggers, distinct from complexity alone."
   },
   {
-    "id": 421,
+    "id": 276,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.2",
@@ -5951,7 +5951,7 @@ const EXAM_QUESTIONS = [
     "answer": "No — the customer who explicitly demands a human should be escalated immediately without first attempting investigation, honoring their stated preference, while the customer who didn't request a human can be offered resolution directly."
   },
   {
-    "id": 422,
+    "id": 277,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.2",
@@ -5972,7 +5972,7 @@ const EXAM_QUESTIONS = [
     "answer": "No — sentiment-based escalation and self-reported confidence scores are both unreliable proxies for actual case complexity; a frustrated customer can have a simple issue, and an agent can be confidently wrong on a hard case."
   },
   {
-    "id": 423,
+    "id": 278,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.2",
@@ -5993,7 +5993,7 @@ const EXAM_QUESTIONS = [
     "answer": "When multiple matches are returned, the agent should ask the customer for additional identifiers to clarify which account is correct, rather than guessing based on a heuristic like recency — picking based on a heuristic risks acting on the wrong customer's account."
   },
   {
-    "id": 424,
+    "id": 279,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.2",
@@ -6014,7 +6014,7 @@ const EXAM_QUESTIONS = [
     "answer": "Escalate, since the policy is silent on this specific situation — competitor price matching isn't addressed by policy that only covers own-site adjustments, and escalation is warranted for genuine policy gaps, not just complex-but-covered cases."
   },
   {
-    "id": 425,
+    "id": 280,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.2",
@@ -6035,7 +6035,7 @@ const EXAM_QUESTIONS = [
     "answer": "Add explicit escalation criteria to the system prompt, along with few-shot examples demonstrating when to escalate versus resolve autonomously — concrete criteria plus examples produce more consistent, predictable escalation behavior than leaving the judgment implicit."
   },
   {
-    "id": 426,
+    "id": 281,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.3",
@@ -6056,7 +6056,7 @@ const EXAM_QUESTIONS = [
     "answer": "Structured error context including the failure type, what was attempted, any partial results, and potential alternative approaches — giving the coordinator the information it needs to make an intelligent recovery decision, rather than defaulting blindly."
   },
   {
-    "id": 427,
+    "id": 282,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.3",
@@ -6077,7 +6077,7 @@ const EXAM_QUESTIONS = [
     "answer": "Access failures — such as a backend being unreachable, which may warrant a retry — from valid empty results, which represent a successful query that legitimately found no matches; conflating the two leads to misreporting outages as simple non-matches."
   },
   {
-    "id": 428,
+    "id": 283,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.3",
@@ -6098,7 +6098,7 @@ const EXAM_QUESTIONS = [
     "answer": "Both are anti-patterns — silently suppressing errors hides real failures behind an apparent success, while terminating the entire workflow on any single failure is unnecessarily disruptive when the system could often recover or proceed with partial results."
   },
   {
-    "id": 429,
+    "id": 284,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.3",
@@ -6119,7 +6119,7 @@ const EXAM_QUESTIONS = [
     "answer": "Attempt local recovery for the transient failure first; if it genuinely can't resolve it, propagate to the coordinator including what was attempted, the partial results already obtained, and the nature of the unresolved failure — rather than discarding partial progress or propagating by default."
   },
   {
-    "id": 430,
+    "id": 285,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.3",
@@ -6140,7 +6140,7 @@ const EXAM_QUESTIONS = [
     "answer": "Coverage annotations indicating which findings are well-supported versus which topic areas have gaps due to unavailable sources — the synthesis should be honest about what it couldn't cover, rather than presenting partial coverage as comprehensive."
   },
   {
-    "id": 431,
+    "id": 286,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.4",
@@ -6161,7 +6161,7 @@ const EXAM_QUESTIONS = [
     "answer": "Context degradation in extended sessions — as sessions get very long, models can start giving less grounded, more generic answers, drifting toward typical patterns rather than the specific details established earlier in that same session."
   },
   {
-    "id": 432,
+    "id": 287,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.4",
@@ -6182,7 +6182,7 @@ const EXAM_QUESTIONS = [
     "answer": "Scratchpad files, where the agent records key findings as it discovers them and can reference back to those files for subsequent questions — this counteracts context degradation with a durable, explicit record rather than relying on conversation context alone."
   },
   {
-    "id": 433,
+    "id": 288,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.4",
@@ -6203,7 +6203,7 @@ const EXAM_QUESTIONS = [
     "answer": "Spawn subagents to investigate specific questions (such as \"find all test files\" or \"trace this dependency chain\") while the main agent preserves high-level coordination — isolating the verbose exploration output in the subagent's own context."
   },
   {
-    "id": 434,
+    "id": 289,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.4",
@@ -6224,7 +6224,7 @@ const EXAM_QUESTIONS = [
     "answer": "Structured state persistence for crash recovery, where each agent exports its state to a known location, and the coordinator loads a manifest of that exported state on resume — allowing the process to pick back up rather than repeating completed work."
   },
   {
-    "id": 436,
+    "id": 290,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -6246,7 +6246,7 @@ const EXAM_QUESTIONS = [
     "answer": "The second-phase subagents would have no awareness of the first phase's findings, since subagents don't automatically inherit context — the fix is to summarize the key findings from the first phase and inject that summary into the second phase's subagents' initial context."
   },
   {
-    "id": 438,
+    "id": 291,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.5",
@@ -6267,7 +6267,7 @@ const EXAM_QUESTIONS = [
     "answer": "Stratified random sampling of extractions — including high-confidence ones — for ongoing error rate measurement and detection of novel error patterns; sampling only user-reported cases would miss errors that never get reported."
   },
   {
-    "id": 439,
+    "id": 292,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.5",
@@ -6288,7 +6288,7 @@ const EXAM_QUESTIONS = [
     "answer": "Calibrate the field-level confidence scores using a labeled validation set — checking whether the model's stated confidence values actually correspond to real accuracy rates — before using those scores to make review-routing decisions."
   },
   {
-    "id": 441,
+    "id": 293,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -6310,7 +6310,7 @@ const EXAM_QUESTIONS = [
     "answer": "Route extractions with low model confidence, or with ambiguous or contradictory source documents, to human review — prioritizing limited reviewer capacity toward the cases genuinely most likely to contain errors."
   },
   {
-    "id": 443,
+    "id": 294,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -6332,7 +6332,7 @@ const EXAM_QUESTIONS = [
     "answer": "Source attribution gets lost during summarization when findings are compressed without preserving the claim-source mappings — the connection between a claim and where it came from needs to be explicitly carried through each summarization step, or it silently disappears."
   },
   {
-    "id": 444,
+    "id": 295,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -6354,7 +6354,7 @@ const EXAM_QUESTIONS = [
     "answer": "Subagents should output structured claim-source mappings — source URLs, document names, and relevant excerpts — that the downstream synthesis agent is required to preserve and merge when combining findings, rather than passing along unstructured prose."
   },
   {
-    "id": 445,
+    "id": 296,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -6376,7 +6376,7 @@ const EXAM_QUESTIONS = [
     "answer": "Annotate the conflict with source attribution for each differing value, rather than arbitrarily selecting one source's figure and presenting it as the single, undisputed answer — preserving genuine uncertainty and letting the reader see both figures and their sources."
   },
   {
-    "id": 446,
+    "id": 297,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.6",
@@ -6397,7 +6397,7 @@ const EXAM_QUESTIONS = [
     "answer": "Without requiring publication or collection dates in the structured outputs, a synthesis agent might misinterpret this temporal difference as a genuine contradiction between sources, when it's actually just outdated versus current data."
   },
   {
-    "id": 447,
+    "id": 298,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.6",
@@ -6418,7 +6418,7 @@ const EXAM_QUESTIONS = [
     "answer": "Render different content types appropriately for what they actually are — financial data as tables, news as prose, technical findings as structured lists — rather than converting everything into one uniform format that doesn't suit every type of content equally well."
   },
   {
-    "id": 448,
+    "id": 299,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "task": "5.6",
@@ -6439,7 +6439,7 @@ const EXAM_QUESTIONS = [
     "answer": "Require subagents to include a publication or data-collection date field in their structured outputs for every claim or statistic they report — enabling downstream synthesis to correctly interpret temporal differences rather than misreading them as contradictions."
   },
   {
-    "id": 449,
+    "id": 300,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
@@ -6466,7 +6466,7 @@ const EXAM_QUESTIONS = [
     "answer": "Uniform error strings are the root problem: they give the agent nothing to reason over, so it retries a policy violation as eagerly as a timeout. errorCategory tells the agent what kind of failure occurred, and isRetryable tells it whether retrying is even meaningful — a business-rule rejection is not going to succeed on the second call. A raw stack trace or internal rule ID leaks backend details the model cannot act on, and an attempt counter is caller bookkeeping that still fails to tell the agent whether this particular failure is worth retrying."
   },
   {
-    "id": 450,
+    "id": 301,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -6488,7 +6488,7 @@ const EXAM_QUESTIONS = [
     "answer": "Prompt-based guidance — however emphatic — has a non-zero failure rate, and a 3% violation rate on financial operations is exactly that failure rate showing up in production. When a business rule requires guaranteed compliance, enforce it programmatically: a tool-call interception hook cannot be talked out of blocking the call. Restating the ceiling in the prompt or adding few-shot examples are more of the probabilistic approach that is already failing. Lowering temperature reduces sampling variance, but it does not turn instruction-following into a guarantee."
   },
   {
-    "id": 451,
+    "id": 302,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 1,
@@ -6510,7 +6510,7 @@ const EXAM_QUESTIONS = [
     "answer": "Progressive summarization reliably degrades exactly this class of information: precise numbers, dates, and identifiers get condensed into vague paraphrases like \"around $200.\" The fix is to stop routing those facts through summarization at all — pull them into a structured block that is re-injected verbatim on every turn. Summarizing more frequently gives the lossy step more chances to run, not fewer. Moving to a larger context window only postpones the problem to a longer conversation. Telling the summarizer to preserve \"important\" details repeats the vague instruction that is already failing."
   },
   {
-    "id": 452,
+    "id": 303,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 1,
@@ -6537,7 +6537,7 @@ const EXAM_QUESTIONS = [
     "answer": "An explicit request for a human should be honored immediately rather than answered with another attempt at autonomous resolution. A policy gap is the other clear trigger: the agent has no basis to decide, so improvising is the worst option. Self-reported confidence and sentiment scores are the two proxies the exam guide specifically calls unreliable: an agent that is wrong about a hard case is usually confidently wrong, and sentiment measures how upset someone is rather than whether the case is complex. Multi-concern messages are within the agent's scope via task decomposition."
   },
   {
-    "id": 453,
+    "id": 304,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -6559,7 +6559,7 @@ const EXAM_QUESTIONS = [
     "answer": "\"Works for the author, not for anyone else\" is the signature of user-level configuration. Instructions in ~/.claude/CLAUDE.md apply only to that user's machine and are not version-controlled, so a teammate cloning the repo gets nothing. Moving them to project-level (CLAUDE.md at the root, or .claude/CLAUDE.md) puts them under version control where the whole team picks them up. Running /memory only reports which memory files are loaded — useful for diagnosing this, but not a fix — and neither a fresh-clone restriction nor a silent size-truncation mechanism exists."
   },
   {
-    "id": 454,
+    "id": 305,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -6586,7 +6586,7 @@ const EXAM_QUESTIONS = [
     "answer": "Both settings map directly onto the two stated requirements. context: fork isolates the skill's execution so its verbose discovery output stays out of the main session's context — the standard answer for skills that generate a lot of intermediate noise. allowed-tools restricts what the skill can call, which is how you make \"never modifies files\" a guarantee rather than a hope. argument-hint addresses invocation ergonomics rather than isolation or safety, a smaller model reduces token cost without keeping output out of context or blocking writes, and paths is a rule-loading mechanism rather than an execution boundary."
   },
   {
-    "id": 455,
+    "id": 306,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -6608,7 +6608,7 @@ const EXAM_QUESTIONS = [
     "answer": "Plan mode earns its overhead on tasks with architectural implications: large-scale changes, multiple valid approaches, decisions about structure, edits spanning many files. None of that applies to a one-line null check with a stack trace already pointing at the line. Using plan mode for every production change turns it into a blanket ritual that wastes time on trivial fixes, auditing other call sites is a separate task beyond this fix's scope, and spawning an Explore subagent adds discovery overhead for a file whose bug is already diagnosed."
   },
   {
-    "id": 456,
+    "id": 307,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -6630,7 +6630,7 @@ const EXAM_QUESTIONS = [
     "answer": "Parallelism comes from how many Task calls appear in a single assistant response. Multiple tool_use blocks in one response execute concurrently; one call per turn serializes them by construction, which is exactly the 4x latency being observed. Raising max_tokens confuses output length with concurrency — the coordinator already knows what it wants to delegate, it is just spreading the calls across turns. fork_session branches sessions for exploring divergent approaches from a shared baseline rather than fanning out subtasks, and tool_choice: \"any\" forces a tool call without controlling how many run at once."
   },
   {
-    "id": 457,
+    "id": 308,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -6652,7 +6652,7 @@ const EXAM_QUESTIONS = [
     "answer": "Subagents run with isolated context — they do not automatically inherit the coordinator's conversation history or see what sibling agents produced. \"Synthesize the research findings\" names findings the synthesis agent was never given, so it synthesizes whatever it can infer, which is why material silently goes missing. The fix is to include the prior agents' complete findings directly in the synthesis prompt. A small context window would truncate content, but nothing was passed to truncate; there is no automatic shared-memory store between subagents; and describing the synthesis agent better in the coordinator's prompt only affects delegation, not the payload it receives."
   },
   {
-    "id": 458,
+    "id": 309,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -6679,7 +6679,7 @@ const EXAM_QUESTIONS = [
     "answer": "Conflicting data from credible sources is information, not noise, and the analysis agent is the wrong place to resolve it — it lacks the full picture the coordinator has. Preserving both values with attribution keeps the decision where it belongs. Dates matter for the same reason: two figures that look contradictory are often just measured a year apart, and without the date, synthesis will report a conflict that does not exist. Discarding one figure by recency or publisher ranking throws away valid evidence, and averaging fabricates a number that appears in neither source."
   },
   {
-    "id": 459,
+    "id": 310,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -6701,7 +6701,7 @@ const EXAM_QUESTIONS = [
     "answer": "Grep searches file contents for a pattern, which is exactly the shape of \"find every place this name appears.\" Glob matches file paths rather than contents, so it only finds files named for tax. Reading every file upfront is the anti-pattern the guide warns against: it exhausts context and does not scale — instead, build understanding incrementally with Grep to find entry points, then Read to follow the ones that matter. Running the test suite via Bash infers call sites indirectly from coverage and misses every caller without a test."
   },
   {
-    "id": 460,
+    "id": 311,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -6723,7 +6723,7 @@ const EXAM_QUESTIONS = [
     "answer": "Edit depends on matching unique anchor text; when the anchor is ambiguous, the operation cannot safely proceed. Reading the full file and writing it back gives the agent complete, current contents to modify, which sidesteps the uniqueness requirement entirely. Retrying the same Edit call treats a deterministic failure as a flaky one, using Glob to find a different file abandons the requested target, and writing the file from memory rather than from a fresh Read risks silently destroying content the agent no longer remembers accurately."
   },
   {
-    "id": 461,
+    "id": 312,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -6745,7 +6745,7 @@ const EXAM_QUESTIONS = [
     "answer": "MCP resources exist precisely to give an agent visibility into available data without making it go fishing. Exposing the catalog as resources means the agent starts with a map instead of building one call by call. Defining more granular tools only optimizes the exploration rather than eliminating it, increasing the context window makes room for wasted output without preventing the waste, and caching exploratory calls between sessions still pays the cost once while introducing cache staleness."
   },
   {
-    "id": 462,
+    "id": 313,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -6767,7 +6767,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool-selection reliability degrades as the candidate set grows — every additional tool adds a way to be wrong. Giving an agent only the tools its role requires is the direct fix, and it is why specialized agents outperform one agent holding every capability. Expanding the system prompt tries to compensate in prose for decision complexity that grows with every added tool, setting tool_choice to \"any\" forces a tool call without improving which tool gets picked, and adding a keyword-routing layer bypasses the model's language understanding with brittle heuristics."
   },
   {
-    "id": 463,
+    "id": 314,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -6794,7 +6794,7 @@ const EXAM_QUESTIONS = [
     "answer": "Both flags are needed, one per symptom. Without -p, Claude Code runs interactively and will sit waiting for input that a CI runner will never provide — that is the hang. --output-format json with --json-schema constrains the output into a structure your script can parse and post as inline comments, replacing free-form prose. --resume and --continue reopen prior interactive sessions rather than running a clean non-interactive job, and --verbose only adds log noise without making the output machine-parseable."
   },
   {
-    "id": 464,
+    "id": 315,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -6816,7 +6816,7 @@ const EXAM_QUESTIONS = [
     "answer": "The root cause is an under-specified instruction: \"check that comments are accurate\" invites the model to flag anything it finds stylistically off. A specific categorical criterion — the comment claims behavior the code does not have — gives it a decision boundary it can actually apply. Disabling the category meanwhile matters because the real damage here is to trust: a category with a high false-positive rate is contaminating confidence in the categories that work. Adding \"be conservative\" is the vague instruction the guide singles out as ineffective, filtering on self-reported confidence relies on poorly calibrated scores, and switching to a larger model throws capability at a specification problem."
   },
   {
-    "id": 466,
+    "id": 316,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -6838,7 +6838,7 @@ const EXAM_QUESTIONS = [
     "answer": "A required field is a contract the model will honor: told that vendor_tax_id must be present, it produces something shaped like a tax ID whether or not the document contains one. Fabrication here is the schema working as specified. Making the field nullable gives the model a truthful way to say the information is absent. Adding a prompt rule against fabrication directly contradicts the schema constraint (and the schema wins), setting temperature to 0 reduces variance in what gets invented without stopping the invention, and retrying with a new prompt cannot extract information that is absent from the document."
   },
   {
-    "id": 467,
+    "id": 317,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -6860,7 +6860,7 @@ const EXAM_QUESTIONS = [
     "answer": "Retry-with-error-feedback works when the model had the information and got the output wrong — format mismatches, structural errors, fields put in the wrong place. It cannot work when the information does not exist in the source, because no amount of re-reading conjures it. Distinguishing those two failure modes is the whole point: one is worth retrying, the other should be flagged for human review or accepted as null. Adding few-shot examples assumes the field is hidden rather than absent, blaming schema validation ignores that the loop correctly fixes format errors, and raising the retry ceiling spends more tokens on a loop that cannot converge."
   },
   {
-    "id": 468,
+    "id": 318,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -6887,7 +6887,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Message Batches API trades latency for roughly 50% cost savings, with a processing window of up to 24 hours and no guaranteed latency SLA. That trade suits non-blocking, latency-tolerant work — a nightly invoice run and a weekly archive re-extraction are the canonical cases, since nobody is waiting on the result. A dock-side manifest check and a pre-filled upload form both have someone blocked on the answer, so they cannot tolerate an unbounded wait, and an extraction that must call lookup_vendor mid-request needs the multi-turn tool calling a batch request does not support."
   },
   {
-    "id": 469,
+    "id": 319,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -6909,7 +6909,7 @@ const EXAM_QUESTIONS = [
     "answer": "A single aggregate number averages over everything, which means it can comfortably conceal a document type that extracts at 60% or a field that is almost never right — as long as the common cases carry the mean. Before automating away human review, you need to know the accuracy is consistent across every segment you are about to stop reviewing, not just on average. Raising the confidence threshold manufactures a higher average by discarding cases rather than proving every segment is safe, enlarging the validation set makes an undifferentiated metric more precise without revealing hidden segments, and re-measuring on a larger model never answers the coverage question."
   },
   {
-    "id": 470,
+    "id": 320,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -6931,7 +6931,7 @@ const EXAM_QUESTIONS = [
     "answer": "A strict schema guarantees the shape of the output — every required field present, every type correct — and that is genuinely why the JSON syntax errors are gone. It guarantees nothing about whether the values are right. Line items that do not sum to the total is a semantic error: perfectly valid JSON carrying wrong numbers. Catching it requires validating meaning, and having the model emit both a calculated total and the total it read off the document turns an invisible error into a detectable discrepancy. Claiming the schema lacks a total field contradicts the scenario, setting tool_choice to \"any\" only governs invocation rather than argument arithmetic, and enlarging the context window does not fix a semantic validation gap."
   },
   {
-    "id": 471,
+    "id": 321,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -6953,7 +6953,7 @@ const EXAM_QUESTIONS = [
     "answer": "The API already tells you whether the model is finished: stop_reason is \"tool_use\" when it wants another tool executed and \"end_turn\" when it has nothing left to do. That signal is structural and free. Matching on natural-language phrases is the named anti-pattern here, and the failure shown is exactly why — \"the first step is complete\" is narration, not a verdict, and expanding the phrase list still cannot distinguish narration from completion reliably. Capping the loop at ten iterations substitutes an arbitrary count for a completion signal and silently truncates real work, while asking the model to emit a custom JSON done flag routes the decision through model output that can be omitted or malformed."
   },
   {
-    "id": 472,
+    "id": 322,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -6975,7 +6975,7 @@ const EXAM_QUESTIONS = [
     "answer": "A tool_result is meaningful only as a reply to the tool_use block that requested it — they are paired by id, and the assistant turn carrying that block has to be in the history for the pairing to exist. Dropping the assistant's tool_use turn breaks that id correspondence. Starting a fresh conversation containing only the tool result throws away everything the agent has learned so far, and appending the tool's output as plain text to the original user message discards the structured linkage and invites the model to request the same tool again."
   },
   {
-    "id": 473,
+    "id": 323,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -6997,7 +6997,7 @@ const EXAM_QUESTIONS = [
     "answer": "Using a cap as the primary stopping condition is an anti-pattern because the cap knows nothing about the task — it fires at five whether the agent is finished or halfway through, which is exactly the silent truncation being seen. Let stop_reason decide completion and keep the cap purely as a circuit breaker for pathological loops. Raising the cap to fifty merely shifts the arbitrary cutoff, telling the model in the system prompt to finish within five steps asks it to plan around a budget it cannot reliably estimate, and removing the cap altogether eliminates the safety backstop against runaway loops."
   },
   {
-    "id": 474,
+    "id": 324,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7019,7 +7019,7 @@ const EXAM_QUESTIONS = [
     "answer": "The decision tree is brittle because it matches strings, not meaning: \"I still haven't got the jacket I paid for twice\" contains neither trigger phrase but plainly needs both tools. Model-driven decision-making reads the whole context and chooses accordingly, which is the entire point of the loop. Calling every available tool in parallel is wasteful and unsafe when tools have side effects, collapsing specialized tools into one general-purpose tool trades routing for an overloaded interface, and restricting each tool to at most one call per conversation would break legitimate multi-order lookups."
   },
   {
-    "id": 475,
+    "id": 325,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -7046,7 +7046,7 @@ const EXAM_QUESTIONS = [
     "answer": "Both anti-patterns substitute a fragile proxy for the termination signal the API already provides. Scanning assistant text for completion words confuses narration with completion — a model describing its progress trips the check. A fixed cap terminates on a count rather than on the state of the work, so it cuts complex tasks short and lets pathological ones run to the limit regardless. Keying off stop_reason (\"tool_use\" vs \"end_turn\"), appending tool_result blocks to history, and letting the model decide whether further work is needed are the core loop working as designed."
   },
   {
-    "id": 476,
+    "id": 326,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7068,7 +7068,7 @@ const EXAM_QUESTIONS = [
     "answer": "An agent's memory of its own work *is* the conversation history. Each tool result is appended so the next turn can build on it; strip that away and every turn starts blind, so the model re-requests information it already has — the exact symptom described. Moving to a larger context window misattributes a design bug to a capacity limit, tool results do not expire after one turn, and re-sending tool definitions is unrelated to retaining runtime tool results in the message history."
   },
   {
-    "id": 477,
+    "id": 327,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7090,7 +7090,7 @@ const EXAM_QUESTIONS = [
     "answer": "PostToolUse hooks exist for exactly this: intercept a tool result and transform it before the model processes it. Normalizing once, in code, means the model only ever sees one representation and cannot misread it. Documenting the formats in the system prompt or in each tool's description asks the model to perform format conversion as an ongoing reasoning task, which it will do correctly most of the time — and \"most of the time\" is how you get intermittently wrong dates. Post-processing the final answer is too late: the misreading has already propagated into the agent's decisions, and fixing the wording of the final response does not undo a refund issued against a misparsed date."
   },
   {
-    "id": 478,
+    "id": 328,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7112,7 +7112,7 @@ const EXAM_QUESTIONS = [
     "answer": "The rule concerns what leaves your system, so it has to be enforced at the boundary where the call goes out. A hook that inspects outgoing tool calls can block or redact deterministically, every time. Adding a system prompt rule with few-shot examples is probabilistic, and a non-zero failure rate on a compliance rule means eventual disclosure the moment the call fires. Redacting the agent's final response guards the wrong boundary after the PII has already reached the third party, and removing the summarization tool throws away the capability rather than governing it."
   },
   {
-    "id": 479,
+    "id": 329,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7139,7 +7139,7 @@ const EXAM_QUESTIONS = [
     "answer": "Together these two hooks illustrate both directions an Agent SDK hook can operate. Blocking the refund intercepts an outgoing call to enforce a business rule in code before it executes. Normalizing dates uses a PostToolUse hook to transform incoming tool results before the model reasons over them. System prompts, few-shot examples, and tool descriptions remain probabilistic guidance rather than hard enforcement, and setting temperature to 0 only narrows token sampling variance without enforcing compliance or reformatting backend payloads."
   },
   {
-    "id": 480,
+    "id": 330,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7161,7 +7161,7 @@ const EXAM_QUESTIONS = [
     "answer": "Everything written in a description or a prompt is input to a probabilistic decision. It shifts the model's behaviour; it does not constrain it. A rule that must hold every single time belongs in code that sits between the model and the effect — a hook that inspects the call and refuses it. Tool descriptions are not being truncated here, nor are they ignored during argument construction, and copying the same rule into the system prompt only duplicates advisory text that still cannot guarantee enforcement."
   },
   {
-    "id": 481,
+    "id": 331,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7183,7 +7183,7 @@ const EXAM_QUESTIONS = [
     "answer": "This is the whole distinction. Prompts influence behaviour; hooks enforce it. The question to ask is whether an occasional violation is tolerable. For a style preference, a prompt is fine. For identity verification before a financial operation, or a refund ceiling, or a PII boundary, it is not — and there the guarantee has to come from code. Prompt length is a hygiene concern rather than an enforcement criterion, read operations that exfiltrate sensitive data need deterministic boundaries just as much as writes, and explaining a refusal to the user is a secondary message-design detail rather than the reason to use a hook."
   },
   {
-    "id": 483,
+    "id": 332,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -7205,7 +7205,7 @@ const EXAM_QUESTIONS = [
     "answer": "The distinguishing question is whether you can name the steps before you start. For the legacy-tests task you cannot: which modules matter, where the coverage holes are, and what depends on what are all things the first pass discovers, and the plan has to adapt as it learns them. Summarizing files in sequence, translating then proofreading, and extracting fields then validating are all fixed pipelines — the stages are known upfront and each simply feeds the next, which is exactly the shape prompt chaining is for. Using dynamic decomposition on those adds machinery with nothing to decide."
   },
   {
-    "id": 484,
+    "id": 333,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -7227,7 +7227,7 @@ const EXAM_QUESTIONS = [
     "answer": "Open-ended work needs an orientation phase before a plan can exist: understand the shape of the system, find where testing would actually buy something, then sequence the work — revising as you discover that one module cannot be tested until another is refactored. Proceeding alphabetically or writing a fixed number of tests per file imposes an arbitrary ordering that ignores impact entirely, spending equal effort on a trivial helper and core billing logic. Asking for the complete test suite in a single request skips exploration and adaptation, producing shallow, generic tests."
   },
   {
-    "id": 485,
+    "id": 334,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
@@ -7249,7 +7249,7 @@ const EXAM_QUESTIONS = [
     "answer": "In a chain, each link's output is the next link's input, so a bad early result is not merely wrong — it is faithfully built upon. By the time something visibly breaks, the symptom sits several steps away from the mistake, which makes it expensive to diagnose and easy to misattribute to the wrong stage. Validating at each boundary catches the error where it happened. Inter-link validation does not reduce token consumption, is not required by the API, and is unrelated to whether smaller models are used."
   },
   {
-    "id": 487,
+    "id": 335,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 2,
@@ -7271,7 +7271,7 @@ const EXAM_QUESTIONS = [
     "answer": "A resumed session carries forward the tool results from last time, and the agent treats them as current — it has no way to know the file changed underneath it. Naming the changed files gives it exactly the signal it lacks, and scopes the re-analysis to what actually moved. Assuming the agent re-reads files automatically ignores that the stale content is already in its context and looks authoritative. Starting a fresh session from scratch wastes a large body of still-valid analysis just to fix three files, and re-reading every file touched in the prior session spends effort on files that never changed."
   },
   {
-    "id": 488,
+    "id": 336,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 2,
@@ -7293,7 +7293,7 @@ const EXAM_QUESTIONS = [
     "answer": "Forking is precisely the divergent-exploration case: one shared prefix of work, two branches that must not contaminate each other. Resuming the same session sequentially keeps a single timeline so the second strategy is proposed by an agent that has already reasoned about the first. Starting two fresh sessions pays for the initial analysis twice and may not produce identical baselines, and asking for both strategies in one session lets the two explorations influence each other in the same context."
   },
   {
-    "id": 489,
+    "id": 337,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -7315,7 +7315,7 @@ const EXAM_QUESTIONS = [
     "answer": "Stale tool results are worse than absent ones: the model cannot tell that a file it \"read\" no longer says what it remembers, so it reasons confidently from a picture of a codebase that no longer exists. A structured summary of the *conclusions* keeps what is still true (what you learned, what you decided) while dropping the raw snapshots that have expired. Keeping stale context on the assumption that raw history is always better invites contradictions, asking the model to disregard what sits in its own context is unreliable, and injecting a structured summary is precisely how you preserve earlier conclusions without carrying expired file snapshots."
   },
   {
-    "id": 490,
+    "id": 338,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -7337,7 +7337,7 @@ const EXAM_QUESTIONS = [
     "answer": "Naming a session and resuming it by name (--resume <session-name>) is what lets several long-running investigations coexist and be picked up individually. --continue reopens whichever session was used most recently and cannot target a specific named investigation among many, fork_session creates a new branch from a session rather than continuing it in place, and re-issuing the opening prompt does not automatically match or restore a prior session."
   },
   {
-    "id": 491,
+    "id": 339,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -7359,7 +7359,7 @@ const EXAM_QUESTIONS = [
     "answer": "Delegation is not something a model can do by intending to — it is a tool call, and the tool is Task. Omit it from allowedTools and the coordinator has no way to spawn anything, so it does the only thing it can: the work itself. This is a configuration bug wearing the costume of a prompting problem, which is why strengthening the prompt is a dead end — no amount of instruction grants a capability the tool list withholds. Subagents do not require a separate runtime registration call, and the model tier is not what prevents a missing tool from being invoked."
   },
   {
-    "id": 492,
+    "id": 340,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -7381,7 +7381,7 @@ const EXAM_QUESTIONS = [
     "answer": "Each subagent's AgentDefinition specifies which tools it may use, and scoping that list to the role is the direct fix: a search agent has no business holding an editing tool in the first place. Agents given tools outside their specialization tend to misuse them, and the cure is to not hand them over. Instructing the coordinator in its prompt is advisory rather than a capability boundary, blocking Edit and Write globally via a hook disables legitimate editing by coding agents, and removing editing tools from every agent sacrifices a capability the system needs elsewhere."
   },
   {
-    "id": 493,
+    "id": 341,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -7403,7 +7403,7 @@ const EXAM_QUESTIONS = [
     "answer": "A subagent's value is that it can adapt to what it finds — prescribing the steps in advance throws that away and reduces it to an expensive way of running a script you already wrote. Telling it what a good outcome looks like, and what standard it must meet, lets it adjust when the first three sources turn out to be dead ends. Listing exact tool calls in order is the rigid-script anti-pattern, setting a strict token budget constrains effort without communicating purpose, and dumping the full conversation history confuses raw context with a clear research goal."
   },
   {
-    "id": 494,
+    "id": 342,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7425,7 +7425,7 @@ const EXAM_QUESTIONS = [
     "answer": "Multi-concern messages are decomposed, not deflected: split them into their distinct items so each gets a real investigation, run those against the shared context of the same customer and order, then reply once with a resolution covering all three. Resolving only the first concern and asking for separate tickets pushes work back onto the customer and harms first-contact resolution. Escalating immediately reacts to message shape rather than actual difficulty, and answering all three without decomposing them leaves the concerns tangled so one can quietly go unaddressed."
   },
   {
-    "id": 495,
+    "id": 343,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -7447,7 +7447,7 @@ const EXAM_QUESTIONS = [
     "answer": "The human is starting cold, and the handoff is the only bridge. A structured summary gives them what they need to act immediately: who this is, what actually went wrong, what has already been tried (so they do not repeat it), and what the agent believes should happen next. Forwarding the complete raw transcript buries the signal in noise and forces the human to reconstruct the case from scratch, sending a brief note about customer frustration conveys mood without case state, and passing only the customer identifier forces the human to redo the entire investigation."
   },
   {
-    "id": 496,
+    "id": 344,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 2,
@@ -7469,7 +7469,7 @@ const EXAM_QUESTIONS = [
     "answer": "Retreating to generic language — \"typical patterns\" rather than the actual class names it found an hour ago — is the signature of context degradation in a long session: the specific findings are no longer reliably available to it. A scratchpad file moves those findings out of the conversation and into durable storage the agent can re-read, so they survive regardless of what the context window is doing. Lowering temperature misreads context degradation as a sampling problem, switching to a larger context window only postpones the same degradation, and re-reading every file from disk before each question wastes tokens reconstructing raw material instead of persisting conclusions."
   },
   {
-    "id": 497,
+    "id": 345,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 2,
@@ -7491,7 +7491,7 @@ const EXAM_QUESTIONS = [
     "answer": "Subagent delegation is the standard answer to verbose discovery: the exploration happens in an isolated context, and only the distilled answer comes back. The main agent keeps a clean, high-level view of the work. Moving to a larger context window enlarges the container without stopping file dumps from competing with the coordination plan, telling the agent to read fewer files compromises the investigation the task requires, and running /compact after every single tool call destroys working state mid-task."
   },
   {
-    "id": 498,
+    "id": 346,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -7513,7 +7513,7 @@ const EXAM_QUESTIONS = [
     "answer": "Structured state persistence is what makes a crash survivable: each agent writes its results somewhere durable, and a manifest tells the coordinator on resume what already exists so it can rebuild the picture and carry on from 80% rather than 0%. Raising the retry ceiling only helps with transient network errors rather than restoring completed work after a crash, replaying raw conversation transcripts from the start re-runs the expensive work you wanted to save, and running agents strictly sequentially sacrifices parallelism while still losing the crashed agent's in-flight progress."
   },
   {
-    "id": 499,
+    "id": 347,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 2,
@@ -7535,7 +7535,7 @@ const EXAM_QUESTIONS = [
     "answer": "/compact is designed for exactly this: the session has accumulated more raw output than it needs, and compaction condenses it while keeping what was concluded. /clear wipes the conversation thread along with the noise, --resume reloads the existing session with all of its accumulated context intact so nothing is reclaimed, and lowering max_tokens only caps future response length without shrinking the discovery output already sitting in context."
   },
   {
-    "id": 500,
+    "id": 348,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -7557,7 +7557,7 @@ const EXAM_QUESTIONS = [
     "answer": "Attribution dies at the compression steps: each time findings are summarized into flowing prose, the claim survives and the link back to its source quietly does not. The structural fix is to stop letting summarization touch the mapping — carry claims and their sources as structured data that downstream agents merge rather than rewrite. Blaming the synthesis agent's context window misidentifies a format problem as a capacity problem, instructing the synthesis agent in its prompt to cite sources fails when the upstream summaries already stripped them, and re-running web searches at the end attempts to guess provenance after the fact."
   },
   {
-    "id": 501,
+    "id": 349,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -7579,7 +7579,7 @@ const EXAM_QUESTIONS = [
     "answer": "These sources do not disagree — they describe different moments, and without dates the pipeline has no way to see that, so it manufactures a contradiction out of ordinary change over time. Carrying the date in the structured output lets the synthesis step interpret the pair correctly. Discarding the older figure applies a recency heuristic that would also silently drop a genuinely conflicting figure, averaging the two numbers invents a value that appears in neither source, and escalating to a human reviewer wastes human attention on a false contradiction created by missing metadata."
   },
   {
-    "id": 502,
+    "id": 350,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -7606,7 +7606,7 @@ const EXAM_QUESTIONS = [
     "answer": "A report that presents a contested estimate with the same confidence as a settled fact destroys information the reader needs, so the structure must preserve that distinction. Likewise, format carries meaning: financial figures forced into prose, or nuanced prose forced into bullet points, lose the qualities that made each source useful. Forcing a single compromise number hides genuine disagreement, flattening sources into a uniform paragraph template strips their structure and context, and dumping URLs into an unindexed bibliography destroys claim-level provenance."
   },
   {
-    "id": 503,
+    "id": 351,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -7628,7 +7628,7 @@ const EXAM_QUESTIONS = [
     "answer": "The automated tier is the one nobody is looking at, which makes it exactly the one that needs sampling — and random sampling is what surfaces failure modes you did not think to look for, since a targeted check only finds what it was designed to find. Reviewing only low-confidence extractions inspects the tier humans already review and tells you nothing about the automated tier, tracking average self-reported confidence monitors the model's uncalibrated opinion of itself, and running each extraction twice checks consistency rather than correctness — a model that is consistently wrong passes every time."
   },
   {
-    "id": 504,
+    "id": 352,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -7650,7 +7650,7 @@ const EXAM_QUESTIONS = [
     "answer": "A raw confidence score is an uncalibrated signal, not a probability — but it is not worthless, because it usually still *ranks* cases usefully. Calibrating it against labeled data is what converts that ranking into a threshold you can defend: now you know what 0.9 actually buys you. Taking raw scores at face value and tuning thresholds by anecdote leaves the true error rate unknown, discarding confidence scores in favor of flat random routing wastes scarce reviewer capacity on easy documents, and asking the model to rate its own calibration compounds self-assessment with more self-assessment."
   },
   {
-    "id": 505,
+    "id": 353,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -7672,7 +7672,7 @@ const EXAM_QUESTIONS = [
     "answer": "Scarce review capacity should go where the probability of error is highest, and that is driven by two distinct signals: the model being unsure, and the source itself being genuinely hard — a document that contradicts itself will defeat a confident model just as easily as an unsure one. Sampling uniformly or by document length ignores the confidence and ambiguity signals you already have, prioritizing only the largest documents uses size as a poor proxy for extraction difficulty, and reviewing only recently added document types is a temporary onboarding check rather than an ongoing routing design."
   },
   {
-    "id": 506,
+    "id": 354,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 1,
@@ -7694,7 +7694,7 @@ const EXAM_QUESTIONS = [
     "answer": "Multiple matches mean the agent does not yet know who it is talking to, and the customer can resolve that in one question. Asking for an additional identifier is cheap, certain, and entirely normal from the customer's point of view. Picking the most recently active account or the first match by heuristic risks acting on someone else's account and issuing refunds against the wrong order, while escalating to a human immediately wastes human capacity on an ambiguity the customer could clear up in seconds."
   },
   {
-    "id": 507,
+    "id": 355,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 1,
@@ -7716,7 +7716,7 @@ const EXAM_QUESTIONS = [
     "answer": "Frustration is not the same as complexity. This case is straightforward and the agent can fix it now, which is very likely what the customer actually wants — so acknowledge how they feel, then solve it. If they say again that they want a person, honor that immediately. Escalating immediately on frustration uses sentiment as an unreliable proxy for complexity, resolving the issue coldly without acknowledging the customer's frustration makes them feel unheard, and asking them to confirm whether they want escalation forces the customer to do the routing work instead of just fixing their problem."
   },
   {
-    "id": 508,
+    "id": 356,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -7738,7 +7738,7 @@ const EXAM_QUESTIONS = [
     "answer": "Three attempts at prose have already demonstrated that prose is the problem — natural language leaves room for interpretation exactly where edge cases live, and a fourth, more careful description leaves the same room. Concrete input/output pairs remove the ambiguity by construction: there is nothing to interpret about \"this input produces this output.\" Rewriting the prose more formally or breaking it into a numbered list is still prose, and asking Claude to restate its understanding helps surface a misunderstanding but still requires concrete examples to specify the exact target behavior."
   },
   {
-    "id": 509,
+    "id": 357,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -7760,7 +7760,7 @@ const EXAM_QUESTIONS = [
     "answer": "The problem is that you do not know what you do not know, and a model that interrogates the requirements will raise the questions your specification would have silently omitted — how should stale entries be invalidated, what happens when the backing store is unavailable, is a thundering herd on cold start acceptable. Implementing a first draft to discover gaps as bugs is a slower, more expensive way to surface the same questions, writing a detailed spec upfront encodes your own blind spots directly into the implementation, and asking for a generic catalog of caching strategies fails to connect those options to your system's actual constraints."
   },
   {
-    "id": 510,
+    "id": 358,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -7782,7 +7782,7 @@ const EXAM_QUESTIONS = [
     "answer": "Writing the tests first fixes the definition of correct before any code exists to bias it, and the failures then become precise, mechanical feedback — far more useful than prose complaints about what looks wrong. Generating tests after the implementation inverts this, encoding whatever bugs the implementation already has so the tests happily pass on broken behavior. Generating tests and implementation together in one request has the same flaw since the model writes both sides to agree, and running an existing test suite is ordinary bug-fixing rather than test-driven iteration toward a new requirement."
   },
   {
-    "id": 511,
+    "id": 359,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -7804,7 +7804,7 @@ const EXAM_QUESTIONS = [
     "answer": "Interacting problems have to be seen together or the model solves each in a way that breaks the other, and you get thrash: fix the retry, the handler regresses, fix the handler, the retry regresses. Independent problems have no such coupling and are cleaner to iterate on one at a time. Sending all four problems in a single message dilutes attention across unrelated concerns, sending all four separately splits the interacting pair and causes the exact regression thrashing you want to avoid, and fixing the interacting pair manually bypasses the iterative prompting pattern being tested."
   },
   {
-    "id": 512,
+    "id": 360,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -7826,7 +7826,7 @@ const EXAM_QUESTIONS = [
     "answer": "\"Properly\" is doing all the work in that instruction and carrying none of the meaning — a null could reasonably become an empty string, a zero, a skipped row, or a hard failure, and the model is picking one of them. A concrete case with the expected output states which. Repeating the instruction more emphatically still leaves \"properly\" undefined, asking for defensive null checks everywhere sprays guards without specifying the desired output, and asking the model to explain its current null handling diagnoses what it did without specifying what it should do instead."
   },
   {
-    "id": 513,
+    "id": 361,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
@@ -7848,7 +7848,7 @@ const EXAM_QUESTIONS = [
     "answer": "isError is the protocol's own mechanism for exactly this, and it makes failure a structured fact rather than something the agent has to infer. Returning an empty result is dangerous because it conflates a failed query with a successful query that found no matches, causing the agent to retry searches that legitimately returned nothing. Returning a string prefixed with \"Error:\" forces the model to infer failure from prose conventions, and throwing an unhandled exception in the tool process is not how structured tool failures are communicated across the MCP protocol boundary."
   },
   {
-    "id": 514,
+    "id": 362,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
@@ -7870,7 +7870,7 @@ const EXAM_QUESTIONS = [
     "answer": "These two outcomes look identical from outside and demand opposite responses. A valid empty result is a finding — the answer is genuinely \"nothing matches\" — and retrying it burns time to receive the same correct answer again. An access failure is not a finding at all, and treating it as one silently reports \"no results\" for a source that was never actually consulted, which quietly corrupts the final synthesis. Distinguishing transient from permanent errors only matters after you know an error occurred, and query latency or cache status are unrelated to whether the empty response was a failure or a legitimate zero-match result."
   },
   {
-    "id": 515,
+    "id": 363,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
@@ -7892,7 +7892,7 @@ const EXAM_QUESTIONS = [
     "answer": "This is a business-rule rejection: the call was well-formed, the system worked correctly, and the answer is no. The agent needs two things to respond well — that retrying is pointless (retryable: false), and a customer-friendly explanation it can relay. Marking the error transient is the worst option since it invites the agent to retry a policy decision that will never change, returning a generic \"Operation failed\" string strips the reason and forces unnecessary escalation, and returning success with a zero refund is silent error suppression that misleads downstream steps."
   },
   {
-    "id": 516,
+    "id": 364,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
@@ -7919,7 +7919,7 @@ const EXAM_QUESTIONS = [
     "answer": "Together these two behaviors describe the right division of labor. A timeout is often transient, and the subagent is closest to it, so it should attempt local recovery before escalating noise. When it genuinely cannot recover, the coordinator needs structured context — what was attempted and what partial results were obtained — to decide how to proceed. Terminating the whole workflow lets one recoverable failure destroy an entire run, returning an empty result as success silently suppresses the error, and collapsing the error into a generic status string strips the context the coordinator needs."
   },
   {
-    "id": 517,
+    "id": 365,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
@@ -7941,7 +7941,7 @@ const EXAM_QUESTIONS = [
     "answer": "The agent's next action depends entirely on the kind of failure, and a uniform message erases exactly the information that would determine it. A timeout wants a retry. A policy violation wants an explanation to the customer and no retry at all. A permission error wants escalation. Collapse all three into one string and the agent is guessing — which in practice means retrying things that will never succeed and giving up on things that would have worked. Engineer debugging logs, user language localization, and tool execution duration are secondary concerns compared to giving the agent the structured signal it needs to choose the right recovery path."
   },
   {
-    "id": 518,
+    "id": 366,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -7963,7 +7963,7 @@ const EXAM_QUESTIONS = [
     "answer": "A model that just wrote the code is carrying the assumptions that produced it, and more thinking within that same frame tends to re-derive the same conclusions more elaborately rather than overturn them. What catches the bug is a reviewer with no stake in those decisions and no memory of making them. Enabling extended thinking or adding an adversarial prompt instruction still operates inside the same compromised session context, and expanding the context window addresses capacity rather than self-review bias."
   },
   {
-    "id": 519,
+    "id": 367,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -7985,7 +7985,7 @@ const EXAM_QUESTIONS = [
     "answer": "Contradiction across a single pass is the classic symptom of attention spread too thin — the model never holds the whole diff in focus at once, so it judges the same construct differently depending on where in the sweep it appeared. Splitting into per-file passes restores focus locally, and a separate integration pass handles what genuinely spans files. Lowering the temperature treats an attention-dilution problem as a sampling problem, defining the pattern in the prompt still leaves one overloaded pass in place, and assuming the contradictions are all contextually valid rationalizes away a classic single-pass failure mode."
   },
   {
-    "id": 520,
+    "id": 368,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -8007,7 +8007,7 @@ const EXAM_QUESTIONS = [
     "answer": "The split exists because the two kinds of defect are found in different ways. Per-file passes catch what is wrong within a file; the integration pass exists for everything that is only visible between files — a caller and callee that disagree about a contract, a value that changes meaning as it crosses a module boundary, a null that becomes possible only because of what another file now does. Re-checking per-file findings for false positives is a separate verification step, re-reading the largest files simply repeats per-file work by size, and checking formatting across the diff is not the architectural purpose of the integration pass."
   },
   {
-    "id": 521,
+    "id": 369,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -8029,7 +8029,7 @@ const EXAM_QUESTIONS = [
     "answer": "Note the specific use: confidence is being used to *prioritize scarce human attention*, not to autonomously discard findings. That distinction matters, because self-reported confidence is poorly calibrated in absolute terms — it is a bad filter — but it still ranks findings usefully enough to decide what a reviewer should look at first. Routing purely on severity measures impact if true rather than likelihood of being a true positive, keeping only the first N findings discards by arbitrary position, and letting the model silently drop findings it doubts turns a ranking signal into an uncalibrated filter that drops real bugs."
   },
   {
-    "id": 522,
+    "id": 370,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -8051,7 +8051,7 @@ const EXAM_QUESTIONS = [
     "answer": "Multi-pass is a remedy for a specific ailment: a single pass spread across many files loses depth on each. A 40-line diff across two files has no dilution to counter, so splitting it just multiplies calls and adds the coordination burden of reconciling separate passes over material one pass handles perfectly well. Making multi-pass the universal default adds overhead where there is no dilution, running only the cross-file pass keeps the more expensive pass when one single pass covers both files easily, and skipping automated review altogether overcorrects in the opposite direction."
   },
   {
-    "id": 523,
+    "id": 371,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8073,7 +8073,7 @@ const EXAM_QUESTIONS = [
     "answer": "Path-scoped rules in .claude/rules/ activate on the file being edited — a rule with paths matching your component glob loads for components and stays out of the way otherwise. That is conditional convention loading, and it is exactly the ask. Putting every area into one root CLAUDE.md relies on the model inferring which section applies while loading everything into context, placing a CLAUDE.md in each subdirectory only works when conventions align strictly with the folder tree, and creating a skill per code type forces developers to remember to invoke the skill manually."
   },
   {
-    "id": 524,
+    "id": 372,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8095,7 +8095,7 @@ const EXAM_QUESTIONS = [
     "answer": "A glob like **/*.test.tsx matches by file type regardless of location, which is exactly what you need when the files are spread across the whole tree. Repeating the conventions in a CLAUDE.md inside every directory duplicates maintenance and drifts out of sync, putting test conventions in the root CLAUDE.md loads them into every session even when no tests are touched, and using a pre-commit hook only reformats code after generation rather than guiding how tests are written."
   },
   {
-    "id": 525,
+    "id": 373,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8117,7 +8117,7 @@ const EXAM_QUESTIONS = [
     "answer": "The distinction is scope. A CLAUDE.md governs its own directory subtree, so a convention that must reach every test file, config file, or migration wherever it sits cannot be expressed that way without scattering copies. A path glob is defined once and matches by pattern across the entire tree. Subdirectory CLAUDE.md files are not loaded less reliably, rule files are chosen for glob scoping rather than extra settings, and subdirectory CLAUDE.md files can certainly hold coding conventions — they just cannot reach across directories by file pattern."
   },
   {
-    "id": 526,
+    "id": 374,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8139,7 +8139,7 @@ const EXAM_QUESTIONS = [
     "answer": "Path-scoped rules load only when the edited file matches the glob, so a pattern anchored at terraform/** simply never fires for a file under infra/terraform/ or modules/networking/. The fix is to make the glob describe the real locations — for instance matching **/*.tf regardless of directory. Path-specific rules are completely file-type agnostic, rule files live in .claude/rules/ rather than inside the target directory, and moving Terraform conventions into root CLAUDE.md abandons conditional loading for a genuinely path-scoped convention."
   },
   {
-    "id": 527,
+    "id": 375,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8161,7 +8161,7 @@ const EXAM_QUESTIONS = [
     "answer": "A glob rule is defined once and matches by pattern, so one rule reaches every file of that type across the tree, and there is a single source to keep current. The alternative — a CLAUDE.md per directory — forces copies that inevitably diverge. Path-scoped rules load conditionally only for matching files rather than on every request, the benefit is cross-directory pattern matching rather than conflict override priority, and rule files guide generation rather than executing code like a hook."
   },
   {
-    "id": 528,
+    "id": 376,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -8188,7 +8188,7 @@ const EXAM_QUESTIONS = [
     "answer": "stop_reason is the designed termination signal, and tool results must be appended to history for the model to act on them — those two together are the agentic loop. Scanning for a completion phrase parses natural language for control flow, a documented anti-pattern. An iteration cap is a safety net, never the primary stopping mechanism. Inspecting only the last block still infers completion from content shape, which is the original bug: a response can carry text and tool_use blocks together."
   },
   {
-    "id": 529,
+    "id": 377,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -8215,7 +8215,7 @@ const EXAM_QUESTIONS = [
     "answer": "The genuine trade-off is adaptability against predictability: a fixed pipeline wastes calls on irrelevant steps, while a model-driven loop selects the next action from accumulated context. A fixed sequence still needs stop_reason to know when the model has finished. No loop design removes the requirement to append tool results — that is how the model sees them at all. And running the full pipeline on every request does not make reports more comprehensive; it raises cost and latency."
   },
   {
-    "id": 530,
+    "id": 378,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -8242,7 +8242,7 @@ const EXAM_QUESTIONS = [
     "answer": "Routing everything through the coordinator is what buys observability and controlled routing — a direct channel forfeits exactly those. Parallelism is unaffected: the coordinator can still emit multiple Task calls in one response. Context isolation is a property of how subagents are spawned, not of who talks to whom. And the Task-tool requirement is unchanged by adding a side channel."
   },
   {
-    "id": 531,
+    "id": 379,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -8269,7 +8269,7 @@ const EXAM_QUESTIONS = [
     "answer": "Overlap is a partitioning failure and coverage holes are a refinement failure, so explicit scope assignment plus an iterative gap-and-re-delegate loop addresses both. A fixed larger fan-out repeats the same unpartitioned overlap at greater cost. Letting each subagent decompose independently is what produced the duplication. Filling gaps from general knowledge manufactures uncited claims in a product whose whole purpose is cited research."
   },
   {
-    "id": 532,
+    "id": 380,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
@@ -8296,7 +8296,7 @@ const EXAM_QUESTIONS = [
     "answer": "Context isolation is the rule: a subagent sees only what its prompt contains, so the coordinator has to include the findings explicitly. Giving synthesis its own search tool duplicates the search agent's role instead of fixing the handoff, and invites the cross-specialization misuse that scoped tool sets exist to prevent. There is no default truncation of subagent prompts. Extra reasoning capacity over an empty input still produces generic output — the missing ingredient is data."
   },
   {
-    "id": 533,
+    "id": 381,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -8323,7 +8323,7 @@ const EXAM_QUESTIONS = [
     "answer": "Forking gives independent branches off a shared baseline, and parallel Task calls with the summary embedded give the same isolation through explicit context passing — both preserve the analysis without re-paying for it. Asking a model to forget is not a mechanism; context cannot be selectively discarded on request. Re-running the analysis three times pays the expensive step repeatedly. One agent holding all three hypotheses is precisely the cross-contamination the requirement rules out."
   },
   {
-    "id": 534,
+    "id": 382,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -8350,7 +8350,7 @@ const EXAM_QUESTIONS = [
     "answer": "Financial controls need deterministic enforcement, and both a prerequisite gate and a tool-call interception hook enforce in code — the violating call cannot execute. Prompt instructions and few-shot examples improve the odds but retain a non-zero failure rate, which is what the logs already demonstrate. Temperature is a sampling parameter and has no bearing on compliance."
   },
   {
-    "id": 535,
+    "id": 383,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -8377,7 +8377,7 @@ const EXAM_QUESTIONS = [
     "answer": "A structured handoff transfers case state: what was found, the identifiers and figures behind it, and what the agent proposes. Raw tool output transfers unprocessed noise and leaves the analysis to be redone. A sentiment score conveys mood, not case state. Withholding everything but the name discards completed investigation and forces the customer to repeat themselves — the exact failure the protocol exists to prevent."
   },
   {
-    "id": 536,
+    "id": 384,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -8404,7 +8404,7 @@ const EXAM_QUESTIONS = [
     "answer": "PostToolUse runs on the result path, so it can normalize heterogeneous formats deterministically — code, not persuasion. Blocking outgoing calls is the job of a pre-call interception hook, not PostToolUse; the two hook points are distinct. Results still have to enter conversation history for the model to reason over them. And hooks are not restricted to built-in tools."
   },
   {
-    "id": 537,
+    "id": 385,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
@@ -8431,7 +8431,7 @@ const EXAM_QUESTIONS = [
     "answer": "Hooks are for rules that must hold every time: a financial threshold and a data-redaction requirement both carry consequences that a probabilistic instruction cannot underwrite. Tone, tool preference, and summary structure are stylistic and selection guidance — they belong in the system prompt or the tool descriptions, where being followed most of the time is acceptable."
   },
   {
-    "id": 538,
+    "id": 386,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -8458,7 +8458,7 @@ const EXAM_QUESTIONS = [
     "answer": "Match the structure to the uncertainty: a fixed sequence suits predictable multi-aspect work, and adaptive decomposition suits investigation where the path emerges from evidence. Applying adaptivity to a fixed checklist pays overhead for flexibility that is never used, and forcing an incident down a script written before the evidence existed is how investigations miss the actual cause. One maximal prompt reproduces the attention dilution that decomposition exists to avoid."
   },
   {
-    "id": 539,
+    "id": 387,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
@@ -8485,7 +8485,7 @@ const EXAM_QUESTIONS = [
     "answer": "Open-ended work starts by understanding the terrain and then prioritizing by impact, letting the plan evolve as discoveries land. Directory order spends effort alphabetically rather than by risk. One maximal request asks a single pass to do what requires discovery. And recency is a poor proxy for risk in legacy code, where the dangerous parts are often precisely the ones nobody has touched."
   },
   {
-    "id": 540,
+    "id": 388,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 2,
@@ -8512,7 +8512,7 @@ const EXAM_QUESTIONS = [
     "answer": "The choice turns on how much of the prior context is still true: heavy churn means keep the conclusions and drop the evidence, light churn means resume and name what changed for targeted re-analysis. Nothing re-verifies stale tool results automatically — they sit in context as though still accurate. Raising max_tokens addresses output length, not correctness. Always starting fresh throws away a valid technique and re-pays for exploration that was mostly still good."
   },
   {
-    "id": 541,
+    "id": 389,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 2,
@@ -8539,7 +8539,7 @@ const EXAM_QUESTIONS = [
     "answer": "Named sessions keep separate lines of work separate and resumable; forking handles branching within one line of work. Merging all three into one session is what produces the cross-topic conflation that degrades long conversations. Scrollback is an unstructured substitute for the session's actual state. And nothing lets an agent infer which of three investigations is meant — that is what naming is for."
   },
   {
-    "id": 542,
+    "id": 390,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
@@ -8566,7 +8566,7 @@ const EXAM_QUESTIONS = [
     "answer": "Descriptions are the primary selection mechanism, so the fix is to add discriminating information: explicit boundaries between overlapping tools, plus input formats and example queries that show each tool's territory. Emphasis markers add weight without adding discrimination. Shortening removes information from tools that already have too little. Names help, but they are not where the selection signal lives."
   },
   {
-    "id": 543,
+    "id": 391,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
@@ -8593,7 +8593,7 @@ const EXAM_QUESTIONS = [
     "answer": "When descriptions are already good, the remaining causes are prompt wording that creates unintended associations and names that fail to signal territory — so audit the prompt and rename for specificity. Deleting a tool removes a capability rather than the ambiguity. A keyword router bypasses the model's language understanding and is over-engineered for a wording problem. Consolidating into one generic tool recreates exactly the overloaded surface that purpose-specific tools exist to avoid."
   },
   {
-    "id": 544,
+    "id": 392,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
@@ -8620,7 +8620,7 @@ const EXAM_QUESTIONS = [
     "answer": "Categorizing the failure as a business rule stops the futile retry loop, and a human-readable explanation gives the agent something true to tell the customer. Marking a deterministic policy refusal as retryable guarantees the wasted attempts continue. A stack trace exposes internals the agent cannot act on and must not repeat. Reporting failure as success is silent suppression — it converts a refusal into misinformation."
   },
   {
-    "id": 545,
+    "id": 393,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
@@ -8647,7 +8647,7 @@ const EXAM_QUESTIONS = [
     "answer": "Large inventories degrade selection and out-of-role tools invite misuse, so the architectural fix is role-scoped tool sets plus a deliberately narrow cross-role tool where a genuine high-frequency need exists. Ordering does not reduce decision complexity. A meta-tool adds selection complexity to solve selection complexity. And asking prompts to enumerate forbidden tools fights an inventory problem that configuration should remove."
   },
   {
-    "id": 546,
+    "id": 394,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "task": "2.3",
@@ -8673,7 +8673,7 @@ const EXAM_QUESTIONS = [
     "answer": "\"any\" compels a call while preserving the model's choice, and a forced named tool pins the first call, which is how a prerequisite step is sequenced ahead of enrichment. \"auto\" permits the model to answer with conversational text instead of calling anything — it guarantees nothing. A forced selection applies to that request, not to the rest of the conversation. And the default behaves like \"auto\", so omitting it is exactly how unstructured text slips through."
   },
   {
-    "id": 547,
+    "id": 395,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -8700,7 +8700,7 @@ const EXAM_QUESTIONS = [
     "answer": "Scoping follows audience: project-scoped configuration distributes team tooling through version control with ${VAR} expansion keeping credentials out of the repository, and user-scoped configuration keeps experimental servers private. Committing a live token exposes a secret to everyone with repository access. Putting shared infrastructure in personal config turns it into a manual wiki chore that drifts. And neither CLAUDE.md nor the commands directory configures MCP servers."
   },
   {
-    "id": 548,
+    "id": 396,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
@@ -8727,7 +8727,7 @@ const EXAM_QUESTIONS = [
     "answer": "Resources exist to give agents visibility into available content without exploratory calls, and richer tool descriptions remove the probing done just to learn what a tool returns. Hard-coding an inventory into the prompt goes stale the moment the data changes. Removing discovery trades wasted calls for blindness. Raising the budget pays for the inefficiency instead of removing it."
   },
   {
-    "id": 549,
+    "id": 397,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -8754,7 +8754,7 @@ const EXAM_QUESTIONS = [
     "answer": "The division is clean: Glob matches paths, Grep searches contents. The two swapped options put each tool in the other's territory. Shelling out to find and cat abandons both purpose-built tools for a pipeline that floods context with file contents nobody asked for."
   },
   {
-    "id": 550,
+    "id": 398,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
@@ -8781,7 +8781,7 @@ const EXAM_QUESTIONS = [
     "answer": "Read + Write is the documented fallback when Edit cannot find unique anchor text, and incremental Grep-then-Read is how codebase understanding is built without spending the whole context budget. Retrying a deterministic failure changes nothing — a sevenfold match will not resolve itself. Mutilating the file to satisfy the tool corrupts the code. And reading everything upfront is precisely the exhaustion the incremental pattern avoids."
   },
   {
-    "id": 551,
+    "id": 399,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8808,7 +8808,7 @@ const EXAM_QUESTIONS = [
     "answer": "User-level configuration never travels through version control, so team standards belong at project level — and /memory is the diagnostic that shows which memory files a session picked up. Emailing the file distributes configuration by hand and drifts on the next change. Reinstalling addresses software, not file location. And nothing is learned between sessions; manual pasting invites the omission it is meant to prevent."
   },
   {
-    "id": 552,
+    "id": 400,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8835,7 +8835,7 @@ const EXAM_QUESTIONS = [
     "answer": "A monolith is broken up either by topic files under .claude/rules/ or by selective @import in each package, both of which keep instructions modular. Pushing it to user level unshares team configuration and guarantees divergence. Turning always-relevant standards into an opt-in command makes them forgettable. Deleting the file discards hard-won project conventions the model cannot infer."
   },
   {
-    "id": 553,
+    "id": 401,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -8862,7 +8862,7 @@ const EXAM_QUESTIONS = [
     "answer": "allowed-tools is the enforcement mechanism for what a skill may invoke, and context: fork is what keeps verbose exploration out of the main session. argument-hint governs parameter prompting, which is a different need. disable-model-invocation controls who triggers the skill, not what it can do or where its output lands. paths conditions activation on file patterns and does neither."
   },
   {
-    "id": 554,
+    "id": 402,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8889,7 +8889,7 @@ const EXAM_QUESTIONS = [
     "answer": "Glob-scoped rules are exactly right for conventions that span directories, and their conditional loading is what keeps irrelevant context out of unrelated sessions. Per-directory CLAUDE.md files are the maintenance burden the team wants to avoid, and they miss files in folders nobody remembered. A rule with no paths field loads unconditionally, not on invocation. And path rules trigger when Claude reaches a matching file, not on every tool use."
   },
   {
-    "id": 555,
+    "id": 403,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8916,7 +8916,7 @@ const EXAM_QUESTIONS = [
     "answer": "The point of path scoping is conditional loading without losing automatic application: irrelevant sessions stay lean, and matching work still gets the rules. It does not make anything opt-in — that would be a skill. Scoping controls when a rule loads, not how conflicts resolve. And it has no bearing on tool permissions, which are configured separately."
   },
   {
-    "id": 556,
+    "id": 404,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -8943,7 +8943,7 @@ const EXAM_QUESTIONS = [
     "answer": "The rule is proportionality: direct execution for simple well-understood changes, plan mode where scale, architectural implications, or multiple valid approaches make design-before-commitment valuable. Taxing a one-line fix with planning ceremony wastes effort, and executing a 40-file migration unplanned invites the rework plan mode exists to prevent. Planning both and discarding one is the same tax with extra steps."
   },
   {
-    "id": 557,
+    "id": 405,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
@@ -8970,7 +8970,7 @@ const EXAM_QUESTIONS = [
     "answer": "Subagent delegation keeps verbose exploration out of the main window, and plan-then-execute matches each phase to the mode it needs. A bigger window postpones the same degradation at higher cost. Keeping mechanical edits in plan mode adds ceremony to work that no longer needs it. And skipping exploration on a large refactor is what produces the mid-flight discovery of unaccounted dependencies."
   },
   {
-    "id": 558,
+    "id": 406,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -8997,7 +8997,7 @@ const EXAM_QUESTIONS = [
     "answer": "Concrete examples and test-driven iteration both replace ambiguous prose with something checkable — an expected output the model can match against. Longer prose compounds the ambiguity rather than resolving it. Temperature affects sampling, not interpretation of an underspecified requirement. And an approved paraphrase still leaves the specification in prose, where the inconsistency originated."
   },
   {
-    "id": 559,
+    "id": 407,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
@@ -9024,7 +9024,7 @@ const EXAM_QUESTIONS = [
     "answer": "The distinction is interaction: issues that interact are fixed together so the intermediate state is never inconsistent, while independent issues are handled separately to keep each change attributable. Batching everything ignores that distinction, and strict one-at-a-time forces coupled fixes into an incoherent middle state. Naming nothing forfeits the specific feedback that makes iteration work."
   },
   {
-    "id": 561,
+    "id": 408,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -9051,7 +9051,7 @@ const EXAM_QUESTIONS = [
     "answer": "Precision comes from criteria the model can apply, not from adjectives: explicit include/exclude categories and operational definitions both give a decision rule. Intensifying vague language adds no operational content. Sorting by self-reported confidence reorders noise rather than reducing it, and that confidence is poorly calibrated anyway. Reviewing fewer files applies the same faulty judgement to a smaller surface."
   },
   {
-    "id": 562,
+    "id": 409,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -9078,7 +9078,7 @@ const EXAM_QUESTIONS = [
     "answer": "High false-positive categories are contagious — they teach developers to dismiss everything — so the move is to withdraw the offender while fixing its criteria offline, then restore it. Shipping more of the noise accelerates the trust collapse. Asking humans to absorb a cost that configuration should eliminate pushes the problem onto the wrong party. Renaming relabels the same false positives."
   },
   {
-    "id": 563,
+    "id": 410,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -9105,7 +9105,7 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot works best when examples are targeted at the genuine ambiguity and show the reasoning, which is what lets the model generalize rather than pattern-match a fixed list. Twenty examples bloat context and dilute the signal of the ones that matter. A comment-based rule is trivially defeated by any commented bug. Excluding those files exempts exactly the code most in need of review."
   },
   {
-    "id": 564,
+    "id": 411,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -9132,7 +9132,7 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot examples covering the real variety of layouts, plus demonstrations of normalizing informal values, teach the model where the information lives when the structure shifts. Forbidding null does not create information — it invites fabrication to satisfy the schema. Narrowing the input set abandons the documents the pipeline exists to process. Temperature does not improve structural comprehension."
   },
   {
-    "id": 565,
+    "id": 412,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -9159,7 +9159,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool use with a JSON schema makes the output structurally guaranteed rather than merely requested, and tool_choice: \"any\" closes the remaining path where the model answers conversationally. Regex repair patches symptoms of a fundamentally text-shaped channel. A stronger instruction improves the odds without changing the channel. XML relocates the same free-text problem to different syntax."
   },
   {
-    "id": 566,
+    "id": 413,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -9186,7 +9186,7 @@ const EXAM_QUESTIONS = [
     "answer": "Both failures come from a schema that leaves no honest answer, so both fixes are schema-level: nullable fields let the model report absence, and an extensible \"other\" plus detail handles categories the enum did not anticipate. An instruction pitted against a structural requirement to produce a value loses. Checksum validation catches only malformed fabrications, not plausible ones. Lower temperature makes invented values look more conventional, not less invented."
   },
   {
-    "id": 567,
+    "id": 414,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -9213,7 +9213,7 @@ const EXAM_QUESTIONS = [
     "answer": "Retry-with-error-feedback works because the model sees the source, its own failed output, and the precise errors — and the boundary matters: format and structural errors are recoverable, missing information is not. Sending errors without the document removes what the correction must reference. A fixed retry count ignores that distinction and burns attempts on unrecoverable cases. Substituting a different document abandons the extraction rather than repairing it."
   },
   {
-    "id": 568,
+    "id": 415,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
@@ -9240,7 +9240,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool use guarantees shape, not truth, so semantic errors need a semantic validation layer — self-check fields such as a computed total beside the stated one, and an explicit flag for internally inconsistent sources, make discrepancies machine-visible. No amount of schema strictness detects arithmetic that does not reconcile. Re-running until the numbers align selects for coincidence rather than correctness. Unconstrained strings destroy the structure downstream systems depend on."
   },
   {
-    "id": 569,
+    "id": 416,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -9267,7 +9267,7 @@ const EXAM_QUESTIONS = [
     "answer": "The decision rule runs in both directions: latency-tolerant scheduled work fits the batch profile, and anything a developer is blocked on cannot absorb a window with no SLA. There is no one-hour guarantee — the window extends to 24 hours. Tools cannot be executed mid-request in a batch. And custom_id exists precisely to pair responses with their requests."
   },
   {
-    "id": 570,
+    "id": 417,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -9294,7 +9294,7 @@ const EXAM_QUESTIONS = [
     "answer": "This is a context effect, not a personality or capability one: the generating session carries the rationale that produced the code, so only an instance without that context evaluates it on its own terms. Instructing the same session to be harsher leaves the biasing context in place, which is why the added instruction changed nothing. The same model reviews well when independent, so tier is not the constraint. And session context does not decay with elapsed time."
   },
   {
-    "id": 571,
+    "id": 418,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
@@ -9321,7 +9321,7 @@ const EXAM_QUESTIONS = [
     "answer": "Splitting the work gives each file undivided attention and then adds an integration pass for the relationships no single-file view can see — that is what fixes both the uneven depth and the missed cross-file inconsistency. Instructing one pass to be uniformly thorough does not create the attention the architecture provides. Filtering by diff size uses a poor proxy for risk. Repeating the same diluted pass repeats its blind spots."
   },
   {
-    "id": 572,
+    "id": 419,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 1,
@@ -9348,7 +9348,7 @@ const EXAM_QUESTIONS = [
     "answer": "The pair addresses both causes: precise values are protected from lossy summarization by living in a dedicated facts block, and the bloat is stopped at source by trimming verbose tool output before it accumulates. More aggressive summarization intensifies the exact failure — numbers dissolving into vagueness. max_tokens governs output length, not context fidelity. And asking the customer to repeat figures outsources the system's memory problem to the person it is meant to serve."
   },
   {
-    "id": 573,
+    "id": 420,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -9375,7 +9375,7 @@ const EXAM_QUESTIONS = [
     "answer": "Position effects are mitigated structurally: leading with a findings summary puts the essentials where they are reliably read, and explicit headers give the model navigable structure instead of an undifferentiated block. Randomizing order spreads the loss without reducing it. Duplicating the input doubles cost and still buries a middle. And an instruction cannot override a processing characteristic of long inputs."
   },
   {
-    "id": 574,
+    "id": 421,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -9402,7 +9402,7 @@ const EXAM_QUESTIONS = [
     "answer": "Resilient propagation is layered and honest: handle locally what is locally fixable, escalate the rest with enough context to act on, and never conflate a broken search with a search that legitimately found nothing. Terminating the workflow makes one failure fatal when partial-result strategies exist. Marking failure as success is silent suppression. A uniform status hides precisely the context recovery decisions depend on."
   },
   {
-    "id": 575,
+    "id": 422,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 3,
@@ -9429,7 +9429,7 @@ const EXAM_QUESTIONS = [
     "answer": "Structured error context lets the coordinator decide intelligently, and coverage annotations carry that honesty through to the reader, who can then weigh the conclusions. Filling gaps from general knowledge manufactures unsourced claims in a cited product. Suppressing every partially-supported conclusion discards genuine findings. Failing the entire run throws away work that was largely successful."
   },
   {
-    "id": 576,
+    "id": 423,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 2,
@@ -9456,7 +9456,7 @@ const EXAM_QUESTIONS = [
     "answer": "Both practices manage what occupies context: a scratchpad persists precise findings outside the degrading conversation, and subagent delegation keeps verbose exploration out of the main window entirely. A larger window postpones the same degradation at higher cost. Repeating questions and asking for specificity add text to an already saturated context without removing any of the noise causing the problem."
   },
   {
-    "id": 577,
+    "id": 424,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -9483,7 +9483,7 @@ const EXAM_QUESTIONS = [
     "answer": "Automation becomes defensible when segmentation proves no document type or field is failing behind the average, and when ongoing stratified sampling keeps measuring the population humans no longer see. The aggregate is exactly the number that hides segment failures. Reviewing only self-flagged cases misses the errors the model is confidently wrong about. And stopping measurement removes the instrumentation precisely as risk increases."
   },
   {
-    "id": 578,
+    "id": 425,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9505,7 +9505,7 @@ const EXAM_QUESTIONS = [
     "answer": "User-level instructions in ~/.claude/CLAUDE.md apply only to that user on that machine and are not shared through version control, so the CI runner never sees them. Team review criteria belong in the project-level CLAUDE.md, which travels with the repository to every checkout — the runner included. Baking one person's home-directory file into the runner image works by accident and drifts the moment they edit it locally. Resuming a personal session imports stale, unrelated context into an automated run. A command that fetches a personal file still ties shared standards to one developer's machine."
   },
   {
-    "id": 579,
+    "id": 426,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9527,7 +9527,7 @@ const EXAM_QUESTIONS = [
     "answer": "The @import syntax keeps CLAUDE.md modular: each package's CLAUDE.md pulls in only the standards its maintainers know apply, so web/ reviews never load PCI rules in the first place. Asking Claude to ignore irrelevant rules leaves them in context, competing for attention, and is exactly the kind of instruction that is followed inconsistently. User-level files are not shared and are never seen by the CI runner. --json-schema shapes the output format; it does nothing about which standards are applied."
   },
   {
-    "id": 580,
+    "id": 427,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9549,7 +9549,7 @@ const EXAM_QUESTIONS = [
     "answer": "The /memory command shows which memory files — user, project, and directory-level CLAUDE.md, plus imports — are loaded in the session, which is the direct way to diagnose inconsistent behavior across environments. Log length says nothing about which instructions were loaded. Wiping the local configuration destroys the evidence before you have looked at it. Claude does not carry memory between sessions, so asking what it remembers produces a plausible guess rather than the loaded configuration."
   },
   {
-    "id": 581,
+    "id": 428,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9571,7 +9571,7 @@ const EXAM_QUESTIONS = [
     "answer": "Project-scoped commands in .claude/commands/ are shared through version control, so every developer gets the same command and changes to it are reviewed like any other code. Commands in ~/.claude/commands/ are personal — that is the drift you already have. CLAUDE.md is loaded into every session regardless of task, so it is the wrong home for an on-demand workflow. Downloading a CI artifact before each run is a manual step that will be skipped."
   },
   {
-    "id": 582,
+    "id": 429,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9593,7 +9593,7 @@ const EXAM_QUESTIONS = [
     "answer": "context: fork runs the skill in an isolated sub-agent context, so its verbose intermediate output stays out of the main conversation and only the result comes back. Restricting allowed-tools limits what the skill can do but not how much it writes into the conversation. An argument-hint prompts for a parameter; narrowing to one file changes what the skill is for. Moving the instructions into CLAUDE.md loads them into every session and still produces the same output in the main context."
   },
   {
-    "id": 583,
+    "id": 430,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9615,7 +9615,7 @@ const EXAM_QUESTIONS = [
     "answer": "allowed-tools in the SKILL.md frontmatter restricts which tools the skill can use while it runs, so a skill limited to reading and writing files simply cannot call Bash. An instruction not to delete things is guidance, not a guarantee. context: fork isolates the conversation context, not the file system — a forked sub-agent can still delete files. An argument-hint asks for a parameter; it does not remove any capability."
   },
   {
-    "id": 584,
+    "id": 431,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9637,7 +9637,7 @@ const EXAM_QUESTIONS = [
     "answer": "Path-scoped rules in .claude/rules/ use glob patterns in their paths frontmatter, so they load only when matching files are being worked on — regardless of which directory those files are in. Per-directory CLAUDE.md files have to be duplicated everywhere and miss any new test folder. The root CLAUDE.md loads for every change, test or not. A skill depends on someone remembering to invoke it, which a CI review cannot rely on."
   },
   {
-    "id": 585,
+    "id": 432,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9659,7 +9659,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Explore subagent isolates verbose discovery output in its own context and returns a summary, preserving the main conversation for the actual change. Pasting all the files in is the same context exhaustion with extra steps. Skipping discovery turns a planned change into production breakages found one at a time. /compact helps recover from a full context, but compacting repeatedly mid-search throws away detail the change depends on; isolation avoids the problem rather than cleaning up after it."
   },
   {
-    "id": 586,
+    "id": 433,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9681,7 +9681,7 @@ const EXAM_QUESTIONS = [
     "answer": "Problems whose fixes interact should be described together in one detailed message, so Claude can design a fix that satisfies both; fixed separately, the second fix can undo or conflict with the first. Independent problems such as the typo are better handled on their own. Bundling everything is not always better — unrelated issues add noise to the interacting ones. Strictly sequential fixes risk exactly the conflict between the two linked problems. Fixing one and waiting on CI postpones a problem you already know about."
   },
   {
-    "id": 587,
+    "id": 434,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
@@ -9703,7 +9703,7 @@ const EXAM_QUESTIONS = [
     "answer": "In an unfamiliar domain, the interview pattern has Claude ask questions that surface considerations you have not anticipated — when cached results go stale, how a force-push should invalidate them, what happens if the store is unavailable — before any code is written. Building first and learning from it means discovering those questions as production bugs. A one-line goal leaves every one of those design decisions to guesswork. Writing tests and code together lets them agree with each other while both miss the same unasked question."
   },
   {
-    "id": 588,
+    "id": 435,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
@@ -9725,7 +9725,7 @@ const EXAM_QUESTIONS = [
     "answer": "The loop should be controlled by stop_reason: when it is \"tool_use\", run the requested tools, append the results, and continue; when it is \"end_turn\", the model has finished. Parsing natural-language signals is an anti-pattern — a rarer phrase only makes the failure rarer, not impossible. A fixed iteration cap as the primary stop either truncates large reviews or wastes turns on small ones. Assistant text often appears alongside tool calls, so its presence is not a completion signal."
   },
   {
-    "id": 589,
+    "id": 436,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
@@ -9747,7 +9747,7 @@ const EXAM_QUESTIONS = [
     "answer": "A PostToolUse hook intercepts tool results before the model processes them, so it can normalize heterogeneous formats deterministically and the agent only ever reasons over one representation. A prompt explanation or asking the model to convert first both leave the conversion to the model, which is the step that is failing. Removing timestamps discards the very information needed to order events."
   },
   {
-    "id": 590,
+    "id": 437,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
@@ -9769,7 +9769,7 @@ const EXAM_QUESTIONS = [
     "answer": "When an ordering rule must hold every time, prompt instructions alone have a non-zero failure rate. A programmatic prerequisite blocks the downstream call until the earlier step has actually completed, making a skipped test run impossible rather than unlikely. Repeating the instruction, adding examples, or lowering temperature can all reduce the failure rate, but none of them guarantees compliance."
   },
   {
-    "id": 591,
+    "id": 438,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
@@ -9791,7 +9791,7 @@ const EXAM_QUESTIONS = [
     "answer": "When prior context is mostly still valid, resume the named session and inform it about the specific changes so it re-analyzes only those files. Resuming silently leaves stale tool results in context, and the agent will reason from file contents that no longer exist. Starting from scratch discards a sound analysis to fix two stale files. fork_session is for exploring divergent approaches from a shared baseline, not for catching up on changes."
   },
   {
-    "id": 592,
+    "id": 439,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
@@ -9813,7 +9813,7 @@ const EXAM_QUESTIONS = [
     "answer": "Emitting multiple Task tool calls in a single coordinator response spawns the subagents in parallel; spreading them across separate turns serializes work that has no dependencies. Merging them into one subagent loses the specialization and its focused context. Passing findings forward keeps the sequential delay and couples reviews that are meant to be independent. Removing Task from allowedTools disables subagents entirely."
   },
   {
-    "id": 593,
+    "id": 440,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -9835,7 +9835,7 @@ const EXAM_QUESTIONS = [
     "answer": "An arbitrary iteration cap as the primary stopping mechanism cuts off work the model has not finished; stop_reason tells you whether it is requesting another tool (\"tool_use\") or done (\"end_turn\"). A cap can remain as a backstop against runaway loops, but it should not be what normally ends the loop. A higher cap just moves the truncation to a longer document. Partial extracted values appear long before the work is complete, and parsing a natural-language completion phrase is a known anti-pattern."
   },
   {
-    "id": 594,
+    "id": 441,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -9857,7 +9857,7 @@ const EXAM_QUESTIONS = [
     "answer": "When a business rule needs guaranteed compliance, a hook that intercepts the outgoing tool call can deterministically block a policy-violating action and redirect it to an alternative workflow such as human approval. Prompt emphasis improves the odds but keeps the failure rate above zero. Self-reported confidence does not measure whether the amount exceeds a threshold. A nightly reversal lets the violation happen and then tries to undo it after downstream systems may already have acted on it."
   },
   {
-    "id": 595,
+    "id": 442,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -9879,7 +9879,7 @@ const EXAM_QUESTIONS = [
     "answer": "A coordinator's job includes deciding which subagents to invoke based on what the input requires, rather than always routing through the full pipeline. Merging the specialists discards their focused prompts and tools. Peer-to-peer handoffs bypass the coordinator, losing observability and consistent error handling. Running every specialist in parallel hides the latency but still does irrelevant work and invites spurious extractions from specialists that should never have seen the document."
   },
   {
-    "id": 596,
+    "id": 443,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -9901,7 +9901,7 @@ const EXAM_QUESTIONS = [
     "answer": "Using a structured format that keeps content separate from metadata — document name, page number, source location — preserves attribution as context moves between agents. Subagents don't inherit the coordinator's history automatically, and dumping all of it in is noisy and still leaves the source mapping implicit. Inferring sources from wording is guesswork. Re-extracting duplicates the extraction step to recover information the coordinator already had."
   },
   {
-    "id": 597,
+    "id": 444,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 6,
@@ -9923,7 +9923,7 @@ const EXAM_QUESTIONS = [
     "answer": "A structured handoff summary gives a reviewer who lacks the transcript everything needed to act: what was extracted, what failed and why, where in the document to look, and what the agent recommends. A raw transcript technically contains this but forces the reviewer to dig for it. A severity rating helps triage but not resolution. Starting from scratch wastes the correct work and the diagnosis the system has already done."
   },
   {
-    "id": 598,
+    "id": 445,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -9945,7 +9945,7 @@ const EXAM_QUESTIONS = [
     "answer": "When credible sources disagree, annotate the conflict with source attribution rather than choosing one value arbitrarily — and capture dates, because what looks like a contradiction is often a temporal difference: here the amendment supersedes the original. Keeping both with their sources and dates lets downstream logic or a reviewer resolve it correctly. Picking the larger value is a heuristic that is wrong whenever an amendment reduces the total. An average is a number neither document states. Leaving the field empty throws away information that resolves the question."
   },
   {
-    "id": 599,
+    "id": 446,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -9967,7 +9967,7 @@ const EXAM_QUESTIONS = [
     "answer": "Models reliably process the beginning and end of long inputs but may miss material in the middle. Putting a key-findings summary up front and organizing the details under explicit section headers mitigates that position effect. Shuffling only moves which sections get lost, and makes failures non-reproducible. Raw text makes the input longer and the middle larger. Running twice and keeping the longer output rewards volume, not correctness."
   },
   {
-    "id": 600,
+    "id": 447,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -9989,7 +9989,7 @@ const EXAM_QUESTIONS = [
     "answer": "An access failure such as a timeout is different from a valid empty result, and reporting it as success silently corrupts the record. Subagents should recover locally from transient failures, and when they cannot, propagate structured context — failure type, what was attempted, partial results — so the coordinator can decide whether to retry, proceed with a gap annotated, or escalate. Terminating the entire workflow over one failure is the opposite anti-pattern. A generic status hides the context the coordinator needs. Retrying indefinitely can hang the pipeline."
   },
   {
-    "id": 601,
+    "id": 448,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -10011,7 +10011,7 @@ const EXAM_QUESTIONS = [
     "answer": "Multiple matches call for clarification with additional identifiers rather than selection by heuristic. Most recent activity, closest spelling, and largest balance are all heuristics that will sometimes pay the wrong vendor. The tax ID and remit-to address on the invoice can resolve the match deterministically, and if they cannot, the case goes to a human. Creating a new record adds a duplicate vendor and hides the ambiguity instead of resolving it."
   },
   {
-    "id": 602,
+    "id": 449,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
     "scenario": 6,
@@ -10033,7 +10033,7 @@ const EXAM_QUESTIONS = [
     "answer": "Tool results accumulate in context and consume space out of all proportion to their relevance. Trimming each result to the fields the task needs keeps the useful signal and drops the noise. A larger window postpones the problem and still buries the five relevant fields among 55 irrelevant ones. Prose summaries risk losing the exact numbers and IDs that matching depends on. Capping lookups leaves invoices that reference more orders unmatched."
   },
   {
-    "id": 603,
+    "id": 450,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 1,
@@ -10055,7 +10055,7 @@ const EXAM_QUESTIONS = [
     "answer": "argument-hint frontmatter prompts the developer for the required parameter when they invoke the skill without arguments, which is the problem described. A CLAUDE.md reminder depends on people reading and remembering it. context: fork isolates the skill's output but does nothing about the missing input. A different default still replays a ticket the developer did not ask for."
   },
   {
-    "id": 604,
+    "id": 451,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 1,
@@ -10077,7 +10077,7 @@ const EXAM_QUESTIONS = [
     "answer": "Direct execution suits simple, well-scoped changes like adding one validation check to a known function, especially with a clear stack trace. Plan mode is for large-scale or architectural changes with several valid approaches; here it adds a planning phase to a one-line fix. The Explore subagent isolates verbose discovery, and there is nothing to discover. A design document is ceremony out of proportion to the change."
   },
   {
-    "id": 605,
+    "id": 452,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 1,
@@ -10099,7 +10099,7 @@ const EXAM_QUESTIONS = [
     "answer": "The .claude/rules/ directory exists for organizing topic-specific rule files as an alternative to a monolithic CLAUDE.md; focused files are easier to find, own, and edit without conflicts. Moving the content to user-level files stops it being shared and lets copies drift. Slash commands are on-demand workflows, not standing conventions that should always apply. A table of contents helps navigation but leaves the edit conflicts and the monolith in place."
   },
   {
-    "id": 606,
+    "id": 453,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 3,
@@ -10121,7 +10121,7 @@ const EXAM_QUESTIONS = [
     "answer": "Plan mode is designed for architectural changes across many files with multiple valid approaches. It lets Claude explore and lay out a design you can review before anything is modified, and then you switch to execution to implement the plan. Direct execution commits to an approach before the trade-off is understood, risking costly rework across 40 files. Building both designs doubles the work to answer a question a plan would settle. Forty isolated requests lose the cross-file view the restructuring needs."
   },
   {
-    "id": 607,
+    "id": 454,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 3,
@@ -10143,7 +10143,7 @@ const EXAM_QUESTIONS = [
     "answer": "Test-driven iteration — writing tests for the expected behavior and edge cases before implementing, then sharing failures — gives Claude concrete, verifiable targets and shows exactly what is still wrong after each pass. More prose is what already produced inconsistent results. Self-review in the same session tends to confirm its own assumptions. Hand-fixing abandons the iteration loop and leaves no tests protecting the edge cases later."
   },
   {
-    "id": 608,
+    "id": 455,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 3,
@@ -10165,7 +10165,7 @@ const EXAM_QUESTIONS = [
     "answer": "A path-scoped rule with a glob pattern loads its conventions only when matching files are being edited, across every agent's folder, and keeps them out of context everywhere else. The root CLAUDE.md loads them for unrelated work. Copies in each folder drift apart and must be remembered for every new agent. A skill depends on contributors remembering to invoke it."
   },
   {
-    "id": 609,
+    "id": 456,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 6,
@@ -10187,7 +10187,7 @@ const EXAM_QUESTIONS = [
     "answer": "When a prose description is interpreted inconsistently, two or three concrete input/output examples are the most effective way to communicate the expected transformation — including which convention resolves \"03/04/25\". Emphasis doesn't remove the ambiguity the prose leaves open. \"Most common\" is a heuristic that guarantees some dates are wrong. Dropping the field avoids the problem rather than solving it."
   },
   {
-    "id": 610,
+    "id": 457,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 6,
@@ -10209,7 +10209,7 @@ const EXAM_QUESTIONS = [
     "answer": "Skills are for task-specific workflows invoked on demand; CLAUDE.md is for universal standards that should always be loaded. A procedure used a few times a month would sit in every session's context the rest of the time. User-level files are not shared, so the procedure drifts between developers. Pasting from a wiki is manual and inconsistent. A project skill is versioned with the code and available to everyone, without loading into every session."
   },
   {
-    "id": 611,
+    "id": 458,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 1,
@@ -10231,7 +10231,7 @@ const EXAM_QUESTIONS = [
     "answer": "Include an \"other\" enum value accompanied by a detail string field so the model can capture novel categories cleanly without fabricating a mismatched enum value or giving up schema enforcement."
   },
   {
-    "id": 612,
+    "id": 459,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 2,
@@ -10253,7 +10253,7 @@ const EXAM_QUESTIONS = [
     "answer": "A session retains the reasoning context from generating the code, which makes it much less likely to question its own implementation decisions. Running the review in an independent Claude instance removes that self-confirmation bias."
   },
   {
-    "id": 613,
+    "id": 460,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 2,
@@ -10275,7 +10275,7 @@ const EXAM_QUESTIONS = [
     "answer": "Vague instructions like \"be conservative\" fail to define what matters. Replacing them with explicit criteria — which categories to flag, which to skip, and where the boundary lies — directly improves precision."
   },
   {
-    "id": 614,
+    "id": 461,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 2,
@@ -10297,7 +10297,7 @@ const EXAM_QUESTIONS = [
     "answer": "When a schema marks a field as required but the source text does not contain that information, the model fabricates values to satisfy the schema. Making optional or absent fields nullable gives the model a valid way to report that the information is not present."
   },
   {
-    "id": 615,
+    "id": 462,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 3,
@@ -10319,7 +10319,7 @@ const EXAM_QUESTIONS = [
     "answer": "A retry loop should include the source document, the failed extraction, and the specific validation error so the model can fix structural or format mistakes, while skipping retries when the required information is simply absent from the provided source."
   },
   {
-    "id": 616,
+    "id": 463,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 4,
@@ -10341,7 +10341,7 @@ const EXAM_QUESTIONS = [
     "answer": "The Message Batches API provides a 50% discount with up to a 24-hour processing window, making it ideal for non-blocking scheduled jobs like the weekly deprecation scan and unsuitable for interactive workflows where an engineer is waiting."
   },
   {
-    "id": 617,
+    "id": 464,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 4,
