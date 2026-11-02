@@ -992,6 +992,8 @@ function switchTab(tabId) {
         case 'studyplan':
             titleEl.textContent = 'Study Plan & Gaps';
             subtitleEl.textContent = 'Hands-on preparation exercises and exam domain gap analysis.';
+            renderStudyPlan();
+            renderGapAnalysis();
             break;
         case 'flashcards':
             titleEl.textContent = 'Flashcards & Active Recall';
@@ -1170,6 +1172,7 @@ function renderGapAnalysis() {
             <td>${escapeHtml(DOMAIN_SHORT[r.domain])} (${DOMAIN_WEIGHTS[r.domain]}%)</td>
             <td>${r.attempted ? `${r.accuracy}% <span style="color: var(--text-muted); font-size: 0.75rem;">· ${r.attempted} tested</span>` : '<span style="color: var(--text-muted);">—</span>'}</td>
             <td><span class="gap-badge ${r.badge[0]}">${r.badge[1]}</span></td>
+            <td><button type="button" class="step-link drill" data-drill-domain="${escapeHtml(r.domain)}" title="Practice ${escapeHtml(r.domain)} questions">🎯 Drill</button></td>
         </tr>`).join('');
 
     const focus = rows[0];
@@ -1183,12 +1186,16 @@ function renderGapAnalysis() {
             .slice(0, 2)
             .filter(t => t.accuracy < PASS_LINE);
         const taskText = weakTasks.length
-            ? ` Weakest objectives: ${weakTasks.map(t =>
-                `<strong>${t.id}</strong> ${escapeHtml(TASK_STATEMENTS[t.id] || '')} (${t.correct}/${t.attempted})`).join('; ')}.`
+            ? `<div class="gap-weak-tasks">${weakTasks.map(t => `
+                <div class="gap-weak-task">
+                    <div><span class="task-chip">${t.id}</span> ${escapeHtml(TASK_STATEMENTS[t.id] || '')} <span class="step-score high">${t.correct}/${t.attempted}</span></div>
+                    <div class="step-actions">${docLinks([t.id])}${drillButton([t.id], `${t.id} ${TASK_STATEMENTS[t.id] || ''}`, taskScore([t.id]).pool)}</div>
+                </div>`).join('')}</div>`
             : '';
         tip.innerHTML = `💡 <strong>Focus next:</strong> ${escapeHtml(focus.domain)}. At ${focus.accuracy}% it costs you about ` +
             `${focus.questionsShort.toFixed(1)} of its ${DOMAIN_WEIGHTS[focus.domain] * SCENARIO_EXAM_SIZE / 100} questions against the ` +
-            `${PASS_LINE}% pass line on a 60-question exam.${taskText}`;
+            `${PASS_LINE}% pass line on a 60-question exam.` +
+            (weakTasks.length ? ' Weakest objectives:' : '') + taskText;
     } else if (rows.some(r => !r.measured)) {
         const unknown = rows.filter(r => !r.measured).map(r => escapeHtml(DOMAIN_SHORT[r.domain]));
         tip.innerHTML = `💡 <strong>Every measured domain is at or above ${PASS_LINE}%.</strong> Still unmeasured: ${unknown.join(', ')} — sit another exam to cover ${unknown.length === 1 ? 'it' : 'them'}.`;
@@ -1246,18 +1253,182 @@ function renderWeakSpotsList() {
 }
 
 // --- Study Plan Logic ---
-function initStudyPlan() {
-    const checkboxes = document.querySelectorAll('.study-plan-checkbox');
-    checkboxes.forEach(cb => {
-        const taskId = cb.getAttribute('data-task-id');
-        cb.checked = !!state.studyTasks[taskId];
-        
-        cb.addEventListener('change', () => {
-            state.studyTasks[taskId] = cb.checked;
-            saveToStorage('study_tasks', state.studyTasks);
-            updateDashboardStats();
-        });
+// The exam guide's four preparation exercises. Each step names the task statements it builds,
+// which is what lets the card link to the docs for that objective, drill the questions tagged
+// with it, and show how you scored on them. Step ids are the localStorage keys for the
+// checkboxes — do not rename them.
+const STUDY_EXERCISES = [
+    {
+        title: 'Multi-Tool Agent with Escalation Logic',
+        color: ['#a5b4fc', '#6366f1'],
+        steps: [
+            { id: 'ex1_t1', tasks: ['2.1'], name: 'Tool Selection Boundaries',
+              text: 'Define 3–4 MCP tools with detailed boundaries and parameter types to prevent model selection confusion between similar tools.' },
+            { id: 'ex1_t2', tasks: ['1.1'], name: 'Agentic Loop Control',
+              text: 'Implement loop control flow checking <code>stop_reason</code> programmatically for <code>tool_use</code> and <code>end_turn</code> stops.' },
+            { id: 'ex1_t3', tasks: ['2.2'], name: 'Structured Tool Errors',
+              text: 'Include <code>errorCategory</code>, <code>isRetryable</code>, and human descriptions to handle transient issues and business errors.' },
+            { id: 'ex1_t4', tasks: ['1.4', '5.2'], name: 'Deterministic Escalation',
+              text: 'Implement programmatic hooks or prerequisite gates to block policy-violating actions and redirect to human handoff.' }
+        ]
+    },
+    {
+        title: 'Configure Claude Code for Team Workflows',
+        color: ['#f472b6', '#ec4899'],
+        steps: [
+            { id: 'ex2_t1', tasks: ['3.1'], name: 'CLAUDE.md Hierarchy',
+              text: 'Establish root-level CLAUDE.md guidelines and standards that consistently govern developer contexts project-wide.' },
+            { id: 'ex2_t2', tasks: ['3.3'], name: 'Path-Scoped Rules',
+              text: 'Define <code>.claude/rules/</code> using YAML frontmatter glob patterns (e.g. <code>paths: ["src/api/**/*"]</code>) to dynamically load conventions.' },
+            { id: 'ex2_t3', tasks: ['3.2'], name: 'Context Isolation & Skills',
+              text: 'Create a project-scoped skill in <code>.claude/skills/</code> with <code>context: fork</code> and restricted tools to isolate workflows.' },
+            { id: 'ex2_t4', tasks: ['2.4'], name: 'Dual MCP Server Integration',
+              text: 'Configure <code>.mcp.json</code> with credential env expansion alongside personal local settings in <code>~/.claude.json</code>.' }
+        ]
+    },
+    {
+        title: 'Build Structured Data Extraction Pipelines',
+        color: ['#fbbf24', '#f59e0b'],
+        steps: [
+            { id: 'ex3_t1', tasks: ['4.3'], name: 'Complex JSON Schema',
+              text: 'Design tool schemas containing nullable fields and enums with "other" detail patterns to avoid model fabrication.' },
+            { id: 'ex3_t2', tasks: ['4.4'], name: 'Validation-Retry Loop',
+              text: 'Implement retry logic catching Pydantic or schema validation errors and feeding trace details back to Claude.' },
+            { id: 'ex3_t3', tasks: ['4.2'], name: 'Few-Shot Grounding',
+              text: 'Leverage examples of varied formats (inline citations, structured tables) to ensure extraction grounding.' },
+            { id: 'ex3_t4', tasks: ['4.5'], name: 'Message Batches API',
+              text: 'Orchestrate bulk processing of 100+ documents via Message Batches API, tracking statuses via <code>custom_id</code>.' }
+        ]
+    },
+    {
+        title: 'Design and Debug Multi-Agent Research Pipelines',
+        color: ['#34d399', '#10b981'],
+        steps: [
+            { id: 'ex4_t1', tasks: ['1.2'], name: 'Coordinator-Subagent Loop',
+              text: 'Set up a hub-and-spoke coordinator using the <code>Task</code> tool (ensuring allowedTools has <code>"Task"</code>) with isolated context.' },
+            { id: 'ex4_t2', tasks: ['1.3'], name: 'Parallel Subagent Launch',
+              text: 'Instruct the coordinator to emit multiple parallel <code>Task</code> tool calls in a single turn.' },
+            { id: 'ex4_t3', tasks: ['5.6'], name: 'Attribution & Conflict Resolution',
+              text: 'Structure subagent metadata outputs to preserve provenance (URLs, publication dates) during synthesis.' },
+            { id: 'ex4_t4', tasks: ['5.3'], name: 'Subagent Error Propagation',
+              text: 'Return structured error details (partial results, attempted queries) to allow coordinator graceful recovery.' }
+        ]
+    }
+];
+
+// Exam-condition accuracy on the questions tagged with any of `tasks`.
+function taskScore(tasks) {
+    const set = new Set(tasks);
+    let pool = 0, attempted = 0, correct = 0;
+    EXAM_QUESTIONS.forEach(q => {
+        if (!set.has(q.task)) return;
+        pool++;
+        const grade = state.examGrades[q.id];
+        if (grade === undefined) return;
+        attempted++;
+        if (grade === 5) correct++;
     });
+    return { pool, attempted, correct, accuracy: attempted ? Math.round(correct / attempted * 100) : null };
+}
+
+// Same thresholds as the gap table, so a step and its domain row never disagree on colour.
+function scoreBadge(score) {
+    if (!score.attempted) return '<span class="step-score none">not tested</span>';
+    const cls = score.accuracy < 60 ? 'high' : score.accuracy < PASS_LINE ? 'medium' : 'low';
+    return `<span class="step-score ${cls}" title="${score.correct} of ${score.attempted} answered correctly in mock exams">${score.accuracy}% · ${score.correct}/${score.attempted}</span>`;
+}
+
+function docLinks(tasks) {
+    const seen = new Set();
+    return tasks.map(t => TASK_DOCS[t]).filter(d => d && !seen.has(d[1]) && seen.add(d[1]))
+        .map(d => `<a class="step-link" href="${escapeHtml(d[1])}" target="_blank" rel="noopener noreferrer">📖 ${escapeHtml(d[0])} &#8599;</a>`)
+        .join('');
+}
+
+function drillButton(tasks, label, count) {
+    return `<button type="button" class="step-link drill" data-drill-tasks="${tasks.join(',')}" data-drill-label="${escapeHtml(label)}"${count ? '' : ' disabled'}>🎯 Practice ${count} question${count === 1 ? '' : 's'}</button>`;
+}
+
+function renderStudyPlan() {
+    const root = document.getElementById('study-plan-roadmap');
+    if (!root) return;
+
+    root.innerHTML = STUDY_EXERCISES.map((ex, i) => {
+        const allTasks = [...new Set(ex.steps.flatMap(s => s.tasks))];
+        const done = ex.steps.filter(s => state.studyTasks[s.id]).length;
+        const exScore = taskScore(allTasks);
+        const steps = ex.steps.map(s => {
+            const score = taskScore(s.tasks);
+            const chips = s.tasks.map(t =>
+                `<span class="task-chip" title="${escapeHtml(TASK_STATEMENTS[t] || '')}">${t}</span>`).join('');
+            return `
+                <div class="check-item${state.studyTasks[s.id] ? ' done' : ''}">
+                    <input type="checkbox" class="study-plan-checkbox" id="sp-${s.id}" data-task-id="${s.id}"${state.studyTasks[s.id] ? ' checked' : ''}>
+                    <div class="step-body">
+                        <label class="check-text" for="sp-${s.id}"><strong>${s.name}:</strong> ${s.text}</label>
+                        <div class="step-objective">${chips}<span>${escapeHtml(s.tasks.map(t => TASK_STATEMENTS[t]).join(' · '))}</span></div>
+                        <div class="step-actions">
+                            ${scoreBadge(score)}
+                            ${docLinks(s.tasks)}
+                            ${drillButton(s.tasks, `${s.name} (${s.tasks.join(', ')})`, score.pool)}
+                        </div>
+                    </div>
+                </div>`;
+        }).join('');
+
+        return `
+            <div class="week-block" style="--ex-color: ${ex.color[1]}">
+                <div class="week-title-row">
+                    <span class="week-num" style="background: linear-gradient(135deg, ${ex.color[0]}, ${ex.color[1]}); color: #0f172a; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Exercise ${i + 1}</span>
+                    <span class="week-topic">${ex.title}</span>
+                </div>
+                <div class="exercise-summary">
+                    <div class="exercise-progress"><div style="width: ${done / ex.steps.length * 100}%"></div></div>
+                    <span>${done}/${ex.steps.length} steps built</span>
+                    ${scoreBadge(exScore)}
+                    ${drillButton(allTasks, `Exercise ${i + 1}: ${ex.title}`, exScore.pool)}
+                </div>
+                <div class="checklist">${steps}</div>
+            </div>`;
+    }).join('');
+}
+
+function initStudyPlan() {
+    const root = document.getElementById('study-plan-roadmap');
+    renderStudyPlan();
+
+    root.addEventListener('change', e => {
+        const cb = e.target.closest('.study-plan-checkbox');
+        if (!cb) return;
+        state.studyTasks[cb.dataset.taskId] = cb.checked;
+        saveToStorage('study_tasks', state.studyTasks);
+        updateDashboardStats();
+        renderStudyPlan();
+        document.getElementById(cb.id)?.focus();
+    });
+
+    // One handler for every Practice button on the tab, including the ones the gap card
+    // re-renders after each exam.
+    document.getElementById('studyplan').addEventListener('click', e => {
+        const btn = e.target.closest('[data-drill-tasks], [data-drill-domain]');
+        if (!btn) return;
+        if (btn.dataset.drillDomain) {
+            const d = btn.dataset.drillDomain;
+            startDrill(`${d}`, q => getQuestionDomain(q) === d);
+        } else {
+            const tasks = new Set(btn.dataset.drillTasks.split(','));
+            startDrill(btn.dataset.drillLabel, q => tasks.has(q.task));
+        }
+    });
+}
+
+// Open the flashcards on just the questions for one objective or domain, in multiple-choice
+// mode so the drill is answered rather than read. Wrong answers are sorted first.
+function startDrill(label, predicate) {
+    switchTab('flashcards');
+    state.drill = { label, predicate };
+    filterFlashcards();
+    document.getElementById('mode-mcq-btn').click();
 }
 
 // --- Flashcards Logic ---
@@ -1322,6 +1493,7 @@ function initFlashcards() {
     
     // Filters
     filterCat.addEventListener('change', filterFlashcards);
+    document.getElementById('card-drill-clear').addEventListener('click', resetFlashcardFilters);
     filterStatus.addEventListener('change', filterFlashcards);
     searchInput.addEventListener('input', filterFlashcards);
     
@@ -1475,6 +1647,7 @@ function initFlashcards() {
 }
 
 function resetFlashcardFilters() {
+    state.drill = null;
     document.getElementById('card-filter-cat').value = 'all';
     document.getElementById('card-filter-status').value = 'all';
     document.getElementById('card-search').value = '';
@@ -1487,6 +1660,7 @@ function filterFlashcards() {
     const search = document.getElementById('card-search').value.toLowerCase();
     
     state.filteredCards = EXAM_QUESTIONS.filter(q => {
+        if (state.drill && !state.drill.predicate(q)) return false;
         if (cat !== 'all' && q.category !== cat) return false;
         
         if (status === 'needs-review' && !state.bookmarks[q.id]) return false;
@@ -1501,7 +1675,19 @@ function filterFlashcards() {
         
         return true;
     });
-    
+
+    const banner = document.getElementById('card-drill-banner');
+    banner.hidden = !state.drill;
+    if (state.drill) {
+        // Missed first, then never tested, then already answered correctly.
+        const rank = q => ({ 1: 0, 5: 2 })[state.examGrades[q.id]] ?? 1;
+        state.filteredCards.sort((a, b) => rank(a) - rank(b));
+        const missed = state.filteredCards.filter(q => state.examGrades[q.id] === 1).length;
+        document.getElementById('card-drill-label').innerHTML =
+            `🎯 Drilling <strong>${escapeHtml(state.drill.label)}</strong> · ${state.filteredCards.length} questions` +
+            (missed ? `, ${missed} you missed first` : '');
+    }
+
     state.currentCardIndex = 0;
     state.isFlipped = false;
     document.getElementById('card-flipper').classList.remove('flipped');

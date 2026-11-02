@@ -1832,3 +1832,155 @@ body {
     flex-direction: column;
     gap: 8px;
 }
+
+/* Study plan steps: each one links to the docs for its objective, drills the questions
+   tagged with it, and shows how you scored on them in mock exams. */
+.check-item.done .check-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.check-text { cursor: pointer; }
+
+.step-objective {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.task-chip {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-glow);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-right: 6px;
+}
+
+.step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.step-link {
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #c7d2fe;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 4px 10px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    white-space: nowrap;
+}
+
+.step-link:hover:not(:disabled) {
+    border-color: var(--border-hover);
+    background: var(--primary-glow);
+    color: white;
+}
+
+.step-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.step-link.drill { color: #fcd34d; }
+.step-link:disabled { opacity: 0.4; cursor: default; }
+
+.step-score {
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 3px 8px;
+    white-space: nowrap;
+}
+
+.step-score.none { color: var(--text-dark); border: 1px dashed var(--border-color); }
+.step-score.low { background: var(--success-glow); color: var(--success); }
+.step-score.medium { background: var(--accent-orange-glow); color: var(--accent-orange); }
+.step-score.high { background: var(--danger-glow); color: var(--danger); }
+
+.exercise-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.exercise-progress {
+    flex: 1 1 120px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.exercise-progress div {
+    height: 100%;
+    background: var(--ex-color, var(--primary));
+    transition: width 0.3s;
+}
+
+.gap-weak-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.gap-weak-task {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-primary);
+}
+
+.drill-banner {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    color: #fde68a;
+    font-size: 0.85rem;
+}
+
+.drill-banner[hidden] { display: none; }
+
+.drill-clear {
+    font: inherit;
+    font-size: 0.78rem;
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+.gaps-table th, .gaps-table td { padding: 10px 8px; }
+.gap-badge { white-space: nowrap; }
