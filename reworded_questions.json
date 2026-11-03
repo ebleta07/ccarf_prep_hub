@@ -760,6 +760,22 @@
     [
       "a developer returns to a week-old investigation session. in the meantime teammates have rewritten several of the files it analyzed. which two responses are sound? (select two.)",
       388
+    ],
+    [
+      "a coordinator is designed to always invoke exactly the same three subagents for every incoming request, regardless of complexity, because the team assumed uniform behavior would be simpler to maintain. a batch of very simple, single-fact queries now takes as long and costs as much as complex multi-part research requests. what principle is being violated?",
+      101
+    ],
+    [
+      "a subagent spawned by the coordinator attempts to delegate part of its own work to a further subagent, but the call fails. investigating, the team finds the subagent's own agentdefinition never included \"task\" in its allowedtools. what does this confirm about the task tool's permission model?",
+      112
+    ],
+    [
+      "your web-search subagent has started editing files in the repository. where should this be constrained?",
+      340
+    ],
+    [
+      "your search subagent's tool returns nothing. the coordinator cannot tell whether the backend was unreachable or whether the query simply had no matches, so it retries both cases identically. what distinction must the tool make?",
+      362
     ]
   ]
 }

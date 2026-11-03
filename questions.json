@@ -916,10 +916,10 @@
     "task": "1.1",
     "question": "Your research agent, built on the Messages API, returns one response containing three tool_use blocks, each a web_search for a different subtopic. What should your code do?",
     "options": [
-      "Only the first tool call is honored; the rest are ignored",
+      "Execute only the first web_search and return its result; the model expects one tool per turn and will request the other two in later turns.",
       "Your application should execute all of them and return all results before the next turn",
-      "The API automatically executes them server-side",
-      "Parallel tool use is not supported by the Messages API"
+      "Nothing yet: the API runs the three searches on its side and sends their results in the next response for the model to use.",
+      "Return an error for the extra blocks, since the Messages API supports only one tool call per response and the model must retry them one at a time."
     ],
     "optionNotes": [
       "No blocks are silently dropped — every request in the response is real and expects a result.",
@@ -1069,9 +1069,9 @@
     "task": "1.2",
     "question": "Your team is debating whether the research system needs a coordinator with subagents at all, or whether a single agent with tools would do. For which kind of request does the orchestrator-workers pattern earn its complexity?",
     "options": [
-      "Simple, single-step lookups",
-      "Complex tasks whose subtasks can't be predicted in advance and need to be dynamically determined and delegated",
-      "Requests where every step is known in advance and always runs in the same order.",
+      "Simple single-fact lookups, where a coordinator can dispatch one subagent and return its answer quickly.",
+      "Complex requests whose subtasks can't be predicted in advance and must be determined and delegated as the work unfolds.",
+      "Requests where every step is known in advance and always runs in the same order, so each step can be given to a dedicated worker.",
       "Requests that need exactly one search followed by one summary."
     ],
     "optionNotes": [
@@ -1464,10 +1464,10 @@
     "task": "5.6",
     "question": "Your system is researching a competitor for a market report. The web-search subagent returns two credible industry sources that disagree on the competitor's market share: Source A reports 45%, Source B reports 32%. You review the draft and find the synthesis agent has silently used one of the figures. How should the synthesis agent handle this contradiction instead?",
     "options": [
-      "Arbitrarily select the statistic with the more recent publication date and suppress the other.",
-      "Calculate the mathematical average of the two numbers (38.5%) and present it as the single unified statistic.",
+      "Use the statistic from the source with the more recent publication date and leave the older one out, since newer market data is generally more reliable.",
+      "Calculate the average of the two figures (38.5%) and present it as the market share, noting that it was derived from two industry sources.",
       "Document both statistics in the report, explicitly annotating each claim with its respective source attribution, publication date, and original context.",
-      "Reject both sources as untrustworthy and output a warning block indicating insufficient data."
+      "Treat both sources as unreliable because they disagree, drop the figure from the report, and add a warning that market-share data was insufficient."
     ],
     "optionNotes": [
       "Selecting the more recent figure and suppressing the other discards credible information and hides the disagreement.",
@@ -1678,8 +1678,8 @@
     "task": "1.2",
     "question": "To save round trips, you let your search subagent and synthesis subagent message each other directly instead of going through the coordinator. Since then, failures between them cannot be traced, and the coordinator cannot explain why some reports are missing sections. What is the architectural fix?",
     "options": [
-      "Give both subagents shared write access to a common memory store.",
-      "Add a timeout to the direct communication channel.",
+      "Give both subagents shared write access to a common memory store, so every message between them is recorded where the coordinator can read it.",
+      "Add timeouts and structured error messages to the direct channel, so failures between the two subagents are at least reported when they happen.",
       "Merge the two subagents into a single agent.",
       "Route all inter-subagent communication through the coordinator instead of allowing direct channels."
     ],
@@ -1701,9 +1701,9 @@
     "task": "1.3",
     "question": "Reviewing your research system's traces, you find the coordinator invokes all four subagents — web search, document analysis, synthesis, and report generation — for every query. A request like \"What year was the company founded?\" still triggers the full pipeline and takes several minutes to answer. What should change?",
     "options": [
-      "Run all four subagents in parallel instead of sequentially to reduce latency.",
+      "Run all four subagents in parallel instead of sequentially, so even a simple query only takes as long as the slowest subagent.",
       "The coordinator should dynamically select only the subagents needed based on query complexity.",
-      "Cache subagent outputs so repeated simple queries skip processing.",
+      "Cache each subagent's output by query, so repeated simple questions skip the pipeline after the first time they are asked.",
       "Reduce the number of available subagents to two."
     ],
     "optionNotes": [
@@ -1745,8 +1745,8 @@
     "task": "1.3",
     "question": "Your coordinator spawns the synthesis subagent with the prompt \"Synthesize the research findings\" and nothing else. The output is generic prose that cites none of the sources the web-search subagent found earlier in the run. Why does this happen, and what should the coordinator do differently?",
     "options": [
-      "The subagent's model tier is too small to access shared context.",
-      "The Task tool has a hard context size limit that silently dropped the data.",
+      "The synthesis subagent runs on a smaller model tier that cannot read the coordinator's shared context; spawn it on the same model as the coordinator.",
+      "The Task tool has a context size limit that silently dropped the search findings; split the findings across several smaller synthesis calls.",
       "fork_session was not called before spawning the subagent.",
       "Subagents don't automatically inherit prior context; the coordinator must pass findings explicitly in the prompt."
     ],
@@ -2005,9 +2005,9 @@
     "question": "Your research agent's loop checks only two conditions: stop_reason == \"tool_use\" means continue, and anything else means finished. On a long synthesis turn, a response is cut off with stop_reason \"max_tokens\" partway through, and the loop returns the truncated text to the user as the final report. What should the loop do instead?",
     "options": [
       "Explicitly handle \"max_tokens\" and other stop_reason values distinctly instead of treating them all as \"done.\"",
-      "Ignore stop_reason and rely on response length as the completion signal.",
+      "Ignore stop_reason and treat a response as complete once it reaches a minimum length, since a full report is always longer than a fragment.",
       "Increase temperature so responses are generated more concisely.",
-      "Reduce the number of tools available to shorten reasoning."
+      "Reduce the number of tools available during synthesis so the model reasons less and its responses fit comfortably within the limit."
     ],
     "optionNotes": [
       "Correct. Treat 'tool_use' and 'end_turn' as the meaningful states and handle values like 'max_tokens' as their own case, rather than folding everything else into 'done'.",
@@ -2071,9 +2071,9 @@
     "question": "In your research system, each subagent receives the overall topic and decides for itself which sub-areas to investigate; there is no central plan. Your reports keep covering the same ground twice while leaving other parts of the topic untouched. What is missing architecturally?",
     "options": [
       "The coordinator should own task decomposition and delegation rather than letting subagents decide their own scope.",
-      "Give each subagent access to see what the other subagents are working on.",
+      "Give each subagent visibility into what the other subagents are currently working on, so they can steer away from each other's areas.",
       "Reduce the number of subagents to avoid overlapping work.",
-      "Have subagents vote on which topics to cover."
+      "Have the subagents vote on which sub-areas to cover before they start, so the plan reflects all of their views of the topic."
     ],
     "optionNotes": [
       "Correct. Decomposition is the coordinator's job precisely so that scope is assigned once, coherently, rather than negotiated implicitly.",
@@ -2093,9 +2093,9 @@
     "question": "You run your research system on \"the future of renewable energy.\" The trace shows the coordinator decomposed it into exactly two subtasks — \"solar panel efficiency improvements\" and \"wind turbine cost trends\" — and both subagents completed successfully. The final report never mentions battery storage, grid infrastructure, or policy incentives. What is the most likely root cause?",
     "options": [
       "The coordinator's task decomposition was too narrow, missing large parts of the broad topic's scope.",
-      "The synthesis agent failed to include all relevant findings from the subagents.",
+      "The synthesis agent dropped relevant findings the subagents returned, so storage, grid, and policy material never made it into the report.",
       "The report generation agent applied overly restrictive formatting.",
-      "The subagents' search queries were not comprehensive enough within their assigned subtopics."
+      "The subagents' search queries were too narrow within their assigned subtopics, so related areas such as storage and policy were never surfaced."
     ],
     "optionNotes": [
       "Correct. Two narrow subtasks cannot cover a broad topic, so the gap was created at decomposition, before any agent ran.",
@@ -2136,8 +2136,8 @@
     "task": "1.2",
     "question": "Your coordinator assigns the same instruction, \"research the competitive landscape,\" to two web-search subagents running in parallel. When their outputs are combined, most of the sources and findings appear twice, and the run cost nearly double what it should have. How should the coordinator have assigned this work?",
     "options": [
-      "Merge the two subagents' outputs and have Claude deduplicate afterward.",
-      "Have the two subagents communicate directly to divide the work themselves.",
+      "Let both subagents research the full landscape, then merge their outputs and have Claude deduplicate the overlapping findings afterwards.",
+      "Have the two subagents message each other at the start and agree between themselves how to divide the competitive landscape.",
       "Run only one subagent for the entire competitive landscape research.",
       "Partition the research scope across subagents by assigning distinct subtopics to each."
     ],
@@ -2156,10 +2156,10 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
     "task": "1.2",
-    "question": "A coordinator is designed to always invoke exactly the same three subagents for every incoming request, regardless of complexity, because the team assumed uniform behavior would be simpler to maintain. A batch of very simple, single-fact queries now takes as long and costs as much as complex multi-part research requests. What principle is being violated?",
+    "question": "Your coordinator always invokes the same three subagents for every request, because your team assumed uniform behavior would be simpler to maintain. A batch of simple single-fact queries now takes as long, and costs as much, as complex multi-part research requests. What principle is being violated?",
     "options": [
-      "Simple queries should be redirected to a separate, non-agentic system entirely.",
-      "A caching layer should be added to skip repeated identical queries.",
+      "Simple queries should never reach the research system; they should be redirected to a separate, non-agentic FAQ system before the coordinator sees them.",
+      "Repeated queries should be served from a cache, so identical simple questions skip the subagents entirely after the first run.",
       "The subagents should be consolidated into fewer, more general-purpose agents.",
       "The coordinator should dynamically decide which subagents to invoke based on each query's actual complexity."
     ],
@@ -2202,9 +2202,9 @@
     "task": "1.2",
     "question": "To simplify your coordinator, you made the report-generation subagent responsible for merging and reconciling the outputs of the search and analysis subagents before it writes the report. Now, when two subagents return conflicting findings, each report resolves the conflict differently and you cannot trace why. What is the fix?",
     "options": [
-      "Have the search and analysis subagents agree on a shared format before finishing.",
+      "Have the search and analysis subagents agree on a shared output format before they finish, so their findings cannot conflict when merged.",
       "Result aggregation should be owned by the coordinator, not delegated to an individual subagent.",
-      "Give the report generation subagent read access to the coordinator's full history.",
+      "Give the report-generation subagent read access to the coordinator's full history, so it has the context to reconcile conflicts consistently.",
       "Skip aggregation and let the final report include all raw subagent outputs."
     ],
     "optionNotes": [
@@ -2245,10 +2245,10 @@
     "task": "1.3",
     "question": "Your coordinator spawns web-search, document-analysis, and synthesis subagents, but all three share the same system prompt and tool access and differ only in the task text passed at runtime. Traces show the web-search subagent regularly calling document-parsing tools it has no use for. What is the architectural fix?",
     "options": [
-      "Restrict the shared system prompt's length to reduce ambiguity.",
+      "Shorten the shared system prompt, since a long prompt covering all three roles is what makes the web-search subagent ambiguous about its job.",
       "Merge all three subagent types into a single generalist agent.",
       "Each subagent type should have its own AgentDefinition with its own prompt and tool restrictions.",
-      "Add stronger runtime instructions clarifying each subagent's role in the task text."
+      "Add stronger, more specific instructions to the task text passed at runtime, spelling out which tools each subagent should and should not use."
     ],
     "optionNotes": [
       "A shorter shared prompt is still shared, so every agent keeps the same undifferentiated role.",
@@ -2270,8 +2270,8 @@
     "options": [
       "Reduce the number of subagents from three to one.",
       "Emit multiple Task tool calls within a single coordinator response to run subagents in parallel.",
-      "Increase max_tokens on the coordinator's requests.",
-      "Use fork_session for each subagent instead of the Task tool."
+      "Increase max_tokens on the coordinator's requests, so it can plan all three delegations in one long turn before the first subagent starts.",
+      "Use fork_session for each subagent instead of the Task tool, so each subtopic runs in its own branched session from the coordinator's state."
     ],
     "optionNotes": [
       "Fewer subagents reduces the work rather than the serialization causing the delay.",
@@ -2379,8 +2379,8 @@
     "question": "Your synthesis subagent's AgentDefinition grants it every tool in the system, including web search and document writing, which its role never needs. When its instructions are ambiguous, it sometimes runs fresh web searches or overwrites draft files instead of synthesizing. What should the AgentDefinition specify instead?",
     "options": [
       "Restrict tool access in the AgentDefinition to only what the subagent's role requires.",
-      "Rely on the system prompt alone to discourage using unrelated tools.",
-      "Remove tool access entirely and have the coordinator perform all tool calls.",
+      "Keep the broad tool access, and add a system prompt instruction telling the synthesis subagent not to use search or writing tools.",
+      "Remove tool access from the synthesis subagent entirely, and have the coordinator perform any tool call synthesis turns out to need.",
       "Grant broad tool access to all subagents to simplify configuration management."
     ],
     "optionNotes": [
@@ -2398,12 +2398,12 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
     "task": "1.3",
-    "question": "A subagent spawned by the coordinator attempts to delegate part of its own work to a further subagent, but the call fails. Investigating, the team finds the subagent's own AgentDefinition never included \"Task\" in its allowedTools. What does this confirm about the Task tool's permission model?",
+    "question": "One of your research subagents tries to delegate part of its work to a further subagent, and the call fails. Investigating, you find that subagent's own AgentDefinition never included \"Task\" in its allowed tools, although the coordinator's does. What does this confirm about the Task tool's permission model?",
     "options": [
-      "fork_session must be used instead of Task for subagent-of-subagent delegation.",
-      "Subagents inherit the coordinator's allowedTools automatically.",
+      "Subagent-of-subagent delegation has to use fork_session instead of Task, since Task is reserved for the coordinator's own delegations.",
+      "Subagents inherit the coordinator's allowed tools automatically, so the failure must have come from something other than a missing permission.",
       "\"Task\" must be explicitly included in the allowedTools of whichever agent is attempting the delegation.",
-      "Only the top-level coordinator is ever allowed to use the Task tool."
+      "Only the top-level coordinator is ever allowed to use the Task tool, so the subagent's work must be returned to the coordinator to delegate."
     ],
     "optionNotes": [
       "Forking branches a session; it is not an alternative route to spawning a new subagent.",
@@ -3397,7 +3397,7 @@
       "Batch all verification needs and send them to the coordinator once at the very end.",
       "Give the synthesis agent a scoped verify_fact tool for the common case, keeping the coordinator route for complex cases.",
       "Give the synthesis agent full access to all web-search tools so it never needs the coordinator.",
-      "Have the web-search agent proactively cache extra context it thinks might be needed later."
+      "Have the web-search agent proactively gather extra context it predicts synthesis may need later, so synthesis rarely has to ask for a check at all."
     ],
     "optionNotes": [
       "Batching verification to the coordinator at the end blocks synthesis steps that depend on facts verified along the way.",
@@ -4966,10 +4966,10 @@
     "task": "4.2",
     "question": "Your coordinator's prompt describes, in detailed prose, the exact output format it wants back from the web-search subagent: one entry per source with the claim, URL, publication date, and a relevance note. The subagent's results still vary in structure from run to run, which breaks the synthesis step. What technique is most effective when detailed instructions alone have not worked?",
     "options": [
-      "Split the search task into multiple smaller sequential prompts.",
-      "Rewrite the prose instructions to be even more detailed and exhaustive.",
+      "Split the search task into several smaller sequential prompts, each producing one field of the entry, and assemble the fields afterwards.",
+      "Rewrite the prose instructions to be even more detailed and exhaustive, specifying the order, punctuation, and labels of every field.",
       "Few-shot examples, showing the desired output format rather than just describing it.",
-      "Lower the temperature to zero to force deterministic output."
+      "Lower the temperature to zero so the subagent formats its results deterministically and the structure stops varying."
     ],
     "optionNotes": [
       "Splitting the task into smaller prompts does not make any of them match the described format.",
@@ -5819,9 +5819,9 @@
     "question": "Your document-analysis subagent reliably picks up details from the very beginning and the very end of long industry reports, but frequently misses a critical finding stated clearly in the middle. What effect does this illustrate?",
     "options": [
       "The \"lost in the middle\" effect, where content in the middle of long inputs is more likely omitted.",
-      "The finding in the middle was ambiguously worded compared to the beginning and end.",
-      "The document exceeded the model's maximum context window entirely.",
-      "The model's temperature setting caused it to skip over less salient content randomly."
+      "The middle finding was worded more ambiguously than the material at the start and end, so the subagent judged it less important.",
+      "The reports exceed the model's maximum context window, so the middle section is cut off before the subagent ever reads it.",
+      "The sampling temperature is too high, so the subagent randomly skips content it considers less salient on each run."
     ],
     "optionNotes": [
       "Correct. This is the \"lost in the middle\" effect: content in the middle of long inputs is more likely to be missed than content at the ends.",
@@ -5905,8 +5905,8 @@
     "task": "5.1",
     "question": "Your coordinator passes the synthesis subagent an aggregated input in which important and minor findings are mixed together with no clear organization. The final reports inconsistently reflect the most important findings. What organizational change would help?",
     "options": [
-      "Repeat the most important findings multiple times throughout the input.",
-      "Randomize the order of findings so no position is systematically favored.",
+      "Repeat the most important findings several times throughout the input, so the synthesis subagent encounters them wherever it focuses.",
+      "Randomize the order of the findings on every run, so no finding is systematically favoured or neglected because of its position.",
       "Reduce the total volume of findings included, regardless of position.",
       "Place key findings at the beginning and organize the rest with explicit section headers."
     ],
@@ -6144,9 +6144,9 @@
     "question": "Your document-analysis subagent hits a transient timeout after it has already processed seven of the ten documents it was assigned. What is the recommended way for it to report this to the coordinator?",
     "options": [
       "Silently retry indefinitely without ever reporting to the coordinator, regardless of outcome.",
-      "Propagate the failure to the coordinator immediately, discarding the partial results obtained so far.",
+      "Propagate the timeout to the coordinator immediately and discard the seven partial results, so the coordinator can rerun the whole assignment cleanly.",
       "Attempt local recovery first, then propagate with partial results and what was attempted if unresolved.",
-      "Report only the final failure with no information about what was already successfully completed."
+      "Report only that the assignment failed, leaving out which documents succeeded, so the coordinator is not misled by an incomplete set of results."
     ],
     "optionNotes": [
       "Retrying indefinitely without ever reporting risks hanging on a failure and hides progress from the coordinator.",
@@ -6660,9 +6660,9 @@
     "question": "Your coordinator delegates to four subagents, and end-to-end latency is roughly four times a single agent's runtime. Tracing the coordinator shows it emits one Task call, waits for the result, emits the next Task call, and so on. How do you get the subagents running in parallel?",
     "options": [
       "Emit multiple Task tool calls in a single coordinator response, rather than one per turn.",
-      "Raise max_tokens so the coordinator can plan all four delegations in one response.",
-      "Use fork_session to branch the coordinator into four independent sessions.",
-      "Set tool_choice to \"any\" so the coordinator keeps calling tools without pausing."
+      "Raise max_tokens on the coordinator's requests, so it has room to plan all four delegations before it issues the first Task call.",
+      "Use fork_session to branch the coordinator into four independent sessions, each of which then delegates to one of the subagents.",
+      "Set tool_choice to \"any\" on the coordinator, so it keeps calling tools without pausing to wait for each subagent's result."
     ],
     "optionNotes": [
       "Correct. Several Task calls in one response run concurrently; one per turn forces them to queue behind each other.",
@@ -6682,9 +6682,9 @@
     "question": "Your synthesis subagent produces reports that omit findings the web-search subagent demonstrably retrieved — you can see them in the search subagent's output. The coordinator invokes synthesis with the prompt \"Synthesize the research findings.\" What is the root cause?",
     "options": [
       "Subagents do not inherit the coordinator's conversation history, so the search results must be passed explicitly in the synthesis subagent's prompt.",
-      "The synthesis subagent's context window is too small to hold all the findings.",
-      "The web search subagent is not writing its results to the shared memory the synthesis agent reads from.",
-      "The coordinator's system prompt does not describe the synthesis subagent in enough detail."
+      "The synthesis subagent's context window is too small to hold every finding, so the later search results are silently truncated.",
+      "The web-search subagent is not writing its results to the shared memory store that the synthesis subagent reads its inputs from.",
+      "The coordinator's system prompt does not describe the synthesis subagent's role in enough detail for it to know which findings to use."
     ],
     "optionNotes": [
       "Correct. Nothing flows automatically between agents, so the search results have to be written into the synthesis prompt.",
@@ -7408,11 +7408,11 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 3,
     "task": "1.3",
-    "question": "Your web-search subagent has started editing files in the repository. Where should this be constrained?",
+    "question": "Traces show your web-search subagent has started editing files in the repository — twice last week it overwrote a draft report while \"saving notes\". Its AgentDefinition grants every tool in the system. Where should this be constrained?",
     "options": [
       "In its AgentDefinition — restrict the subagent's tool set to the tools its role actually requires.",
-      "In the coordinator's prompt, instructing it to tell search subagents not to edit files.",
-      "In a hook that blocks all Edit and Write calls across the entire system.",
+      "In the coordinator's prompt, instructing it to tell the web-search subagent on every delegation that it must not edit or write files.",
+      "In a hook that blocks every Edit and Write call across the entire system, so no agent can modify a file without human approval.",
       "By removing the file-editing tools from every agent, since search is the priority."
     ],
     "optionNotes": [
@@ -7433,9 +7433,9 @@
     "question": "Your coordinator's prompts spell out step-by-step procedures for the web-search and document-analysis subagents, and those subagents produce poor results whenever a source doesn't fit the procedure. What should the coordinator specify instead?",
     "options": [
       "The research goal and the quality criteria for a good result, leaving the subagent to adapt its approach to what it encounters.",
-      "An exhaustive list of the exact tool calls the subagent should make, in order.",
-      "A strict token budget, so the subagent cannot wander off task.",
-      "The full conversation history, so the subagent can infer the procedure itself."
+      "An exhaustive list of the exact tool calls each subagent should make, in order, with a fallback sequence for sources that do not fit.",
+      "A strict token budget for each subagent, so it cannot wander off task when a source does not match what the procedure expects.",
+      "The coordinator's full conversation history, so each subagent can infer the intended procedure and how to adapt it on its own."
     ],
     "optionNotes": [
       "Correct. Give the goal and the criteria for a good result, and let the subagent choose how to get there.",
@@ -7543,9 +7543,9 @@
     "question": "Your research system is about 80% of the way through a long multi-source report — the coordinator and four subagents have done most of the work — when the job crashes. Restarting from the beginning is expensive. What design makes recovery possible?",
     "options": [
       "Have each agent export its state to a known location, and have the coordinator load a manifest on resume and inject the recovered state into agent prompts.",
-      "Raise the retry ceiling so transient crashes are absorbed automatically.",
-      "Persist the raw conversation transcripts and replay them from the start on restart.",
-      "Run the agents strictly sequentially, so a crash loses only one agent's work."
+      "Raise the retry ceiling on every agent so that a crash is absorbed automatically and the job resumes from the step that failed.",
+      "Persist each agent's raw conversation transcript, and on restart replay every transcript from the beginning to rebuild where the job was.",
+      "Run the coordinator and subagents strictly one after another, so a crash only ever loses the work of the agent that was running."
     ],
     "optionNotes": [
       "Correct. Have each agent export its state to a known location and the coordinator load a manifest on resume, so a crash near completion does not force starting over.",
@@ -7587,9 +7587,9 @@
     "question": "Your research pipeline produces final reports whose claims are accurate but uncited. Inspecting intermediate output, the source URLs are present in the search subagent's results and gone by the time synthesis finishes. Where is attribution being lost, and what fixes it?",
     "options": [
       "It is dropped during the intermediate summarization steps; require subagents to emit structured claim-to-source mappings that downstream agents preserve and merge rather than re-prose.",
-      "The synthesis agent lacks the context window to carry citations alongside the claims.",
-      "Add an instruction to the synthesis agent's prompt telling it to always include citations.",
-      "Have the synthesis agent re-run the original web searches to recover the sources for each claim."
+      "In the synthesis subagent, whose context window is too small to carry the citations alongside the claims; give it a larger window.",
+      "In the synthesis prompt, which never asks for citations; add an instruction telling the synthesis subagent to cite a source for every claim.",
+      "In synthesis, which cannot see the sources; have the synthesis subagent re-run the original web searches to recover each claim's source."
     ],
     "optionNotes": [
       "Correct. The attribution is dropped during intermediate summarization; require subagents to emit structured claim-source mappings that persist through synthesis.",
@@ -7609,9 +7609,9 @@
     "question": "Your report flags two sources as contradictory because they give different figures for the same market metric. On inspection, one measured in 2023 and the other in 2025. What should the pipeline have done?",
     "options": [
       "Required subagents to include publication or data-collection dates in their structured output, so a difference in time is not misread as a disagreement in fact.",
-      "Selected the more recent figure and discarded the older one during analysis.",
-      "Averaged the two figures and reported the variance as uncertainty.",
-      "Escalated the conflict to a human reviewer before generating the report."
+      "Selected the more recent 2025 figure during analysis and discarded the 2023 one, since newer data supersedes older measurements.",
+      "Averaged the two figures and reported the difference between them as the uncertainty range for the market metric.",
+      "Escalated every numeric conflict between sources to a human reviewer before generating the report, so none is misreported."
     ],
     "optionNotes": [
       "Correct. Requiring subagents to include publication or data-collection dates in their structured output would have shown the difference was temporal, not contradictory.",
@@ -7897,12 +7897,12 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 3,
     "task": "2.2",
-    "question": "Your search subagent's tool returns nothing. The coordinator cannot tell whether the backend was unreachable or whether the query simply had no matches, so it retries both cases identically. What distinction must the tool make?",
+    "question": "Your search subagent's tool returns an empty list. During last week's outage, the coordinator could not tell whether the backend was unreachable or the query simply had no matches, so it retried both cases identically and reported \"no sources found\" for several well-covered topics. What distinction must the tool make?",
     "options": [
       "An access failure — an error, possibly worth retrying — versus a valid empty result, which is a successful query that happens to have zero matches.",
-      "A transient error versus a permanent one.",
-      "A slow query versus a fast one.",
-      "A cached result versus a freshly fetched one."
+      "A transient error, which the coordinator should retry, versus a permanent error, which it should report — and treat every empty list as the transient kind.",
+      "A query that exceeded a latency threshold versus one that returned quickly, so slow empty responses are flagged as likely outages.",
+      "A result served from the search cache versus one freshly fetched from the backend, so stale empty results can be refreshed."
     ],
     "optionNotes": [
       "Correct. The coordinator needs to tell an access failure, possibly worth retrying, from a valid empty result that is simply the answer.",
@@ -8242,8 +8242,8 @@
       "A fixed sequence cannot skip steps that are irrelevant to a given request, so it spends tool calls on work the task did not require.",
       "A model-driven loop lets Claude choose the next tool from the results so far, which suits requests whose shape is not knowable in advance.",
       "A fixed sequence is always preferable because deterministic ordering removes the need to inspect stop_reason.",
-      "A model-driven loop removes the need to append tool results to the conversation, since the model tracks its own calls.",
-      "A fixed sequence guarantees more comprehensive reports because every request receives the full pipeline."
+      "A model-driven loop removes the need to append tool results to the conversation history, since the model keeps track of the calls it has made.",
+      "A fixed sequence guarantees more comprehensive reports, because every request receives the full search, analysis, and summary pipeline."
     ],
     "optionNotes": [
       "Correct. A fixed pipeline runs every stage regardless of relevance, spending calls on work the request never needed.",
@@ -8754,9 +8754,9 @@
     "options": [
       "Expose the content catalogs — collection hierarchies, schema listings — as MCP resources the agent can consult directly.",
       "Expand the MCP tools' descriptions to state what each returns, so the agent stops probing to find out.",
-      "Hard-code the current inventory into every system prompt.",
-      "Remove the discovery tools so agents work from whatever they are given.",
-      "Raise the per-session tool-call budget so the exploration is affordable."
+      "Hard-code the current inventory of collections and schemas into every agent's system prompt, so no discovery calls are needed at all.",
+      "Remove the discovery tools from the subagent, so it works only with whatever documents the coordinator hands it.",
+      "Raise the per-session tool-call budget, so the discovery calls no longer eat into the calls available for analysis."
     ],
     "optionNotes": [
       "Correct. Resources expose available content directly, turning discovery into a lookup.",
@@ -9429,9 +9429,9 @@
     "options": [
       "Recover locally from transient failures such as timeouts, propagating only what it cannot resolve, together with what it attempted and any partial results.",
       "Distinguish an access failure from a valid empty result, since the two demand different coordinator decisions.",
-      "Terminate the whole research workflow on any single failure.",
-      "Return empty results marked as success so the pipeline keeps moving.",
-      "Report every problem with a uniform \"search unavailable\" status for consistency."
+      "Terminate the whole research workflow on any single search failure, so the coordinator never builds a report on incomplete evidence.",
+      "Return empty results marked as success when a search fails, so the pipeline keeps moving and the coordinator is not interrupted.",
+      "Report every problem with one uniform \"search unavailable\" status, so the coordinator's handling stays simple and consistent."
     ],
     "optionNotes": [
       "Correct. Local recovery for transient failures avoids escalating noise the subagent could handle.",
@@ -9458,7 +9458,7 @@
       "Annotate the synthesis with coverage notes marking which conclusions are well-supported and which topics have gaps from unavailable sources.",
       "Have the synthesis agent fill the gap from its own general knowledge so the report reads completely.",
       "Suppress any conclusion touched by a partial source, so only fully-supported findings appear.",
-      "Report the whole run as failed, since the evidence base is incomplete."
+      "Report the whole run as failed and withhold the report, since conclusions drawn from an incomplete evidence base cannot be trusted."
     ],
     "optionNotes": [
       "Correct. Structured error context is what turns a failure into something the coordinator can act on.",
