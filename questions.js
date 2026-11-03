@@ -159,10 +159,10 @@ const EXAM_QUESTIONS = [
     "task": "4.3",
     "question": "Your CI pipeline uses Claude to generate small utility scripts, writes the response straight to a .py file, and runs it. The build fails intermittently because the response sometimes wraps the code in a ```python markdown fence or adds a sentence of explanation. How do you resolve this?",
     "options": [
-      "Set temperature to 0 to prevent markdown.",
+      "Set temperature to 0, so the model produces the same unfenced output on every run once it has produced it once.",
       "Include explicit formatting constraints: 'Output strictly raw, executable code. Do not include markdown blocks, backticks, or any conversational text.'",
-      "Use stop sequences to end the output before markdown formatting starts.",
-      "Switch this pipeline step to a smaller, faster model, which tends to give terser responses."
+      "Add a stop sequence of ``` so generation ends as soon as the model begins a markdown fence, before any formatting reaches the file.",
+      "Switch this pipeline step to a smaller, faster model, which tends to give terser responses with less surrounding explanation."
     ],
     "optionNotes": [
       "Temperature zero reduces variance but does not stop the model wrapping code in markdown fences.",
@@ -4722,16 +4722,16 @@ const EXAM_QUESTIONS = [
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 5,
     "task": "3.6",
-    "question": "A team has the same Claude Code session both write a new feature's implementation and then immediately review that implementation for issues, within the same continuous session. The review consistently misses subtle problems that an independent reviewer catches. Why does this happen?",
+    "question": "Your CI job has the same Claude Code session write a new feature's implementation and then immediately review that implementation, within one continuous session. The review consistently misses subtle problems that an independent reviewer later catches. Why does this happen?",
     "options": [
-      "The generating session should be instructed more explicitly to be self-critical during review.",
-      "The session simply needs a longer context window to review its own work thoroughly.",
+      "The generating session was not told explicitly enough to be self-critical; a firmer review instruction would let it find the same problems.",
+      "The session runs out of context by the time it reviews, so it cannot hold the whole implementation in view and skims the later parts.",
       "The same session retains reasoning context from generation, making it less likely to question its own decisions.",
-      "The review step needs to run with a higher-capability model than the generation step."
+      "Review is a harder task than generation, so it needs to run on a higher-capability model than the one that wrote the code."
     ],
     "optionNotes": [
       "A more explicit self-critical instruction leaves the biasing generation context in place.",
-      "A longer context window does not remove the reasoning that makes the session defend its own work.",
+      "Context length is not the cause; even with room to spare, the session keeps the reasoning that makes it defend its own work.",
       "Correct. The session carries the reasoning from generation, so it is less likely to question its own decisions — an independent instance reviews more effectively.",
       "A higher-capability model still inherits the same context bias when it is the generator reviewing itself."
     ],
@@ -4834,9 +4834,9 @@ const EXAM_QUESTIONS = [
     "task": "4.1",
     "question": "Your CI review prompt says \"check that comments are accurate.\" Results are inconsistent: the reviewer misses clear cases where a comment contradicts the code, while flagging harmless stylistic choices in other comments. What is the most effective fix?",
     "options": [
-      "Switch to a larger, more capable model to improve judgment.",
-      "Add a confidence threshold and only report flags above 90% confidence.",
-      "Lower the temperature to reduce variance in what gets flagged.",
+      "Switch the review job to a larger, more capable model, whose better judgment will separate real contradictions from stylistic choices.",
+      "Have the reviewer attach a confidence score to each flag, and only report flags it rates above 90% confidence.",
+      "Lower the temperature to reduce run-to-run variance in which comments get flagged and which are left alone.",
       "Replace the vague instruction with explicit, specific criteria for what counts as a flag."
     ],
     "optionNotes": [
@@ -6846,9 +6846,9 @@ const EXAM_QUESTIONS = [
     "question": "Your automated reviewer's \"comment accuracy\" category produces so many false positives that developers have started ignoring all of the bot's findings, including the security ones that are usually right. What is the most effective response?",
     "options": [
       "Replace the vague instruction with explicit criteria — flag a comment only when its claimed behavior contradicts what the code actually does — and disable the category while you improve it.",
-      "Add \"be conservative and only report high-confidence findings\" to the review prompt.",
-      "Have the model attach a confidence score to each finding and filter out everything below a threshold.",
-      "Move the review to a larger model, which should make fewer mistakes on this category."
+      "Add \"be conservative and only report high-confidence findings\" to the review prompt, so the category flags only clear-cut problems.",
+      "Have the model attach a confidence score to each finding and filter out every finding in that category below a set threshold.",
+      "Move the whole review job to a larger, more capable model, which should make far fewer mistakes when judging comment accuracy."
     ],
     "optionNotes": [
       "Correct. Replace the vague \"comment accuracy\" instruction with an explicit rule — flag a comment only when its claimed behaviour contradicts the code.",
@@ -7279,9 +7279,9 @@ const EXAM_QUESTIONS = [
     "question": "Your CI pipeline chains three prompts — summarize the diff, review each changed file, then draft the pull-request comment. Why validate the output between links rather than only at the end?",
     "options": [
       "An error in an early link is otherwise carried forward and compounded by every later step, and the eventual failure surfaces far from its cause.",
-      "Validating between links reduces the total number of tokens the chain consumes.",
-      "The API requires each link's output to be validated before it can be used as input.",
-      "It allows each link to run on a smaller, cheaper model."
+      "Validating between links lets each step's output be trimmed before it is passed on, reducing the total tokens the chain consumes.",
+      "The API requires each link's output to pass validation before it can be sent as input to the next request in the chain.",
+      "Once a link's output is validated, the later links can safely run on a smaller, cheaper model without losing quality."
     ],
     "optionNotes": [
       "Correct. An unchecked early error is carried into every later link and compounds, and it is far cheaper to catch where it arose.",
@@ -7993,9 +7993,9 @@ const EXAM_QUESTIONS = [
     "question": "Your review step runs inside the same session that generated the code. A colleague suggests enabling extended thinking so the review is more careful. Will that address the problem?",
     "options": [
       "No. The obstacle is the reasoning context retained from generation, not a shortage of thinking; an independent instance without that context is more effective.",
-      "Yes — extended thinking makes the model substantially more likely to question its own earlier decisions.",
-      "Yes, as long as the review prompt also explicitly instructs it to be adversarial.",
-      "No — what the review actually needs is a larger context window, not more thinking."
+      "Yes — extended thinking gives the model room to reconsider its earlier choices, which makes it substantially more willing to question them.",
+      "Yes, provided the review prompt also tells the model explicitly to act as an adversarial reviewer looking for faults.",
+      "No — the review is limited by context length, so what it needs is a larger context window rather than more thinking."
     ],
     "optionNotes": [
       "Correct. The obstacle is the reasoning context carried over from generation, not a shortage of thinking, so extended thinking does not fix it.",
@@ -8015,9 +8015,9 @@ const EXAM_QUESTIONS = [
     "question": "Your CI review job reviews a 20-file pull request in a single pass. Its findings contradict one another: the same error-handling pattern is flagged as a bug in one file and endorsed as correct in another. What is going on, and what fixes it?",
     "options": [
       "Attention is diluted across too many files at once; split into focused per-file passes plus a separate cross-file integration pass.",
-      "The model is being inconsistent; lower the temperature so its judgments become stable.",
+      "The model's judgments vary from file to file at the current temperature; lower it so the same pattern is assessed the same way everywhere.",
       "The review prompt lacks a definition of the pattern; define it explicitly and re-run the single pass.",
-      "The files genuinely differ; the contradictory findings are both correct in their own context."
+      "The files genuinely differ in how the pattern is used, so the contradictory findings are each correct in their own context."
     ],
     "optionNotes": [
       "Correct. Contradictory findings across 20 files are the signature of attention dilution; split into per-file passes plus an integration pass.",
@@ -8034,12 +8034,12 @@ const EXAM_QUESTIONS = [
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
     "task": "4.6",
-    "question": "You have split a 25-file review into per-file passes plus one integration pass. What should the integration pass be looking for?",
+    "question": "Your CI review job now splits a 25-file pull request into per-file passes plus one integration pass. The per-file passes are working well. What should the integration pass be looking for?",
     "options": [
       "Interactions across files: data flow between modules, contract mismatches, and inconsistencies no single-file view can see.",
-      "Re-checking the per-file findings to weed out false positives.",
-      "A deeper second look at whichever files changed the most.",
-      "Style and formatting consistency across the whole diff."
+      "A second check of the per-file findings, re-examining each one against the full diff to weed out false positives before they are posted.",
+      "A deeper second review of whichever files changed the most, since large changes are where the per-file passes are most likely to miss bugs.",
+      "Consistency of style, naming, and formatting across the whole diff, since no per-file pass can see the conventions of the other files."
     ],
     "optionNotes": [
       "Correct. The integration pass looks for interactions across files — data flow between modules, contract mismatches, and cross-file inconsistencies.",
@@ -8056,12 +8056,12 @@ const EXAM_QUESTIONS = [
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
     "task": "4.6",
-    "question": "You want reviewer attention routed toward the findings most likely to be genuine. What architecture supports that?",
+    "question": "Your CI review job posts 30–40 findings on a typical large pull request, and reviewers only have time to look closely at a handful. You want their attention routed toward the findings most likely to be genuine. What architecture supports that?",
     "options": [
       "A verification pass in which the model reports a confidence level alongside each finding, used to prioritize where human attention goes.",
-      "Routing purely on the severity label the model assigns to each finding.",
-      "Presenting the first N findings and discarding the remainder.",
-      "Having the model re-read its own findings and silently drop the ones it no longer believes."
+      "Route findings by the severity label the model assigns to each one, so reviewers always look at the critical and high findings first.",
+      "Post only the first ten findings in the order the model produced them and discard the rest, so reviewers are not overwhelmed.",
+      "Have the model re-read its own findings and silently drop any it no longer believes, so only the survivors reach reviewers."
     ],
     "optionNotes": [
       "Correct. A verification pass where the model reports confidence per finding lets attention be routed toward the findings most likely genuine.",
@@ -8078,12 +8078,12 @@ const EXAM_QUESTIONS = [
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
     "task": "4.6",
-    "question": "A pull request changes 2 files and 40 lines in total. Should you use a multi-pass review architecture on it?",
+    "question": "Your CI review job uses per-file passes plus an integration pass for large pull requests. A new pull request changes 2 files and 40 lines in total. Should the job use the multi-pass architecture on it?",
     "options": [
       "No. Multi-pass exists to counter attention dilution on large reviews; on a diff this small it adds cost and coordination for no gain.",
-      "Yes — multi-pass review is more thorough and should be the default for all reviews.",
-      "Yes, but only the cross-file integration pass is needed.",
-      "No, and a diff this small does not warrant automated review at all."
+      "Yes — multi-pass review is always more thorough than a single pass, so it should be the default for every pull request regardless of size.",
+      "Yes, but only the cross-file integration pass, since with two files the interaction between them is the main remaining risk.",
+      "No, and a diff this small does not need automated review at all; a human reviewer can check 40 lines faster than the job runs."
     ],
     "optionNotes": [
       "Correct. Multi-pass review exists to counter attention dilution on large reviews; a 2-file, 40-line diff does not need it.",
@@ -9078,9 +9078,9 @@ const EXAM_QUESTIONS = [
     "options": [
       "Define categorically which issue types to report — bugs, security — and which to skip, such as minor style.",
       "Replace the vague accuracy instruction with an operational one, for example flagging a comment only when its claimed behaviour contradicts the code.",
-      "Strengthen the wording to \"be extremely conservative\" for emphasis.",
-      "Report everything but sort the findings by the model's self-reported confidence.",
-      "Reduce the number of files reviewed per run so there is less to get wrong."
+      "Strengthen the wording to \"be extremely conservative — report a finding only when you are certain\" for emphasis.",
+      "Report every finding but sort them by the model's self-reported confidence, so developers read the strongest ones first.",
+      "Reduce the number of files reviewed per run, so the reviewer has less to get wrong in each pull request."
     ],
     "optionNotes": [
       "Correct. Naming which categories to report and which to skip gives the model a rule it can apply.",
@@ -9105,9 +9105,9 @@ const EXAM_QUESTIONS = [
     "options": [
       "Temporarily disable the offending category to protect trust in the categories that work.",
       "Rewrite that category's criteria with concrete examples of what does and does not qualify, then re-enable it.",
-      "Ship more findings in that category to demonstrate its importance.",
-      "Ask developers to tolerate the noise while the prompt is tuned.",
-      "Rename the category so its findings are read with fresh eyes."
+      "Post more findings in that category for a while, so developers see enough real issues to recognize that the category is valuable.",
+      "Ask developers to tolerate the noise for now and keep reading every finding while the category's prompt is tuned.",
+      "Rename the category and change how its findings are labelled, so developers read them with fresh eyes."
     ],
     "optionNotes": [
       "Correct. Withdrawing the offending category protects trust in the ones that work.",
@@ -9294,9 +9294,9 @@ const EXAM_QUESTIONS = [
     "options": [
       "Overnight test generation and weekly audit reports suit batch processing, being latency-tolerant and non-blocking.",
       "Pre-merge checks that developers wait on should stay synchronous, since batches have no latency guarantee.",
-      "Batches are guaranteed to complete within one hour of submission.",
-      "The batch API supports multi-turn tool calling within a single request.",
-      "Batch responses cannot be correlated back to the requests that produced them."
+      "Batches are guaranteed to complete within one hour of submission, so any workload that can wait an hour can safely move.",
+      "A batch request can carry out multi-turn tool calling on its own, so agentic review steps can move to batches unchanged.",
+      "Batch results cannot be matched back to the requests that produced them, so only workloads with a single request can move."
     ],
     "optionNotes": [
       "Correct. Scheduled, non-blocking work is the profile the batch discount is designed for.",
@@ -9317,13 +9317,13 @@ const EXAM_QUESTIONS = [
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
     "task": "4.6",
-    "question": "A team notices that when the session which generated a change also reviews it, the review is conspicuously gentle. Adding \"now critically review your own work\" to that session does not help. Which TWO statements explain this and fix it? (Select TWO.)",
+    "question": "You notice that when the CI session which generated a change also reviews it, the review is conspicuously gentle. Adding \"now critically review your own work\" to that session does not help. Which TWO statements explain this and fix it? (Select TWO.)",
     "options": [
       "The session retains the reasoning that produced the code, which biases it against questioning its own decisions.",
       "Running the review in an independent instance, without the generator's context, is what actually closes the gap.",
-      "The model is being agreeable, so instructing it to be harsher resolves the bias.",
-      "Reviews should be run on a larger model tier, since capability is the limiting factor.",
-      "Generation and review should be separated by a delay so the session's context decays."
+      "The model is being agreeable toward its own work, so a firmer, harsher review instruction is what resolves the bias.",
+      "Reviews should run on a larger model tier than generation, since reviewing code is the more capability-limited task.",
+      "Generation and review should be separated by a delay within the same session, so the generation context has time to fade."
     ],
     "optionNotes": [
       "Correct. The generating session carries the reasoning that produced the code, which biases it against questioning it.",
@@ -9819,7 +9819,7 @@ const EXAM_QUESTIONS = [
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 5,
     "task": "1.7",
-    "question": "Yesterday a developer spent an afternoon investigating a flaky CI failure in a named Claude Code session, and the analysis was mostly sound. Overnight, teammates merged changes to two of the files the session had analyzed. What is the best way to continue this morning?",
+    "question": "Yesterday you spent an afternoon investigating a flaky CI failure in a named Claude Code session, and the analysis was mostly sound. Overnight, teammates merged changes to two of the files the session had analyzed. What is the best way to continue this morning?",
     "options": [
       "Resume the named session with --resume, and tell it exactly which two files changed so it re-analyzes just those.",
       "Resume the named session and carry on without mentioning the merges, since yesterday's analysis was sound.",

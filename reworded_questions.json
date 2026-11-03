@@ -832,6 +832,30 @@
     [
       "a large refactor has an exploration phase that generates thousands of lines of discovery output, followed by planning and implementation. the team wants the main conversation focused on coordination. which two approaches fit? (select two.)",
       405
+    ],
+    [
+      "a team has the same claude code session both write a new feature's implementation and then immediately review that implementation for issues, within the same continuous session. the review consistently misses subtle problems that an independent reviewer catches. why does this happen?",
+      219
+    ],
+    [
+      "you have split a 25-file review into per-file passes plus one integration pass. what should the integration pass be looking for?",
+      368
+    ],
+    [
+      "you want reviewer attention routed toward the findings most likely to be genuine. what architecture supports that?",
+      369
+    ],
+    [
+      "a pull request changes 2 files and 40 lines in total. should you use a multi-pass review architecture on it?",
+      370
+    ],
+    [
+      "a team notices that when the session which generated a change also reviews it, the review is conspicuously gentle. adding \"now critically review your own work\" to that session does not help. which two statements explain this and fix it? (select two.)",
+      417
+    ],
+    [
+      "yesterday a developer spent an afternoon investigating a flaky ci failure in a named claude code session, and the analysis was mostly sound. overnight, teammates merged changes to two of the files the session had analyzed. what is the best way to continue this morning?",
+      438
     ]
   ]
 }
