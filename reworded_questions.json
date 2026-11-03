@@ -1,0 +1,729 @@
+{
+  "_comment": "Old question stems replaced by rewrites in the bank. parse_mock_exam.py skips any markdown question whose normalized text appears here, so re-running the importer cannot re-append the old wording as a duplicate.",
+  "questions": [
+    [
+      "the coordinator sends the document-analysis subagent a 10,000-word source document with a one-sentence instruction placed above it, and the subagent keeps ignoring the instruction. what should change in how that prompt is built?",
+      6
+    ],
+    [
+      "a researcher agent is compiling a multi-source market report. two highly credible research sources provide contradictory statistical percentages for the market share of a key competitor (source a claims 45%, while source b claims 32%). how should the synthesis agent handle this contradiction to preserve information provenance and represent the inherent uncertainty?",
+      69
+    ],
+    [
+      "a research coordinator always invokes all four of its subagents (web search, document analysis, synthesis, report generation) for every incoming query, including simple single-fact lookups that only require one search. what should change?",
+      80
+    ],
+    [
+      "a coordinator agent's configuration lists four custom mcp tools in allowedtools but does not include \"task\". when the coordinator attempts to delegate work to a subagent, the delegation silently fails. what is the cause?",
+      81
+    ],
+    [
+      "a synthesis subagent is spawned with the prompt \"synthesize the research findings,\" with no further detail included. it has no information about what the prior web-search subagent actually found. why does this happen, and what should the coordinator do differently?",
+      82
+    ],
+    [
+      "in a multi-agent research pipeline, individual subagents each independently decide how to break the overall topic into their own sub-focus areas, with no central plan. the resulting reports have redundant coverage in some areas and total gaps in others. what is missing architecturally?",
+      97
+    ],
+    [
+      "a coordinator is asked to research \"the future of renewable energy\" and decomposes this into exactly two subtasks: \"solar panel efficiency improvements\" and \"wind turbine cost trends.\" the resulting report never mentions battery storage, grid infrastructure, or policy incentives. what is the most likely root cause?",
+      98
+    ],
+    [
+      "a coordinator runs its research pipeline once, produces a report, and immediately returns it to the user without checking whether the synthesis actually covered the original request comprehensively. some final reports have obvious, easily-detectable gaps. what pattern should the coordinator implement?",
+      99
+    ],
+    [
+      "two subagents are each independently assigned to \"research the competitive landscape,\" resulting in significant overlapping findings and wasted api calls when their outputs are combined. how should the coordinator have assigned this work instead?",
+      100
+    ],
+    [
+      "in a multi-agent system, the \"report generation\" subagent is given direct responsibility for deciding how to merge and reconcile the outputs of the search and analysis subagents before writing the final report, effectively taking over the coordinator's role. this creates inconsistent handling when subagent outputs conflict. what's the fix?",
+      103
+    ],
+    [
+      "a coordinator needs to spawn three independent subagents to research three unrelated subtopics simultaneously. the current implementation issues one task tool call, waits for that subagent to finish, then issues the next — tripling total wall-clock time compared to running them concurrently. what change addresses this?",
+      106
+    ],
+    [
+      "a synthesis subagent receives web-search findings as one long unstructured block of prose, with source urls and dates mentioned inline and inconsistently. the final report ends up with garbled or missing citations because synthesis can't reliably tell which claim came from which source. what should the search subagent's output look like instead?",
+      107
+    ],
+    [
+      "a coordinator's prompt to its research subagents spells out an extremely rigid step-by-step procedure (\"first search term a, then search term b, then summarize in exactly three bullet points\"). when a subagent encounters an unusual source format the procedure didn't anticipate, it produces a poor result rather than adapting. what's the recommended alternative?",
+      108
+    ],
+    [
+      "a synthesis subagent's agentdefinition grants it access to every tool available in the system, including web-search and document-write tools it never actually needs for its synthesis role. it occasionally misuses these unrelated tools when its instructions are ambiguous. what should the agentdefinition specify instead?",
+      111
+    ],
+    [
+      "a synthesis agent frequently needs to do simple fact-checks (dates, names, statistics) while combining findings, but currently has to route every single verification back through the coordinator to the web-search agent, adding significant latency for what are usually trivial checks. what's the recommended fix?",
+      158
+    ],
+    [
+      "the coordinator describes, in detailed prose, the exact output format it wants back from the web-search subagent, but the subagent's results still vary in structure from run to run. what technique is most effective when detailed instructions alone haven't worked?",
+      230
+    ],
+    [
+      "a downstream synthesis agent has a much smaller context budget than the upstream research agents feeding into it, but those upstream agents currently pass along their full verbose reasoning chains and raw content, quickly overwhelming the synthesis agent's available context. what should change?",
+      274
+    ],
+    [
+      "a multi-phase investigation has a first exploration phase that produces substantial findings, followed by a second phase where new subagents are spawned to dig deeper based on those findings. if the second phase's subagents are spawned with no summary of what the first phase discovered, what problem results, and what's the fix?",
+      290
+    ],
+    [
+      "a multi-agent research pipeline produces a final report with several factual claims, but none of them are attributed to a specific source — the attribution existed in an earlier stage's findings but disappeared somewhere during the summarization steps between stages. what's the underlying issue?",
+      294
+    ],
+    [
+      "two credible sources report different figures for the same statistic — differing estimates of a market's size. the synthesis agent currently just picks one value and presents it as if there were no disagreement at all. what's the recommended approach instead?",
+      296
+    ],
+    [
+      "in a research system, the search and analysis subagents have been given a direct channel to each other to save round-trips. failures between them are now untraceable and the coordinator cannot explain incomplete reports. which two properties of hub-and-spoke orchestration does this design give up? (select two.)",
+      378
+    ],
+    [
+      "a coordinator decomposes every research topic into exactly two subtasks and dispatches them to two subagents. broad topics come back with visible coverage holes, and the two agents often duplicate each other's sources. which two changes address the causes? (select two.)",
+      379
+    ],
+    [
+      "a synthesis subagent is invoked with the prompt \"synthesize the research findings\" and returns generic prose citing none of the search agent's results. which two facts explain the failure and its fix? (select two.)",
+      380
+    ],
+    [
+      "a system prompt says \"analyze anything the user shares,\" and the agent now routes web results to analyze_document, which expects uploaded files. the tool descriptions themselves are detailed and accurate. which two fixes are appropriate? (select two.)",
+      391
+    ],
+    [
+      "every subagent in a research system receives the same 18-tool catalog. the synthesis agent runs its own web searches and the search agent attempts document parsing. which two changes address this? (select two.)",
+      393
+    ],
+    [
+      "a synthesis agent reliably reflects findings from the beginning and end of a long aggregated input but omits material from the middle. which two mitigations are appropriate? (select two.)",
+      420
+    ],
+    [
+      "a web-search subagent must decide what to report when its searches fail or return nothing. which two behaviours are correct? (select two.)",
+      421
+    ],
+    [
+      "a coordinator receives partial results because one source was unreachable, and the final report presents its conclusions with no indication of the gap. which two practices correct this? (select two.)",
+      422
+    ],
+    [
+      "an agent escalates a complex billing dispute to a human agent by forwarding the entire raw chat transcript with no summary. the human has to re-read the full conversation before they can help, adding delay to every escalation. what should the agent do instead?",
+      84
+    ],
+    [
+      "a support agent's system prompt states that refunds above $500 require human escalation, but production logs show the agent occasionally processes refunds above that threshold anyway. what deterministic fix addresses this?",
+      86
+    ],
+    [
+      "an agent escalates a billing dispute with a handoff note that only says \"customer is upset about a charge, please help.\" the receiving human agent has to ask the customer to re-explain everything from scratch. what should a properly structured handoff include instead?",
+      115
+    ],
+    [
+      "a support agent is being tuned for when it should escalate to a human. which combination of situations genuinely warrants escalation, as opposed to simply indicating higher complexity?",
+      275
+    ],
+    [
+      "a billing dispute runs past 40 turns. conversation history is progressively summarized to stay within context. late in the session the agent tells the customer their refund is \"around $200\" when the customer originally stated $247.83, and it has lost the order date entirely. what is the most effective fix?",
+      302
+    ],
+    [
+      "a customer sends one message raising three separate problems: a damaged item, a duplicate charge, and a shipping-address change. how should the agent handle it?",
+      342
+    ],
+    [
+      "the agent is escalating mid-conversation to a human who has no access to the chat transcript. what must the handoff include?",
+      343
+    ],
+    [
+      "the agent calls get_customer with the name the customer provided, and the tool returns three matching accounts. what should it do?",
+      354
+    ],
+    [
+      "a customer is visibly frustrated, but their issue — a standard damaged-item replacement, with photo evidence attached — is squarely within what the agent can resolve. what is the right behavior?",
+      355
+    ],
+    [
+      "a refund is rejected because the order falls outside the 30-day return window. what should the tool return to the agent?",
+      363
+    ],
+    [
+      "a support agent's loop terminates the moment a response contains any text block, so it stops mid-task whenever claude narrates its reasoning before calling another tool. which two changes correct the loop's control flow? (select two.)",
+      376
+    ],
+    [
+      "policy requires identity verification before any refund. logs show the agent occasionally calls process_refund using only a customer's stated name. which two measures give the guarantee the business needs? (select two.)",
+      382
+    ],
+    [
+      "an agent escalates a billing dispute to a human queue whose agents cannot see the conversation transcript. which two elements must the handoff carry for the customer not to start over? (select two.)",
+      383
+    ],
+    [
+      "order lookups reach the agent from three mcp tools that report timestamps as unix epochs, iso 8601 strings, and numeric status codes respectively. the agent misreads dates and statuses. which two statements about a posttooluse hook here are correct? (select two.)",
+      384
+    ],
+    [
+      "get_customer and lookup_order both carry one-line descriptions and accept similar identifier formats, and the agent routes between them unreliably. which two description changes attack the cause? (select two.)",
+      390
+    ],
+    [
+      "a refund is rejected because the return window has closed, and the tool reports it with the generic string \"operation failed.\" the agent retries the call four times, then apologizes without explaining anything. which two fields would let the agent behave correctly? (select two.)",
+      392
+    ],
+    [
+      "in long multi-issue sessions an agent begins misquoting refund amounts and order numbers, while every order lookup dumps 40+ fields into context. which two changes address both problems? (select two.)",
+      419
+    ],
+    [
+      "a ci/cd pipeline uses claude to automatically generate utility scripts, but the build fails because claude includes markdown formatting (```python) in its response. how is this resolved?",
+      9
+    ],
+    [
+      "an architect wants to define a security-sensitive skill that helps new developers onboard by reading codebase logs and directories, but wants to guarantee that claude cannot edit or write any files while this skill is active. how is this enforced?",
+      33
+    ],
+    [
+      "a code-review agent must check every file in a pull request against the same fixed checklist — style, tests, security — in the same order every time, regardless of what it finds. which task decomposition approach fits best?",
+      87
+    ],
+    [
+      "an agent is asked to 'add comprehensive tests to a legacy codebase,' with no further specification. the scope, priority areas, and even the number of files involved aren't knowable before the agent starts looking. which decomposition strategy fits this task?",
+      88
+    ],
+    [
+      "an architect has completed a thorough dependency analysis of a codebase and now wants to explore two different refactoring strategies independently, without either exploration's context contaminating the other. what is the appropriate mechanism?",
+      90
+    ],
+    [
+      "an architect has completed an expensive initial analysis phase and now wants to spawn several subagents that each explore a different follow-up hypothesis based on that same completed analysis, without any one hypothesis's exploration affecting the others' context. what subagent configuration approach supports this?",
+      109
+    ],
+    [
+      "an agent working with a large issue tracker repeatedly makes several exploratory tool calls just to figure out what issue categories and statuses even exist, before it can address the actual request. what mcp mechanism reduces this overhead?",
+      164
+    ],
+    [
+      "a documentation-heavy mcp server exposes dozens of individual tools, one per document category, requiring the agent to guess which tool covers a given topic before it can even start searching. what alternative design would reduce this friction?",
+      169
+    ],
+    [
+      "an agent needs to find every place in a large codebase where a particular function is called, based on searching for the function's name across file contents. which built-in tool fits this task?",
+      171
+    ],
+    [
+      "an agent needs to find every test file in a codebase, where test files follow the naming convention *.test.tsx regardless of which directory they live in. which built-in tool fits this task?",
+      172
+    ],
+    [
+      "an agent attempts to use edit to change a specific line, but the target text appears identically in three different places in the file, so edit can't determine which occurrence is intended and fails. what's the correct fallback?",
+      174
+    ],
+    [
+      "an agent is asked to find where a specific error message string, exactly as it appears in a bug report, originates in the codebase. which built-in tool is the right starting point?",
+      175
+    ],
+    [
+      "an agent needs to identify every configuration file in a project, where configuration files are inconsistently named but all end in .config.json regardless of their location in the directory tree. which tool fits, and why not grep?",
+      176
+    ],
+    [
+      "an agent is dropped into an unfamiliar, large codebase and asked to understand how a particular feature works before making any changes. what's the recommended approach for building this understanding efficiently, rather than reading every file upfront?",
+      178
+    ],
+    [
+      "a function is re-exported under several different names across multiple wrapper modules in a codebase, and an agent needs to find every place it's actually used, not just where the original name appears. what approach correctly handles this?",
+      179
+    ],
+    [
+      "an agent needs to run the project's existing test suite and check whether all tests pass before proceeding with a refactor. which built-in tool is appropriate for this step, and why not grep or glob?",
+      180
+    ],
+    [
+      "a large monorepo has a single, sprawling 2,000-line claude.md covering conventions for a dozen different packages, and most developers only ever work in one or two packages but still load the entire file every session. what mechanism keeps claude.md modular here?",
+      182
+    ],
+    [
+      "a skill is designed to only analyze and summarize a codebase — it should never modify any files, even accidentally, no matter how its instructions are phrased. what frontmatter configuration guarantees this?",
+      193
+    ],
+    [
+      "a multi-phase task requires extensive codebase discovery early on — reading dozens of files to understand the current architecture — before any implementation begins. left unmanaged, this discovery phase risks filling the context window before implementation even starts. what addresses this?",
+      203
+    ],
+    [
+      "a ci-invoked review runs again after new commits are pushed to an already-reviewed pull request, and it re-flags the exact same issues that were already reported and left unaddressed from the previous run, cluttering the pr with duplicate comments. what should the ci setup include to prevent this?",
+      220
+    ],
+    [
+      "a ci-invoked claude code step is asked to generate additional tests for a module, but it repeatedly suggests tests that are nearly identical to ones that already exist in the test suite, wasting review time on redundant suggestions. what should be included in context to fix this?",
+      221
+    ],
+    [
+      "a code review agent's prompt says \"check that comments are accurate,\" but it inconsistently flags things — sometimes missing clear cases where a comment contradicts the code, sometimes flagging harmless stylistic comment choices as issues. what's the most effective fix?",
+      224
+    ],
+    [
+      "a code review agent has excellent precision on security issues but a high false-positive rate on style suggestions. developers have started ignoring the agent's output entirely, including its accurate security findings. what does this illustrate?",
+      226
+    ],
+    [
+      "a code review agent's findings need to consistently include a location, the issue description, a severity level, and a suggested fix, but its outputs are currently inconsistent in which of these fields get included. what's an effective way to enforce this specific structure through examples?",
+      235
+    ],
+    [
+      "a production bug has a clear stack trace pointing at one function: a date field is not checked for null before being formatted. the fix is a single conditional in a single file. which approach fits?",
+      306
+    ],
+    [
+      "an edit call fails because the anchor text the agent chose appears in three different places in the file, so the match is not unique. what is the reliable fallback?",
+      311
+    ],
+    [
+      "a single review pass over 20 files produces findings that contradict one another — the same pattern is flagged as a bug in one file and endorsed as correct in another. what is going on, and what fixes it?",
+      367
+    ],
+    [
+      "an architect wants three independent hypotheses explored from one expensive codebase analysis, without any branch's exploration contaminating the others. which two approaches achieve this? (select two.)",
+      381
+    ],
+    [
+      "an agent is asked to \"add comprehensive tests to this legacy codebase.\" nobody knows yet where risk concentrates or what depends on what. which two steps should the decomposition begin with? (select two.)",
+      387
+    ],
+    [
+      "an agent must (a) locate every file whose name matches **/*.integration.ts and (b) find every call site of a function named reconcileledger. which two tool selections are correct? (select two.)",
+      397
+    ],
+    [
+      "a monorepo's root claude.md has grown to 1,800 lines spanning testing, api conventions, deployment, and styling, and every session loads all of it. which two reorganizations are appropriate? (select two.)",
+      400
+    ],
+    [
+      "two tasks arrive: a null-check fix in one function with a clear stack trace, and a state-management library migration touching 40+ files with several viable approaches. which two assignments are correct? (select two.)",
+      404
+    ],
+    [
+      "a review turns up two problems caused by one root issue, plus a separate unrelated formatting inconsistency. which two practices reflect sound iterative refinement here? (select two.)",
+      407
+    ],
+    [
+      "a review prompt says \"be conservative and report only high-confidence findings,\" and false positives remain high. which two changes actually improve precision? (select two.)",
+      408
+    ],
+    [
+      "one finding category runs at a 70% false-positive rate, and developers have begun dismissing the reviewer's accurate security findings too. which two responses are appropriate? (select two.)",
+      409
+    ],
+    [
+      "a single-pass review of a 25-file pull request produces uneven depth and misses a bug pattern in one file that it flags correctly in another. which two elements of a multi-pass architecture address this? (select two.)",
+      418
+    ],
+    [
+      "deep into a multi-hour exploration, an agent starts answering from \"typical patterns\" rather than the specific classes it discovered earlier. which two practices counteract this? (select two.)",
+      423
+    ],
+    [
+      "a teammate tries to reproduce a puzzling ci review locally by running the same prompt in an interactive claude code session, but gets noticeably different findings from the ci job. before changing any configuration, what should they do to check whether the two runs are even working from the same instructions?",
+      427
+    ],
+    [
+      "a data extraction script occasionally processes empty documents, causing claude to invent data to satisfy the extraction schema. how can this be prevented?",
+      8
+    ],
+    [
+      "an extraction pipeline needs extract_metadata to run before any enrichment tools are called, since enrichment depends on metadata already being present. the agent doesn't reliably call them in this order on its own. what configuration enforces this?",
+      159
+    ],
+    [
+      "a data-extraction pipeline needs claude to always call one of several available extraction tools, never simply respond with conversational text, but the document type isn't known in advance so no single tool can be forced by name. what configuration fits?",
+      160
+    ],
+    [
+      "an extraction system pulls measurements from documents, but source documents describe quantities informally and inconsistently — sometimes \"about 2 cups,\" sometimes \"16 oz,\" sometimes just \"a lot.\" the model sometimes fabricates a specific number where the source was genuinely vague. what helps reduce this?",
+      233
+    ],
+    [
+      "an extraction system handles academic papers with a standard bibliography section well, but struggles with documents that use inline citations embedded directly in the text with no separate bibliography, missing or misattributing sources in that format. what helps?",
+      237
+    ],
+    [
+      "an extraction pipeline is producing fabricated values for fields that genuinely aren't present in some source documents, rather than correctly leaving those fields empty. what kind of few-shot example specifically helps address this?",
+      238
+    ],
+    [
+      "a financial-data extraction pipeline using tool_use with a strict json schema reliably produces syntactically valid json every time, but a specific extraction has line items that don't actually sum to the stated total — a real, human-catchable error that passed through untouched. what does this illustrate about strict schemas?",
+      241
+    ],
+    [
+      "a pipeline has three different extraction schemas for three different document types, but incoming documents aren't pre-labeled, so the correct schema isn't known until claude has actually assessed the document's content. what tool_choice setting guarantees structured output is always produced in this situation?",
+      244
+    ],
+    [
+      "an extraction schema marks every field as required, and for documents genuinely missing some of that information, the model fabricates plausible-sounding values rather than leaving anything blank. what schema design change addresses this directly?",
+      246
+    ],
+    [
+      "an extraction pipeline's schema strictly defines a date field's expected format, but source documents express dates inconsistently — some as \"march 3, 2026,\" others as \"03/03/2026,\" others as \"2026-03-03.\" what should accompany the strict schema to handle this?",
+      247
+    ],
+    [
+      "an extraction schema for a document's sentiment classification forces a choice between \"positive\" and \"negative,\" but some source documents are genuinely neutral or contain mixed sentiment that doesn't fit either option, and the model is forced to pick one somewhat arbitrarily. what schema change addresses this?",
+      248
+    ],
+    [
+      "an extraction pipeline keeps retrying a specific field extraction with error feedback, but the field's information genuinely isn't present anywhere in the source document — no amount of retrying will make it appear. what should happen instead of continuing to retry?",
+      251
+    ],
+    [
+      "an invoice-extraction pipeline needs to catch cases where the invoice's individually listed line items don't actually add up to the total the invoice claims, a semantic inconsistency that a strict schema alone won't catch. what extraction pattern helps surface this?",
+      256
+    ],
+    [
+      "a document-extraction pipeline occasionally encounters source documents with internally inconsistent data — for example, two different sections of the same document stating different values for what should be the same figure. the current schema just picks one value silently, hiding the inconsistency downstream. what schema addition addresses this?",
+      257
+    ],
+    [
+      "a batch of 500 document-extraction requests completes, but 12 documents failed because they exceeded the context limit for a single request. what's the recommended way to handle this rather than resubmitting the entire batch?",
+      264
+    ],
+    [
+      "an extraction pipeline returns null for required fields whenever a document departs from the commonest layout — citations inline rather than in a bibliography, methodology embedded rather than sectioned. which two few-shot strategies help? (select two.)",
+      411
+    ],
+    [
+      "a pipeline asks claude to \"respond with json\" in plain text, and downstream parsing breaks on markdown fences and trailing commentary. which two changes give schema-compliant output by construction? (select two.)",
+      412
+    ],
+    [
+      "an invoice schema marks vendor_tax_id and category as required, with category an enum of four values. the model fabricates tax ids on invoices that lack one, and forces unusual line items into the nearest enum value. which two schema changes address these? (select two.)",
+      413
+    ],
+    [
+      "an extraction fails pydantic validation on two fields and the pipeline resubmits the identical request, receiving the identical invalid output. which two elements should the retry carry, and when should it be skipped? (select two.)",
+      414
+    ],
+    [
+      "since adopting tool use, extractions are always syntactically valid, yet invoices arrive whose line items do not sum to the stated total. which two measures detect this class of error? (select two.)",
+      415
+    ],
+    [
+      "an extraction system reports 97% aggregate accuracy and leadership wants to drop human review of high-confidence results. which two steps must come first? (select two.)",
+      424
+    ],
+    [
+      "an extraction subagent fetches exhibits referenced in a contract. when the document store times out, the subagent returns an empty exhibit list marked as success, and the coordinator records \"no exhibits\" for the contract. what should the subagent do instead?",
+      447
+    ],
+    [
+      "an agent calls a tool and receives a result, but the next request to the api only resends the original user message — the tool result is never included. claude responds as if the tool was never called. what is the root cause?",
+      78
+    ],
+    [
+      "in a multi-agent system, a 'search' subagent and a 'synthesis' subagent are given a direct communication channel to save round-trips through the coordinator. failures between them become untraceable, and the coordinator can no longer explain why synthesis output is sometimes incomplete. what is the architectural fix?",
+      79
+    ],
+    [
+      "a financial agent's system prompt instructs it to always verify account ownership before processing a withdrawal. despite this, in a small percentage of production cases the agent processes withdrawals without verification when a customer provides convincing but unverified account details. what is the correct fix?",
+      83
+    ],
+    [
+      "an agent pulls order-status data from three different mcp tools. one returns unix timestamps, one returns iso 8601 date strings, and one returns a numeric status code. the agent frequently misinterprets dates and statuses when reasoning across these sources. what is the most reliable fix?",
+      85
+    ],
+    [
+      "an agentic loop's control flow only checks for two conditions: stop_reason == \"tool_use\" (continue) or anything else (treat as finished). a long reasoning turn gets cut off with stop_reason: \"max_tokens\" partway through, and the loop treats this truncated response as a final answer. what should the loop actually do?",
+      94
+    ],
+    [
+      "a document-analysis subagent hits an error partway through its task. it has no visibility into what the web-search subagent found, no way to know whether the coordinator would prefer it retry, skip, or abort, and no consistent way to report the failure. what architectural principle addresses this?",
+      102
+    ],
+    [
+      "a coordinator spawns three subagent types — web-search, document-analysis, and synthesis — but all three currently share the exact same system prompt and tool access, differentiated only by the task text passed at runtime. the web-search agent frequently tries to call document-parsing tools it has no real use for. what's the architectural fix?",
+      105
+    ],
+    [
+      "a healthcare-adjacent agent's system prompt instructs it to never provide specific medication dosage recommendations, only to point users to a doctor. in rare cases involving unusual phrasing, the agent still provides a specific dosage. why does this keep happening despite the clear instruction, and what's the correct type of fix?",
+      113
+    ],
+    [
+      "a customer message raises three separate concerns at once: a billing question, a shipping delay, and a request to update their address. the agent currently addresses only the first concern it recognizes and ignores the other two, requiring the customer to ask again. what's the correct approach?",
+      114
+    ],
+    [
+      "a tool that looks up customer records returns 40+ fields per lookup, including internal-only fields like internal_risk_score and account_manager_notes that should never reach the model or a customer-facing response. what's an effective way to prevent this without modifying the underlying tool itself?",
+      119
+    ],
+    [
+      "an agent aggregates pricing data from three mcp tools: one returns prices in cents as integers, one returns dollar-formatted strings like \"$42.00\", and one returns prices in a different currency without a currency code attached. the agent occasionally compares these values incorrectly. what's the most reliable fix?",
+      122
+    ],
+    [
+      "an agent investigating a production incident is given a fixed, pre-written checklist of five things to check, in order, regardless of what it finds. on one incident, step two reveals the actual root cause immediately, but the agent still dutifully completes steps three through five on unrelated systems, wasting significant time. what decomposition approach would have avoided this?",
+      124
+    ],
+    [
+      "an agent is tasked with \"investigate why our conversion rate dropped last week\" — the actual cause could be anywhere from a pricing page bug to a marketing campaign change to a payment processor outage, and which area matters most is unknown at the start. what decomposition strategy fits, and why not a fixed alternative?",
+      126
+    ],
+    [
+      "a support agent has two tools: check_status (description: \"gets status\") and get_details (description: \"gets details\"). production logs show the agent frequently calls the wrong one for a given request, alternating unpredictably even for near-identical phrasing. what's the most likely explanation?",
+      136
+    ],
+    [
+      "a tool's description says \"looks up a customer account.\" it doesn't specify whether it accepts an email, a customer id, or a phone number, or what happens if multiple accounts match. the agent's calls to this tool fail unpredictably depending on which identifier format the customer happened to provide. what should the description include to fix this?",
+      137
+    ],
+    [
+      "every failure in a system returns the exact same message: \"operation failed.\" production logs show the agent responds to transient network timeouts the same way it responds to permanent policy violations — sometimes retrying a request that will never succeed, sometimes giving up on one that would have worked on retry. what's the underlying problem?",
+      146
+    ],
+    [
+      "an agent retries every failed tool call exactly three times before giving up, including calls that failed because the requested resource simply doesn't exist and will never succeed no matter how many times it's retried. what should the tool's error response include to prevent this waste?",
+      147
+    ],
+    [
+      "a refund tool rejects a request because it violates a business policy (the refund window has expired). the agent, seeing a generic failure, keeps retrying the exact same request. what should the tool's error response look like for this kind of failure?",
+      149
+    ],
+    [
+      "a subagent encounters a transient timeout mid-task and immediately propagates the failure all the way up to the coordinator, halting the entire multi-agent workflow, even though a simple retry would likely have resolved it. what's the better pattern?",
+      150
+    ],
+    [
+      "a search tool returns the exact same response shape whether a query legitimately found zero matching results or whether the search backend was actually unreachable. the agent sometimes reports \"no results found\" to a user when the real issue was a backend outage. what should the tool's error handling distinguish?",
+      151
+    ],
+    [
+      "an agent is given access to 18 different tools \"just in case they're useful,\" even though any given task typically only needs 3 or 4 of them. tool selection reliability drops noticeably compared to an earlier version of the agent that had a smaller toolset. what principle explains this?",
+      152
+    ],
+    [
+      "a synthesis subagent, whose role is purely to combine and write up findings from other agents, is also given access to a web-search tool \"in case it needs it.\" it occasionally attempts its own web searches mid-synthesis, producing inconsistent results compared to using the dedicated search subagent's findings. what's the issue?",
+      153
+    ],
+    [
+      "a document-analysis subagent's tool access currently includes several tools genuinely meant for the web-search subagent's role, \"just in case they overlap.\" how should this be corrected?",
+      156
+    ],
+    [
+      "a skill requires a specific ticket number to function correctly, but developers sometimes invoke it without providing one, causing the skill to either fail or guess incorrectly. what frontmatter option helps address this?",
+      194
+    ],
+    [
+      "a code review surfaces two problems: a validation bug and a related type error directly caused by the same root issue, and a separate, entirely unrelated formatting inconsistency elsewhere in the file. how should these be communicated to claude for fixing?",
+      212
+    ],
+    [
+      "a data migration script claude wrote handles most records correctly but silently produces incorrect output for records containing null values in a specific field, a case the original prose requirements never explicitly mentioned. what's the most effective way to get this fixed reliably?",
+      214
+    ],
+    [
+      "after writing a test suite and getting claude to implement a function, one specific test case still fails after the first implementation attempt. what's the recommended next step to drive progressive improvement toward a correct implementation?",
+      217
+    ],
+    [
+      "an extraction pipeline needs the raw metadata extraction to complete and be available before any enrichment logic runs, but the model doesn't reliably call the metadata tool first on its own. how should this be enforced?",
+      245
+    ],
+    [
+      "an extraction fails schema validation, and the pipeline simply resends the exact same request unchanged, hoping for a different result. the retry produces the identical invalid output every time. what's the correct retry pattern?",
+      250
+    ],
+    [
+      "a long customer support conversation gets progressively summarized as it grows, and by the tenth turn, a summary reads \"customer discussed a billing issue and some dates,\" losing the actual dollar amount, the specific dates in question, and what the customer was explicitly promised. what's the risk being illustrated here?",
+      268
+    ],
+    [
+      "an agent processing a long document reliably picks up on details from the very beginning and the very end, but frequently misses a critical finding that was stated clearly in the middle of the document. what effect does this illustrate?",
+      269
+    ],
+    [
+      "an order-lookup tool returns 40+ fields per call, but only about 5 of those fields are ever actually relevant to resolving a typical customer issue. after several tool calls, the accumulated tool results are consuming a large share of the context window relative to how useful they actually are. what does this illustrate?",
+      270
+    ],
+    [
+      "a multi-turn customer support conversation involves several transactional details — order amounts, dates, statuses — that get restated and slightly reworded across turns as the conversation gets summarized, occasionally introducing small inconsistencies in the numbers by later turns. what pattern prevents this drift?",
+      271
+    ],
+    [
+      "a long aggregated research input includes findings scattered without much structure — some important, some minor, mixed together with no clear organization — and the model's final synthesis inconsistently reflects the most important findings. what organizational change would help mitigate this?",
+      273
+    ],
+    [
+      "one customer says \"i want to speak to a human right now\" about a straightforward issue the agent could easily resolve itself. another customer describes the same straightforward issue without requesting a human at all. should these two cases be handled the same way?",
+      276
+    ],
+    [
+      "a customer lookup tool returns three different accounts that could plausibly match the identifying information provided. the agent picks the account with the most recent activity, assuming that's most likely correct, and proceeds with that guess. what's the issue with this approach?",
+      278
+    ],
+    [
+      "a subagent hits a failure mid-task and reports back to the coordinator with nothing more than the word \"failed.\" the coordinator has no way to decide whether to retry, try an alternative, or proceed with partial results, and ends up making an uninformed default choice every time. what should the subagent's error report include instead?",
+      281
+    ],
+    [
+      "a search subagent returns the exact same \"no results\" response whether a query legitimately found nothing or whether the search backend was actually unreachable at the time. the coordinator sometimes reports \"nothing was found\" when the real issue was an outage. what should the error reporting distinguish?",
+      282
+    ],
+    [
+      "a document-analysis subagent hits a transient timeout partway through processing several documents. it has already successfully processed most of them before the timeout occurred. what's the recommended way for it to report this to the coordinator?",
+      284
+    ],
+    [
+      "a multi-agent research pipeline experiences a partial failure — one of several source categories couldn't be searched due to an outage — but proceeds with what it did successfully gather. the final report reads as if it comprehensively covered the topic, with no indication an entire category was unavailable. what's missing from the final output?",
+      285
+    ],
+    [
+      "a long investigation session risks losing track of specific findings from earlier in the exploration as the session continues and context degrades. what mechanism helps preserve those findings reliably across the length of the session?",
+      287
+    ],
+    [
+      "two sources report different figures for the same statistic, but on closer inspection, one source is simply older and the value has genuinely changed over time — it's not really a contradiction, just outdated versus current data. without dates attached, how would this likely get misinterpreted?",
+      297
+    ],
+    [
+      "a synthesis report converts every type of finding — financial figures, narrative news updates, and structured technical specifications — into the same uniform bulleted-list format, regardless of what the content actually is. readers find the financial data especially hard to parse in this format. what's the recommended approach instead?",
+      298
+    ],
+    [
+      "a marketing firm wants claude to write copy in the exact style of their brand voice. which technique yields the highest fidelity to the brand voice?",
+      7
+    ],
+    [
+      "how does a system architect retrieve the completed results from a submitted batch api job?",
+      13
+    ],
+    [
+      "an agent uses a 'get_weather' tool. after claude outputs the 'tool_use' block, what must the application architecture do next?",
+      15
+    ],
+    [
+      "a user asks, 'what is the stock price of aapl and msft?' can claude retrieve both simultaneously if it has a 'get_stock' tool?",
+      17
+    ],
+    [
+      "while executing a tool requested by claude, the third-party api returns a 500 error. how should the application communicate this back to claude?",
+      18
+    ],
+    [
+      "a general-purpose chatbot has access to a 'calculator' tool but should only use it if the user asks a math question. which tool choice setting is appropriate?",
+      19
+    ],
+    [
+      "claude is repeatedly guessing the incorrect format for a tool's date parameter. how can an architect fix this without changing the application code?",
+      20
+    ],
+    [
+      "a 'run_sql_query' tool returns 50,000 rows of raw json data. sending this back to claude as a tool_result causes a context window overflow. what is the best architectural mitigation?",
+      23
+    ],
+    [
+      "in a multi-agent orchestration setup, what is the role of a 'router' agent?",
+      24
+    ],
+    [
+      "a user chat session has reached 250,000 tokens, exceeding the context limit. what is the standard architectural pattern to maintain the conversation?",
+      27
+    ],
+    [
+      "an mcp server exposes a local log file for claude to read. in mcp terminology, what is this primitive called?",
+      30
+    ],
+    [
+      "an ai agent is tasked with deleting stale user accounts via an api tool. which architectural safeguard is absolutely mandatory?",
+      31
+    ],
+    [
+      "when designing an agentic workflow, in which scenario is a \"routing\" pattern preferred over a \"chaining\" pattern?",
+      34
+    ],
+    [
+      "when choosing between claude.md and agent skills for project customization, in which scenario is claude.md the more appropriate choice?",
+      35
+    ],
+    [
+      "in a multi-turn conversation, how does the claude api maintain context between turns?",
+      39
+    ],
+    [
+      "what is the primary benefit of using xml tags (e.g., `<document>`, `<instructions>`) to structure a prompt?",
+      40
+    ],
+    [
+      "when chaining multiple complex prompts together (breaking one large task into sequential sub-prompts), what is the main advantage?",
+      42
+    ],
+    [
+      "what determines whether claude actually calls a tool during a request?",
+      43
+    ],
+    [
+      "in parallel tool use, what happens when claude's response includes multiple `tool_use` blocks in a single turn?",
+      44
+    ],
+    [
+      "what is the main benefit of the message batches api compared to standard synchronous requests?",
+      45
+    ],
+    [
+      "why might a large number of connected mcp servers cause a practical problem for an agent, independent of anything claude itself does wrong?",
+      46
+    ],
+    [
+      "how does claude code typically connect to external tools like issue trackers or ci systems?",
+      47
+    ],
+    [
+      "in an agentic workflow using the \"routing\" pattern, what happens first?",
+      48
+    ],
+    [
+      "what distinguishes the \"parallelization\" workflow pattern from simple sequential prompting?",
+      49
+    ],
+    [
+      "in a \"prompt chaining\" workflow, what is a key benefit of validating output between each link in the chain?",
+      50
+    ],
+    [
+      "an orchestrator-workers pattern (a central agent delegating subtasks to specialized sub-agents) is best suited for which kind of task?",
+      51
+    ],
+    [
+      "what is a common failure mode in multi-agent systems where one agent's flawed output is passed to the next agent unchecked?",
+      52
+    ],
+    [
+      "when deciding between a single-agent-with-tools design versus a multi-agent orchestration design, what's a reasonable guiding principle?",
+      53
+    ],
+    [
+      "what is the fundamental difference between claude.md and agent skills in terms of when they are loaded into context?",
+      70
+    ],
+    [
+      "what role do mcp servers play compared to skills when customizing claude code?",
+      74
+    ],
+    [
+      "which of the following is an anti-pattern when customizing claude code with its various extension features?",
+      76
+    ],
+    [
+      "which two statements about tool_choice are accurate? (select two.)",
+      394
+    ],
+    [
+      "an application needs claude to extract data into a specific json structure and never reply with conversational text. how can tool use enforce this?",
+      16
+    ]
+  ]
+}

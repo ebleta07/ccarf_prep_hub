@@ -64,12 +64,18 @@ digit must match the question's domain (1→Agentic, 2→Tool Design, 3→Claude
 4→Prompt Eng, 5→Context Mgmt). Use these tags to find under-covered objectives
 before writing new questions — every objective currently has at least 11.
 
-`scenario` maps a question to one of the exam guide's six production scenarios. ~86% of the
-bank is tagged; the rest are context-free definition and mechanics questions with no production
-setting for a scenario to frame, and are deliberately left untagged — tagging one of those makes
-a scenario block read as a grab-bag. A tagged question's stem must be written *inside* its
-scenario ("Your support agent…", "Your CI job…"), the way the guide's sample questions are — a
+`scenario` maps a question to one of the exam guide's six production scenarios. ~84% of the
+bank is tagged; the rest are set in a system none of the six scenarios describes (a banking
+agent, an HR assistant, a routing front door) and are deliberately left untagged — tagging one of
+those makes a scenario block read as a grab-bag. A tagged question's stem must be written *inside*
+its scenario ("Your support agent…", "Your CI job…"), the way the guide's sample questions are — a
 generic stem under a scenario banner is what reads as unclear.
+
+**Every stem is a situation, untagged ones included.** The exam has no recall items ("What is this
+MCP primitive called?"); it describes a system, an observation, and asks for the best change. Write
+second person, give concrete evidence (a figure, a log line, a trace), and keep distractors
+plausible — no "use Claude 3 Haiku" or "add a nineteenth tool" options a reader can dismiss
+unread. Questions 55–66 are the exam guide's own sample questions, verbatim: never reword them.
 
 The guide lists "primary" domains per scenario (S1 Agentic/Tool/Context, S2 Claude Code/Context,
 S3 Agentic/Tool/Context, S4 Tool/Claude Code/Agentic, S5 Claude Code/Prompt, S6 Prompt/Context),
@@ -85,7 +91,7 @@ Four invariants that are easy to break:
 
 - **`questions.json` and `questions.js` must stay byte-identical** in content. Editing one without the other means the site silently serves stale questions. Always write both.
 - **`domain` drives the mock exam.** `startMockExam()` groups by domain and draws to the weight table above. A question with a missing or unrecognized `domain` is treated as `Out of Scope` and **never appears in any exam**.
-- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios, gives each a 15-question block, and uses `allocateScenarioSeats()` (a max-flow over scenario × domain) to hit the blueprint's 16/11/12/12/9 exactly. It draws only from combinations that can reach those counts, so if retagging leaves a combination short, that combination silently stops appearing and the scenario mix is no longer uniform. After changing tags, check that all 15 combinations still place 60 seats. An untagged question never appears in that mode. Pool *depth* governs how repetitive the mode feels; Scenario 1 (48 questions) is the thinnest and the one to deepen next.
+- **`scenario` drives the Scenario Exam.** `drawScenarioExam()` picks 4 of the 6 scenarios, gives each a 15-question block, and uses `allocateScenarioSeats()` (a max-flow over scenario × domain) to hit the blueprint's 16/11/12/12/9 exactly. It draws only from combinations that can reach those counts, so if retagging leaves a combination short, that combination silently stops appearing and the scenario mix is no longer uniform. After changing tags, check that all 15 combinations still place 60 seats. An untagged question never appears in that mode. Pool *depth* governs how repetitive the mode feels; Scenario 5 (54 questions) is the thinnest and the one to deepen next.
 - **`task` spreads every draw across the 30 objectives, and `maxAnswerOverlap()` prevents sibling answers.** `takeWithResponseCap()` gives each seat to the question whose task statement is least used on the exam so far, penalizes candidates whose correct answer shares `>= 32%` content-word Jaccard overlap with an already-chosen question, and breaks remaining ties by coverage order. `drawScenarioExam()` allocates seats against task-capped supply so a scenario × domain cell that is one objective deep cannot take a whole domain's quota. Without this, one sitting carried 7 items on 3.6 and 7 on 1.6 and read as repeated answers. Task *breadth* inside each scenario × domain cell is what limits Scenario-mode variety now — when adding scenario-tagged questions, prefer objectives the cell does not already cover.
 - **Multiple-response items are capped** at 20% of any mock exam (`MAX_MULTI_RESPONSE_SHARE`). A full-length practice set written by someone who sat the exam has 11 in 60 and calls single-answer the most common format; uncapped, the scenario pools put up to 26 multiple-response items on one exam.
 - **`correct` is an int OR an array.** Never compare it with `===`. Use the helpers at the top of `app.js` (`isSelectionCorrect`, `correctIndices`, `selectionIndices`, `applySelection`, `hasSelection`, `describeOptions`) — they normalize both shapes. Multiple-response items are graded all-or-nothing.
@@ -121,7 +127,7 @@ Two things it deliberately refuses to do, because both would destroy work:
 
 It matches questions **by normalized question text, not by id.** An earlier renumbering pass broke any correspondence between the markdown's Q-numbers and the ids in the bank, so position cannot identify a question. Don't reintroduce id-based matching.
 
-A consequence worth knowing: **question text is the identity key, so editing a question's wording in the bank makes the importer treat it as new** and re-append the markdown's original version as a duplicate. If you reword a question that came from the markdown, reword it in the markdown too.
+A consequence worth knowing: **question text is the identity key, so editing a question's wording in the bank makes the importer treat it as new** and re-append the markdown's original version as a duplicate. `reworded_questions.json` records the old stem of every rewritten question, and the importer skips those exactly as it skips `excluded_questions.json`. When you reword a question, add its old normalized stem there.
 
 Newly appended questions have **no `domain`**, which means they will not appear in any mock exam until you assign one. The script prints a loud warning listing them.
 

@@ -132,6 +132,7 @@ KEY_ORDER = ("id", "category", "domain", "scenario", "task",
 
 
 EXCLUDED_FILE = "excluded_questions.json"
+REWORDED_FILE = "reworded_questions.json"
 
 
 def normalize(text):
@@ -145,10 +146,15 @@ def load_excluded():
     Without this the importer would resurrect them: it identifies questions by text,
     so a deleted question looks like a brand-new one on the next run.
     """
-    if not os.path.exists(EXCLUDED_FILE):
-        return set()
-    with open(EXCLUDED_FILE, "r", encoding="utf-8") as f:
-        return {key for key, _ in json.load(f).get("questions", [])}
+    keys = set()
+    # REWORDED_FILE holds the old stems of questions rewritten in the bank. The bank copy
+    # no longer matches the markdown by text, so without this the original would come back
+    # as a duplicate.
+    for path in (EXCLUDED_FILE, REWORDED_FILE):
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                keys |= {key for key, _ in json.load(f).get("questions", [])}
+    return keys
 
 
 def ordered(question):
