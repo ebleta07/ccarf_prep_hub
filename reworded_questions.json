@@ -776,6 +776,62 @@
     [
       "your search subagent's tool returns nothing. the coordinator cannot tell whether the backend was unreachable or whether the query simply had no matches, so it retries both cases identically. what distinction must the tool make?",
       362
+    ],
+    [
+      "your developer-productivity agent needs to read from the team's local postgres database and jira board, and you don't want to write custom api glue code for every tool. what standard should you adopt?",
+      29
+    ],
+    [
+      "your developer-productivity agent wraps engineers' requests in a prompt that only says \"be helpful with the following task,\" and results are inconsistent from run to run. what's the most likely fix?",
+      41
+    ],
+    [
+      "a developer resumes a claude code session from two days ago to continue a refactoring task. several of the files it previously analyzed have since been modified by teammates, but claude proceeds using its stale understanding of those files and introduces bugs as a result. what should the developer have done differently?",
+      89
+    ],
+    [
+      "a developer resumes a session to continue work on a feature branch, but doesn't mention that a teammate merged conflicting changes to two of the files claude previously analyzed. claude continues reasoning about those files as if they still match their prior state, and its suggestions don't apply cleanly. what's the correct practice when resuming?",
+      131
+    ],
+    [
+      "engineers using your developer-productivity tooling have been treating --resume <session-name> and fork_session as interchangeable. how should they actually differ in usage?",
+      133
+    ],
+    [
+      "an engineer needs to try three different approaches to a complex data-migration script, all building on the same expensive initial codebase analysis that took a long time to complete. re-running that initial analysis three separate times, once per approach, would be wasteful. how does fork_session help here specifically?",
+      134
+    ],
+    [
+      "a developer wants to try out a new, unstable mcp server they built themselves, without affecting their teammates' setups or committing anything to the shared repository configuration. where should this go?",
+      166
+    ],
+    [
+      "a team connects a powerful mcp server offering rich code-search capabilities well beyond the built-in grep tool, but the agent keeps defaulting to grep instead, missing out on the mcp tool's more capable features. what's the likely fix?",
+      167
+    ],
+    [
+      "a team is debating whether their detailed database migration procedure should go into claude.md or become a skill. the procedure is long, detailed, and only relevant on the rare occasions someone is actually doing a migration. which fits better, and why?",
+      195
+    ],
+    [
+      "a team caps their agentic loop at five iterations \"to prevent runaway costs.\" complex tasks now silently return half-finished work with no error. what is the right role for an iteration cap?",
+      323
+    ],
+    [
+      "your developer-productivity agent receives the following requests. which one calls for dynamic, adaptive decomposition rather than a fixed prompt chain?",
+      332
+    ],
+    [
+      "you are decomposing \"add comprehensive tests to a legacy codebase.\" what is the right first move?",
+      333
+    ],
+    [
+      "an engineer returns to a long codebase-exploration session whose tool results have gone stale — the files they describe have since changed substantially. is it more reliable to resume that session, or start fresh?",
+      337
+    ],
+    [
+      "a large refactor has an exploration phase that generates thousands of lines of discovery output, followed by planning and implementation. the team wants the main conversation focused on coordination. which two approaches fit? (select two.)",
+      405
     ]
   ]
 }

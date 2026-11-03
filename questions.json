@@ -50,10 +50,10 @@
     "task": "4.1",
     "question": "Your boilerplate generator's prompt for README files says 'Do not write a long introduction, and do not use complex jargon,' and the model struggles to follow these negative constraints. How should this be reframed?",
     "options": [
-      "List all things the model should avoid using bullet points in the prompt.",
+      "Keep the constraints but make them more complete: list every introduction pattern and jargon term to avoid as bullet points in the prompt.",
       "Use positive framing to give the model a concrete task: 'Start your response immediately with the answer. Use simple, 8th-grade level vocabulary.'",
-      "Increase the temperature parameter to bypass negative constraints.",
-      "Add an assistant role pre-fill stating what not to do."
+      "Raise the temperature, since the model is over-fitting to the forbidden words and repeating them more often because they appear in the prompt.",
+      "Prefill the assistant turn with a sentence restating what the README must not contain, so the constraints sit directly before the output."
     ],
     "optionNotes": [
       "A bulleted list of prohibitions is still negative framing, which the model follows less reliably.",
@@ -461,10 +461,10 @@
     "task": "5.1",
     "question": "Your developer-productivity agent has a run_sql_query MCP tool. An engineer's question led it to run a query that returned 50,000 rows of JSON, and the next request failed because the tool result overflowed the context window. What is the best architectural mitigation?",
     "options": [
-      "Switch to a model with a larger context window, so results of this size fit.",
+      "Switch the agent to a model with a larger context window, so a result of this size fits alongside the conversation and the code it has read.",
       "The application should intercept the large payload, summarize/paginate it, or store it locally and return only a summary or success confirmation.",
-      "Add a system prompt rule telling the agent to always add LIMIT 100 to its queries.",
-      "Return the rows as compact CSV instead of JSON to reduce the tokens per row."
+      "Add a rule to the agent's system prompt telling it to always add LIMIT 100 to its SQL queries before calling run_sql_query.",
+      "Have run_sql_query return the rows as compact CSV instead of JSON, cutting the tokens each row costs when it enters context."
     ],
     "optionNotes": [
       "A bigger window raises the ceiling, but 50,000 rows still crowd out everything else and the next large query overflows again.",
@@ -588,21 +588,21 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.4",
-    "question": "Your developer-productivity agent needs to read from the team's local Postgres database and Jira board, and you don't want to write custom API glue code for every tool. What standard should you adopt?",
+    "question": "Your developer-productivity agent needs to read from the team's local Postgres database and its Jira board. Today each integration is a hand-written REST wrapper registered as a custom tool, and every new system means more glue code to write and maintain. What should you adopt instead?",
     "options": [
-      "OpenAI Function Calling",
-      "The Model Context Protocol (MCP)",
-      "LangChain Tools",
-      "n8n REST API"
+      "A shared internal SDK that wraps both REST APIs behind one client library, which the agent's custom tools then call.",
+      "MCP servers for Postgres and Jira, so the agent discovers and calls their tools through one standard protocol.",
+      "A nightly export of the relevant Postgres tables and Jira issues into files the agent reads with the built-in Read tool.",
+      "Bash access with the psql and Jira command-line clients installed, with their commands described in the system prompt."
     ],
     "optionNotes": [
-      "OpenAI Function Calling is another vendor's mechanism, not the open standard for connecting Claude to local systems.",
-      "Correct. The Model Context Protocol lets Claude reach systems like Postgres and Jira through a standard, without bespoke glue for each.",
-      "LangChain Tools is a framework abstraction, not the protocol the question is describing.",
-      "An n8n REST API is a workflow tool, not the standard integration layer MCP provides."
+      "A shared client library tidies the glue code but is still bespoke integration work per system, which is what MCP standardizes away.",
+      "Correct. The Model Context Protocol lets the agent reach systems like Postgres and Jira through a standard interface, without bespoke glue for each.",
+      "Nightly exports give the agent stale copies instead of live access, and still need custom code to produce.",
+      "Driving CLIs through Bash relies on the model composing shell commands correctly, with no structured tool interface or discovery."
     ],
     "correct": 1,
-    "answer": "The Model Context Protocol (MCP). It is an open standard that standardizes how AI models connect to external data sources and tools."
+    "answer": "Adopt MCP servers for Postgres and Jira. The Model Context Protocol is an open standard for connecting models to external data sources and tools, so the agent discovers and calls each system's tools the same way, with no bespoke glue per integration. A shared SDK still means custom code per system, nightly exports trade live access for stale copies, and driving CLIs through Bash gives up a structured tool interface."
   },
   {
     "id": 30,
@@ -849,12 +849,12 @@
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 4,
     "task": "4.1",
-    "question": "Your developer-productivity agent wraps engineers' requests in a prompt that only says \"be helpful with the following task,\" and results are inconsistent from run to run. What's the most likely fix?",
+    "question": "Your developer-productivity agent wraps every engineer's request in a prompt that only says \"be helpful with the following task.\" Asked twice to \"clean up utils.py,\" it once reformatted the file and once rewrote half its functions. What is the most likely fix?",
     "options": [
-      "Increase `max_tokens`",
-      "Replace vague instructions with specific, direct, unambiguous directives",
-      "Lower the temperature to exactly 0",
-      "Switch to a smaller model"
+      "Increase max_tokens so the agent has room to work through each request thoroughly before deciding what to change.",
+      "Replace the vague instruction with specific directives: what to change, what to leave alone, and what a finished result looks like.",
+      "Lower the temperature to exactly 0, so the same request produces the same changes every time it is run.",
+      "Switch to a smaller, more literal model, which tends to stick closely to the narrowest reading of each request."
     ],
     "optionNotes": [
       "More output tokens do not make a vague instruction produce consistent results.",
@@ -960,9 +960,9 @@
     "task": "2.4",
     "question": "Your developer-productivity agent is connected to eleven MCP servers. Even on simple tasks, it has noticeably less room for the code it reads before context fills up. What explains this, independent of anything Claude itself does wrong?",
     "options": [
-      "MCP servers are limited to one per conversation",
+      "Only one MCP server's tools can be active per conversation, so the agent spends turns switching between servers, and each switch reloads context.",
       "Tool definitions from every connected server consume context window space, which can add up quickly with many servers/tools",
-      "MCP servers cannot be used with system prompts",
+      "MCP servers cannot be combined with a system prompt, so the agent's instructions are re-sent inside each server's messages instead.",
       "Each MCP server opens its own model session, multiplying the requests made on every turn."
     ],
     "optionNotes": [
@@ -1877,9 +1877,9 @@
     "question": "An engineer asks your developer-productivity agent to \"add comprehensive tests to this legacy codebase,\" with no further specification. The scope, the priority areas, and even the number of files involved are not knowable until the agent starts looking. Which decomposition strategy fits this task?",
     "options": [
       "Dynamic adaptive decomposition that maps structure first, then builds a plan that adapts as it goes.",
-      "Run the entire task in a single agentic loop with no subtasks at all.",
+      "Run the whole task in a single agentic loop with no subtasks, letting the agent write tests file by file until it decides it is finished.",
       "Immediately spawn ten parallel subagents, one per file, before any exploration.",
-      "A fixed prompt chain applying the same five steps to every legacy codebase."
+      "A fixed prompt chain that applies the same five steps — list, read, test, run, fix — to every file in the codebase in order."
     ],
     "optionNotes": [
       "Correct. The structure has to be mapped before priorities exist, and the plan then adapts as dependencies and gaps surface.",
@@ -1896,11 +1896,11 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "A developer resumes a Claude Code session from two days ago to continue a refactoring task. Several of the files it previously analyzed have since been modified by teammates, but Claude proceeds using its stale understanding of those files and introduces bugs as a result. What should the developer have done differently?",
+    "question": "You resume a Claude Code session from two days ago to continue a refactoring task. Several files it previously analyzed have since been modified by teammates, but Claude proceeds on its stale understanding of those files and introduces bugs. What should you have done differently?",
     "options": [
-      "Always start a brand-new session instead of ever resuming one.",
-      "Use fork_session instead of --resume for this situation.",
-      "Manually re-paste the entire codebase into the resumed session.",
+      "Started a brand-new session instead of resuming, since a resumed session can never be trusted once any file has changed.",
+      "Used fork_session instead of --resume, since a forked session re-reads the files it inherits from the original session.",
+      "Pasted the full current contents of every file in the codebase into the resumed session before continuing the refactor.",
       "Inform the resumed session about the specific file changes for targeted re-analysis."
     ],
     "optionNotes": [
@@ -2335,9 +2335,9 @@
     "question": "Your agent has completed an expensive analysis of an unfamiliar codebase. You now want several subagents to each explore a different follow-up hypothesis about the root cause of a performance regression, all starting from that same analysis, without any one hypothesis's exploration affecting the others. What subagent configuration supports this?",
     "options": [
       "Fork-based session management, letting each subagent branch off from the shared analysis baseline.",
-      "Spawn all subagents from a completely fresh session with no baseline context.",
-      "Run the hypotheses sequentially in a single subagent session.",
-      "Give all subagents shared write access to a common results file."
+      "Spawn each subagent from a completely fresh session with no baseline context, so no hypothesis is biased by the earlier analysis.",
+      "Run the hypotheses one after another in a single subagent session, asking it to set each one aside before starting the next.",
+      "Give all the subagents shared write access to a common results file, so each can build on what the others have found so far."
     ],
     "optionNotes": [
       "Correct. Forking gives each hypothesis the completed analysis as its starting point while keeping the branches independent.",
@@ -2356,10 +2356,10 @@
     "task": "1.3",
     "question": "Your developer-productivity agent spawns a subagent to \"fix the failing test\" without telling it which test is failing, what the error output was, or which files are relevant — the coordinator assumed the subagent would see that information automatically. The subagent has to re-discover everything from scratch. What's the correct practice here?",
     "options": [
-      "Use a more capable model for the subagent so it can infer missing details.",
+      "Spawn the subagent on a more capable model, so it can infer which test is failing and why from the state of the repository.",
       "Explicitly provide the specific failing test, error output, and file references in the subagent's prompt.",
-      "Increase the subagent's max_tokens so it has room to investigate from scratch.",
-      "Give the subagent access to the coordinator's full conversation history by default."
+      "Increase the subagent's max_tokens so it has enough room to rediscover the failing test and the relevant files on its own.",
+      "Configure subagents to receive the coordinator's full conversation history by default, so nothing the coordinator saw is ever missing."
     ],
     "optionNotes": [
       "No model can infer which test failed when the failure output was never provided.",
@@ -2807,12 +2807,12 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "A developer resumes a session to continue work on a feature branch, but doesn't mention that a teammate merged conflicting changes to two of the files Claude previously analyzed. Claude continues reasoning about those files as if they still match their prior state, and its suggestions don't apply cleanly. What's the correct practice when resuming?",
+    "question": "You resume a session to continue work on a feature branch, without mentioning that a teammate merged conflicting changes to two files Claude previously analyzed. Claude keeps reasoning about those files as they were, and its suggestions do not apply cleanly. What is the correct practice when resuming?",
     "options": [
       "Explicitly inform the resumed session which specific files changed, for targeted re-analysis.",
-      "Avoid resuming sessions on shared feature branches entirely.",
-      "Use fork_session to create a session that automatically detects file changes.",
-      "Ask Claude to re-read the entire repository before continuing."
+      "Avoid resuming sessions on shared feature branches entirely, since teammates' merges will always leave the session's picture out of date.",
+      "Use fork_session instead of resuming, since a fork detects files changed since the original session and re-reads them automatically.",
+      "Ask Claude to re-read the entire repository before continuing, so every file it reasons about reflects the merged state."
     ],
     "optionNotes": [
       "Correct. Telling the session precisely which files changed gets those re-read while the rest of its context stays useful.",
@@ -2851,12 +2851,12 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "Engineers using your developer-productivity tooling have been treating --resume <session-name> and fork_session as interchangeable. How should they actually differ in usage?",
+    "question": "Engineers on your team have been treating --resume <session-name> and fork_session as interchangeable. One resumed the same investigation in two terminals to try two fixes, and the fixes' context bled into each other. How should the two actually differ in usage?",
     "options": [
-      "fork_session is simply a faster version of --resume with less overhead.",
+      "fork_session is a faster version of --resume with less overhead, so it should be preferred whenever an existing session is picked up again.",
       "--resume continues one named thread; fork_session branches off a shared baseline for divergent exploration.",
-      "--resume requires a session name, while fork_session requires an AgentDefinition.",
-      "--resume is for personal sessions and fork_session is for team-shared sessions."
+      "--resume needs a session name, while fork_session needs an AgentDefinition, so fork_session is only available to Agent SDK subagents.",
+      "--resume is for an individual's own sessions, while fork_session shares a session with teammates so several people can work in it."
     ],
     "optionNotes": [
       "Forking is not a faster resume; it produces a different topology.",
@@ -2873,11 +2873,11 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "An engineer needs to try three different approaches to a complex data-migration script, all building on the same expensive initial codebase analysis that took a long time to complete. Re-running that initial analysis three separate times, once per approach, would be wasteful. How does fork_session help here specifically?",
+    "question": "You need to try three different approaches to a complex data-migration script, all building on the same codebase analysis, which took a long session to complete. Re-running that analysis three times, once per approach, would be wasteful. How does fork_session help here specifically?",
     "options": [
-      "fork_session reduces the token cost of each individual API call.",
-      "fork_session automatically parallelizes the three approaches to run faster.",
-      "fork_session is required before --resume can be used on the same session.",
+      "It reduces the token cost of each request in the forked sessions, which makes running three separate analyses affordable.",
+      "It runs the three approaches in parallel automatically and merges their results back into the original session when they finish.",
+      "It is required before --resume can be used on a session more than once, so it is what allows the analysis to be reused three times.",
       "Each approach branches off the same completed baseline, avoiding redoing the expensive analysis."
     ],
     "optionNotes": [
@@ -3526,10 +3526,10 @@
     "task": "2.4",
     "question": "Your agent connects to the issue tracker through an MCP server. Traces show that on almost every request it first makes three or four exploratory tool calls just to discover which issue categories and statuses exist, before it starts on the actual task. What MCP mechanism reduces this overhead?",
     "options": [
-      "A more detailed tool description explaining the possible categories and statuses.",
-      "A larger context window so exploratory calls are less costly.",
+      "A more detailed tool description listing every possible issue category and status, so the agent knows them before making any call.",
+      "A larger context window, so the three or four exploratory calls and their results cost proportionally less of the available space.",
       "MCP resources, exposing a content catalog directly instead of requiring exploratory calls.",
-      "A caching layer that stores the results of prior exploratory calls."
+      "A caching layer in front of the server that stores the results of earlier exploratory calls and replays them on later requests."
     ],
     "optionNotes": [
       "A more detailed description of categories still leaves the agent making exploratory calls to enumerate them.",
@@ -3568,11 +3568,11 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.4",
-    "question": "A developer wants to try out a new, unstable MCP server they built themselves, without affecting their teammates' setups or committing anything to the shared repository configuration. Where should this go?",
+    "question": "You want to try out a new, unstable MCP server you built yourself, without affecting your teammates' setups or committing anything to the shared repository configuration. Where should it be configured?",
     "options": [
-      "Anthropic's hosted MCP registry, until it's ready for team use.",
-      "The project-scoped .mcp.json, marked with an \"experimental\" flag.",
-      "A separate branch of the repository dedicated to experimental configuration.",
+      "Anthropic's hosted MCP registry, published privately under your account until it is stable enough for the team to adopt.",
+      "The project-scoped .mcp.json, with the server marked as experimental so teammates' sessions skip it until it is ready.",
+      "A separate branch of the repository dedicated to experimental configuration, which you check out whenever you want to test it.",
       "The user-scoped ~/.claude.json, keeping it private and separate from the shared project config."
     ],
     "optionNotes": [
@@ -3590,12 +3590,12 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.5",
-    "question": "A team connects a powerful MCP server offering rich code-search capabilities well beyond the built-in Grep tool, but the agent keeps defaulting to Grep instead, missing out on the MCP tool's more capable features. What's the likely fix?",
+    "question": "Your team connected an MCP server offering code search well beyond the built-in Grep tool — symbol-aware search and call graphs — but traces show the agent still defaults to Grep and never uses the MCP tool. Its description reads \"Searches code.\" What is the likely fix?",
     "options": [
       "Enhance the MCP tool's description to explain its capabilities and outputs in more detail.",
-      "Disable the Grep tool entirely to force use of the MCP alternative.",
-      "Increase the MCP server's response speed to make it more attractive to use.",
-      "Add a system prompt instruction explicitly naming the MCP tool as preferred."
+      "Disable the built-in Grep tool for the agent, so the only way left to search the codebase is through the MCP server.",
+      "Speed up the MCP server's responses, since the model learns over a session to prefer tools that return results faster.",
+      "Add a system prompt instruction naming the MCP tool as the preferred way to search, without changing its description."
     ],
     "optionNotes": [
       "Correct. Enhance the MCP tool's description so the agent understands its richer capabilities and stops defaulting to Grep.",
@@ -3681,9 +3681,9 @@
     "question": "An engineer asks your agent to find every place in a large codebase where the function calculateInvoiceTotal is called. Which built-in tool fits this task?",
     "options": [
       "Grep, which searches file contents for patterns like function names.",
-      "Glob, since it can match files by pattern.",
-      "Bash, using a manually written shell script.",
-      "Read, applied to every file in the codebase sequentially."
+      "Glob, using a pattern such as **/*calculateInvoiceTotal* to match every file that refers to the function.",
+      "Bash, running a shell script that loops over the source tree and prints each line containing the name.",
+      "Read, opening each source file in turn and scanning it for calls to the function."
     ],
     "optionNotes": [
       "Correct. Grep searches file contents for patterns like a function name, which is how you find call sites.",
@@ -3790,8 +3790,8 @@
     "task": "2.5",
     "question": "Your agent needs to identify every configuration file in a monorepo. The files are inconsistently named, but all end in .config.json, wherever they sit in the directory tree. Which tool fits, and why not Grep?",
     "options": [
-      "Bash, using a hardcoded list of expected file paths.",
-      "Grep, searching for the word \"config\" inside every file.",
+      "Bash, listing a set of expected configuration paths that the team maintains and checking which of them exist.",
+      "Grep, searching every file's contents for the word \"config\", since configuration files describe themselves that way.",
       "Read, scanning the entire project to find matching files manually.",
       "Glob, since this is a file-naming pattern match, not a content search."
     ],
@@ -3878,10 +3878,10 @@
     "task": "2.5",
     "question": "Before starting a refactor, your agent needs to run the project's existing test suite and confirm that every test passes. Which built-in tool is appropriate for this step, and why not Grep or Glob?",
     "options": [
-      "Glob, matching test files by their *.test.* naming pattern before running them individually.",
+      "Glob, matching the test files by their *.test.* naming pattern so the agent knows exactly which tests make up the suite.",
       "Read, opening the test suite's configuration file to check its settings.",
       "Bash, since running a test suite is an execution task, not a search or pattern-matching task.",
-      "Grep, searching the test files for the word \"pass.\""
+      "Grep, searching the test output files left from the last CI run for the word \"pass\" against each test name."
     ],
     "optionNotes": [
       "Glob matches the test files but does not run them.",
@@ -4205,12 +4205,12 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
     "task": "3.2",
-    "question": "A team is debating whether their detailed database migration procedure should go into CLAUDE.md or become a skill. The procedure is long, detailed, and only relevant on the rare occasions someone is actually doing a migration. Which fits better, and why?",
+    "question": "Your team is debating whether its detailed database-migration procedure should go into CLAUDE.md or become a skill. The procedure is 300 lines long and only relevant on the rare occasions someone is actually running a migration. Which fits better, and why?",
     "options": [
       "A skill, since it loads on demand only when relevant to the current task.",
-      "A custom slash command, since it's simpler to set up than a skill.",
-      "CLAUDE.md, since migration procedures are important enough to always be available.",
-      "Both simultaneously, to ensure maximum visibility regardless of relevance."
+      "A custom slash command, since it is simpler to set up than a skill and the procedure only needs to run when someone types it.",
+      "CLAUDE.md, since a migration mistake is costly enough that the procedure should be in context in every session, just in case.",
+      "Both at once — the procedure in CLAUDE.md and a skill pointing to it — so it is visible however a migration request is phrased."
     ],
     "optionNotes": [
       "Correct. A long, detailed procedure needed only occasionally belongs in a skill, which loads on demand rather than in every session.",
@@ -4381,9 +4381,9 @@
     "task": "3.4",
     "question": "Your agent is assigned a multi-phase migration that begins with extensive codebase discovery — reading dozens of files to understand the current architecture — before any implementation starts. In earlier attempts, discovery filled the context window and the agent lost track of its findings before implementation began. What addresses this?",
     "options": [
-      "Reduce max_tokens for the discovery phase to force more concise exploration.",
-      "Use /compact partway through discovery to make room for the rest.",
-      "Use fork_session to run discovery as a completely separate, disconnected effort.",
+      "Reduce max_tokens for the discovery phase, so the agent is forced to keep its reading and notes concise as it explores.",
+      "Run /compact partway through discovery, compressing what has been read so far to make room for the rest of the files.",
+      "Use fork_session to run discovery as a separate branch, then continue implementation in the original session once it finishes.",
       "Use the Explore subagent to isolate the discovery phase and return a summary."
     ],
     "optionNotes": [
@@ -6640,7 +6640,7 @@
       "Direct execution — the change is simple, the scope is clear, and there is one obvious implementation.",
       "Plan mode, because any change to production code warrants an explicit plan first.",
       "Plan mode, to explore whether other call sites have the same latent bug before touching anything.",
-      "Direct execution, but only after an Explore subagent maps the file's dependencies."
+      "Direct execution, but only after an Explore subagent has mapped the file's dependencies and confirmed the fix is safe."
     ],
     "optionNotes": [
       "Correct. A clear stack trace, a single function and one obvious implementation is precisely where planning adds nothing.",
@@ -6775,9 +6775,9 @@
     "question": "Before doing any real work, your agent burns a dozen tool calls just discovering what data exists — listing issue trackers, probing for schemas, enumerating available documents. Which MCP capability most directly reduces this overhead?",
     "options": [
       "Expose the content catalog — issue summaries, documentation hierarchies, database schemas — as MCP resources, so the agent can see what is available without exploratory calls.",
-      "Define more granular tools, so each discovery step takes a single call instead of several.",
-      "Increase the agent's context window so the exploratory results all fit.",
-      "Cache the results of the exploratory tool calls between sessions."
+      "Define more granular discovery tools, one per kind of data, so each discovery step takes a single call instead of several probes.",
+      "Move the agent to a model with a larger context window, so the results of all the exploratory calls fit without crowding out the task.",
+      "Cache the results of the exploratory tool calls between sessions, so the dozen discovery calls only happen the first time."
     ],
     "optionNotes": [
       "Correct. Expose the content catalog — issue summaries, doc hierarchies, schemas — as MCP resources, so the agent reads what exists instead of probing for it.",
@@ -6797,9 +6797,9 @@
     "question": "Your developer-productivity agent has grown to 18 tools spanning code search, git operations, ticket management, deployment, and documentation. Tool selection has become noticeably unreliable — it reaches for deployment tools during a code review. What is the most effective first move?",
     "options": [
       "Scope each agent's tool set to the tools its role actually needs — roughly 4-5 — rather than exposing all 18 to every agent.",
-      "Improve the system prompt with detailed guidance on which tool to use in each situation.",
-      "Set tool_choice to \"any\" so the model is forced to commit to a tool rather than hesitating.",
-      "Add a routing layer that inspects the request and pre-selects the tool before the agent runs."
+      "Expand the system prompt with detailed guidance on which of the 18 tools to use in each situation, including when deployment tools are off-limits.",
+      "Set tool_choice to \"any\" so the model must commit to a tool on every turn rather than hesitating between several similar options.",
+      "Add a routing layer that inspects each request and pre-selects the right tool from the 18 before the agent sees the request."
     ],
     "optionNotes": [
       "Correct. Scope each agent to the four or five tools its role actually needs rather than holding all 18.",
@@ -7024,12 +7024,12 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.1",
-    "question": "A team caps their agentic loop at five iterations \"to prevent runaway costs.\" Complex tasks now silently return half-finished work with no error. What is the right role for an iteration cap?",
+    "question": "Your team capped the agent's loop at five iterations \"to prevent runaway costs.\" Complex tasks now return half-finished work with no error — one refactor stopped after editing three of seven files. What is the right role for an iteration cap?",
     "options": [
       "Termination should be driven by stop_reason; a cap is a safety backstop against runaway loops, not the mechanism that decides when work is done.",
-      "The cap is the right mechanism — raise it to fifty so complex tasks have room to finish.",
+      "The cap is the right mechanism, just set too low; raise it to fifty so complex tasks have room to finish while costs stay bounded.",
       "Keep the cap at five and instruct the model in the system prompt to complete its work within five iterations.",
-      "Remove the cap entirely; a correctly written agent always terminates on its own."
+      "No role: remove the cap entirely, since a correctly written agent always reaches end_turn and stops on its own."
     ],
     "optionNotes": [
       "Correct. stop_reason decides when the work is done; the cap exists only to stop a runaway loop, not to end normal work.",
@@ -7232,12 +7232,12 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.6",
-    "question": "Your developer-productivity agent receives the following requests. Which one calls for dynamic, adaptive decomposition rather than a fixed prompt chain?",
+    "question": "Your developer-productivity agent receives four requests from engineers this morning. Which one calls for dynamic, adaptive decomposition rather than a fixed prompt chain?",
     "options": [
       "\"Add comprehensive tests to this legacy codebase\" — the subtasks depend on structure and coverage gaps you can only discover as you go.",
-      "\"Summarize each file, then produce a combined summary\" — the steps are fully known in advance.",
-      "\"Translate this document to French, then proofread the translation.\"",
-      "\"Extract the invoice fields, then validate them against the schema.\""
+      "\"Summarize each file in this package, then produce one combined summary\" — every step is known before the work starts.",
+      "\"Translate this design document into French, then proofread the translation for terminology\" — two fixed passes.",
+      "\"Extract the fields from these invoices, then validate them against the schema\" — the same two steps for every document."
     ],
     "optionNotes": [
       "Correct. The subtasks depend on structure and coverage gaps that are unknown until the codebase has been explored.",
@@ -7254,12 +7254,12 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.6",
-    "question": "You are decomposing \"add comprehensive tests to a legacy codebase.\" What is the right first move?",
+    "question": "An engineer asks your agent to \"add comprehensive tests to this legacy codebase\": 400 files, about 8% coverage, and no one on the team knows which modules are risky. What is the right first move?",
     "options": [
       "Map the codebase structure and identify high-impact untested areas, then build a prioritized plan that adapts as dependencies surface.",
-      "Start with the alphabetically first file and write tests for every function in it, then move on.",
-      "Ask the model to produce the complete test suite in a single request.",
-      "Write a fixed number of tests per file, applied uniformly across the repository."
+      "Start with the first file in the directory tree and write tests for every function in it, then move on file by file until coverage is complete.",
+      "Ask the model to produce the complete test suite in a single large request, so all the tests are designed consistently together.",
+      "Write a fixed number of tests for every file, applied uniformly across the repository, so no module is left without coverage."
     ],
     "optionNotes": [
       "Correct. Map the structure, find the high-impact untested areas, and build a plan that adapts as dependencies surface.",
@@ -7342,11 +7342,11 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "An engineer returns to a long codebase-exploration session whose tool results have gone stale — the files they describe have since changed substantially. Is it more reliable to resume that session, or start fresh?",
+    "question": "You return to a long codebase-exploration session whose tool results have gone stale — teammates have since rewritten most of the files it describes. Is it more reliable to resume that session, or to start fresh?",
     "options": [
       "Start fresh, injecting a structured summary of the conclusions; resuming carries stale tool results forward and the model treats them as current.",
-      "Resume — the accumulated context is always more valuable than a summary of it.",
-      "Resume, then ask the model to disregard anything it previously read.",
+      "Resume, because the accumulated context of the session is always more valuable than any summary of it, even when some of it is outdated.",
+      "Resume, then tell the model to disregard everything it previously read and re-read whatever files it needs from here on.",
       "Resume, since starting fresh loses the reasoning that produced the earlier conclusions."
     ],
     "optionNotes": [
@@ -7768,8 +7768,8 @@
     "question": "You have described a data transformation to Claude in prose three times, each time more carefully, and gotten three different interpretations of the edge cases. What is the most effective next step?",
     "options": [
       "Give 2-3 concrete input/output examples showing exactly what the transformation should produce, including the edge cases.",
-      "Rewrite the description in more precise and formal language.",
-      "Break the description into a numbered list of explicit rules.",
+      "Rewrite the description once more in precise, formal language, defining each term so the edge cases cannot be read two ways.",
+      "Restructure the description as a numbered list of explicit rules, one per edge case, in the order they should be applied.",
       "Ask Claude to restate its understanding of the requirement before it implements anything."
     ],
     "optionNotes": [
@@ -7856,9 +7856,9 @@
     "question": "Claude's migration script mishandles null values in one column. You have twice told it to \"handle nulls properly\" and it still gets the edge case wrong. What is most likely to fix it?",
     "options": [
       "Give it a specific test case: the exact input row containing the null, and the exact output you expect for it.",
-      "Restate the instruction more emphatically, noting that null handling is critical.",
-      "Ask it to add defensive null checks throughout the entire script.",
-      "Ask it to explain how it currently handles nulls, then correct the explanation."
+      "Restate the instruction more emphatically, explaining that correct null handling is critical because the migration runs against production data.",
+      "Ask it to add defensive null checks to every column throughout the entire script, so no null can reach the transformation unhandled.",
+      "Ask it to explain how the script currently handles nulls, then correct its explanation so its understanding matches what you want."
     ],
     "optionNotes": [
       "Correct. A specific test case — the exact null-containing row and the expected output — states precisely what correct handling means, which repeated instructions did not.",
@@ -8993,13 +8993,13 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 4,
     "task": "3.4",
-    "question": "A large refactor has an exploration phase that generates thousands of lines of discovery output, followed by planning and implementation. The team wants the main conversation focused on coordination. Which TWO approaches fit? (Select TWO.)",
+    "question": "Your team's large refactor has an exploration phase that generates thousands of lines of discovery output, followed by planning and implementation. You want the main Claude Code conversation to stay focused on coordination. Which TWO approaches fit? (Select TWO.)",
     "options": [
       "Delegate the verbose discovery to the Explore subagent, which returns a summary rather than the transcript.",
       "Use plan mode for the design decisions, then switch to direct execution once the approach is settled.",
-      "Raise the context window by switching models and continue accumulating discovery output.",
-      "Run the entire refactor in plan mode, including the mechanical file edits.",
-      "Skip exploration and begin editing, planning as problems appear."
+      "Switch to a model with a larger context window and keep the discovery output in the main conversation for reference.",
+      "Run the entire refactor in plan mode, including the mechanical file edits, so every change is reviewed before it happens.",
+      "Skip the exploration phase and start editing right away, planning as problems appear during implementation."
     ],
     "optionNotes": [
       "Correct. Delegating discovery returns a summary instead of the full transcript to the main session.",
