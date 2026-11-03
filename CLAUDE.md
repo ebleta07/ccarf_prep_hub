@@ -154,6 +154,12 @@ D.forEach(d=>console.log((pool[d]>=need[d]?'ok  ':'SHORT') , d, pool[d], '/', ne
 
 Every domain pool must hold at least its 60-question quota or the stratified draw silently returns a short exam.
 
+```bash
+node check_answer_lengths.js --list
+```
+
+This reports how often the correct option is the longest one, per scenario, next to the exam guide's own samples (17%). Every scenario sits under 10%. Above ~25% "pick the longest" starts scoring, which teaches a habit that fails on the real exam. When writing or editing an item, develop the wrong options into plausible "good but not best" choices rather than padding the right one, and keep each option's note in step with its text.
+
 To exercise the UI without a browser, `jsdom` can load `index.html` and dispatch real clicks — `const` declarations in `app.js` are script-scoped, so reach them with `w.eval('state')` rather than `window.state`.
 
 ## Do not commit `artifice/`

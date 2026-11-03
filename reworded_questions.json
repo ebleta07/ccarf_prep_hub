@@ -856,6 +856,18 @@
     [
       "yesterday a developer spent an afternoon investigating a flaky ci failure in a named claude code session, and the analysis was mostly sound. overnight, teammates merged changes to two of the files the session had analyzed. what is the best way to continue this morning?",
       438
+    ],
+    [
+      "a team currently asks claude to \"respond only in valid json matching this format\" as a plain instruction in the prompt, but occasionally still receives malformed json or extra conversational text wrapped around it. what's the more reliable approach?",
+      239
+    ],
+    [
+      "a developer wants claude to extract structured invoice data reliably, with the extracted data itself being the actual usable output of the interaction, not just a conversational summary. how should this be set up using tool use?",
+      243
+    ],
+    [
+      "your extraction pipeline's human reviewers can only check a fraction of its output. which extractions should be prioritized for human review?",
+      353
     ]
   ]
 }
