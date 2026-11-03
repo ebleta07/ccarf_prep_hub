@@ -1984,3 +1984,17 @@ body {
 
 .gaps-table th, .gaps-table td { padding: 10px 8px; }
 .gap-badge { white-space: nowrap; }
+
+.mock-option-card[hidden] { display: none; }
+
+.local-only-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-orange);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 4px;
+    padding: 1px 5px;
+    vertical-align: middle;
+}

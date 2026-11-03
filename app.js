@@ -1930,6 +1930,8 @@ function initMockExams() {
     if (allBadge) {
         allBadge.textContent = `${EXAM_QUESTIONS.length} Items | ${Math.round(EXAM_QUESTIONS.length * 2)} mins`;
     }
+    // The CCAR-F set is a local-only file (see parse_ccarf.py); offer it only when it loaded.
+    document.getElementById('mock-opt-ccarf').hidden = typeof CCARF_QUESTIONS === 'undefined';
     const optionCards = document.querySelectorAll('.mock-option-card');
     const startBtn = document.getElementById('start-mock-btn-action');
     let selectedMode = '10';
@@ -1946,6 +1948,10 @@ function initMockExams() {
         if (loadExamProgress() && !confirm('You have a paused exam. Starting a new one discards it. Continue?')) return;
         if (selectedMode === 'scenario') {
             startMockExam(SCENARIO_EXAM_SIZE, 'scenario');
+            return;
+        }
+        if (selectedMode === 'ccarf') {
+            startMockExam(CCARF_QUESTIONS.length, 'ccarf');
             return;
         }
         let count = selectedMode;
@@ -2007,6 +2013,15 @@ function startMockExam(questionCount, mode = 'domain') {
 
     state.examTotalTime = questionCount * 120;
     state.examTimeRemaining = state.examTotalTime;
+
+    // The CCAR-F set is sat as written: every question, scenario by scenario, options in the
+    // PDF's order. Its rationales refer to options by letter, so shuffling would break them.
+    if (mode === 'ccarf') {
+        state.examQuestions = CCARF_QUESTIONS.map(q => ({ ...q }));
+        state.examScenarioOrder = [...new Set(CCARF_QUESTIONS.map(q => q.scenario))];
+        showMockActiveScreen();
+        return;
+    }
 
     // A scenario exam is drawn by scenario block instead of by domain quota. If the tagged
     // pool somehow cannot fill it, fall through to the domain-weighted draw rather than
@@ -2126,7 +2141,8 @@ function renderScenarioBanner(question) {
     const banner = document.getElementById('mock-scenario-banner');
     if (!banner) return;
 
-    const scenario = state.examMode === 'scenario' ? getQuestionScenario(question) : null;
+    const scenario = (state.examMode === 'scenario' || state.examMode === 'ccarf')
+        ? getQuestionScenario(question) : null;
     if (!scenario) {
         banner.style.display = 'none';
         return;
@@ -2449,7 +2465,8 @@ function submitMockExam() {
         earnedPoints: earnedPoints,
         totalQuestions: totalQuestions,
         questions: state.examQuestions, // save the actual question subset
-        userSelections: state.examUserSelections
+        userSelections: state.examUserSelections,
+        mode: state.examMode
     };
     
     if (!state.examAttempts) state.examAttempts = [];
@@ -2636,7 +2653,7 @@ function renderExamHistory() {
             html: `
                 <div style="display: flex; flex-direction: column; gap: 4px; text-align: left;">
                     <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">${dateStr}</span>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">${attempt.totalQuestions} Questions • Score: ${attempt.earnedPoints}/${attempt.totalQuestions} (${attempt.score}%)</span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">${attempt.mode === 'ccarf' ? 'CCAR-F set • ' : ''}${attempt.totalQuestions} Questions • Score: ${attempt.earnedPoints}/${attempt.totalQuestions} (${attempt.score}%)</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <span class="badge ${passed ? 'badge-success' : 'badge-danger'}" style="
@@ -2766,6 +2783,9 @@ function loadAndReviewAttempt(attemptIdx) {
     state.examQuestions = attempt.questions;
     state.currentExamIndex = 0;
     state.examUserSelections = attempt.userSelections || {};
+    state.examMode = attempt.mode || 'domain';
+    state.examScenarioOrder = attempt.mode === 'ccarf'
+        ? [...new Set(attempt.questions.map(q => q.scenario))] : [];
 
     document.getElementById('mock-start-screen').style.display = 'none';
     document.getElementById('mock-results-screen').style.display = 'none';
