@@ -716,15 +716,15 @@ const EXAM_QUESTIONS = [
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
     "task": "3.1",
-    "question": "You are deciding what goes into your project's CLAUDE.md and what should become a skill. Which of these belongs in CLAUDE.md?",
+    "question": "You are deciding what goes into your project's CLAUDE.md and what should become a skill. New team members' sessions keep running the wrong test command, while a 300-line review checklist is only used during release weeks. Which of these belongs in CLAUDE.md?",
     "options": [
-      "For a specialized, 300-line pull request review checklist that is only needed occasionally.",
+      "A specialized, 300-line pull request review checklist that reviewers only need during release weeks, so it is always on hand when they do.",
       "For global project constraints, compiler configurations, and test commands that Claude must know in every single session.",
-      "For custom environment setup scripts that should execute automatically before starting a tool call.",
-      "For restricting tool usage to read-only commands during deployment."
+      "Environment setup scripts that must execute automatically before Claude starts any tool call, so every session begins from a known state.",
+      "A rule restricting Claude to read-only commands whenever someone is working on the deployment configuration."
     ],
     "optionNotes": [
-      "A 300-line checklist needed only occasionally is exactly what a skill is for, since it loads on demand.",
+      "A long checklist needed only occasionally is exactly what a skill is for, since it loads on demand.",
       "Correct. Constraints, build configuration and test commands that must hold in every session belong in CLAUDE.md, which is always loaded.",
       "Automatic execution before a tool call is a hook's job; CLAUDE.md is context, not an event handler.",
       "Restricting tools is a permissions concern and is not enforced by anything written in CLAUDE.md."
@@ -742,9 +742,9 @@ const EXAM_QUESTIONS = [
     "question": "Your team is deciding whether its new code-review workflow should be packaged as a custom slash command or as a skill. How does the way a slash command is invoked differ from the way a skill is invoked?",
     "options": [
       "Slash commands are triggered automatically by semantic matching, whereas skills must be explicitly called using a slash prefix.",
-      "Slash commands run outside the sandbox, whereas skills run inside a restricted container.",
+      "Slash commands run outside the sandbox with the user's full permissions, whereas skills always run inside a restricted container with limited tool access.",
       "Slash commands must be explicitly typed (e.g. /command) by the user, while skills are auto-discovered and matched based on the semantic intent of natural language queries.",
-      "Slash commands can only use terminal tools, whereas skills are restricted to read-only actions."
+      "Slash commands can only call terminal tools such as Bash, whereas skills are restricted to read-only actions so they can load automatically without risk."
     ],
     "optionNotes": [
       "Slash commands are not semantically matched — they are typed explicitly, which is the reverse of this.",
@@ -761,12 +761,12 @@ const EXAM_QUESTIONS = [
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "While debugging a Python application, a developer notices that Claude Code keeps loading their \"document-api\" project skill, even though they only asked to edit a print statement. What is the correct way to troubleshoot and resolve this matching issue?",
+    "question": "While debugging a Python application, you notice that Claude Code keeps loading your team's \"document-api\" project skill, even though you only asked it to edit a print statement. What is the correct way to troubleshoot and resolve this matching issue?",
     "options": [
-      "Add the skill directory to the project's .gitignore file.",
+      "Add the skill's directory to the project's .gitignore so it is only picked up in sessions where someone has deliberately checked it out.",
       "Edit the description in the frontmatter of the SKILL.md to be more specific and narrow, removing vague keywords.",
-      "Rename the directory from \"document-api\" to \"document-api-debug\".",
-      "Delete the skill's scripts/ subfolder."
+      "Rename the skill's directory from \"document-api\" to something more distinctive, such as \"document-api-generator\", so it matches less often.",
+      "Move the skill's helper scripts out of its scripts/ subfolder, since bundled scripts make a skill more likely to be selected."
     ],
     "optionNotes": [
       "Adding the directory to .gitignore affects version control, not whether the skill loads in a session.",
@@ -783,12 +783,12 @@ const EXAM_QUESTIONS = [
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.2",
-    "question": "An architect configures a project skill whose SKILL.md frontmatter contains allowed-tools: Read, Grep, Glob. While that skill is active, a developer asks Claude to fix a bug the skill found. Claude reports a permission error and refuses to edit the source file. What is the root cause?",
+    "question": "You configured a project skill whose SKILL.md frontmatter contains allowed-tools: Read, Grep, Glob. While that skill is active, you ask Claude to fix a bug the skill found, and Claude reports a permission error and does not edit the source file. What is the root cause?",
     "options": [
-      "The developer's system user does not have write permissions for the project folder.",
+      "Your operating-system user lacks write permission on the project folder, so the edit is rejected by the filesystem before Claude can apply it.",
       "The active skill contains the allowed-tools frontmatter field, which restricts Claude from using any tools not explicitly listed (like Write or Edit).",
-      "The project CLAUDE.md file contains a conflicting tool override.",
-      "The model being used does not support writing files."
+      "The project's CLAUDE.md contains a tool override that conflicts with the skill and disables editing for the rest of the session.",
+      "The model selected for the session does not support file-writing tools, so Edit and Write are unavailable regardless of configuration."
     ],
     "optionNotes": [
       "A filesystem permission would surface as an OS error, not as the skill preventing a tool from being used.",
@@ -1442,10 +1442,10 @@ const EXAM_QUESTIONS = [
     "task": "5.4",
     "question": "You are using Claude Code to speed up a slow SQL query, and the session has already built a detailed map of the data-access layer. You want to try two conflicting fixes — a multi-column composite index, and a rewrite of the query as a Common Table Expression (CTE) — without the verbose exploration of one path polluting the context the other starts from. Which feature is designed for this?",
     "options": [
-      "`--resume` named session command",
-      "`fork_session` to create independent, parallel exploration branches from a shared baseline",
-      "`allowedTools` filtering in the system prompt",
-      "`/compact` conversation compression command"
+      "Save the session under a name and use --resume <name> to return to it, trying the index in it first and then the CTE rewrite in the same session.",
+      "fork_session, to create two independent branches from the shared baseline, one per fix.",
+      "allowedTools filtering, limiting the session to the tools each fix needs so the two approaches cannot touch the same files.",
+      "Run /compact between the two attempts, so the first fix's exploration is compressed before the second one starts."
     ],
     "optionNotes": [
       "A named --resume session continues one thread, not several parallel explorations from a shared point.",
@@ -1487,8 +1487,8 @@ const EXAM_QUESTIONS = [
     "options": [
       "CLAUDE.md loads on demand when relevant; Skills load into every conversation automatically.",
       "CLAUDE.md loads into every conversation always; Skills load on demand only when Claude matches a request to the skill's description.",
-      "Both load into every conversation, but CLAUDE.md has higher priority.",
-      "Neither loads automatically — both require explicit invocation by the user."
+      "Both load into every conversation automatically, but CLAUDE.md takes priority whenever a skill's instructions conflict with it.",
+      "Neither loads automatically: CLAUDE.md is read when the user runs /memory, and a skill is read when the user types its name."
     ],
     "optionNotes": [
       "This has the two backwards — CLAUDE.md is the always-loaded one, not the on-demand one.",
@@ -1570,9 +1570,9 @@ const EXAM_QUESTIONS = [
     "task": "3.2",
     "question": "Your team wants Claude Code to create tickets in your issue tracker, and also to follow your house style when writing release notes. A teammate proposes building both as skills. What role do MCP servers play compared to skills here?",
     "options": [
-      "MCP servers are a more advanced replacement for Skills.",
+      "MCP servers are the newer, more capable replacement for skills, so both the ticket creation and the release-notes style should move to MCP.",
       "MCP servers provide external tools and integrations — a different category entirely from Skills, which add knowledge and expertise.",
-      "MCP servers and Skills are interchangeable for most use cases.",
+      "MCP servers and skills are interchangeable for most use cases, so the team should pick whichever is easier to maintain for both needs.",
       "MCP servers can only be used with enterprise-managed settings, while Skills are for individual developers."
     ],
     "optionNotes": [
@@ -1613,10 +1613,10 @@ const EXAM_QUESTIONS = [
     "task": "3.1",
     "question": "While setting up Claude Code, a teammate proposes putting everything into skills: the coding standards every session needs, a lint step that must run before each commit, and the issue-tracker integration. Which anti-pattern does this illustrate?",
     "options": [
-      "Using too many MCP servers in a single project.",
+      "Connecting too many MCP servers to a single project, which the issue-tracker integration would add to unnecessarily.",
       "Forcing everything into one feature (e.g., all into Skills) instead of combining the right feature for each use case.",
-      "Having more than 3 skills loaded at the same time.",
-      "Using CLAUDE.md and Skills simultaneously in the same project."
+      "Loading more than three skills at the same time, which degrades skill matching once the session is underway.",
+      "Using CLAUDE.md and skills in the same project, which creates two competing sources of instructions for Claude."
     ],
     "optionNotes": [
       "Several MCP servers is a manageable configuration question, not the anti-pattern being warned about.",
@@ -3923,9 +3923,9 @@ const EXAM_QUESTIONS = [
     "question": "Your team's monorepo has a single 2,000-line root CLAUDE.md covering conventions for a dozen packages. Most developers only ever work in one or two packages, but every session loads the whole file, and developers report Claude applying another package's conventions to theirs. What mechanism keeps CLAUDE.md modular here?",
     "options": [
       "The @import syntax, letting each package selectively include only its relevant standards files.",
-      "Reducing the file to bullet points only, without prose explanations.",
-      "Moving the entire file into a single skill that loads on demand.",
-      "Splitting the file into a separate CLAUDE.md per package with no cross-references."
+      "Rewrite the file as terse bullet points without prose explanations, cutting it to a fraction of its length so loading it costs far less context.",
+      "Move the entire file into a single skill that loads on demand, so the conventions only enter context when a developer's request matches it.",
+      "Split the file into a separate CLAUDE.md in each package, copying the shared standards into each one, with no cross-references between them."
     ],
     "optionNotes": [
       "Correct. Selective @import lets each package pull in only the standards its maintainers actually need, keeping the shared material in one place.",
@@ -4007,10 +4007,10 @@ const EXAM_QUESTIONS = [
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.1",
-    "question": "A developer suspects Claude Code is behaving inconsistently across sessions because different memory files are being loaded depending on which directory they're working in, but isn't sure exactly which files are actually in effect. What should they do to check?",
+    "question": "You suspect Claude Code is behaving inconsistently across sessions because different memory files load depending on which directory you start in, but you are not sure exactly which files are in effect. What should you do to check?",
     "options": [
-      "Restart Claude Code and compare behavior before and after.",
-      "Manually search the filesystem for every CLAUDE.md file in the project.",
+      "Restart Claude Code from each directory in turn and compare how it behaves on the same prompt.",
+      "Search the filesystem for every CLAUDE.md in the project and its parent directories, and read them all.",
       "Use the /memory command to verify exactly which memory files are currently loaded.",
       "Ask Claude directly what instructions it's following and trust its self-report."
     ],
@@ -4315,12 +4315,12 @@ const EXAM_QUESTIONS = [
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.1",
-    "question": "A developer is deciding, in general, whether a new set of conventions should become a directory-level CLAUDE.md or a path-specific rule in .claude/rules/. What should drive that choice?",
+    "question": "Your team has new conventions for test files (*.test.ts), which live next to the code they test in dozens of directories across the repo. A teammate proposes a CLAUDE.md in the src/ directory; another proposes a path-specific rule in .claude/rules/. What should drive that choice?",
     "options": [
-      "Base the choice only on how many total files are affected, regardless of distribution.",
+      "The total number of files affected: a directory-level CLAUDE.md for a handful of files, and a path-specific rule once there are dozens.",
       "Whether the conventions span many directories by file type, or apply uniformly within one directory.",
-      "Always prefer path-specific rules, since they're the newer and more powerful mechanism.",
-      "Always prefer directory-level CLAUDE.md, since it requires no YAML frontmatter to configure."
+      "Always prefer path-specific rules in .claude/rules/, since they are the newer mechanism and supersede directory-level CLAUDE.md files.",
+      "Always prefer a directory-level CLAUDE.md, since it needs no YAML frontmatter and is the mechanism every developer already knows."
     ],
     "optionNotes": [
       "File count says nothing about whether the files are gathered in one place or spread by type.",
@@ -7301,9 +7301,9 @@ const EXAM_QUESTIONS = [
     "question": "You analyzed a codebase in a session yesterday, then made substantial changes to three of the files it examined. You want to resume that session and continue. What should you do?",
     "options": [
       "Resume, and explicitly tell the agent which files changed so it re-analyzes those rather than trusting its now-stale picture of them.",
-      "Resume and continue — the agent re-reads files automatically whenever it needs them.",
+      "Resume and continue as before — the agent re-reads files from disk whenever it needs them, so its picture updates on its own.",
       "Start a fresh session and re-explore the whole codebase from scratch.",
-      "Resume and ask the agent to re-read every file it previously touched."
+      "Resume and ask the agent to re-read every file it touched in yesterday's session before it continues, to be safe."
     ],
     "optionNotes": [
       "Correct. Resume to keep what is still valid, and name the changed files so those specifically get re-analyzed.",
@@ -7499,9 +7499,9 @@ const EXAM_QUESTIONS = [
     "question": "Deep into a long Claude Code session exploring an unfamiliar part of your codebase, Claude starts contradicting itself and referring to \"typical patterns in codebases like this\" instead of the specific classes it identified earlier in the same session. What is happening, and what addresses it?",
     "options": [
       "Context has degraded over the extended session; have the agent persist key findings to a scratchpad file and consult it, so conclusions outlive the live context.",
-      "The model is hallucinating; lower the temperature until it stops inventing patterns.",
-      "The codebase is simply too large for the model; move to one with a bigger context window.",
-      "The agent needs every relevant file re-read from disk before each new question."
+      "The model is hallucinating under a high sampling temperature; lower the temperature so it stops inventing generic patterns and sticks to what it found.",
+      "The codebase is simply too large for the model to reason about; move the session to a model with a bigger context window and continue exploring.",
+      "The agent is working from outdated file contents; have it re-read every relevant file from disk before answering each new question in the session."
     ],
     "optionNotes": [
       "Correct. The context has degraded over the long session; have the agent persist key findings to a scratchpad and reference them.",
@@ -7521,9 +7521,9 @@ const EXAM_QUESTIONS = [
     "question": "You are using Claude Code to run a multi-phase refactor, but the main session's context keeps filling with verbose directory listings and full file dumps from discovery work, crowding out the plan it is supposed to be tracking. What is the right structure?",
     "options": [
       "Delegate discovery questions to subagents that return summaries, keeping the main agent's context for coordination.",
-      "Move to a model with a larger context window and continue as before.",
-      "Instruct the agent to read fewer files during discovery.",
-      "Run /compact after every tool call to keep the context small."
+      "Move the session to a model with a larger context window, so the discovery output and the refactor plan both fit without either crowding the other.",
+      "Instruct the agent to read fewer files and request shorter directory listings during discovery, so less output enters the main session.",
+      "Run /compact after every tool call so the main session's context stays small throughout the discovery phase."
     ],
     "optionNotes": [
       "Correct. Delegate discovery to subagents that return summaries, keeping the main agent's context clear of verbose listings and file dumps.",
@@ -7790,9 +7790,9 @@ const EXAM_QUESTIONS = [
     "question": "You need to add a caching layer in a domain you do not know well, and you suspect there are considerations you have not thought of — invalidation, stampedes, failure modes. Which technique surfaces what you have not anticipated?",
     "options": [
       "Use the interview pattern: have Claude ask you questions about the requirements before any code is written.",
-      "Have Claude implement a first version, then review what it produced for gaps.",
-      "Write a detailed specification first and have Claude implement exactly that.",
-      "Ask Claude to enumerate every known caching strategy so you can choose one."
+      "Have Claude implement a working first version of the cache, then review what it produced with Claude to find the gaps and fix them in follow-up passes.",
+      "Write a detailed specification of the caching layer yourself first, then have Claude implement exactly that, so the design stays under your control.",
+      "Ask Claude to enumerate every established caching strategy with its trade-offs, so you can choose the one that best fits before any code is written."
     ],
     "optionNotes": [
       "Correct. The interview pattern has Claude ask about the considerations you suspect you are missing before any code commits to them.",
@@ -7812,8 +7812,8 @@ const EXAM_QUESTIONS = [
     "question": "You are using Claude Code to build a new pricing-calculation module whose edge cases matter. What does test-driven iteration with Claude look like in practice?",
     "options": [
       "Write a test suite first — expected behavior, edge cases, performance requirements — then iterate by feeding the failures back to Claude.",
-      "Have Claude write the implementation, then ask it to generate tests covering what it built.",
-      "Ask Claude to produce tests and implementation together in a single request.",
+      "Have Claude write the implementation first, then ask it to generate a thorough test suite covering the code it built, including edge cases it noticed.",
+      "Ask Claude to produce the tests and the implementation together in a single request, so the two are designed consistently from the start.",
       "Run the existing suite and ask Claude to fix whatever fails."
     ],
     "optionNotes": [
@@ -7834,9 +7834,9 @@ const EXAM_QUESTIONS = [
     "question": "You have found four problems in Claude's generated code. Two of them interact — changing the retry logic will change what the error handler must do. The other two are unrelated to everything else. How should you feed these back?",
     "options": [
       "Send the two interacting problems together in one detailed message, and iterate on the two independent ones separately.",
-      "Send all four in a single message, to minimize round trips.",
-      "Send all four separately, one per message, so each fix stays isolated.",
-      "Fix the interacting pair yourself and send Claude only the independent problems."
+      "Send all four problems in a single detailed message, so Claude sees everything at once and the round trips are kept to a minimum.",
+      "Send all four problems separately, one per message, so each fix stays isolated and is easy to review on its own before the next.",
+      "Fix the two interacting problems yourself, since they need coordinated changes, and send Claude only the two independent ones."
     ],
     "optionNotes": [
       "Correct. Send the two interacting problems together so their fixes stay consistent, and iterate on the independent two separately.",
@@ -8103,8 +8103,8 @@ const EXAM_QUESTIONS = [
     "question": "Your React components use hooks, your API handlers use a specific async/error style, and your database models use a repository pattern. You want Claude to apply the right conventions automatically based on which file it is editing. What mechanism fits?",
     "options": [
       ".claude/rules/ files with YAML frontmatter paths globs, so each rule set loads only when a matching file is edited.",
-      "One root CLAUDE.md with a section per area, relying on Claude to infer which section applies.",
-      "A CLAUDE.md in each subdirectory containing that area's conventions.",
+      "One root CLAUDE.md with a clearly headed section for each area, relying on Claude to recognize which section applies to the file it is editing.",
+      "A CLAUDE.md in each area's directory — components/, api/, models/ — containing only that area's conventions, so each loads with its own code.",
       "A skill per code type that the developer invokes before editing files of that type."
     ],
     "optionNotes": [
@@ -8125,9 +8125,9 @@ const EXAM_QUESTIONS = [
     "question": "Your test files live next to the code they test — Button.test.tsx sits beside Button.tsx — and are therefore scattered across every directory. You want one set of testing conventions to apply to all of them. What is the right approach?",
     "options": [
       "A .claude/rules/ file scoped with a glob like **/*.test.tsx, so the conventions apply to every test file wherever it lives.",
-      "A CLAUDE.md in each directory that contains test files, repeating the conventions.",
-      "The root CLAUDE.md, with a note that it applies to test files.",
-      "A pre-commit hook that reformats test files after they are written."
+      "A CLAUDE.md in each directory that contains test files, each repeating the testing conventions so they load wherever a test is edited.",
+      "A section in the root CLAUDE.md headed \"Testing conventions\" with a note that it applies only when Claude is editing *.test.tsx files.",
+      "A pre-commit hook that reformats every test file to the team's conventions after it has been written, whatever Claude produced."
     ],
     "optionNotes": [
       "Correct. A glob like **/*.test.tsx follows the file type wherever it sits, which is what scattered test files require.",
@@ -8147,9 +8147,9 @@ const EXAM_QUESTIONS = [
     "question": "Your team needs a convention to apply to every file of one type, such as all *.test.tsx files, wherever it sits in the repository. Why choose a path-specific rule in .claude/rules/ over a subdirectory CLAUDE.md for it?",
     "options": [
       "A subdirectory CLAUDE.md is bound to its directory, while a glob-scoped rule follows the file type across the whole codebase.",
-      "Subdirectory CLAUDE.md files are loaded less reliably than rule files.",
-      "Rule files support more configuration options than CLAUDE.md files.",
-      "Subdirectory CLAUDE.md files cannot contain coding conventions."
+      "Subdirectory CLAUDE.md files load less reliably than rule files, especially in deep trees, so conventions in them are often silently skipped.",
+      "Rule files support more configuration options than CLAUDE.md files, such as priorities and per-rule tool permissions for the matched files.",
+      "Subdirectory CLAUDE.md files are meant for project context such as build commands, and are not a supported place for coding conventions."
     ],
     "optionNotes": [
       "Correct. A subdirectory file is bound to its directory, whereas a glob follows the file type wherever it appears.",
@@ -8169,9 +8169,9 @@ const EXAM_QUESTIONS = [
     "question": "A path-specific rule for your Terraform files is written with paths: [\"terraform/**/*\"], but the conventions never seem to load when the agent edits infrastructure. Your Terraform files actually live in infra/terraform/ and modules/networking/. What is the problem?",
     "options": [
       "The glob does not match the real file locations; the paths pattern has to cover where the files actually are.",
-      "Path-specific rules do not support Terraform files.",
-      "The rule file must be placed inside the terraform/ directory to take effect.",
-      "Terraform conventions belong in CLAUDE.md, not in a path-scoped rule."
+      "Path-specific rules only support application source files, so infrastructure files such as Terraform have to be covered from CLAUDE.md instead.",
+      "The rule file must be placed inside the terraform/ directory itself to take effect, since rules apply relative to their own location.",
+      "Terraform conventions belong in the root CLAUDE.md rather than a path-scoped rule, because infrastructure changes affect the whole repository."
     ],
     "optionNotes": [
       "Correct. The pattern has to match where the files genuinely live; if the real paths sit elsewhere, the glob matches nothing and the rule never loads.",
@@ -8191,9 +8191,9 @@ const EXAM_QUESTIONS = [
     "question": "Your team's testing conventions are copied into directory-level CLAUDE.md files in a dozen feature folders, and the copies have started drifting out of sync. What is the main advantage of moving them to a glob-pattern rule?",
     "options": [
       "They apply by file pattern regardless of directory, so a single rule covers files of a given type wherever they are, with no duplication to drift out of sync.",
-      "They are loaded into context on every request, guaranteeing the model always sees them.",
-      "They override CLAUDE.md instructions when the two conflict.",
-      "They can contain executable code that reformats files automatically."
+      "They are loaded into context on every request, so unlike directory-level files they guarantee the model always sees the testing conventions.",
+      "They take precedence over CLAUDE.md instructions whenever the two conflict, so the copies' differences stop mattering.",
+      "They can include executable steps that reformat test files automatically, enforcing the conventions instead of just describing them."
     ],
     "optionNotes": [
       "Correct. Matching by pattern rather than by location means one rule covers files of a given type wherever they are, including directories added later.",
@@ -8534,13 +8534,13 @@ const EXAM_QUESTIONS = [
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 2,
     "task": "1.7",
-    "question": "A developer returns to a week-old investigation session. In the meantime teammates have rewritten several of the files it analyzed. Which TWO responses are sound? (Select TWO.)",
+    "question": "You return to a week-old Claude Code investigation session. In the meantime, teammates have rewritten several of the files it analyzed. Which TWO responses are sound? (Select TWO.)",
     "options": [
       "Start a fresh session seeded with a structured summary of the prior conclusions, discarding the stale tool results.",
       "If only a couple of files changed, resume the session and tell it explicitly which files are now different so it re-reads those.",
-      "Resume as-is, since the session re-verifies file contents automatically on resume.",
-      "Resume as-is and raise max_tokens so the model can hold both old and new versions.",
-      "Always start from zero exploration, since any resumed context risks staleness."
+      "Resume as-is, since a resumed session re-verifies the contents of every file it previously read before answering anything new.",
+      "Resume as-is and raise max_tokens, so the model has room to reconcile the old versions of the files with the new ones.",
+      "Always start from zero exploration in a fresh session, since any resumed context risks acting on stale information."
     ],
     "optionNotes": [
       "Correct. Heavy churn means the conclusions are still valuable but the tool results are not — keep one, discard the other.",
@@ -9483,9 +9483,9 @@ const EXAM_QUESTIONS = [
     "options": [
       "Maintain a scratchpad file of key findings as they are discovered, and have the agent consult it for later questions.",
       "Delegate verbose investigations to subagents that return summaries, keeping the main session for coordination.",
-      "Switch to a model with a larger context window and continue accumulating.",
-      "Repeat the important questions twice in the same message for emphasis.",
-      "Ask the agent to be more specific in its answers."
+      "Switch to a model with a larger context window and keep accumulating, so the earlier discoveries never fall out of context.",
+      "Repeat the important questions twice in the same message, so the model gives them more weight than the generic material.",
+      "Ask the agent to be more specific in its answers and to name the classes it found, rather than describing typical patterns."
     ],
     "optionNotes": [
       "Correct. A scratchpad persists precise findings outside the conversation that is degrading.",

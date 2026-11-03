@@ -736,6 +736,30 @@
     [
       "a team must decide which controls belong in hooks rather than in the system prompt. which two rules belong in a hook? (select two.)",
       385
+    ],
+    [
+      "you are deciding what goes into your project's claude.md and what should become a skill. which of these belongs in claude.md?",
+      35
+    ],
+    [
+      "while debugging a python application, a developer notices that claude code keeps loading their \"document-api\" project skill, even though they only asked to edit a print statement. what is the correct way to troubleshoot and resolve this matching issue?",
+      37
+    ],
+    [
+      "an architect configures a project skill whose skill.md frontmatter contains allowed-tools: read, grep, glob. while that skill is active, a developer asks claude to fix a bug the skill found. claude reports a permission error and refuses to edit the source file. what is the root cause?",
+      38
+    ],
+    [
+      "a developer suspects claude code is behaving inconsistently across sessions because different memory files are being loaded depending on which directory they're working in, but isn't sure exactly which files are actually in effect. what should they do to check?",
+      186
+    ],
+    [
+      "a developer is deciding, in general, whether a new set of conventions should become a directory-level claude.md or a path-specific rule in .claude/rules/. what should drive that choice?",
+      200
+    ],
+    [
+      "a developer returns to a week-old investigation session. in the meantime teammates have rewritten several of the files it analyzed. which two responses are sound? (select two.)",
+      388
     ]
   ]
 }
