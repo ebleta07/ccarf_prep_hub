@@ -700,6 +700,10 @@
     [
       "a ci job must run claude code non-interactively and emit findings the pipeline can post as inline pr comments. which two flags are required? (select two.)",
       "A CI job must run Claude Code non-interactively and emit findings the pipeline can post as inline PR comments. Which TWO flags are required? (Select TWO.)"
+    ],
+    [
+      "a financial analysis application requires claude to perform multi-step math calculations before returning a final answer, but the model occasionally hallucinates values. what prompting technique should be applied?",
+      "A financial analysis application requires Claude to perform multi-step math calculations before returning a final answer, but the model occasionally hallucinates values. What prompting technique should be applied?"
     ]
   ],
   "_removal_notes": [
@@ -835,6 +839,12 @@
         560
       ],
       "reason": "audit: removed off-blueprint course trivia, contradictory items, and near-verbatim duplicate clones"
+    },
+    {
+      "ids_at_removal": [
+        2
+      ],
+      "reason": "off-blueprint: correct answer is chain-of-thought prompting for arithmetic, which none of the 30 task statements covers"
     }
   ]
 }

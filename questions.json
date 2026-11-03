@@ -22,27 +22,6 @@
     "answer": "Use explicit XML tags (e.g., <document>, <instructions>) to segment the prompt. Claude is optimized to parse XML, which cleanly separates context from commands."
   },
   {
-    "id": 2,
-    "category": "Prompt Engineering & Formatting",
-    "domain": "Prompt Engineering & Structured Output",
-    "task": "4.2",
-    "question": "A financial analysis application requires Claude to perform multi-step math calculations before returning a final answer, but the model occasionally hallucinates values. What prompting technique should be applied?",
-    "options": [
-      "Set top_p to 0 to reduce model creativity.",
-      "Use Few-shot examples of correct mathematical reasoning.",
-      "Implement Chain of Thought (CoT) prompting by instructing Claude to 'think step-by-step' and enclosing reasoning in <thinking> tags.",
-      "Use Claude 3 Haiku for initial calculations and Sonnet for formatting."
-    ],
-    "optionNotes": [
-      "top_p adjusts sampling breadth; it does not make the model show its arithmetic working.",
-      "Few-shot examples help, but for reliable multi-step math the decisive fix is making the model reason before answering.",
-      "Correct. Chain-of-thought prompting has the model work through the steps before the final answer, which is what fixes unreliable multi-step calculation.",
-      "Splitting calculation and formatting across model tiers does nothing about the reasoning errors themselves."
-    ],
-    "correct": 2,
-    "answer": "Implement Chain of Thought (CoT) prompting by instructing Claude to 'think step-by-step' and enclosing its reasoning process within <thinking> tags before the <answer> tag."
-  },
-  {
     "id": 3,
     "category": "Prompt Engineering & Formatting",
     "domain": "Prompt Engineering & Structured Output",
