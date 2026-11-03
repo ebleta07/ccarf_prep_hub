@@ -724,6 +724,18 @@
     [
       "an application needs claude to extract data into a specific json structure and never reply with conversational text. how can tool use enforce this?",
       16
+    ],
+    [
+      "a customer gives your support agent only their name, and get_customer returns three matching accounts. what should the agent do next?",
+      354
+    ],
+    [
+      "every tool in your system returns the string \"operation failed\" on any error. what does that uniformity cost the agent?",
+      365
+    ],
+    [
+      "a team must decide which controls belong in hooks rather than in the system prompt. which two rules belong in a hook? (select two.)",
+      385
     ]
   ]
 }

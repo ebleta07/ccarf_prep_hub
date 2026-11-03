@@ -288,8 +288,8 @@
     "question": "Your support agent's harness, built directly on the Messages API, receives a response with stop_reason \"tool_use\" and a tool_use block asking for lookup_order with order_id \"48213\". What must your code do next?",
     "options": [
       "Execute the tool locally and return a 'tool_result' block inside a new message containing the 'user' role.",
-      "Send the tool output under the 'assistant' role.",
-      "Claude executes the tool automatically in the cloud; the application does nothing.",
+      "Execute the tool, then append its output as an assistant-role message, since the assistant turn is the one that requested the lookup.",
+      "Nothing yet: the API executes lookup_order on its side and returns the order status in the next response once the call completes.",
       "Call the Messages API with tool_choice: none."
     ],
     "optionNotes": [
@@ -353,10 +353,10 @@
     "task": "2.2",
     "question": "Your support agent calls lookup_order, and the order service behind it returns an HTTP 500 error. How should your harness report this back to Claude?",
     "options": [
-      "Throw an exception and halt the conversation.",
+      "Raise an exception in the harness and end the conversation, so the customer is not given an answer based on incomplete order data.",
       "Send a 'tool_result' block back to Claude with the 'is_error' boolean set to true, and include the error message as content.",
       "Send a new user message apologizing to the model.",
-      "Retry the tool automatically up to 3 times without informing Claude."
+      "Retry the order service up to three times inside the harness and return a result to Claude only once a call succeeds."
     ],
     "optionNotes": [
       "Throwing and halting the conversation denies the model any chance to recover or explain.",
@@ -397,9 +397,9 @@
     "task": "2.1",
     "question": "Your support agent keeps passing dates to lookup_order's since_date parameter as \"03/14\" or \"last Tuesday\", and the order service rejects them because it requires YYYY-MM-DD. How can you fix this without changing application code?",
     "options": [
-      "Change the parameter data type.",
+      "Change the parameter's type from string to a date-time type in the input schema, so the model infers it must send a full date.",
       "Enhance the tool's 'description' field in the schema, explicitly stating the required format in natural language.",
-      "Add few-shot examples in the system prompt.",
+      "Add several few-shot examples to the system prompt showing customers' relative dates being converted before lookup_order is called.",
       "Modify the backend validation code."
     ],
     "optionNotes": [
@@ -548,8 +548,8 @@
     "options": [
       "Start a fresh session when the limit is reached and ask the customer to summarize their issue again.",
       "Implement a sliding window context (evicting oldest messages) combined with a summarization agent that compresses older turns into a dense 'memory' block.",
-      "Drop the system prompt and tool definitions from later requests to leave more room for the history.",
-      "Move to a model with a larger context window and keep sending the full history indefinitely."
+      "Drop the system prompt and tool definitions from later requests once a conversation is long, leaving the freed space for the history itself.",
+      "Move these conversations to a model with a larger context window and keep sending the complete, unsummarized history on every turn."
     ],
     "optionNotes": [
       "Restarting discards the case and makes the customer repeat themselves.",
@@ -894,10 +894,10 @@
     "task": "2.3",
     "question": "In testing, your support agent sometimes answers \"Where is my order?\" from the conversation alone, without calling lookup_order, even though the tool is defined in every request. A teammate asks what actually decides whether Claude calls a tool. What does?",
     "options": [
-      "Claude decides based on the user's request and the tool's name/description — it's a model decision, not a forced action",
-      "Every tool defined in the `tools` array is called automatically",
+      "The model decides, based on the customer's request and each tool's name and description; defining a tool makes it available, not mandatory.",
+      "Every tool listed in the tools array is called on each request, so an answer without a lookup means the call failed silently.",
       "Tools are called in the order they're listed",
-      "`tool_choice` must always be set to force a call"
+      "Whether tool_choice was set: without it the model can only answer in text, so lookup_order runs only when a call is explicitly forced."
     ],
     "optionNotes": [
       "Correct. The model decides whether to call a tool based on the request and the tool's name and description — it is model-driven.",
@@ -1420,10 +1420,10 @@
     "task": "1.5",
     "question": "Your support agent's MCP tools front three backends: the order system returns Unix timestamps as integers, the billing system returns ISO 8601 strings, and a legacy mainframe returns custom Julian date objects. Passed to Claude raw, these outputs cause it to miscompute refund-window eligibility and other multi-step date calculations. What is the most architecturally robust way to normalize them?",
     "options": [
-      "Use few-shot prompt instructions telling Claude to perform the conversions manually within its thinking block.",
+      "Add few-shot examples showing Claude converting each of the three formats to ISO 8601 inside its reasoning before it computes any refund window.",
       "Implement a `PostToolUse` Agent SDK hook to programmatically normalize heterogeneous database outputs to a unified ISO 8601 format before the results are appended to the conversation context.",
       "Set `temperature=0.0` to force deterministic parsing in the model's outputs.",
-      "Define a separate coordinator agent whose sole function is to run conversion prompts on every tool output."
+      "Add a dedicated conversion subagent that receives every tool result, rewrites its dates to ISO 8601, and passes the cleaned result to the support agent."
     ],
     "optionNotes": [
       "Asking the model to convert formats in its reasoning is probabilistic work on a deterministic transformation.",
@@ -1656,10 +1656,10 @@
     "task": "1.1",
     "question": "Your support agent calls lookup_order and receives the order's status, but the harness's next API request resends only the customer's original message — the tool result is never included. Claude then replies as if it never looked the order up and asks the customer for the order number again. What is the root cause?",
     "options": [
-      "The tool's error handling is misconfigured.",
+      "lookup_order's error handling is misconfigured, so a successful lookup is being reported to the harness as an empty result.",
       "Prompt caching needs to be enabled for tool results to persist across turns.",
       "The tool result was never appended to the conversation history before the next API call.",
-      "stop_reason was set to 'end_turn' instead of 'tool_use'."
+      "The response's stop_reason was \"end_turn\" rather than \"tool_use\", so the harness treated the lookup as finished and discarded its output."
     ],
     "optionNotes": [
       "Error handling is irrelevant here — the tool succeeded; its result simply never reached the model.",
@@ -1788,9 +1788,9 @@
     "task": "1.4",
     "question": "When your support agent escalates a complex billing dispute, it forwards the entire raw chat transcript to the human queue with no summary. Human agents report spending several minutes re-reading each conversation before they can help, and escalated customers wait longer than any others. What should the agent do instead?",
     "options": [
-      "Escalate to a supervisor rather than a front-line agent.",
+      "Route the escalation to a senior supervisor instead of the front-line queue, since supervisors can absorb a full transcript faster.",
       "Compile a structured handoff summary with customer details, root cause, and a recommended action.",
-      "Generate a shorter version of the same raw transcript.",
+      "Send a condensed version of the same transcript with greetings and small talk removed, so the human reads fewer messages.",
       "Ask the customer to repeat their issue directly to the human agent."
     ],
     "optionNotes": [
@@ -1810,9 +1810,9 @@
     "question": "Your support agent pulls order-status data from three MCP tools: one returns Unix timestamps, one returns ISO 8601 date strings, and one returns numeric status codes. The agent frequently misreads dates and statuses when it reasons across these sources. What is the most reliable fix?",
     "options": [
       "Implement a PostToolUse hook that normalizes the formats before the model sees the results.",
-      "Switch all three MCP tools to use the same backend database.",
+      "Migrate all three MCP tools onto the same backend database, so every result comes from one system in one consistent format.",
       "Have Claude convert the formats itself using extended reasoning before responding.",
-      "Add a system prompt instruction explaining how to interpret each format."
+      "Add a section to the system prompt explaining how to interpret each tool's date and status format before reasoning across them."
     ],
     "optionNotes": [
       "Correct. Normalizing in a PostToolUse hook means the model only ever sees one representation, deterministically.",
@@ -2048,8 +2048,8 @@
     "task": "1.1",
     "question": "A team debates hardcoding a decision tree (\"if the message mentions 'refund', call process_refund; if it mentions 'order status', call lookup_order\") versus letting Claude choose tools from the full conversation context. A message says \"I want to cancel my order because it hasn't shipped, and I'd like a refund\" — requiring both lookup_order and process_refund plus a shipment check. Why does the model-driven approach handle this better?",
     "options": [
-      "The message should be split into two separate requests before processing.",
-      "The decision tree should be extended to include an \"and\" case for messages mentioning both.",
+      "Neither approach handles it as written; the message should first be split into two separate requests, one per intent, before any tool is chosen.",
+      "It doesn't need to: extending the decision tree with an \"and\" branch for messages that mention both refund and order status covers this case.",
       "Claude should be asked to pick only the single highest-priority tool.",
       "A decision tree can only match one predefined branch, while model-driven reasoning can recognize multiple tools are needed at once."
     ],
@@ -2443,8 +2443,8 @@
     "question": "A customer writes to your support agent with three concerns in one message: a billing question, a shipping delay, and a request to update their address. The agent answers only the first concern it recognizes and ignores the other two, so the customer has to write in again. What is the correct approach?",
     "options": [
       "Only address the concern mentioned first, since it's likely the priority.",
-      "Escalate the entire multi-concern message to a human agent by default.",
-      "Ask the customer to submit each concern as a separate message.",
+      "Escalate any message that raises several concerns to a human agent by default, since multi-issue requests carry a higher risk of mistakes.",
+      "Ask the customer to send each concern as a separate message, so the agent can resolve and track them one at a time.",
       "Decompose the request into distinct items, investigate each, and synthesize one unified resolution."
     ],
     "optionNotes": [
@@ -2550,9 +2550,9 @@
     "task": "1.5",
     "question": "Your support agent's get_customer tool returns 40+ fields per lookup, including internal-only fields such as internal_risk_score and account_manager_notes that must never reach the model or a customer-facing reply. The tool is owned by another team and you cannot change it. What is an effective way to keep those fields out?",
     "options": [
-      "Ask Claude to filter out sensitive fields itself after receiving the full result.",
+      "Have Claude remove the sensitive fields itself as soon as it receives the full result, before it reasons about the customer.",
       "A PostToolUse hook that strips sensitive fields from the tool's result before the model sees it.",
-      "Add a system prompt instruction telling Claude to ignore certain field names.",
+      "Add a system prompt instruction listing internal_risk_score and account_manager_notes as fields Claude must never read or repeat.",
       "Restrict the tool's allowedTools permission to prevent it from being called."
     ],
     "optionNotes": [
@@ -2919,9 +2919,9 @@
     "question": "Your support agent has two tools: check_status (description: \"Gets status\") and get_details (description: \"Gets details\"). Production logs show it calling the wrong one for a given request, alternating unpredictably even for near-identical phrasing. What is the most likely explanation?",
     "options": [
       "Tool descriptions are the primary selection mechanism, and these are too minimal to differentiate reliably.",
-      "The agent's temperature setting is too high and needs to be lowered.",
+      "The agent's temperature is too high for tool selection, so it samples between two plausible tools differently on near-identical requests.",
       "The two tools should be merged into a single tool immediately.",
-      "The system prompt needs an explicit routing table mapping phrases to tools."
+      "The system prompt lacks an explicit routing table that maps customer phrasings to check_status or get_details."
     ],
     "optionNotes": [
       "Correct. \"Gets status\" and \"Gets details\" are too minimal to differentiate, and descriptions are the primary selection mechanism.",
@@ -2940,10 +2940,10 @@
     "task": "2.1",
     "question": "Your support agent's get_customer description says only \"Looks up a customer account.\" It does not say whether it accepts an email, a customer ID, or a phone number, or what happens when several accounts match. The agent's calls fail unpredictably depending on which identifier the customer happened to give. What should the description include?",
     "options": [
-      "The tool should be renamed to something more descriptive.",
+      "A more descriptive name, such as lookup_customer_account_by_identifier, so the model understands the tool's purpose from its name.",
       "The tool should reject any input that isn't a customer ID.",
       "Input formats it accepts, example queries, and edge cases like multiple or no matches.",
-      "A confirmation step should be added before every call to this tool."
+      "An instruction that the agent must confirm the identifier with the customer before every call, so the right value is always passed."
     ],
     "optionNotes": [
       "Renaming helps discoverability but does not state which identifier types the tool accepts.",
@@ -6518,8 +6518,8 @@
     "question": "Company policy requires that any refund above $500 be approved by a human. Your system prompt states this rule and the process_refund tool description repeats it, yet audit logs show the agent processed refunds above the limit on its own in roughly 3% of eligible cases. What change makes compliance reliable?",
     "options": [
       "Implement a hook that intercepts process_refund calls, blocks any amount above $500, and redirects to the escalate_to_human workflow.",
-      "Restate the $500 ceiling more forcefully in the system prompt and add it to every tool description.",
-      "Add few-shot examples to the system prompt showing the agent escalating refunds above $500.",
+      "Restate the $500 ceiling more forcefully in the system prompt, mark it as a critical rule, and repeat it in every tool description the agent sees.",
+      "Add few-shot examples to the system prompt that show the agent escalating refunds above $500 instead of processing them itself.",
       "Set temperature to 0 so the agent follows the stated policy deterministically."
     ],
     "optionNotes": [
@@ -6540,8 +6540,8 @@
     "question": "A billing dispute with your support agent runs past 40 turns, and the conversation history is progressively summarized to stay within context. Late in the session the agent tells the customer their refund is \"around $200\" when the customer originally stated $247.83, and it has lost the order date entirely. What is the most effective fix?",
     "options": [
       "Extract transactional facts — amounts, dates, order numbers, statuses — into a persistent \"case facts\" block included in every prompt, kept outside the summarized history.",
-      "Summarize more often, so each summary covers fewer turns and stays closer to the source.",
-      "Move to a model with a larger context window and stop summarizing altogether.",
+      "Summarize more often, so each summary covers fewer turns, stays closer to what was said, and is less likely to round off exact figures like $247.83.",
+      "Move to a model with a larger context window and stop summarizing, so every figure the customer gave stays in the history verbatim.",
       "Instruct the summarizer to preserve all important details."
     ],
     "optionNotes": [
@@ -7005,9 +7005,9 @@
     "question": "A customer asks where their order is. Claude's response comes back with stop_reason \"tool_use\" and a request to call lookup_order, which your application then executes against the order backend. What must the next API request to Claude contain?",
     "options": [
       "The full conversation so far, including the assistant turn holding the tool_use block, followed by a user turn carrying the matching tool_result.",
-      "Only the tool_result — the assistant's tool_use block does not need to be sent back.",
+      "Only the tool_result block with the matching id; the assistant's tool_use block is already stored on the API side and does not need to be resent.",
       "A fresh conversation containing just the tool result, to keep the context small.",
-      "The original user message with the tool's output appended to it as plain text."
+      "The customer's original message with lookup_order's output appended to it as plain text, so the model reads both in a single user turn."
     ],
     "optionNotes": [
       "Correct. Send the whole conversation including the assistant turn holding the tool_use block, then a user turn whose tool_result carries the matching id.",
@@ -7049,8 +7049,8 @@
     "question": "Your support agent routes with a hand-written decision tree: if the message contains \"refund\", call process_refund; if it contains \"where is\", call lookup_order. Customers phrase things unpredictably and routing accuracy has plateaued. What does a model-driven agentic loop offer instead?",
     "options": [
       "The model decides which tool to call by reasoning over the full conversation context at each turn, rather than branching on surface keywords.",
-      "It calls every available tool in parallel and lets the model pick the best result afterwards.",
-      "It replaces the specialized tools with one general-purpose tool that handles any request.",
+      "It calls every available tool in parallel on each turn and then lets the model choose the most relevant result, so no phrasing can be missed.",
+      "It replaces the specialized tools with one general-purpose support tool, so there is no longer a routing decision to get wrong at all.",
       "It guarantees each tool is invoked at most once per conversation."
     ],
     "optionNotes": [
@@ -7098,8 +7098,8 @@
     "question": "To save tokens, your loop sends only the most recent tool result to the model on each turn rather than the accumulated conversation. The agent begins re-requesting tools it already called. Why?",
     "options": [
       "Tool results accumulate in the conversation history so the model can reason about what it has already learned; discarding that history erases any record of what has been done.",
-      "The model needs a larger context window to hold multiple tool results at once.",
-      "Tool results expire after one turn and must be re-fetched to stay valid.",
+      "The model needs a larger context window to hold several tool results at once, so earlier results are silently evicted and the model asks for them again.",
+      "Tool results are only valid for the turn in which they arrive, so the model correctly re-fetches them to avoid acting on stale order or account data.",
       "The tool definitions must be re-sent on every request or the model forgets them."
     ],
     "optionNotes": [
@@ -7120,8 +7120,8 @@
     "question": "Your agent reaches three backends through MCP tools. One returns Unix epoch timestamps, one ISO 8601 strings, and one numeric status codes. The agent misreads dates and mislabels order status. Where should the normalization happen?",
     "options": [
       "In a PostToolUse hook that rewrites each tool's result into one consistent shape before the model ever sees it.",
-      "In the system prompt, describing each backend's format so the model can convert them itself.",
-      "In each tool's description, documenting the format that tool returns.",
+      "In the system prompt, with a section describing each backend's format so the model can convert the values itself as it reasons.",
+      "In each tool's description, documenting the timestamp and status format that tool returns so the model knows what to expect from it.",
       "In a post-processing step applied to the agent's final answer."
     ],
     "optionNotes": [
@@ -7191,9 +7191,9 @@
     "question": "A team encodes a business rule in a tool's description — \"do not call this tool for amounts over $500\" — and audits still turn up violations. Why is this happening?",
     "options": [
       "A tool description is guidance the model weighs, not a boundary the system enforces; only intercepting the call can guarantee the rule.",
-      "Tool descriptions are truncated before they reach the model, so long rules get cut.",
+      "Tool descriptions are truncated before they reach the model, so a rule placed at the end of a long description is often cut off and never seen.",
       "Tool descriptions are only consulted during tool selection, never during argument construction.",
-      "The rule needs to appear in the system prompt as well as the tool description."
+      "The rule must also appear in the system prompt, because the model gives system-prompt rules more weight than anything in a tool description."
     ],
     "optionNotes": [
       "Correct. A description is information the model weighs when choosing and calling a tool, not a constraint the system enforces; only intercepting the call makes it a boundary.",
@@ -7213,8 +7213,8 @@
     "question": "You are deciding which of the support agent's business rules to enforce with Agent SDK hooks and which to leave as system-prompt instructions. What principle should decide whether a rule moves into a hook?",
     "options": [
       "When the rule must hold every time — hooks are deterministic, while prompt instructions carry a non-zero failure rate.",
-      "When the rule is long enough that including it would make the system prompt unwieldy.",
-      "When the rule governs write operations; read operations are adequately governed by prompts.",
+      "When the rule is long or detailed enough that including it would make the system prompt unwieldy and harder for the model to follow.",
+      "When the rule governs a write operation such as a refund; rules about read operations can always stay as system-prompt instructions.",
       "When you want the agent to be able to explain to the user why an action was refused."
     ],
     "optionNotes": [
@@ -7455,8 +7455,8 @@
     "question": "A customer sends your support agent one message raising three separate problems: a damaged item, a duplicate charge, and a shipping-address change. Today the agent resolves the damaged item and its reply never mentions the other two. How should the agent handle a message like this?",
     "options": [
       "Decompose the message into distinct concerns, investigate each against shared context, then synthesize a single unified resolution.",
-      "Resolve the first concern and ask the customer to open separate tickets for the other two.",
-      "Escalate immediately — a message raising three concerns is beyond the agent's scope.",
+      "Resolve the first concern fully, then ask the customer to open separate tickets for the other two so each is tracked and resolved on its own.",
+      "Escalate the conversation to a human right away, since a message combining three concerns carries more risk than the agent should handle alone.",
       "Answer all three together in one pass without separating them, to keep the reply conversational."
     ],
     "optionNotes": [
@@ -7477,9 +7477,9 @@
     "question": "Your support agent needs to escalate a case mid-conversation. The human team that receives escalations works in a separate ticketing system and cannot see the chat transcript. What must the agent's handoff include?",
     "options": [
       "A structured summary: customer identifier, root cause, what the agent has already done, and a recommended next action.",
-      "The complete raw transcript, so that the human misses no detail.",
+      "The complete raw transcript, attached to the ticket, so the human has every detail exactly as the customer and agent wrote it.",
       "A short note that the customer is frustrated and wants a person.",
-      "The customer identifier alone — the human can look up everything else."
+      "The customer identifier alone, since the human can look up the account, orders, and history in their own ticketing system."
     ],
     "optionNotes": [
       "Correct. Identity, root cause, what has already been done, and a recommended action are the case state the human otherwise has to rebuild.",
@@ -7721,12 +7721,12 @@
     "domain": "Context Management & Reliability",
     "scenario": 1,
     "task": "5.2",
-    "question": "A customer gives your support agent only their name, and get_customer returns three matching accounts. What should the agent do next?",
+    "question": "A customer tells your support agent, \"It's Sam Taylor, I need to change my delivery address.\" get_customer returns three accounts named Sam Taylor in different cities, two of them with open orders. What should the agent do next?",
     "options": [
       "Ask the customer for an additional identifier — an order number, email address, or postcode — to disambiguate.",
-      "Select the account with the most recent activity, as that is most likely the one they mean.",
+      "Select the account with the most recent order activity, since that is the most likely one for a customer asking about a delivery right now.",
       "Escalate to a human, since the customer's identity cannot be established.",
-      "Proceed with the first match and correct course later if the customer objects."
+      "Proceed with the first matching account and correct course later if the customer says the details shown to them are wrong."
     ],
     "optionNotes": [
       "Correct. When the lookup returns three matches, ask for an additional identifier rather than guessing which account is right.",
@@ -7747,8 +7747,8 @@
     "options": [
       "Acknowledge the frustration and offer to resolve it right away; escalate only if the customer then reiterates that they want a human.",
       "Escalate immediately, because a frustrated customer should always be handed to a person.",
-      "Resolve the issue efficiently without acknowledging the frustration, to avoid drawing attention to it.",
-      "Ask the customer to confirm whether they would like to be escalated before doing anything else."
+      "Resolve the replacement efficiently without acknowledging the frustration, since drawing attention to it can escalate the customer's tone further.",
+      "Ask the customer whether they would like to be transferred to a human before doing anything else, since frustrated customers often prefer one."
     ],
     "optionNotes": [
       "Correct. Acknowledge the frustration and offer to resolve the straightforward issue right away, escalating only if the customer insists on a human.",
@@ -7878,9 +7878,9 @@
     "question": "Your process_refund MCP tool hits a payment-gateway error partway through a refund. How should the tool signal to the agent that the call failed, rather than returning what looks like a successful result?",
     "options": [
       "By setting the isError flag on the tool result, so the agent can distinguish a failure from a successful response.",
-      "By throwing an exception, which the SDK surfaces to the agent automatically.",
+      "By throwing an exception from the tool handler, which the SDK catches and passes to the agent as the result of the call.",
       "By returning an empty result, which the agent interprets as failure.",
-      "By returning a string that begins with \"Error:\" so the agent can detect it."
+      "By returning a result string that begins with \"Error:\" followed by the gateway's message, so the agent can detect the failure from the text."
     ],
     "optionNotes": [
       "Correct. Setting the isError flag on the tool result lets the agent distinguish a failure from a normal result.",
@@ -7922,8 +7922,8 @@
     "question": "A customer asks your support agent for a refund on an order delivered 41 days ago, and process_refund rejects it because your return window is 30 days. What should the tool return to the agent?",
     "options": [
       "An error with retryable set to false and a customer-friendly explanation, so the agent can explain the policy instead of retrying.",
-      "A generic \"Operation failed\" error, so the agent escalates to a human.",
-      "A transient error, so the agent retries in case the window is recalculated.",
+      "A generic \"Operation failed\" error with no further detail, so the agent hands the case to a human who can check the policy.",
+      "A transient error, so the agent retries the refund later in case the delivery date or the return window is recalculated in the meantime.",
       "A successful result with a refund amount of zero."
     ],
     "optionNotes": [
@@ -7968,11 +7968,11 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 1,
     "task": "2.2",
-    "question": "Every tool in your system returns the string \"Operation failed\" on any error. What does that uniformity cost the agent?",
+    "question": "Every tool in your support agent returns the string \"Operation failed\" on any error. In one week of logs, the agent retried a refund the policy rejected six times, and told another customer their account was locked when the order service had merely timed out. What does that uniformity cost the agent?",
     "options": [
       "It cannot choose a recovery strategy — retrying a timeout, explaining a policy rejection, and escalating a permission problem each require knowing which of them occurred.",
-      "It cannot log the failure with enough detail for engineers to debug it later.",
-      "It cannot report the failure to the user in the correct language.",
+      "It cannot log failures with enough detail for your engineers to reconstruct and debug what went wrong after the fact.",
+      "It cannot word the failure for the customer in a reassuring way, so replies after an error read as abrupt and unhelpful.",
       "It cannot tell how long the tool ran before it failed."
     ],
     "optionNotes": [
@@ -8213,10 +8213,10 @@
     "question": "Your support agent's loop ends the moment a response contains any text block. Customers report the agent stops mid-task, and the traces show it happens whenever Claude explains what it is about to do before calling the next tool. Which TWO changes correct the loop's control flow? (Select TWO.)",
     "options": [
       "Drive the loop from stop_reason: keep iterating while it is \"tool_use\" and present the final answer when it is \"end_turn\".",
-      "Treat a response as complete only when the assistant's text contains an explicit completion phrase such as \"resolved\".",
+      "Treat a response as complete only when the assistant's text contains an explicit completion phrase such as \"Your issue is resolved\" or \"Is there anything else?\"",
       "Append each tool's result to the conversation history before the next request, so the model reasons from what the tools actually returned.",
-      "Cap the loop at five iterations and treat reaching the cap as the signal that the agent has finished.",
-      "Inspect only the last content block of each response and ignore any earlier blocks."
+      "Cap the loop at five iterations and treat reaching the cap as the signal that the agent has finished its work and the answer can be shown.",
+      "Inspect only the last content block of each response, and continue the loop whenever that final block is anything other than text."
     ],
     "optionNotes": [
       "Correct. stop_reason is the designed termination signal — \"tool_use\" means continue, \"end_turn\" means present the answer.",
@@ -8403,8 +8403,8 @@
     "options": [
       "The root cause established so far, with the order numbers and amounts the investigation turned up.",
       "A recommended action, so the human starts from a position rather than from scratch.",
-      "The raw JSON of every tool result gathered during the session.",
-      "A sentiment score describing how frustrated the customer sounded.",
+      "The raw JSON of every tool result gathered during the session, so the human can verify each lookup for themselves.",
+      "A sentiment score and a short note on how frustrated the customer sounded, so the human can adjust their tone.",
       "Only the customer's name, so the human forms an unbiased view."
     ],
     "optionNotes": [
@@ -8453,13 +8453,13 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 1,
     "task": "1.5",
-    "question": "A team must decide which controls belong in hooks rather than in the system prompt. Which TWO rules belong in a hook? (Select TWO.)",
+    "question": "You are deciding which of your support agent's rules to enforce in Agent SDK hooks and which to leave as system-prompt instructions. Last month's audit found two refunds above the $500 limit and one reply that quoted a customer's date of birth. Which TWO rules belong in a hook? (Select TWO.)",
     "options": [
       "Refunds above $500 must never execute autonomously and must be redirected to human escalation.",
       "Personally identifying fields must be stripped from tool results before the model sees them.",
-      "Replies should adopt a warm, plain-English tone with no jargon.",
-      "The agent should prefer lookup_order when the customer supplies an order number.",
-      "Summaries should lead with customer impact and end with the decisions required."
+      "Replies to customers should use a warm, plain-English tone and avoid internal jargon such as order-state codes.",
+      "The agent should prefer lookup_order over get_customer whenever the customer supplies an order number.",
+      "Escalation summaries should lead with the customer impact and end with the decision the human needs to make."
     ],
     "optionNotes": [
       "Correct. A financial threshold carries consequences a probabilistic instruction cannot underwrite.",
@@ -9375,9 +9375,9 @@
     "options": [
       "Extract the transactional facts — amounts, dates, order numbers, statuses — into a persistent case-facts block carried outside the summarized history.",
       "Trim each tool result to the fields relevant to the current issue before it enters context.",
-      "Summarize the history more aggressively to make room.",
-      "Raise max_tokens so responses have space to restate the figures.",
-      "Ask the customer to repeat the key numbers periodically."
+      "Summarize the conversation history more aggressively so there is more room for the order lookups and the figures they contain.",
+      "Raise max_tokens so the agent's replies have enough space to restate every refund amount and order number in full.",
+      "Ask the customer to repeat the key amounts and order numbers every few turns, so the latest values are always recent in context."
     ],
     "optionNotes": [
       "Correct. A persistent facts block keeps precise values out of reach of lossy summarization.",
@@ -10108,7 +10108,7 @@
     "question": "A customer was refunded a negative amount because your support agent's process_refund handler doesn't reject values below zero. The stack trace points to the exact function, and the fix is a single validation check. How should you use Claude Code for this?",
     "options": [
       "Enter plan mode, and have Claude explore the whole refund flow before it proposes any change to the handler.",
-      "Delegate the fix to the Explore subagent, so the main conversation's context stays clean while it works.",
+      "Delegate the fix to the Explore subagent, so the main conversation's context stays clean while it works through the refund code.",
       "Use direct execution: ask Claude to add the validation check to that one function, plus a test that covers it.",
       "Write a design document for the refund subsystem first, then hand that document to Claude to implement from."
     ],
