@@ -83,6 +83,11 @@
                 <div class="progress-bar-container">
                     <div class="progress-bar-fill" id="total-progress-fill"></div>
                 </div>
+                <div style="display: flex; gap: 8px; margin-top: 14px;">
+                    <button class="secondary-btn" id="export-progress-btn" type="button" style="padding: 7px 10px; font-size: 0.78rem;" title="Download all exam attempts and study progress as JSON">⬇ Export</button>
+                    <button class="secondary-btn" id="import-progress-btn" type="button" style="padding: 7px 10px; font-size: 0.78rem;" title="Import exam attempts and study progress from a JSON backup">⬆ Import</button>
+                    <input type="file" id="import-progress-input" accept="application/json,.json" hidden>
+                </div>
             </div>
         </aside>
         

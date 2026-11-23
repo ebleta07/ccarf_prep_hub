@@ -729,6 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMockExams();
     initCheatSheets();
     initStudyBuddy();
+    initProgressBackup();
     
     updateDashboardStats();
     
@@ -938,6 +939,288 @@ function calculateStreak() {
 
 function saveToStorage(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
+}
+
+// --- Progress Export / Import ---
+const STUDY_STORAGE_PREFIX = 'study_';
+
+function safeJsonParse(str, fallback) {
+    if (typeof str !== 'string' || !str) return fallback;
+    try {
+        const parsed = JSON.parse(str);
+        return parsed === null || parsed === undefined ? fallback : parsed;
+    } catch {
+        return fallback;
+    }
+}
+
+function collectStudyStorage() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(STUDY_STORAGE_PREFIX)) {
+            data[key] = localStorage.getItem(key);
+        }
+    }
+    return data;
+}
+
+function buildExportPayload() {
+    return {
+        format: 'ccarf-study-backup',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: collectStudyStorage()
+    };
+}
+
+function exportProgress() {
+    const payload = buildExportPayload();
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const now = new Date();
+    const stamp = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0')
+    ].join('-');
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ccarf-study-backup-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function parseBackupData(rawText) {
+    const parsed = safeJsonParse(rawText, null);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+
+    const source = (parsed.format === 'ccarf-study-backup' && parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data))
+        ? parsed.data
+        : (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data) ? parsed.data : parsed);
+
+    const normalized = {};
+    Object.entries(source).forEach(([key, value]) => {
+        if (!key.startsWith(STUDY_STORAGE_PREFIX) || value === null || value === undefined) return;
+        normalized[key] = typeof value === 'string' ? value : JSON.stringify(value);
+    });
+
+    return Object.keys(normalized).length > 0 ? normalized : null;
+}
+
+function attemptKey(attempt) {
+    if (attempt && attempt.id) return String(attempt.id);
+    return `${attempt && attempt.timestamp ? attempt.timestamp : 0}:${attempt ? attempt.score : ''}:${attempt ? attempt.totalQuestions : ''}`;
+}
+
+function mergeStudyStorage(incomingData) {
+    const existingData = collectStudyStorage();
+
+    const existingAttempts = safeJsonParse(existingData.study_exam_attempts, []);
+    const incomingAttempts = safeJsonParse(incomingData.study_exam_attempts, []);
+    const seen = new Set();
+    const mergedAttempts = [];
+    let addedAttempts = 0;
+
+    (Array.isArray(existingAttempts) ? existingAttempts : []).forEach(a => {
+        const key = attemptKey(a);
+        if (!seen.has(key)) {
+            seen.add(key);
+            mergedAttempts.push(a);
+        }
+    });
+    (Array.isArray(incomingAttempts) ? incomingAttempts : []).forEach(a => {
+        const key = attemptKey(a);
+        if (!seen.has(key)) {
+            seen.add(key);
+            mergedAttempts.push(a);
+            addedAttempts += 1;
+        }
+    });
+    mergedAttempts.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+    const existingScores = safeJsonParse(existingData.study_exam_scores, []);
+    const incomingScores = safeJsonParse(incomingData.study_exam_scores, []);
+    const existingLegacy = Array.isArray(existingScores)
+        ? existingScores.slice(0, Math.max(0, existingScores.length - (Array.isArray(existingAttempts) ? existingAttempts.length : 0)))
+        : [];
+    const incomingLegacy = Array.isArray(incomingScores)
+        ? incomingScores.slice(0, Math.max(0, incomingScores.length - (Array.isArray(incomingAttempts) ? incomingAttempts.length : 0)))
+        : [];
+    const legacyScores = existingLegacy.length >= incomingLegacy.length ? existingLegacy : incomingLegacy;
+    const mergedScores = [...legacyScores, ...mergedAttempts.map(a => a.score)];
+
+    const existingTasks = safeJsonParse(existingData.study_tasks, {});
+    const incomingTasks = safeJsonParse(incomingData.study_tasks, {});
+    const mergedTasks = { ...incomingTasks, ...existingTasks };
+    Object.keys(mergedTasks).forEach(k => {
+        mergedTasks[k] = Boolean((existingTasks && existingTasks[k]) || (incomingTasks && incomingTasks[k]));
+    });
+
+    const existingGrades = safeJsonParse(existingData.study_grades, {});
+    const incomingGrades = safeJsonParse(incomingData.study_grades, {});
+    const mergedGrades = { ...incomingGrades, ...existingGrades };
+
+    const existingBookmarks = safeJsonParse(existingData.study_bookmarks, {});
+    const incomingBookmarks = safeJsonParse(incomingData.study_bookmarks, {});
+    const mergedBookmarks = { ...incomingBookmarks, ...existingBookmarks };
+
+    const existingMastered = safeJsonParse(existingData.study_mastered, {});
+    const incomingMastered = safeJsonParse(incomingData.study_mastered, {});
+    const mergedMastered = { ...incomingMastered, ...existingMastered };
+
+    const existingExamGrades = safeJsonParse(existingData.study_exam_grades, {});
+    const incomingExamGrades = safeJsonParse(incomingData.study_exam_grades, {});
+    const mergedExamGrades = { ...incomingExamGrades, ...existingExamGrades };
+
+    const { answered } = replayAttempts(mergedAttempts);
+    Object.entries(answered).forEach(([id, isCorrect]) => {
+        mergedExamGrades[id] = isCorrect ? 5 : 1;
+        mergedMastered[id] = isCorrect;
+        mergedBookmarks[id] = !isCorrect;
+    });
+
+    const existingStreak = parseInt(existingData.study_streak, 10) || 0;
+    const incomingStreak = parseInt(incomingData.study_streak, 10) || 0;
+    const mergedStreak = Math.max(existingStreak, incomingStreak);
+
+    const existingVisit = existingData.study_last_visit;
+    const incomingVisit = incomingData.study_last_visit;
+    const existingVisitMs = existingVisit ? Date.parse(existingVisit) : NaN;
+    const incomingVisitMs = incomingVisit ? Date.parse(incomingVisit) : NaN;
+    let mergedVisit = existingVisit || incomingVisit || null;
+    if (!Number.isNaN(existingVisitMs) && !Number.isNaN(incomingVisitMs)) {
+        mergedVisit = incomingVisitMs > existingVisitMs ? incomingVisit : existingVisit;
+    }
+
+    saveToStorage('study_exam_attempts', mergedAttempts);
+    saveToStorage('study_exam_scores', mergedScores);
+    saveToStorage('study_tasks', mergedTasks);
+    saveToStorage('study_grades', mergedGrades);
+    saveToStorage('study_bookmarks', mergedBookmarks);
+    saveToStorage('study_mastered', mergedMastered);
+    saveToStorage('study_exam_grades', mergedExamGrades);
+    if (mergedStreak > 0) localStorage.setItem('study_streak', String(mergedStreak));
+    if (mergedVisit) localStorage.setItem('study_last_visit', mergedVisit);
+
+    const inProgress = existingData[EXAM_PROGRESS_KEY] || incomingData[EXAM_PROGRESS_KEY];
+    if (inProgress) localStorage.setItem(EXAM_PROGRESS_KEY, inProgress);
+
+    if (existingData.study_ids_renumbered_464 || incomingData.study_ids_renumbered_464) {
+        localStorage.setItem('study_ids_renumbered_464', '1');
+    }
+    if (existingData.study_skipped_grades_repaired || incomingData.study_skipped_grades_repaired) {
+        localStorage.setItem('study_skipped_grades_repaired', '1');
+    }
+
+    return { mode: 'merge', totalAttempts: mergedAttempts.length, addedAttempts };
+}
+
+function replaceStudyStorage(incomingData) {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(STUDY_STORAGE_PREFIX)) {
+            keysToRemove.push(key);
+        }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    Object.entries(incomingData).forEach(([key, value]) => {
+        localStorage.setItem(key, value);
+    });
+    const attempts = safeJsonParse(incomingData.study_exam_attempts, []);
+    return {
+        mode: 'replace',
+        totalAttempts: Array.isArray(attempts) ? attempts.length : 0
+    };
+}
+
+function refreshAfterImport() {
+    loadLocalStorage();
+    renderStudyPlan();
+    renderExamHistory();
+    renderActiveCard();
+    updateDashboardStats();
+}
+
+async function handleImportFile(file) {
+    const rawText = await file.text();
+    const incomingData = parseBackupData(rawText);
+    if (!incomingData) {
+        alert('Invalid backup file: no study progress data found.');
+        return;
+    }
+
+    if (state.isExamActive) {
+        const proceed = confirm('A mock exam is currently active. Importing progress will cancel it. Continue?');
+        if (!proceed) return;
+        cancelMockExam();
+    }
+
+    const incomingAttemptsList = safeJsonParse(incomingData.study_exam_attempts, []);
+    const incomingAttempts = Array.isArray(incomingAttemptsList) ? incomingAttemptsList.length : 0;
+    const hasLocalData =
+        (state.examAttempts && state.examAttempts.length > 0) ||
+        (state.examScores && state.examScores.length > 0) ||
+        Object.keys(state.studyTasks || {}).length > 0;
+
+    if (!hasLocalData) {
+        const ok = confirm(`Import backup (${incomingAttempts} mock exam attempt${incomingAttempts === 1 ? '' : 's'})?`);
+        if (!ok) return;
+        const res = replaceStudyStorage(incomingData);
+        refreshAfterImport();
+        alert(`Imported ${res.totalAttempts} mock exam attempt${res.totalAttempts === 1 ? '' : 's'}.`);
+        return;
+    }
+
+    const mergeChosen = confirm(
+        `This browser already has ${state.examAttempts.length} saved exam attempt(s).\n\n` +
+        `Click OK to MERGE the ${incomingAttempts} imported attempt(s) with your current progress, or Cancel to choose Replace / abort.`
+    );
+    if (mergeChosen) {
+        const res = mergeStudyStorage(incomingData);
+        refreshAfterImport();
+        alert(`Merged progress: added ${res.addedAttempts} new attempt(s) (${res.totalAttempts} total).`);
+        return;
+    }
+
+    const replaceChosen = confirm(
+        `Replace ALL local progress on this browser with the imported backup instead? ` +
+        `This overwrites your current ${state.examAttempts.length} attempt(s).`
+    );
+    if (!replaceChosen) return;
+    const res = replaceStudyStorage(incomingData);
+    refreshAfterImport();
+    alert(`Replaced local progress (${res.totalAttempts} mock exam attempt${res.totalAttempts === 1 ? '' : 's'}).`);
+}
+
+function initProgressBackup() {
+    const exportBtn = document.getElementById('export-progress-btn');
+    const importBtn = document.getElementById('import-progress-btn');
+    const importInput = document.getElementById('import-progress-input');
+
+    if (exportBtn) {
+        exportBtn.addEventListener('click', exportProgress);
+    }
+    if (importBtn && importInput) {
+        importBtn.addEventListener('click', () => {
+            importInput.value = '';
+            importInput.click();
+        });
+        importInput.addEventListener('change', async () => {
+            const file = importInput.files && importInput.files[0];
+            if (!file) return;
+            try {
+                await handleImportFile(file);
+            } finally {
+                importInput.value = '';
+            }
+        });
+    }
 }
 
 // --- Navigation ---
