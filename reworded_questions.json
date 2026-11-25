@@ -1072,6 +1072,42 @@
     [
       "one of your research subagents tries to delegate part of its work to a further subagent, and the call fails. investigating, you find that subagent's own agentdefinition never included \"task\" in its allowed tools, although the coordinator's does. what does this confirm about the task tool's permission model?",
       112
+    ],
+    [
+      "a developer is deciding, at the start of each work session, whether to resume a prior claude code session or start a new one with an injected summary. what should drive that decision?",
+      132
+    ],
+    [
+      "a developer considers simply starting an entirely new session with zero prior context every time they return to a task, reasoning that this avoids any staleness issues entirely. what's the downside of always doing this instead of using --resume when appropriate?",
+      135
+    ],
+    [
+      "a developer has three mcp servers configured — one for jira, one for a database, and one for documentation search — and wonders whether the agent needs to be told explicitly which server to check for a given task. what's actually true about how these tools become available?",
+      163
+    ],
+    [
+      "a team needs to integrate with jira and is deciding whether to build a custom mcp server from scratch or adopt an existing, well-maintained community mcp server for jira. what's the recommended default choice for a standard integration like this?",
+      168
+    ],
+    [
+      "a developer is setting up project-level claude.md for a new repository and is unsure whether it needs to go inside a .claude/ directory or can simply sit at the project root. what's accurate here?",
+      188
+    ],
+    [
+      "a developer is trying to understand the difference between two categories of validation errors: one where the json itself is malformed, and one where the json is well-formed but the actual values don't make logical sense together, like a subtotal and line items that don't add up. which category does tool use directly eliminate, and which does it not?",
+      253
+    ],
+    [
+      "a developer is designing the retry mechanism for a validation-failure case and wants the follow-up request to give the model everything it needs to self-correct effectively. what should that follow-up request include?",
+      254
+    ],
+    [
+      "a developer wants to understand specifically why splitting a large review into per-file and integration passes helps, beyond just \"it's more organized.\" what's the actual mechanism?",
+      266
+    ],
+    [
+      "you are defining escalation triggers for the support agent. which two situations should escalate to a human immediately?",
+      303
     ]
   ]
 }
