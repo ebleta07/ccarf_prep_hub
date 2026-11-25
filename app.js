@@ -9,6 +9,8 @@ let state = {
     examGrades: {},      // Grades earned under exam conditions (questionId: 5 correct / 1 wrong).
                          // Kept apart from `grades` because mastery and domain readiness are
                          // measured on exam performance, not on self-graded flashcard drilling.
+    drillGrades: {},     // Latest answer in Practice/drill MCQ mode (5 correct / 1 wrong). Counts toward
+                         // the study-plan scores until an exam answers the same question.
     examScores: [],      // History of mock exam scores (numbers)
     examAttempts: [],    // Full history of detailed mock exam attempts
     
@@ -410,7 +412,7 @@ function shuffled(arr) {
 function orderByCoverage(pool) {
     const unseen = [], wrong = [], correct = [];
     pool.forEach(q => {
-        const grade = state.examGrades[q.id];
+        const grade = latestGrade(q.id);
         if (grade === undefined) unseen.push(q);
         else if (grade === 5) correct.push(q);
         else wrong.push(q);
@@ -740,10 +742,16 @@ function withShuffledOptions(question) {
     return shuffledQuestion;
 }
 
+// A question's current result: its latest answer, from a drill or from an exam. An exam
+// answer deletes the drill result (see recordExamGrade), so whichever is newer wins.
+function latestGrade(id) {
+    return state.drillGrades[id] !== undefined ? state.drillGrades[id] : state.examGrades[id];
+}
+
 // How much of the bank has been seen under exam conditions.
 function getCoverage() {
-    const tested = EXAM_QUESTIONS.filter(q => state.examGrades[q.id] !== undefined).length;
-    const missed = EXAM_QUESTIONS.filter(q => state.examGrades[q.id] === 1).length;
+    const tested = EXAM_QUESTIONS.filter(q => latestGrade(q.id) !== undefined).length;
+    const missed = EXAM_QUESTIONS.filter(q => latestGrade(q.id) === 1).length;
     return { tested, missed, total: EXAM_QUESTIONS.length };
 }
 
@@ -785,6 +793,7 @@ function migrateRenumberedIds() {
     state.mastered = remapObj(state.mastered);
     state.grades = remapObj(state.grades);
     state.examGrades = remapObj(state.examGrades);
+    state.drillGrades = remapObj(state.drillGrades);
 
     const byText = new Map(EXAM_QUESTIONS.map(q => [q.question, q.id]));
     (state.examAttempts || []).forEach(attempt => {
@@ -809,6 +818,7 @@ function loadLocalStorage() {
     state.mastered = JSON.parse(localStorage.getItem('study_mastered')) || {};
     state.grades = JSON.parse(localStorage.getItem('study_grades')) || {};
     state.examGrades = JSON.parse(localStorage.getItem('study_exam_grades')) || {};
+    state.drillGrades = JSON.parse(localStorage.getItem('study_drill_grades')) || {};
     state.examScores = JSON.parse(localStorage.getItem('study_exam_scores')) || [];
     state.examAttempts = JSON.parse(localStorage.getItem('study_exam_attempts')) || [];
 
@@ -1104,6 +1114,7 @@ function mergeStudyStorage(incomingData) {
     const incomingExamGrades = safeJsonParse(incomingData.study_exam_grades, {});
     const mergedExamGrades = { ...incomingExamGrades, ...existingExamGrades };
 
+    const mergedDrill = { ...safeJsonParse(incomingData.study_drill_grades, {}), ...safeJsonParse(existingData.study_drill_grades, {}) };
     const { answered } = replayAttempts(mergedAttempts);
     Object.entries(answered).forEach(([id, isCorrect]) => {
         mergedExamGrades[id] = isCorrect ? 5 : 1;
@@ -1131,6 +1142,7 @@ function mergeStudyStorage(incomingData) {
     saveToStorage('study_bookmarks', mergedBookmarks);
     saveToStorage('study_mastered', mergedMastered);
     saveToStorage('study_exam_grades', mergedExamGrades);
+    saveToStorage('study_drill_grades', mergedDrill);
     if (mergedStreak > 0) localStorage.setItem('study_streak', String(mergedStreak));
     if (mergedVisit) localStorage.setItem('study_last_visit', mergedVisit);
 
@@ -1333,10 +1345,9 @@ function updateDashboardStats() {
     // headline number drifts above what the domain bars can account for.
     const liveIds = new Set(EXAM_QUESTIONS.map(q => q.id));
 
-    // Mastery means "answered correctly under exam conditions". Flashcard self-grading is
+    // Mastery means "latest answer was correct" (exam or MCQ drill). Flip/recall self-grading is
     // practice, not evidence, so it does not count here.
-    const masteredCount = Object.keys(state.examGrades)
-        .filter(id => state.examGrades[id] === 5 && liveIds.has(Number(id))).length;
+    const masteredCount = EXAM_QUESTIONS.filter(q => latestGrade(q.id) === 5).length;
     document.getElementById('stats-mastered').textContent = `${masteredCount} / ${EXAM_QUESTIONS.length}`;
     
     const totalTasks = 16; // 4 tasks per exercise * 4 exercises
@@ -1387,8 +1398,8 @@ function updateDashboardStats() {
         if (!(d in domainCounts)) return;
         domainCounts[d]++;
 
-        // Domain readiness is measured on exam performance only.
-        const grade = state.examGrades[q.id];
+        // Domain readiness uses each question's latest answer, from an exam or a drill.
+        const grade = latestGrade(q.id);
         if (grade === undefined) return;
 
         domainAttempted[d]++;
@@ -1448,7 +1459,7 @@ function renderGapAnalysis() {
 
     EXAM_QUESTIONS.forEach(q => {
         const row = byDomain[getQuestionDomain(q)];
-        const grade = state.examGrades[q.id];
+        const grade = latestGrade(q.id);
         if (!row || grade === undefined) return;
         row.attempted++;
         if (grade === 5) row.correct++;
@@ -1543,7 +1554,7 @@ function renderWeakSpotsList() {
 
         // Say why the item is here. Missed under exam conditions is very different from
         // flagged by hand while studying, and the list mixes both.
-        const missed = state.examGrades[q.id] === 1;
+        const missed = latestGrade(q.id) === 1;
         const origin = missed
             ? '<span class="weak-spot-origin missed">missed</span>'
             : '<span class="weak-spot-origin flagged">flagged</span>';
@@ -1626,14 +1637,14 @@ const STUDY_EXERCISES = [
     }
 ];
 
-// Exam-condition accuracy on the questions tagged with any of `tasks`.
+// Latest-answer accuracy (exam or drill) on the questions tagged with any of `tasks`.
 function taskScore(tasks) {
     const set = new Set(tasks);
     let pool = 0, attempted = 0, correct = 0;
     EXAM_QUESTIONS.forEach(q => {
         if (!set.has(q.task)) return;
         pool++;
-        const grade = state.examGrades[q.id];
+        const grade = latestGrade(q.id);
         if (grade === undefined) return;
         attempted++;
         if (grade === 5) correct++;
@@ -1645,7 +1656,7 @@ function taskScore(tasks) {
 function scoreBadge(score) {
     if (!score.attempted) return '<span class="step-score none">not tested</span>';
     const cls = score.accuracy < 60 ? 'high' : score.accuracy < PASS_LINE ? 'medium' : 'low';
-    return `<span class="step-score ${cls}" title="${score.correct} of ${score.attempted} answered correctly in mock exams">${score.accuracy}% · ${score.correct}/${score.attempted}</span>`;
+    return `<span class="step-score ${cls}" title="${score.correct} of ${score.attempted} answered correctly in mock exams and practice">${score.accuracy}% · ${score.correct}/${score.attempted}</span>`;
 }
 
 function docLinks(tasks) {
@@ -1990,9 +2001,9 @@ function filterFlashcards() {
     banner.hidden = !state.drill;
     if (state.drill) {
         // Missed first, then never tested, then already answered correctly.
-        const rank = q => ({ 1: 0, 5: 2 })[state.examGrades[q.id]] ?? 1;
+        const rank = q => ({ 1: 0, 5: 2 })[latestGrade(q.id)] ?? 1;
         state.filteredCards.sort((a, b) => rank(a) - rank(b));
-        const missed = state.filteredCards.filter(q => state.examGrades[q.id] === 1).length;
+        const missed = state.filteredCards.filter(q => latestGrade(q.id) === 1).length;
         document.getElementById('card-drill-label').innerHTML =
             `🎯 Drilling <strong>${escapeHtml(state.drill.label)}</strong> · ${state.filteredCards.length} questions` +
             (missed ? `, ${missed} you missed first` : '');
@@ -2121,9 +2132,11 @@ function selectFlashcardMcq(index, card) {
 
     // Record grade
     state.grades[card.id] = isCorrect ? 5 : 1;
+    state.drillGrades[card.id] = isCorrect ? 5 : 1;   // counts toward the study-plan scores
     state.mastered[card.id] = isCorrect;
     state.bookmarks[card.id] = !isCorrect;
     
+    saveToStorage('study_drill_grades', state.drillGrades);
     saveToStorage('study_grades', state.grades);
     saveToStorage('study_bookmarks', state.bookmarks);
     saveToStorage('study_mastered', state.mastered);
@@ -2744,11 +2757,13 @@ function submitMockExam() {
         // Exam results are the authoritative record of mastery — this is the only place
         // examGrades is written. Flashcard self-grading deliberately does not touch it.
         state.examGrades[q.id] = isCorrect ? 5 : 1;
+        delete state.drillGrades[q.id];   // the exam answer is newer than any drill
         state.mastered[q.id] = isCorrect;
         state.bookmarks[q.id] = !isCorrect;
     });
 
     saveToStorage('study_exam_grades', state.examGrades);
+    saveToStorage('study_drill_grades', state.drillGrades);
     saveToStorage('study_bookmarks', state.bookmarks);
     saveToStorage('study_mastered', state.mastered);
     
