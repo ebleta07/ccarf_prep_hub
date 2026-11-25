@@ -1471,6 +1471,7 @@
     "id": 120,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
     "task": "1.5",
     "question": "Your developer-productivity agent has a delete_file tool it needs for legitimate cleanup work. You must guarantee delete_file is never called on any file under config/production/, however the agent's reasoning leads it there. What mechanism provides this guarantee?",
     "options": [
@@ -1492,6 +1493,7 @@
     "id": 123,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
     "task": "1.5",
     "question": "Your team implemented a single hook that runs after a tool has executed, and uses it both to block policy-violating refunds and to normalize the data tools return. Normalization works, but some non-compliant refunds still go through before the hook catches them. What is the issue?",
     "options": [
@@ -1623,7 +1625,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 2,
     "task": "1.7",
-    "question": "A developer is deciding, at the start of each work session, whether to resume a prior Claude Code session or start a new one with an injected summary. What should drive that decision?",
+    "question": "Your team uses Claude Code on a long-running feature, and at the start of each work session you must decide whether to resume the prior Claude Code session or start a new one with an injected summary. What should drive that decision?",
     "options": [
       "Always start fresh, since injected summaries are strictly more reliable than resumed context.",
       "Whether the prior context is still mostly valid, versus having gone stale.",
@@ -1689,7 +1691,7 @@
     "domain": "Agentic Architecture & Orchestration",
     "scenario": 4,
     "task": "1.7",
-    "question": "A developer considers simply starting an entirely new session with zero prior context every time they return to a task, reasoning that this avoids any staleness issues entirely. What's the downside of always doing this instead of using --resume when appropriate?",
+    "question": "Engineers on your developer-productivity team want to avoid staleness by starting an entirely new session with zero prior context every time they return to a task. What is the downside of always doing this instead of using --resume when appropriate?",
     "options": [
       "It discards still-valid codebase understanding and task progress, forcing the agent to repeat expensive discovery across sessions.",
       "It disables automatic loading of project CLAUDE.md instructions and rules, requiring manual re-injection at the start of every task.",
@@ -2017,7 +2019,7 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.4",
-    "question": "A developer has three MCP servers configured — one for Jira, one for a database, and one for documentation search — and wonders whether the agent needs to be told explicitly which server to check for a given task. What's actually true about how these tools become available?",
+    "question": "Your developer-productivity agent has three MCP servers configured — one for Jira, one for a database, and one for documentation search — and a teammate asks whether you must tell the agent which server to check for each task. What is actually true about how these tools become available?",
     "options": [
       "The agent must be told which server to query in each individual prompt.",
       "MCP servers are checked in the order they're listed in .mcp.json, stopping at the first match.",
@@ -2061,7 +2063,7 @@
     "domain": "Tool Design & MCP Integration",
     "scenario": 4,
     "task": "2.4",
-    "question": "A team needs to integrate with Jira and is deciding whether to build a custom MCP server from scratch or adopt an existing, well-maintained community MCP server for Jira. What's the recommended default choice for a standard integration like this?",
+    "question": "Your developer-productivity agent needs a Jira integration, and the team is deciding whether to build a custom MCP server from scratch or adopt an existing, well-maintained community MCP server for Jira. What is the recommended default choice for a standard integration like this?",
     "options": [
       "Adopting the existing community server, reserving custom builds for genuinely team-specific workflows.",
       "Adopting the community server only as a short-term prototype while building a custom Jira server in parallel.",
@@ -2303,7 +2305,7 @@
     "domain": "Claude Code Configuration & Workflows",
     "scenario": 2,
     "task": "3.1",
-    "question": "A developer is setting up project-level CLAUDE.md for a new repository and is unsure whether it needs to go inside a .claude/ directory or can simply sit at the project root. What's accurate here?",
+    "question": "Your team is setting up a project-level CLAUDE.md for a new repository, and a new engineer asks whether it must go inside a .claude/ directory or can simply sit at the project root. What is accurate here?",
     "options": [
       "Project-level CLAUDE.md can be at either the project root or inside .claude/CLAUDE.md.",
       "Project-level CLAUDE.md must always be at the root; a .claude/CLAUDE.md file is ignored.",
@@ -3138,7 +3140,7 @@
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
     "task": "4.4",
-    "question": "A developer is trying to understand the difference between two categories of validation errors: one where the JSON itself is malformed, and one where the JSON is well-formed but the actual values don't make logical sense together, like a subtotal and line items that don't add up. Which category does tool use directly eliminate, and which does it not?",
+    "question": "Your extraction pipeline moved to tool_use with a JSON schema. Reviewing failures, you separate two error categories: output where the JSON itself is malformed, and output that is well-formed but whose values do not make sense together, like a subtotal and line items that do not add up. Which category does tool use directly eliminate, and which does it not?",
     "options": [
       "Neither category is affected by whether tool use is used, since both depend entirely on prompt wording.",
       "Tool use eliminates semantic errors but not syntax errors, since syntax requires separate parsing logic.",
@@ -3160,7 +3162,7 @@
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 6,
     "task": "4.4",
-    "question": "A developer is designing the retry mechanism for a validation-failure case and wants the follow-up request to give the model everything it needs to self-correct effectively. What should that follow-up request include?",
+    "question": "Your extraction pipeline retries when output fails validation, and you are designing the follow-up request so the model can self-correct effectively. What should that follow-up request include?",
     "options": [
       "Only the original document, on the assumption a fresh attempt is more reliable than referencing the failure.",
       "A simplified version of the schema with fewer required fields, to make success more likely.",
@@ -3290,7 +3292,7 @@
     "domain": "Prompt Engineering & Structured Output",
     "scenario": 5,
     "task": "4.6",
-    "question": "A developer wants to understand specifically why splitting a large review into per-file and integration passes helps, beyond just \"it's more organized.\" What's the actual mechanism?",
+    "question": "Your CI review job now splits large pull requests into per-file passes plus a separate cross-file integration pass. A teammate says this only helps because it is \"more organized.\" What is the actual mechanism by which the split improves review quality?",
     "options": [
       "Splitting the review reduces the total input tokens the model needs to inspect across all changed files.",
       "Splitting the review prevents attention dilution, giving each file dedicated focus plus a cross-file pass.",
@@ -3658,6 +3660,7 @@
     "id": 299,
     "category": "Context Management & Reliability",
     "domain": "Context Management & Reliability",
+    "scenario": 3,
     "task": "5.6",
     "question": "Your research system flagged two sources as contradicting each other on a market's size. On inspection, one figure was from 2021 and the other from 2025, and the market had simply grown. You are redesigning your subagents' output schema so this cannot happen again. What specific field should be added?",
     "options": [
@@ -3752,7 +3755,7 @@
     "domain": "Context Management & Reliability",
     "scenario": 1,
     "task": "5.2",
-    "question": "You are defining escalation triggers for the support agent. Which TWO situations should escalate to a human immediately?",
+    "question": "Your support agent's escalation logic is being rewritten after customers complained about both premature and missed handoffs to humans. Which TWO situations should escalate to a human immediately? (Select TWO.)",
     "options": [
       "The customer explicitly asks to speak to a human.",
       "Policy is silent or ambiguous on the customer's specific request — for example, they want a competitor's price matched, and policy only covers your own site's price adjustments.",
