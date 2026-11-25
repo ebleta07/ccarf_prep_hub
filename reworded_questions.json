@@ -964,6 +964,114 @@
     [
       "a team is redesigning their subagent output schema to prevent the kind of temporal misinterpretation described earlier, where conflicting statistics were actually just outdated versus current data. what specific field should be added to prevent this going forward?",
       299
+    ],
+    [
+      "a customer asks your support agent, \"where are orders #48213 and #48977?\" the agent has a single lookup_order tool. can it look up both orders in the same turn?",
+      17
+    ],
+    [
+      "your research agent's loop checks only two conditions: stop_reason == \"tool_use\" means continue, and anything else means finished. on a long synthesis turn, a response is cut off with stop_reason \"max_tokens\" partway through, and the loop returns the truncated text to the user as the final report. what should the loop do instead?",
+      94
+    ],
+    [
+      "your extraction system exposes summarize_document (description: \"summarizes a document\") and extract_key_points (description: \"extracts key points from a document\"). the agent calls one seemingly at random for requests that could reasonably fit either. what is the underlying issue?",
+      138
+    ],
+    [
+      "a developer notices that after connecting a new mcp server, the agent begins occasionally calling tools from that new server even for tasks unrelated to what the server was added for, alongside tools from the servers already configured. is this expected behavior?",
+      170
+    ],
+    [
+      "you plan to add few-shot examples showing the support agent when to escalate and when to resolve. a teammate worries the agent will simply pattern-match to those exact examples and fail on cases that don't resemble any of them. is this concern well-founded?",
+      232
+    ],
+    [
+      "during one run of your research system, an outage meant one of several source categories could not be searched, and the system proceeded with what it had gathered. the final report reads as if it covered the topic comprehensively, with no sign that an entire category was unavailable. what is missing from the final output?",
+      285
+    ],
+    [
+      "you are writing the stopping logic for your developer-productivity agent's loop. which two of these are anti-patterns for deciding when the loop should stop? (select two.)",
+      325
+    ],
+    [
+      "your review step runs inside the same session that generated the code. a colleague suggests enabling extended thinking so the review is more careful. will that address the problem?",
+      366
+    ],
+    [
+      "your ci review job uses per-file passes plus an integration pass for large pull requests. a new pull request changes 2 files and 40 lines in total. should the job use the multi-pass architecture on it?",
+      370
+    ],
+    [
+      "a developer wants to change a single line in a large configuration file, leaving the rest of the file completely untouched. which built-in tool is best suited for this targeted change, and why?",
+      173
+    ],
+    [
+      "a developer describes their preferred workflow for a file where edit consistently fails due to repeated boilerplate text throughout the file, and they don't want to keep retrying. what is the recommended fallback approach, described as a specific two-step sequence?",
+      177
+    ],
+    [
+      "a developer creates a personal /standup slash command that formats their daily standup notes in a way only they use — no one else on the team wants or needs it. where should this command live?",
+      189
+    ],
+    [
+      "a team wants all test files to follow the same conventions, but test files are spread throughout the codebase, sitting alongside the code they test rather than being isolated in one dedicated test directory. why would directory-level claude.md files struggle here, and what's the better fit?",
+      199
+    ],
+    [
+      "a large refactoring task has several distinct phases: exploration, planning, implementation, and verification. the team wants the main conversation to stay focused on high-level coordination without getting bogged down by the verbose output generated during exploration specifically. what pattern addresses this?",
+      207
+    ],
+    [
+      "a team wants their review agent to flag genuine bugs and security issues but explicitly skip minor style preferences and highly local, team-specific patterns that aren't really problems. how should this distinction be built into the prompt?",
+      227
+    ],
+    [
+      "one feature of your extraction system only needs claude to answer a single yes/no question about each document — is this contract signed? — with no other structured data. is defining a full tool_use schema necessary here, or is it overkill?",
+      249
+    ],
+    [
+      "a team implements automatic escalation whenever sentiment analysis detects strong negative language, or whenever the agent's self-reported confidence drops below a threshold, assuming these correlate well with genuine case complexity. do these make reliable escalation signals?",
+      277
+    ],
+    [
+      "while analyzing sources on market size, your document-analysis subagent finds two credible reports giving materially different figures. what should it do with the conflict before passing results to synthesis?",
+      309
+    ],
+    [
+      "your agent's edit call fails because the anchor text it chose appears in three places in the file, so the match is not unique. what is the reliable fallback?",
+      311
+    ],
+    [
+      "to save tokens, your loop sends only the most recent tool result to the model on each turn rather than the accumulated conversation. the agent begins re-requesting tools it already called. why?",
+      326
+    ],
+    [
+      "your agent reaches three backends through mcp tools. one returns unix epoch timestamps, one iso 8601 strings, and one numeric status codes. the agent misreads dates and mislabels order status. where should the normalization happen?",
+      327
+    ],
+    [
+      "a team encodes a business rule in a tool's description — \"do not call this tool for amounts over $500\" — and audits still turn up violations. why is this happening?",
+      330
+    ],
+    [
+      "you return to a long codebase-exploration session whose tool results have gone stale — teammates have since rewritten most of the files it describes. is it more reliable to resume that session, or to start fresh?",
+      337
+    ],
+    [
+      "your react components use hooks, your api handlers use a specific async/error style, and your database models use a repository pattern. you want claude to apply the right conventions automatically based on which file it is editing. what mechanism fits?",
+      371
+    ],
+    [
+      "your test files live next to the code they test — button.test.tsx sits beside button.tsx — and are therefore scattered across every directory. you want one set of testing conventions to apply to all of them. what is the right approach?",
+      372
+    ],
+    [
+      "a path-specific rule for your terraform files is written with paths: [\"terraform/**/*\"], but the conventions never seem to load when the agent edits infrastructure. your terraform files actually live in infra/terraform/ and modules/networking/. what is the problem?",
+      374
+    ],
+    [
+      "one of your research subagents tries to delegate part of its work to a further subagent, and the call fails. investigating, you find that subagent's own agentdefinition never included \"task\" in its allowed tools, although the coordinator's does. what does this confirm about the task tool's permission model?",
+      112
     ]
   ]
 }

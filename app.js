@@ -145,6 +145,33 @@ function escapeHtml(text) {
     return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// Highlight technical identifiers (paths, flags, SDK fields, slash commands, literal XML tags)
+// as inline code pills across question stems, options, and option notes. Operates on escaped
+// HTML in a single alternation pass so <example> stays literal text and <code> never nests.
+const QUESTION_CODE_TOKEN_RE = new RegExp(
+    [
+        '```[a-zA-Z0-9_-]*',
+        '`([^`\\n]{1,120})`',
+        '&lt;\\/?[a-zA-Z_][a-zA-Z0-9_-]*&gt;',
+        '(?:~\\/|\\*\\*\\/|\\*\\.|\\.[a-z]+\\/)[a-zA-Z0-9_.*\\/-]*[a-zA-Z0-9_*\\/]',
+        '[a-zA-Z0-9_.-]+\\/(?:[a-zA-Z0-9_*.-]+\\/)+[a-zA-Z0-9_*.-]*',
+        '\\b(?:CLAUDE\\.md|SKILL\\.md|claude_desktop_config\\.json)\\b|(?<=^|[\\s(\\[\\\'"])\\.mcp\\.json\\b|(?<=^|[\\s(\\[\\\'"])\\.claude(?:\\/[a-zA-Z0-9_.*\\/-]+)?',
+        '\\b(?:PostToolUse|PreToolUse|AgentDefinition|allowedTools|isError|isRetryable|errorCategory|computeTax|allowed-tools|argument-hint)\\b',
+        '\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b',
+        '(?<=^|[\\s(\\[\\\'"])(?:--[a-z][a-z0-9-]*|-p)(?![a-zA-Z0-9_-])',
+        '(?<=^|[\\s(\\[\\\'"])\\/(?:compact|memory|clear|review|standup|triage|replay-ticket|command|init)\\b',
+        '\\b[A-Za-z0-9_.-]+\\.(?:tsx?|py|tf|json)\\b'
+    ].join('|'),
+    'g'
+);
+
+function formatQuestionText(text) {
+    return escapeHtml(text).replace(QUESTION_CODE_TOKEN_RE, (match, backtickInner) => {
+        const inner = backtickInner !== undefined ? backtickInner : match;
+        return `<code class="inline-code">${inner}</code>`;
+    });
+}
+
 // The exam guide's 30 task statements (section 6), which every item is written against. A
 // question's `task` field is therefore already a citation — this turns "4.3" into the objective
 // it names, so the explanation can say what the item is actually testing rather than leaving
@@ -1957,7 +1984,7 @@ function filterFlashcards() {
         }
         
         return true;
-    });
+    }).map(withShuffledOptions);   // browse/MCQ practice shuffles options like the exam does
 
     const banner = document.getElementById('card-drill-banner');
     banner.hidden = !state.drill;
@@ -1994,7 +2021,7 @@ function renderActiveCard() {
     // Front elements
     document.getElementById('card-front-category').textContent = card.category;
     document.getElementById('card-front-id').textContent = `Q${card.id}`;
-    document.getElementById('card-front-question').textContent = card.question;
+    document.getElementById('card-front-question').innerHTML = formatQuestionText(card.question);
     
     // Back elements
     document.getElementById('card-back-id').textContent = `Q${card.id}`;
@@ -2065,7 +2092,7 @@ function renderFlashcardMcqOptions(card) {
 
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + idx)}</div>
-            <div class="option-text-content">${statusTag}${escapeHtml(opt)}</div>
+            <div class="option-text-content">${statusTag}${formatQuestionText(opt)}</div>
         `;
 
         optionEl.addEventListener('click', (e) => {
@@ -2194,7 +2221,7 @@ function selectFlashcardById(id) {
         document.getElementById('card-filter-cat').value = 'all';
         document.getElementById('card-filter-status').value = 'all';
         document.getElementById('card-search').value = '';
-        state.filteredCards = [...EXAM_QUESTIONS];
+        state.filteredCards = EXAM_QUESTIONS.map(withShuffledOptions);
         
         state.currentCardIndex = qIndex;
         state.isFlipped = false;
@@ -2448,7 +2475,7 @@ function renderMockQuestion() {
     
     document.getElementById('mock-q-category').textContent = q.category;
     document.getElementById('mock-q-num-label').textContent = `Question ${idx + 1} of ${state.examQuestions.length}`;
-    document.getElementById('mock-q-text').textContent = q.question;
+    document.getElementById('mock-q-text').innerHTML = formatQuestionText(q.question);
 
     renderScenarioBanner(q);
 
@@ -2486,12 +2513,12 @@ function renderMockQuestion() {
         // Per-option notes say why this specific option is right or wrong. Shown only while
         // reviewing — during the attempt they would give the answer away.
         const note = state.isExamReviewMode && q.optionNotes && q.optionNotes[choiceIdx]
-            ? `<div class="option-note">${escapeHtml(q.optionNotes[choiceIdx])}</div>`
+            ? `<div class="option-note">${formatQuestionText(q.optionNotes[choiceIdx])}</div>`
             : '';
 
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + choiceIdx)}</div>
-            <div class="option-text-content">${statusTag}${escapeHtml(opt)}${note}</div>
+            <div class="option-text-content">${statusTag}${formatQuestionText(opt)}${note}</div>
         `;
 
         if (!state.isExamReviewMode) {
