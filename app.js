@@ -113,18 +113,33 @@ function renderSelectHint(container, question) {
 // re-enable only the formatting tags so the literal ones stay visible.
 const ANSWER_FORMAT_TAGS = /&lt;(\/?(?:strong|em|b|i|u|code|br))\s*\/?&gt;/gi;
 
-// Pass `question` to prefix the explanation with which options are correct. That label is
-// derived from the question's live `correct` indices rather than stored in the answer text,
-// because exam options are shuffled per attempt — a hard-coded "Correct Option: A" would name
-// whichever option happened to be first when the question was written.
-function renderAnswer(el, text, question) {
+// The explanation is laid out from the reader's side: why the option they picked fails, why the
+// remaining distractors fail, then why the right answer works — each option quoted next to its
+// optionNote. `selection` is what the reader picked (int, array, or null when they flipped the
+// card or skipped); with nothing picked, the right answer leads. The prose `answer` stays
+// available, folded, underneath.
+//
+// Option letters come from the live indices, never from stored text: exam options are shuffled
+// per attempt, so a letter written into the data would name the wrong option.
+function renderAnswer(el, text, question, selection) {
     const escaped = String(text)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    const label = question
-        ? `<strong>Correct ${describeOptions(correctIndices(question))}</strong><br><br>`
-        : '';
+        .replace(/>/g, '&gt;')
+        .replace(ANSWER_FORMAT_TAGS, '<$1>');
+
+    let body;
+    if (question && Array.isArray(question.options) && Array.isArray(question.optionNotes)) {
+        body = renderOptionBreakdown(question, selection)
+            + `<details class="answer-full"><summary>Full explanation</summary><div>${escaped}</div></details>`;
+    } else {
+        // No per-option notes to break down: fall back to naming the correct option(s) above
+        // the prose explanation.
+        const label = question
+            ? `<strong>Correct ${describeOptions(correctIndices(question))}</strong><br><br>`
+            : '';
+        body = label + escaped;
+    }
 
     // Cite the objective the item is written against. ~96% of the bank is task-tagged; the
     // remainder are off-blueprint-adjacent mechanics with no clean fit, and cite nothing.
@@ -140,7 +155,57 @@ function renderAnswer(el, text, question) {
             + `</div>`;
     }
 
-    el.innerHTML = label + escaped.replace(ANSWER_FORMAT_TAGS, '<$1>') + objective;
+    el.innerHTML = body + objective;
+}
+
+function renderOptionBreakdown(question, selection) {
+    const answers = correctIndices(question);
+    const picked = selectionIndices(selection);
+    const multi = isMultiResponse(question);
+    const wrong = question.options.map((_, i) => i).filter(i => !answers.includes(i));
+    const wrongPicked = wrong.filter(i => picked.includes(i));
+    const otherWrong = wrong.filter(i => !picked.includes(i));
+
+    const item = (i, tag = '') => {
+        // A correct option's note opens with "Correct." — redundant under a heading that
+        // already says why it works.
+        const note = String(question.optionNotes[i] || '').replace(/^Correct\.\s*/, '');
+        return `<li class="why-item">`
+            + `<span class="why-badge">${String.fromCharCode(65 + i)}</span>`
+            + `<div class="why-body">`
+            + `<div class="why-option">${tag}${formatQuestionText(question.options[i])}</div>`
+            + (note ? `<div class="why-reason">${formatQuestionText(note)}</div>` : '')
+            + `</div></li>`;
+    };
+    const section = (kind, title, indices, tagFor = () => '') => indices.length
+        ? `<section class="why-section ${kind}"><h4>${title}</h4>`
+            + `<ul>${indices.map(i => item(i, tagFor(i))).join('')}</ul></section>`
+        : '';
+    const s = (n, one, many) => (n === 1 ? one : many);
+
+    const rightTitle = s(answers.length, 'Why the right answer works', 'Why the right answers work');
+
+    if (picked.length === 0) {
+        return section('right', rightTitle, answers)
+            + section('others', s(otherWrong.length, 'Why the distractor fails', 'Why the distractors fail'), otherWrong);
+    }
+
+    if (isSelectionCorrect(question, selection)) {
+        return section('right', s(answers.length, 'Why your pick works', 'Why your picks work'), answers)
+            + section('others', s(otherWrong.length, 'Why the distractor fails', 'Why the distractors fail'), otherWrong);
+    }
+
+    // Wrong: lead with the reader's own mistake. On a multiple-response item they may have
+    // picked some right options too, so mark which correct ones they had and which they missed.
+    const tagFor = i => !multi ? ''
+        : picked.includes(i)
+            ? '<span class="option-pick-tag picked-correct">✓ Your pick</span>'
+            : '<span class="option-pick-tag missed">Missed</span>';
+    return section('pick', s(wrongPicked.length, 'Why your pick fails', 'Why your picks fail'), wrongPicked)
+        + section('others', wrongPicked.length
+            ? s(otherWrong.length, 'Why the other distractor fails', 'Why the other distractors fail')
+            : s(otherWrong.length, 'Why the distractor fails', 'Why the distractors fail'), otherWrong)
+        + section('right', rightTitle, answers, tagFor);
 }
 
 function escapeHtml(text) {
@@ -1797,13 +1862,20 @@ function initFlashcards() {
     const recallInput = document.getElementById('active-recall-user-input');
     
     // Toggle Flipper click
-    flipper.addEventListener('click', () => {
+    flipper.addEventListener('click', (e) => {
         // Prevent flipping on main card click when in MCQ mode and not answered
         if (state.flashcardMode === 'mcq' && !state.flashcardMcqAnswered) {
             return;
         }
+        // Following a source link or opening the full explanation should not flip the card.
+        if (e.target.closest('a, details')) return;
         flipCard();
     });
+
+    // The back's explanation changes height when it is re-rendered, when the full explanation is
+    // opened or folded, and when the card's width changes — the page scrollbar that appears as
+    // the card grows is enough to rewrap it — so keep the card fitted to it.
+    new ResizeObserver(() => fitCardHeight()).observe(document.getElementById('card-back-answer'));
     
     flipActionBtn.addEventListener('click', flipCard);
     
@@ -1934,7 +2006,7 @@ function initFlashcards() {
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
         if (state.activeTab !== 'flashcards') return;
-        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+        if (['INPUT', 'TEXTAREA', 'SUMMARY'].includes(document.activeElement.tagName)) return;
         
         switch (e.code) {
             case 'Space':
@@ -2036,7 +2108,10 @@ function renderActiveCard() {
     
     // Back elements
     document.getElementById('card-back-id').textContent = `Q${card.id}`;
-    renderAnswer(document.getElementById('card-back-answer'), card.answer, card);
+    // Only MCQ mode has a pick to explain. Switching out of it leaves the last answer in state.
+    const answeredPick = state.flashcardMode === 'mcq' && state.flashcardMcqAnswered
+        ? state.flashcardMcqSelection : null;
+    renderAnswer(document.getElementById('card-back-answer'), card.answer, card, answeredPick);
     
     // Dynamically adjust card container height based on mode and text length
     if (state.flashcardMode === 'mcq') {
@@ -2058,6 +2133,7 @@ function renderActiveCard() {
             flipper.style.height = '380px';
         }
     }
+    flipper.dataset.baseHeight = flipper.style.height;
     
     // Handle MCQ Front options
     if (state.flashcardMode === 'mcq') {
@@ -2141,8 +2217,10 @@ function selectFlashcardMcq(index, card) {
     saveToStorage('study_bookmarks', state.bookmarks);
     saveToStorage('study_mastered', state.mastered);
     
-    // Re-render choices to show correct/incorrect styling
+    // Re-render choices to show correct/incorrect styling, and the back so its explanation
+    // leads with why this pick fails or works.
     renderFlashcardMcqOptions(card);
+    renderAnswer(document.getElementById('card-back-answer'), card.answer, card, state.flashcardMcqSelection);
     updateDashboardStats();
     
     // Flip after brief delay to show detailed answer explanation on the back
@@ -2181,6 +2259,27 @@ function flipCard() {
     } else {
         flipper.classList.remove('flipped');
     }
+    fitCardHeight();
+}
+
+// The front's height is set from the question's length; the back carries the option-by-option
+// breakdown, which usually runs longer. Grow the card to show the whole back while it is
+// flipped, and return to the front's height when it is turned over.
+function fitCardHeight() {
+    const flipper = document.getElementById('card-flipper');
+    const base = parseInt(flipper.dataset.baseHeight, 10);
+    if (!base) return;
+    if (!state.isFlipped) {
+        flipper.style.height = `${base}px`;
+        return;
+    }
+    // Measure the back at its natural height rather than via scrollHeight, which mid-transition
+    // would still report the card's previous, taller height after the explanation is folded.
+    const back = flipper.querySelector('.card-face.back');
+    back.style.height = 'auto';
+    const natural = back.offsetHeight;
+    back.style.height = '';
+    flipper.style.height = `${Math.max(base, natural)}px`;
 }
 
 function prevCard() {
@@ -2523,15 +2622,10 @@ function renderMockQuestion() {
             }
         }
 
-        // Per-option notes say why this specific option is right or wrong. Shown only while
-        // reviewing — during the attempt they would give the answer away.
-        const note = state.isExamReviewMode && q.optionNotes && q.optionNotes[choiceIdx]
-            ? `<div class="option-note">${formatQuestionText(q.optionNotes[choiceIdx])}</div>`
-            : '';
-
+        // Why each option is right or wrong is laid out in the explanation below, not here.
         optionEl.innerHTML = `
             <div class="option-badge">${String.fromCharCode(65 + choiceIdx)}</div>
-            <div class="option-text-content">${statusTag}${formatQuestionText(opt)}${note}</div>
+            <div class="option-text-content">${statusTag}${formatQuestionText(opt)}</div>
         `;
 
         if (!state.isExamReviewMode) {
@@ -2553,7 +2647,7 @@ function renderMockQuestion() {
     
     if (state.isExamReviewMode) {
         gradingBlock.style.display = 'block';
-        renderAnswer(document.getElementById('mock-correct-answer'), q.answer, q);
+        renderAnswer(document.getElementById('mock-correct-answer'), q.answer, q, state.examUserSelections[idx]);
         
         const userSelection = state.examUserSelections[idx];
 

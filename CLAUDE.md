@@ -45,8 +45,11 @@ The authoritative spec is the official exam guide PDF (kept in the gitignored `a
 }
 ```
 
-`optionNotes` is a per-option "why this is right or wrong", shown against the option
-itself while reviewing an attempt. It is **parallel to `options`**, so anything that
+`optionNotes` is a per-option "why this is right or wrong". `renderAnswer()` builds every
+explanation (flashcard back and exam review) from them, option by option: why your pick
+fails, why the other distractors fail, why the right answer works. The prose `answer` sits
+folded underneath as "Full explanation", so each note has to stand on its own as the reason
+for its option. It is **parallel to `options`**, so anything that
 reorders one must reorder the other — `withShuffledOptions()` already does. Every item
 in the bank carries `optionNotes`. Notes on correct options open with "Correct." and
 the merge script enforces that the prefix matches `correct`, which is a cheap guard
