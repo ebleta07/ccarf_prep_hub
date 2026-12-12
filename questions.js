@@ -109,28 +109,6 @@ const EXAM_QUESTIONS = [
     "answer": "When stop_reason is tool_use, the client harness—not the API—must parse the arguments, execute lookup_order locally, and return a matching tool_result block (with its tool_use_id) in a new user-role message. Appending results as an assistant message violates the turn schema, waiting assumes server-side execution that does not occur for custom tools, and setting tool_choice to none leaves the call unresolved."
   },
   {
-    "id": 16,
-    "category": "Tool Use & Function Calling",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.3",
-    "question": "Your extraction service must return each invoice as a specific JSON structure, and the downstream importer crashes whenever Claude replies with conversational text instead — about once in every few hundred documents. How can tool use enforce the structure?",
-    "options": [
-      "Add emphatic negative instructions in the system prompt forbidding conversational filler and set sampling temperature to zero.",
-      "Define the invoice fields as a tool's input_schema and set tool_choice to force that exact extraction tool.",
-      "Embed the target JSON schema inside XML tags in the system prompt and ask Claude to emit plain JSON.",
-      "Configure a validation wrapper that retries the extraction call with a higher temperature whenever conversational text appears."
-    ],
-    "optionNotes": [
-      "Negative rules and zero temperature lower the rate of conversational replies probabilistically, but they cannot guarantee strict schema adherence.",
-      "Correct. Defining the schema as a tool and forcing it via tool_choice guarantees a tool call instead of prose, so the importer always gets JSON arguments. Add strict: true to guarantee the arguments match the schema.",
-      "Placing a schema inside XML tags in the prompt still produces free-form text output where conversational preambles can slip in.",
-      "Retrying after failure wastes extra API calls and still relies on probabilistic text output rather than schema enforcement."
-    ],
-    "correct": 1,
-    "answer": "Defining the invoice structure as a tool's input_schema and forcing that tool via tool_choice compels Claude to output valid JSON arguments matching your schema instead of free-form text. Negative rules with zero temperature and prompt-embedded XML schemas remain probabilistic and still let occasional commentary through, while retry wrappers only react after malformed output occurs rather than preventing it. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools Precision point: a tool schema removes JSON syntax errors and prose, but only strict: true (or output_config.format) guarantees the values match the schema, and neither catches semantic errors such as totals that don't add up. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
-  },
-  {
     "id": 17,
     "category": "Tool Use & Function Calling",
     "domain": "Agentic Architecture & Orchestration",
@@ -371,28 +349,6 @@ const EXAM_QUESTIONS = [
     "answer": "CLAUDE.md loads automatically at the start of every single conversation. It should be used for global, omnipresent project instructions (like strict compiler rules, test commands, or coding style guidelines) that Claude must keep in context at all times, whereas skills are for task-specific instructions."
   },
   {
-    "id": 36,
-    "category": "MCP, Agentic Workflows & Advanced Architecture",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
-    "task": "3.2",
-    "question": "Your team is deciding whether its new code-review workflow should be packaged as a custom slash command or as a skill. How does the way a slash command is invoked differ from the way a skill is invoked?",
-    "options": [
-      "Slash commands are triggered automatically by semantic matching, whereas skills must be explicitly called using a slash prefix.",
-      "Slash commands run outside the sandbox with the user's full permissions, whereas skills always run inside a restricted container with limited tool access.",
-      "Slash commands must be explicitly typed (e.g. /command) by the user, while skills are auto-discovered and matched based on the semantic intent of natural language queries.",
-      "Slash commands can only call terminal tools such as Bash, whereas skills are restricted to read-only actions so they can load automatically without risk."
-    ],
-    "optionNotes": [
-      "Slash commands are not semantically matched — they are typed explicitly, which is the reverse of this.",
-      "Both run in the same environment; the sandbox is not the distinction.",
-      "Correct. A slash command is invoked by the user typing /command, whereas a skill is auto-discovered and selected by relevance.",
-      "Neither is restricted to a fixed tool category by virtue of being a command or a skill."
-    ],
-    "correct": 2,
-    "answer": "Slash commands require the user to explicitly type the command name (e.g. /review) in their prompt, whereas Agent Skills are triggered automatically by Claude Code using semantic matching against the skill's description frontmatter. Current Claude Code note (Dec 2026 docs): custom commands have been merged into skills, so a skill can also be typed as /name, and disable-model-invocation: true stops Claude from using it on its own. The exam guide still contrasts typed commands with auto-matched skills, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
-  },
-  {
     "id": 37,
     "category": "MCP, Agentic Workflows & Advanced Architecture",
     "domain": "Claude Code Configuration & Workflows",
@@ -413,28 +369,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 1,
     "answer": "Claude Code uses semantic matching against the description in the SKILL.md frontmatter. If a skill triggers on irrelevant prompts, the developer should refine and narrow down the description field, removing over-generalized keywords."
-  },
-  {
-    "id": 38,
-    "category": "MCP, Agentic Workflows & Advanced Architecture",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
-    "task": "3.2",
-    "question": "You configured a project skill whose SKILL.md frontmatter contains allowed-tools: Read, Grep, Glob. While that skill is active, you ask Claude to fix a bug the skill found, and Claude reports a permission error and does not edit the source file. What is the root cause?",
-    "options": [
-      "Your operating-system user lacks write permission on the project directory, causing the filesystem to reject Claude's file edit.",
-      "The active skill's allowed-tools frontmatter restricts tool access to Read, Grep, and Glob, blocking Edit and Write.",
-      "The project's CLAUDE.md declares a conflicting tool restriction that disables file-modifying tools for the remainder of the session.",
-      "The project's .claude/settings.json lacks a pre-approved Edit permission rule, so Claude Code blocks file writes when skills run."
-    ],
-    "optionNotes": [
-      "An OS-level write failure would surface as an EACCES or filesystem permission error after attempting the write, not as a blocked tool invocation.",
-      "Correct. The SKILL.md allowed-tools field acts as an active allowlist; omitting Edit and Write prevents Claude from modifying files while the skill runs.",
-      "CLAUDE.md supplies project instructions and conventions rather than enforcing hard per-skill tool allowlists.",
-      "Missing allow entries in settings.json prompt the user for interactive confirmation rather than enforcing a hard skill-level tool restriction."
-    ],
-    "correct": 1,
-    "answer": "The allowed-tools field in SKILL.md frontmatter enforces an explicit tool allowlist while the skill is active, so omitting Write and Edit blocks file modifications. OS permissions would fail at the filesystem layer during an edit, CLAUDE.md holds guidance rather than hard tool allowlists, and settings.json rules govern user confirmation prompts rather than overriding a skill's tool scope. Current Claude Code note (Dec 2026 docs): a skill's allowed-tools field pre-approves the listed tools so they run without a permission prompt. It does not block other tools, which stay available under your normal permission settings. To remove a tool while the skill runs, use the disallowed-tools field (or a permissions deny rule). The exam guide describes allowed-tools as restricting tool access, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
   },
   {
     "id": 39,
@@ -567,28 +501,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 1,
     "answer": "Message Batches suit large, latency-tolerant workloads: requests are processed asynchronously and results may take hours to arrive, in exchange for lower cost and high throughput. The 40,000-contract backlog has a deadline days away, so it fits. The intake form has a user waiting on each document, so it must stay on synchronous requests. Batching does not make individual requests faster, offers no priority, and supports tool use like any other request."
-  },
-  {
-    "id": 46,
-    "category": "Building with API: Module 10 — Model Context Protocol: Servers & Clients",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
-    "task": "2.4",
-    "question": "Your developer-productivity agent is connected to eleven MCP servers. Even on simple tasks, it has noticeably less room for the code it reads before context fills up. What explains this, independent of anything Claude itself does wrong?",
-    "options": [
-      "Only one MCP server can stay active per turn, so switching between eleven servers forces repeated history reloads into context.",
-      "Tool schemas and descriptions from all eleven connected MCP servers load into context on every turn, shrinking available space.",
-      "MCP servers cannot share a session with a system prompt, so instructions get duplicated inside each server's tool messages.",
-      "Each connected MCP server runs its own separate model loop and injects full sub-transcripts into the main context."
-    ],
-    "optionNotes": [
-      "Multiple MCP servers remain connected simultaneously without forcing server-switching reloads across turns.",
-      "Correct. Every connected server's tool names, descriptions, and JSON schemas occupy context tokens before the user even sends a message, leaving less room for code.",
-      "MCP servers integrate alongside the system prompt without duplicating system instructions inside tool payloads.",
-      "MCP servers expose tools and resources over protocol endpoints rather than running their own model loops or injecting transcripts."
-    ],
-    "correct": 1,
-    "answer": "Every connected MCP server contributes its tool names, descriptions, and parameter schemas directly into the model's context window, so attaching eleven servers leaves noticeably less room for codebase files even on simple tasks. MCP servers stay active simultaneously without reload cycles, do not duplicate system prompts inside responses, and expose tools over MCP rather than spawning hidden model loops. Current Claude Code note (Dec 2026 docs): MCP tool search is on by default in Claude Code, so Claude gets the tool names and loads full definitions on demand through a ToolSearch call, rather than every schema sitting in context each turn. The exam guide still says tools from all configured servers are discovered at connection time and available together, so keep the answer above for the exam. Source: code.claude.com/docs/en/mcp"
   },
   {
     "id": 47,
@@ -986,28 +898,6 @@ const EXAM_QUESTIONS = [
     "answer": "A `PostToolUse` hook normalizes heterogeneous formats programmatically before the agent processes them, producing one consistent structure and preventing downstream logic failures. Instructing the model to convert formats in its reasoning, or standing up a separate agent to run conversion prompts, both rely on expensive and error-prone probabilistic handling of what is a deterministic transformation. Setting temperature to zero is a sampling control and does nothing to normalize inconsistent input formats."
   },
   {
-    "id": 68,
-    "category": "Building with API: Module 12 — Agent Architectures: Parallelization, Chaining, Routing",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 2,
-    "task": "1.7",
-    "question": "You are using Claude Code to speed up a slow SQL query, and the session has already built a detailed map of the data-access layer. You want to try two conflicting fixes — a multi-column composite index, and a rewrite of the query as a Common Table Expression (CTE) — without the verbose exploration of one path polluting the context the other starts from. Which feature is designed for this?",
-    "options": [
-      "Named sessions with --resume <name>, returning to the saved baseline to try the composite index first and then the CTE rewrite sequentially.",
-      "Session branching with fork_session, creating two independent branches from the shared baseline so each query fix starts cleanly.",
-      "Tool restriction with allowedTools, limiting the session to separate tool sets so the two approaches cannot modify the same files.",
-      "Context compression with /compact, summarizing the first fix's exploration before starting the second optimization attempt in the same session."
-    ],
-    "optionNotes": [
-      "A named --resume session continues one linear thread rather than splitting into independent parallel branches from a shared baseline.",
-      "Correct. fork_session branches independent parallel explorations from the shared codebase-map baseline, so each query refactoring runs without contaminating the other.",
-      "allowedTools filtering restricts which tools are callable, not how divergent exploration paths are isolated in context.",
-      "/compact compresses one session's history; it leaves summarized traces in the same thread rather than creating independent parallel branches."
-    ],
-    "correct": 1,
-    "answer": "fork_session creates independent parallel branches from a shared session baseline, keeping verbose exploration from one refactoring path out of the other branch's context window. Named --resume sessions continue a single thread sequentially, allowedTools restricts tool access rather than isolating context histories, and /compact summarizes the first attempt inside the same thread instead of branching cleanly. Current Agent SDK note (Dec 2026 docs): allowedTools auto-approves the tools it lists; tools left off it can still be used under the permission mode, so it is not a restriction list. To restrict tools, use disallowedTools or the tools field of an AgentDefinition. The exam guide treats allowedTools as the scoping control, so keep the answer above for the exam. Source: Claude Agent SDK docs, permissions page"
-  },
-  {
     "id": 70,
     "category": "Course: Agent Skills — Skills vs Features",
     "domain": "Claude Code Configuration & Workflows",
@@ -1159,28 +1049,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 3,
     "answer": "Tool results must be sent as tool_result content blocks carrying the originating tool_use id so the API explicitly pairs each output with the call that requested it. Wrapping raw text in XML tags inside a user message, moving it into the system prompt, or asking Claude to summarize it still leaves the tool_use call structurally unpaired, so the API rejects the request."
-  },
-  {
-    "id": 94,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 3,
-    "task": "1.1",
-    "question": "Your research agent's loop checks only two conditions: stop_reason == \"tool_use\" means continue, and anything else means finished. On a synthesis turn, a response stops early with stop_reason \"pause_turn\" instead of \"end_turn\", and the loop returns the incomplete output to the user as the final report. What should the loop do instead?",
-    "options": [
-      "Explicitly branch on \"tool_use\" and \"end_turn\", handling other stop_reason values such as \"pause_turn\" separately instead of treating them as finished.",
-      "Validate the response against a minimum word count and expected section headings before returning it, re-prompting Claude whenever the report looks incomplete.",
-      "Require the model to append a completion marker at the end of synthesis, continuing the loop whenever that marker is absent.",
-      "Treat any response that includes text without tool_use blocks as finished, and re-run only when the assistant returns empty content."
-    ],
-    "optionNotes": [
-      "Correct. Branching explicitly on 'tool_use' and 'end_turn' while handling values like 'pause_turn' separately prevents incomplete non-'end_turn' responses from being treated as finished reports.",
-      "Checking word count and headings infers completion from fragile text heuristics rather than reading the authoritative stop_reason state.",
-      "Requiring a text completion marker reintroduces brittle prose parsing instead of using the API's built-in stop_reason signal.",
-      "Text without tool_use blocks still appears on paused or interrupted responses, so checking block presence cannot substitute for 'end_turn'."
-    ],
-    "correct": 0,
-    "answer": "An agentic loop should explicitly treat \"tool_use\" as continue and \"end_turn\" as completed, handling other stop_reason values like \"pause_turn\" separately instead of assuming every non-\"tool_use\" state means done. Checking word counts or headings, requiring completion markers in prose, or inspecting content blocks for text without tool_use all rely on fragile heuristics that misclassify incomplete turns. Docs note: pause_turn comes from long-running server tools such as web search. Send the assistant response back unchanged in the next request so Claude continues. Source: platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
   },
   {
     "id": 95,
@@ -1422,28 +1290,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 1,
     "answer": "Subagents start with an isolated context window and do not automatically inherit the coordinator's conversation history or prior tool outputs, so the coordinator must explicitly pass the failing test name, error output, and relevant file paths in the subagent's prompt. Stronger models cannot guess unseen failures, raising turn limits only funds redundant rediscovery, and inheriting full parent history breaks context isolation."
-  },
-  {
-    "id": 112,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 3,
-    "task": "1.3",
-    "question": "One of your research subagents tries to delegate part of its work to a further subagent, and the call fails. Your design routes all inter-agent work through a coordinator. What is the correct way to meet that need?",
-    "options": [
-      "Add \"Task\" to that subagent's own allowed tools so it can spawn the further subagent directly.",
-      "Have the subagent use fork_session to branch off a helper, since Task is reserved for the coordinator.",
-      "Have the subagent return the extra work it needs to the coordinator, which spawns the further subagent and passes its result back.",
-      "Give the subagent the coordinator's full tool list, so it inherits the coordinator's ability to delegate."
-    ],
-    "optionNotes": [
-      "Subagents are not meant to spawn subagents of their own, and doing so would bypass the coordinator's observability and error handling.",
-      "fork_session branches a session to explore divergent approaches from a shared baseline; it is not a delegation mechanism.",
-      "Correct. In hub-and-spoke orchestration the coordinator owns delegation: the subagent reports what it still needs, and the coordinator spawns the further subagent and routes the result.",
-      "Subagents do not inherit the coordinator's configuration or context automatically, and widening a subagent's tools would still not make nested delegation the right design."
-    ],
-    "correct": 2,
-    "answer": "Delegation belongs to the coordinator. A subagent that needs more work done returns that need to the coordinator, which spawns the further subagent (with an explicit prompt, since subagents do not inherit context) and passes the result back. Giving subagents their own Task access bypasses the hub-and-spoke control that provides observability and consistent error handling; fork_session is for branching a shared baseline, not delegating; and subagents do not inherit the coordinator's tools. Naming note: Claude Code and the Agent SDK now call the subagent tool Agent (it was Task); the exam guide still says Task."
   },
   {
     "id": 116,
@@ -1970,72 +1816,6 @@ const EXAM_QUESTIONS = [
     "answer": "Each subagent should be restricted to only the tools required by its own role; giving the document-analysis subagent web-search tools \"just in case\" invites off-role calls and blurs specialization. Merging both subagents sacrifices role isolation, documenting preferences in prompts still leaves extra tools selectable, and post-hoc coordinator vetoes detect misuse only after wasted execution."
   },
   {
-    "id": 159,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 6,
-    "task": "2.3",
-    "question": "Your extraction pipeline must call extract_metadata before any of the enrichment tools, because enrichment depends on the metadata already being present. In testing, the agent sometimes calls an enrichment tool first, and those records come back incomplete. What configuration enforces the order?",
-    "options": [
-      "Combine extract_metadata and the enrichment tools into a single tool call.",
-      "Set tool_choice to \"any\" so the model is guaranteed to call some tool first.",
-      "Document the required order in each tool description so the model calls extract_metadata before enrichment.",
-      "Use forced tool_choice naming extract_metadata to ensure it runs first."
-    ],
-    "optionNotes": [
-      "Combining metadata extraction and enrichment into one tool removes the ordering guarantee rather than providing it.",
-      "\"any\" guarantees some tool runs first, but not that it is extract_metadata specifically.",
-      "Documenting order in tool descriptions gives probabilistic guidance that the model can still violate on edge cases.",
-      "Correct. Forced tool_choice naming extract_metadata guarantees it runs before the enrichment tools that depend on it."
-    ],
-    "correct": 3,
-    "answer": "Setting tool_choice to force extract_metadata by name ({\"type\": \"tool\", \"name\": \"extract_metadata\"}) guarantees that metadata extraction runs on the first turn before enrichment tools are invoked in later turns. Combining all tools blurs separate responsibilities without enforcing sequence, \"any\" forces a tool call without picking which one, and description instructions only advise rather than enforce order. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
-  },
-  {
-    "id": 160,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 6,
-    "task": "2.3",
-    "question": "Your extraction system offers several extraction tools, one per document type, and the type is not known until Claude reads the document. Downstream parsing breaks whenever Claude replies with conversational text instead of calling a tool. Because no single tool fits every document, none can be forced by name. What configuration fits?",
-    "options": [
-      "Set tool_choice to \"any\" so a tool call is guaranteed but the specific tool remains flexible.",
-      "Remove the option to return text entirely from the model's configuration.",
-      "Set tool_choice to \"auto\" and add a strong system prompt instruction to always call a tool.",
-      "Force a specific tool by name and validate the result afterward."
-    ],
-    "optionNotes": [
-      "Correct. tool_choice \"any\" guarantees a tool call while leaving the model free to pick the right extraction tool.",
-      "There is no configuration that removes the model's ability to return text; \"any\" is how you require a call.",
-      "\"auto\" plus a strong instruction still permits a text reply, since auto does not force a call.",
-      "Forcing one specific tool welds every document to a single schema when several extraction tools exist."
-    ],
-    "correct": 0,
-    "answer": "Set tool_choice to \"any,\" which guarantees the model calls some tool rather than returning conversational text, while still letting it choose which of the available extraction tools fits the document, since the specific type isn't known ahead of time. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
-  },
-  {
-    "id": 163,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
-    "task": "2.4",
-    "question": "Your developer-productivity agent has three MCP servers configured — one for Jira, one for a database, and one for documentation search — and a teammate asks whether you must tell the agent which server to check for each task. What is actually true about how these tools become available?",
-    "options": [
-      "The agent must be told which server to query in each individual prompt.",
-      "MCP servers are checked in the order they're listed in .mcp.json, stopping at the first match.",
-      "Only one MCP server can be actively connected at a time.",
-      "Tools from all configured servers are discovered at connection time and available simultaneously."
-    ],
-    "optionNotes": [
-      "The agent does not need to be told which server to query per prompt.",
-      "Servers are not consulted in list order stopping at the first match.",
-      "More than one MCP server can be connected at once.",
-      "Correct. Tools from every configured server are discovered at connection time and available to the agent simultaneously."
-    ],
-    "correct": 3,
-    "answer": "Tools from all configured MCP servers are discovered at connection time and become available to the agent simultaneously — the agent doesn't need to be told which server to check; it selects among all currently available tools based on the request. Current Claude Code note (Dec 2026 docs): MCP tool search is on by default in Claude Code, so Claude gets the tool names and loads full definitions on demand through a ToolSearch call, rather than every schema sitting in context each turn. The exam guide still says tools from all configured servers are discovered at connection time and available together, so keep the answer above for the exam. Source: code.claude.com/docs/en/mcp"
-  },
-  {
     "id": 167,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
@@ -2102,28 +1882,6 @@ const EXAM_QUESTIONS = [
     "answer": "Exposing the documentation hierarchy as an MCP resource gives the agent an inspectable content catalog so it can locate the right documentation directly rather than guessing across dozens of category tools. Trimming categories sacrifices documentation coverage, adding a mandatory list-categories tool adds extra round-trips, and consolidating into one tool with a category parameter still leaves the agent guessing category names."
   },
   {
-    "id": 170,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
-    "task": "2.3",
-    "question": "After you connect a new deployment MCP server to your developer-productivity agent, traces show the agent occasionally calling tools from that server during unrelated issue-triage tasks alongside your existing servers. What causes the agent to call the new server's tools, and how should you isolate them from triage workflows?",
-    "options": [
-      "Tools from every connected MCP server are available simultaneously; restrict the triage agent's allowedTools list or split workflows into scoped server sets.",
-      "Default tool_choice forces the model to rotate across connected servers; set tool_choice to \"auto\" on triage turns so only primary server tools remain active.",
-      "Only the most recently registered MCP server receives active priority by default; reorder your server configuration so the existing triage servers appear last.",
-      "Connecting a server without a task-specific system prompt leaves cross-server routing ambiguous; keep all tools enabled and instruct the model to prefer triage servers."
-    ],
-    "optionNotes": [
-      "Correct. Every connected MCP server exposes its tools at once, so you isolate workflows by filtering allowedTools or configuring scoped server sets per agent or subagent.",
-      "The default tool_choice is already \"auto\" rather than rotating across servers; setting \"auto\" still leaves every connected server's tools selectable.",
-      "MCP server registration order does not hide or deprioritize earlier servers' tools—tools from all connected servers are exposed together.",
-      "Prompt-only preference instructions leave deployment tools in the model's context and selectable; scoping via allowedTools or isolated agent configurations prevents off-task calls deterministically."
-    ],
-    "correct": 0,
-    "answer": "Tools from every connected MCP server are exposed simultaneously to the model, so an agent may select any tool whose description seems relevant to a turn. To prevent unrelated calls during triage, scope access with allowedTools or split workflows into agents with distinct server sets. Leaving tool_choice at \"auto\", reordering server definitions, or relying on prompt preferences still leaves every connected tool selectable. Current Agent SDK note (Dec 2026 docs): allowedTools auto-approves the tools it lists; tools left off it can still be used under the permission mode, so it is not a restriction list. To restrict tools, use disallowedTools or the tools field of an AgentDefinition. The exam guide treats allowedTools as the scoping control, so keep the answer above for the exam. Source: Claude Agent SDK docs, permissions page"
-  },
-  {
     "id": 173,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
@@ -2144,28 +1902,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 1,
     "answer": "Edit is built for targeted modifications via unique text matching, changing only the matched snippet while leaving the rest of a large configuration file untouched. Bash text-replacement commands are error-prone and bypass built-in edit safety, Grep only searches contents without writing changes, and Read followed by Write needlessly rewrites the entire file when a unique match exists."
-  },
-  {
-    "id": 174,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 2,
-    "task": "2.5",
-    "question": "Claude Code tries to use Edit to change one line in a configuration file, but the target text appears identically in three places in that file, so Edit cannot tell which occurrence you mean and fails. What is the correct fallback?",
-    "options": [
-      "Fall back to Read followed by Write to handle the full-file rewrite reliably.",
-      "Re-run Edit with replace_all set, so every occurrence is changed in one call.",
-      "Retry Edit repeatedly until it succeeds by chance.",
-      "Switch to Bash to make the change with a shell command instead."
-    ],
-    "optionNotes": [
-      "Correct. When the anchor text is not unique, fall back to Read followed by Write to rewrite the file reliably.",
-      "Replacing every occurrence also changes the two places that were meant to stay as they are.",
-      "Retrying the same Edit cannot resolve a deterministic non-unique match.",
-      "Switching to a Bash shell command trades a controlled edit for fragile stream editing."
-    ],
-    "correct": 0,
-    "answer": "Fall back to Read followed by Write — loading the full file contents, then writing back the modified version — since Edit specifically requires the anchor text to be unique, and Read+Write can handle a full-file rewrite even when the target text isn't unique. Docs note: when Edit's anchor isn't unique, the first fix in practice is a longer old_string with enough surrounding context to be unique (or replace_all if every copy should change). Read then Write is the exam guide's fallback, so pick it when it is offered."
   },
   {
     "id": 175,
@@ -2210,28 +1946,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 3,
     "answer": "Glob fits, since the task is about matching file names by pattern (**/*.config.json) rather than searching file contents — Grep would be the wrong choice since there's no specific text content being searched for, only a naming pattern."
-  },
-  {
-    "id": 177,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 2,
-    "task": "2.5",
-    "question": "While using Claude Code to refactor a file full of repeated boilerplate text, Edit keeps failing because its target text is not unique, and you do not want to keep retrying. What is the recommended fallback, described as a specific two-step sequence?",
-    "options": [
-      "Use Glob to isolate just the relevant section of the file before editing.",
-      "Read to load the full file, then Write to save the modified version back.",
-      "Use Grep first to identify all repeated instances, then Edit each one by line number.",
-      "Use Bash to apply a regex-based find-and-replace across the whole file."
-    ],
-    "optionNotes": [
-      "Glob isolates files, not a section within a file, so it does not help edit repeated boilerplate.",
-      "Correct. When Edit keeps failing on repeated text, Read the full file and Write the modified version back.",
-      "Editing each repeated instance by line number is exactly the fragile per-occurrence approach the full rewrite avoids.",
-      "A Bash regex find-and-replace across the file is error-prone compared with a controlled Read then Write."
-    ],
-    "correct": 1,
-    "answer": "Use Read to load the full file's contents first, then use Write to save the modified version back — this reliable two-step fallback works even when Edit's requirement for unique anchor text can't be satisfied due to repeated content. Docs note: when Edit's anchor isn't unique, the first fix in practice is a longer old_string with enough surrounding context to be unique (or replace_all if every copy should change). Read then Write is the exam guide's fallback, so pick it when it is offered."
   },
   {
     "id": 179,
@@ -2322,28 +2036,6 @@ const EXAM_QUESTIONS = [
     "answer": "Project-level CLAUDE.md can be placed either directly at the project root or inside .claude/CLAUDE.md — both are valid locations for project-level configuration, unlike user-level configuration which specifically lives in the user's home directory."
   },
   {
-    "id": 189,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
-    "task": "3.2",
-    "question": "Your team shares a repository where Claude Code is used daily. One developer creates a personal /standup slash command that formats their own standup notes in a way only they use — no one else on the team wants or needs it. Where should this command live?",
-    "options": [
-      "In the project's root CLAUDE.md file as an inline formatting instruction block.",
-      "In ~/.claude/commands/, keeping the command personal and outside shared version control.",
-      "In the repository's .claude/commands/ directory so every team command remains version-controlled.",
-      "In a developer-named subfolder inside the repository's .claude/commands/ directory."
-    ],
-    "optionNotes": [
-      "Defining a personal workflow in CLAUDE.md loads it into context for every teammate on every session instead of invoking it on demand.",
-      "Correct. Personal slash commands not shared with the team belong in the user-level ~/.claude/commands/ directory.",
-      "The project's .claude/commands/ directory is committed to version control and shared across all contributors.",
-      "Subfolders inside the repository's .claude/commands/ directory are still tracked in version control and distributed to the whole team."
-    ],
-    "correct": 1,
-    "answer": "User-level commands that only one developer needs belong in ~/.claude/commands/, keeping them available across sessions without sharing them through version control. Placing the command in the project's .claude/commands/ directory or a subfolder inside it distributes an unwanted personal workflow to every teammate via the repository. Defining it inside CLAUDE.md adds always-loaded context overhead to all team sessions instead of triggering on demand. Current Claude Code note (Dec 2026 docs): custom commands have been merged into skills. Files in .claude/commands/ keep working, but new commands are usually written as skills (.claude/skills/<name>/SKILL.md for the project, ~/.claude/skills/<name>/SKILL.md for personal use), which can also be typed as /name. The exam guide still uses .claude/commands/, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
-  },
-  {
     "id": 191,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
@@ -2364,28 +2056,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 2,
     "answer": "Create a personal variant in ~/.claude/skills/ with a different name from the shared project skill — this avoids both modifying the shared team version and creating a naming conflict that could shadow the project skill for others."
-  },
-  {
-    "id": 192,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 2,
-    "task": "3.2",
-    "question": "A skill is used to brainstorm several alternative implementation approaches before a developer picks one, generating a lot of exploratory back-and-forth that isn't useful to keep in the main working context once a decision is made. Which frontmatter setting fits, and why?",
-    "options": [
-      "context: fork, keeping the exploratory brainstorming isolated from the main conversation.",
-      "argument-hint, to prompt for which approaches to consider.",
-      "A shorter SKILL.md to reduce the exploratory content's footprint.",
-      "allowed-tools set to exclude write operations, since brainstorming shouldn't modify files."
-    ],
-    "optionNotes": [
-      "Correct. context: fork isolates the brainstorming so its exploratory back-and-forth stays out of the main conversation.",
-      "An argument hint prompts for inputs and does nothing about output isolation.",
-      "A shorter SKILL.md reduces the instructions, not the exploratory output the skill generates at runtime.",
-      "Excluding write tools controls actions, not where the brainstorming output lands."
-    ],
-    "correct": 0,
-    "answer": "context: fork, since it runs the skill's exploratory brainstorming in an isolated sub-agent context — this keeps the noisy back-and-forth out of the main conversation, surfacing back only what's actually useful for the decision. Current Claude Code note (Dec 2026 docs): a skill's allowed-tools field pre-approves the listed tools so they run without a permission prompt. It does not block other tools, which stay available under your normal permission settings. To remove a tool while the skill runs, use the disallowed-tools field (or a permissions deny rule). The exam guide describes allowed-tools as restricting tool access, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
   },
   {
     "id": 195,
@@ -2937,72 +2607,6 @@ const EXAM_QUESTIONS = [
     "answer": "Few-shot examples showing correct extraction from documents where certain fields are genuinely absent, demonstrating that the correct output is an empty or null value rather than a fabricated placeholder — directly targeting the empty/null extraction failure mode."
   },
   {
-    "id": 239,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.3",
-    "question": "Your extraction service asks Claude to \"respond only in valid JSON matching this format\" as a plain instruction in the prompt, but about one response in 200 still comes back as malformed JSON or with conversational text wrapped around it. What is the more reliable approach?",
-    "options": [
-      "Lower the temperature to zero, so the model is far less likely to add extraneous text or drift from the requested format.",
-      "Strengthen the instruction to \"Respond ONLY with valid JSON — no other text, no exceptions\" and repeat it at the end of the prompt.",
-      "Post-process every response with a JSON-repair library that strips surrounding text and fixes malformed syntax before parsing.",
-      "Use tool_use with a JSON schema as an input parameter instead of a plain-text instruction."
-    ],
-    "optionNotes": [
-      "Lower temperature reduces stray text probabilistically without guaranteeing clean JSON.",
-      "Shouting the instruction in capitals is still a plain-text instruction with a non-zero failure rate.",
-      "A JSON-repair library patches malformed output rather than preventing it.",
-      "Correct. tool_use with a JSON schema removes the stray prose and JSON syntax errors that plain instructions still produce. With strict: true the arguments are also guaranteed to match the schema."
-    ],
-    "correct": 3,
-    "answer": "Use tool_use with a JSON schema as an input parameter, rather than instructing the model to produce JSON as plain text — this is the most reliable approach for guaranteed schema-compliant structured output, eliminating the syntax errors plain-text instruction can still produce. Precision point: a tool schema removes JSON syntax errors and prose, but only strict: true (or output_config.format) guarantees the values match the schema, and neither catches semantic errors such as totals that don't add up. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
-  },
-  {
-    "id": 243,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.3",
-    "question": "You want Claude to extract structured invoice data reliably, with the extracted data itself — not a conversational summary of it — being the usable output that your code writes to the ledger. How should this be set up using tool use?",
-    "options": [
-      "Define an extraction tool with a typed JSON schema, then read the ledger record directly from the tool_use block.",
-      "Have Claude gather invoice figures via lookup tools, then parse the extracted ledger fields out of its final assistant text block.",
-      "Define an extraction tool taking a single raw string field, then deserialize and validate the field types in application code.",
-      "Instruct Claude to format the invoice values as labeled prose lines, then parse each field label in post-processing code."
-    ],
-    "optionNotes": [
-      "Correct. Defining an extraction tool with a JSON schema makes the tool_use input itself the schema-constrained structured output.",
-      "Parsing fields back out of prose assistant text defeats the guarantee of schema-constrained structured tool output.",
-      "Accepting an untyped raw string shifts schema compliance out of the model call and reintroduces parsing and type failures.",
-      "Post-processing labeled prose lines is brittle compared with schema-enforced structured tool outputs."
-    ],
-    "correct": 0,
-    "answer": "Tool-use extraction works reliably when you define a tool with a typed JSON schema describing the invoice fields and read the structured payload directly from the resulting tool_use block. Relying on prose formatting, post-processing final text blocks, or passing an untyped raw string field sacrifices schema enforcement and forces brittle parsing in application code. Precision point: a tool schema removes JSON syntax errors and prose, but only strict: true (or output_config.format) guarantees the values match the schema, and neither catches semantic errors such as totals that don't add up. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
-  },
-  {
-    "id": 244,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.3",
-    "question": "Your pipeline has three extraction schemas for three document types — invoices, purchase orders, and receipts — but incoming documents are not labeled, so the right schema is not known until Claude has read the content. What tool_choice setting guarantees structured output is always produced?",
-    "options": [
-      "tool_choice: \"any,\" guaranteeing a call while leaving schema selection to the model.",
-      "A single unified schema covering all three document types with entirely optional fields.",
-      "tool_choice: \"auto,\" since it allows the most natural document assessment before deciding.",
-      "Forcing all three tools to be called simultaneously, then discarding the two irrelevant results."
-    ],
-    "optionNotes": [
-      "Correct. tool_choice \"any\" guarantees a call while letting the model select the right schema for the unlabelled document type.",
-      "One unified schema with everything optional loses the type-specific structure the three schemas provide.",
-      "\"auto\" permits a plain-text reply instead of choosing a schema.",
-      "Calling all three tools and discarding two wastes work and still needs a selection step."
-    ],
-    "correct": 0,
-    "answer": "tool_choice: \"any,\" which guarantees the model calls one of the available extraction tools rather than responding with plain text, while still allowing it to select which of the three schemas actually fits based on its assessment of the document. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
-  },
-  {
     "id": 247,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
@@ -3133,28 +2737,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 2,
     "answer": "Add a detected_pattern field to each structured finding, recording what specific code construct triggered it — this enables systematic analysis of which patterns correlate with dismissals over time, rather than relying on anecdotal impressions."
-  },
-  {
-    "id": 253,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.4",
-    "question": "Your extraction pipeline moved to tool_use with a JSON schema. Reviewing failures, you separate two error categories: output where the JSON itself is malformed, and output that is well-formed but whose values do not make sense together, like a subtotal and line items that do not add up. Which category does tool use directly eliminate, and which does it not?",
-    "options": [
-      "Neither category is affected by whether tool use is used, since both depend entirely on prompt wording.",
-      "Tool use eliminates semantic errors but not syntax errors, since syntax requires separate parsing logic.",
-      "Tool use eliminates both categories equally, since strict schemas guarantee overall correctness.",
-      "Tool use eliminates syntax errors but not semantic errors requiring content-level checks."
-    ],
-    "optionNotes": [
-      "Both categories are affected by whether tool use is employed; they do not depend solely on the prompt.",
-      "This has it backwards — tool use eliminates syntax errors, not semantic ones.",
-      "Tool use does not guarantee overall correctness; it guarantees shape, not meaning.",
-      "Correct. Tool use eliminates syntax errors but not semantic ones, which still require content-level checks."
-    ],
-    "correct": 3,
-    "answer": "Tool use with a strict JSON schema eliminates syntax errors — malformed JSON — but does not eliminate semantic validation errors, like values that don't logically sum or fields placed inconsistently, since those require checking content and relationships, not just structural conformance. Precision point: a tool schema removes JSON syntax errors and prose, but only strict: true (or output_config.format) guarantees the values match the schema, and neither catches semantic errors such as totals that don't add up. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
   },
   {
     "id": 254,
@@ -3799,33 +3381,6 @@ const EXAM_QUESTIONS = [
     "answer": "\"Works for the author, not for anyone else\" is the signature of user-level configuration. Instructions in ~/.claude/CLAUDE.md apply only to that user's machine and are not version-controlled, so a teammate cloning the repo gets nothing. Moving them to project-level (CLAUDE.md at the root, or .claude/CLAUDE.md) puts them under version control where the whole team picks them up. Running /memory only reports which memory files are loaded — useful for diagnosing this, but not a fix — and neither a fresh-clone restriction nor a silent size-truncation mechanism exists."
   },
   {
-    "id": 305,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 4,
-    "task": "3.2",
-    "question": "You are authoring a codebase-analysis skill. It emits a large volume of exploratory output that you do not want accumulating in the main conversation, and it must never modify files. Which TWO frontmatter options address these requirements?",
-    "options": [
-      "context: fork, so the skill runs in an isolated sub-agent context and its output does not pollute the main conversation.",
-      "allowed-tools, restricted to read-only tools so the skill cannot perform writes.",
-      "argument-hint, so developers are prompted for the directory to analyze.",
-      "A smaller model, to reduce the cost of generating verbose output.",
-      "paths, scoping the skill so it only loads when architecture files are open."
-    ],
-    "optionNotes": [
-      "Correct. Forking runs the skill in an isolated context so its verbose discovery output never reaches the main conversation.",
-      "Correct. Restricting the tool set is enforcement rather than instruction, which is what \"must never modify files\" requires.",
-      "Argument hints prompt for parameters on bare invocation — useful, but unrelated to output volume or write access.",
-      "A smaller model reduces cost per token; it does not isolate output or prevent writes.",
-      "Path-scoping controls when a rule file loads; it does not isolate skill output or restrict write access."
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "answer": "Both settings map directly onto the two stated requirements. context: fork isolates the skill's execution so its verbose discovery output stays out of the main session's context — the standard answer for skills that generate a lot of intermediate noise. allowed-tools restricts what the skill can call, which is how you make \"never modifies files\" a guarantee rather than a hope. argument-hint addresses invocation ergonomics rather than isolation or safety, a smaller model reduces token cost without keeping output out of context or blocking writes, and paths is a rule-loading mechanism rather than an execution boundary. Current Claude Code note (Dec 2026 docs): a skill's allowed-tools field pre-approves the listed tools so they run without a permission prompt. It does not block other tools, which stay available under your normal permission settings. To remove a tool while the skill runs, use the disallowed-tools field (or a permissions deny rule). The exam guide describes allowed-tools as restricting tool access, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
-  },
-  {
     "id": 306,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
@@ -3846,28 +3401,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "Plan mode earns its overhead on tasks with architectural implications: large-scale changes, multiple valid approaches, decisions about structure, edits spanning many files. None of that applies to a one-line null check with a stack trace already pointing at the line. Using plan mode for every production change turns it into a blanket ritual that wastes time on trivial fixes, auditing other call sites is a separate task beyond this fix's scope, and spawning an Explore subagent adds discovery overhead for a file whose bug is already diagnosed."
-  },
-  {
-    "id": 307,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 3,
-    "task": "1.3",
-    "question": "Your coordinator delegates to four subagents, and end-to-end latency is roughly four times a single agent's runtime. Tracing the coordinator shows it emits one Task call, waits for the result, emits the next Task call, and so on. How do you get the subagents running in parallel?",
-    "options": [
-      "Emit multiple Task tool calls in a single coordinator response, rather than one per turn.",
-      "Register four distinct Task tool definitions—one per subagent role—so the coordinator does not queue behind a single shared tool.",
-      "Use fork_session to branch the coordinator into four independent sessions, each of which then delegates to one of the subagents.",
-      "Set tool_choice to \"any\" on the coordinator, so it keeps calling tools without pausing to wait for each subagent's result."
-    ],
-    "optionNotes": [
-      "Correct. Several Task calls in one response run concurrently; one per turn forces them to queue behind each other.",
-      "Concurrency depends on emitting multiple tool calls in the same assistant response, not on registering separate tool names per subagent.",
-      "Forking produces independent branches of the coordinator, which is a different pattern and does not parallelize delegation within one turn.",
-      "tool_choice governs whether a tool is called, not whether calls across turns execute without waiting for tool results."
-    ],
-    "correct": 0,
-    "answer": "Parallelism comes from how many Task calls appear in a single assistant response. Multiple tool_use blocks in one response execute concurrently; one call per turn serializes them by construction, which causes the 4x latency. Registering separate Task tool definitions per subagent confuses tool naming with multi-call emission—the coordinator can already invoke the same Task tool multiple times in one turn. fork_session branches independent exploration sessions rather than fanning out subtasks, and tool_choice: \"any\" requires a tool call per turn without bypassing tool-result round-trips. Naming note: Claude Code and the Agent SDK now call the subagent tool Agent (it was Task); the exam guide still says Task."
   },
   {
     "id": 308,
@@ -3939,28 +3472,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "Grep searches file contents for a pattern, which is exactly the shape of \"find every place this name appears.\" Glob matches file paths rather than contents, so it only finds files named for tax. Reading every file upfront is the anti-pattern the guide warns against: it exhausts context and does not scale — instead, build understanding incrementally with Grep to find entry points, then Read to follow the ones that matter. Running the test suite via Bash infers call sites indirectly from coverage and misses every caller without a test."
-  },
-  {
-    "id": 311,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
-    "task": "2.5",
-    "question": "Your developer-productivity agent's Edit call fails because the anchor text it chose appears in three places in the file, so the match is not unique. What is the reliable fallback?",
-    "options": [
-      "Read the file's full contents, then Write it back with the modification applied.",
-      "Retry the same Edit call — non-unique match errors are usually transient.",
-      "Use Glob to find a different file that contains a unique version of the anchor text.",
-      "Write the file from scratch based on what the agent remembers of its contents."
-    ],
-    "optionNotes": [
-      "Correct. A non-unique anchor means Edit cannot target the line, so Read the file and Write it back with the change.",
-      "A non-unique match is deterministic, not transient — retrying will not resolve it.",
-      "Finding a different file misses the point; the change belongs in this file.",
-      "Rewriting from memory risks losing content the agent never fully saw."
-    ],
-    "correct": 0,
-    "answer": "Edit depends on matching unique anchor text; when the anchor is ambiguous, the operation cannot safely proceed. Reading the full file and writing it back gives the agent complete, current contents to modify, which sidesteps the uniqueness requirement entirely. Retrying the same Edit call treats a deterministic failure as a flaky one, using Glob to find a different file abandons the requested target, and writing the file from memory rather than from a fresh Read risks silently destroying content the agent no longer remembers accurately. Docs note: when Edit's anchor isn't unique, the first fix in practice is a longer old_string with enough surrounding context to be unique (or replace_all if every copy should change). Read then Write is the exam guide's fallback, so pick it when it is offered."
   },
   {
     "id": 312,
@@ -4575,28 +4086,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "Naming a session and resuming it by name (--resume <session-name>) is what lets several long-running investigations coexist and be picked up individually. --continue reopens whichever session was used most recently and cannot target a specific named investigation among many, fork_session creates a new branch from a session rather than continuing it in place, and re-issuing the opening prompt does not automatically match or restore a prior session."
-  },
-  {
-    "id": 339,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 3,
-    "task": "1.3",
-    "question": "Your coordinator's prompt clearly describes delegating research to subagents, but at runtime it never spawns any — it just does the work itself. Its configuration shows allowedTools: [\"Read\", \"Grep\", \"Bash\"]. What is wrong?",
-    "options": [
-      "The allowedTools list omits the \"Task\" tool, which is the runtime mechanism required to spawn subagents.",
-      "The coordinator's system prompt phrases delegation too softly, so the model defaults to running research steps inline.",
-      "The subagent profiles lack explicit pre-registration in the session manifest before the coordinator begins its run.",
-      "The coordinator's configured model tier lacks delegation capacity and falls back to running Read, Grep, and Bash directly."
-    ],
-    "optionNotes": [
-      "Correct. Delegation happens through the Task tool, so without it in allowedTools the coordinator has no mechanism regardless of what its prompt says.",
-      "The prompt already specifies delegation clearly; missing tool capability, not phrasing strength, prevents spawning.",
-      "Subagents do not require prior registration in a session manifest; the coordinator spawns them dynamically once Task is enabled.",
-      "Model tier is not the limit when the tool required to perform delegation is absent from allowedTools."
-    ],
-    "correct": 0,
-    "answer": "Delegation is not something a model can do by intending to — it is a tool call, and the tool is Task. Omit it from allowedTools and the coordinator has no way to spawn anything, so it does the only thing it can: the work itself. This is a configuration bug wearing the costume of a prompting problem, which is why strengthening the prompt is a dead end — no amount of instruction grants a capability the tool list withholds. Subagents do not require manifest pre-registration, and the model tier is not what prevents a missing tool from being invoked. Current Agent SDK note (Dec 2026 docs): allowedTools auto-approves the tools it lists; tools left off it can still be used under the permission mode, so it is not a restriction list. To restrict tools, use disallowedTools or the tools field of an AgentDefinition. The subagent tool is now named Agent (it was Task). The exam guide says the coordinator's allowedTools must include \"Task\", so keep the answer above for the exam. Source: Claude Agent SDK docs, permissions and subagents pages"
   },
   {
     "id": 340,
@@ -5455,33 +4944,6 @@ const EXAM_QUESTIONS = [
     "answer": "The genuine trade-off is adaptability against predictability: a fixed pipeline wastes calls on irrelevant steps, while a model-driven loop selects the next action from accumulated context. A fixed sequence still needs stop_reason to know when the model has finished. No loop design removes the requirement to append tool results — that is how the model sees them at all. And running the full pipeline on every request does not make reports more comprehensive; it raises cost and latency."
   },
   {
-    "id": 378,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 3,
-    "task": "1.2",
-    "question": "To save round trips, you gave your search and analysis subagents a direct channel to each other instead of routing everything through the coordinator. Since the change, failures between them cannot be traced and the coordinator cannot explain why some reports are incomplete. Which TWO properties of hub-and-spoke orchestration does this design give up? (Select TWO.)",
-    "options": [
-      "A single place where inter-agent errors are observed and handled consistently.",
-      "Controlled information flow, with the coordinator deciding what each subagent receives.",
-      "The ability for subagents to run in parallel rather than sequentially.",
-      "The isolation of each subagent's context from the others.",
-      "The requirement that allowedTools include \"Task\" before any subagent can be spawned."
-    ],
-    "optionNotes": [
-      "Correct. Routing through the coordinator is what gives one place to observe and handle inter-agent errors.",
-      "Correct. The coordinator deciding what each subagent receives is the controlled information flow a side channel bypasses.",
-      "Parallelism is unaffected — the coordinator can still emit multiple Task calls in a single response.",
-      "Context isolation depends on how subagents are spawned, not on which agents can talk to each other.",
-      "The Task-tool requirement is unchanged by adding a direct channel between two subagents."
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "answer": "Routing everything through the coordinator is what buys observability and controlled routing — a direct channel forfeits exactly those. Parallelism is unaffected: the coordinator can still emit multiple Task calls in one response. Context isolation is a property of how subagents are spawned, not of who talks to whom. And the Task-tool requirement is unchanged by adding a side channel. Current Agent SDK note (Dec 2026 docs): allowedTools auto-approves the tools it lists; tools left off it can still be used under the permission mode, so it is not a restriction list. To restrict tools, use disallowedTools or the tools field of an AgentDefinition. The subagent tool is now named Agent (it was Task). The exam guide says the coordinator's allowedTools must include \"Task\", so keep the answer above for the exam. Source: Claude Agent SDK docs, permissions and subagents pages"
-  },
-  {
     "id": 379,
     "category": "Agentic Architecture & Orchestration",
     "domain": "Agentic Architecture & Orchestration",
@@ -5534,33 +4996,6 @@ const EXAM_QUESTIONS = [
       1
     ],
     "answer": "Context isolation is the rule: a subagent sees only what its prompt contains, so the coordinator has to include the findings explicitly. Giving synthesis its own search tool duplicates the search agent's role instead of fixing the handoff, and invites the cross-specialization misuse that scoped tool sets exist to prevent. There is no default truncation of subagent prompts, and subagents have no automatic shared-memory channel that passes prior results implicitly."
-  },
-  {
-    "id": 381,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 4,
-    "task": "1.3",
-    "question": "Your agent has completed one expensive analysis of a legacy codebase, and you want three independent hypotheses about a memory leak explored from it without any branch's exploration contaminating the others. Which TWO approaches achieve this? (Select TWO.)",
-    "options": [
-      "Fork the session from the completed analysis so each branch inherits the baseline and then evolves independently.",
-      "Emit three Task calls in a single coordinator response, each carrying the analysis summary in its prompt.",
-      "Run the three hypotheses sequentially in one session, asking Claude to forget the previous one before starting the next.",
-      "Re-run the full codebase analysis at the start of each of the three explorations.",
-      "Give one subagent all three hypotheses and ask it to keep its reasoning about each separate."
-    ],
-    "optionNotes": [
-      "Correct. Forking gives each branch the completed baseline and lets it evolve independently.",
-      "Correct. Parallel Task calls carrying the summary achieve the same isolation through explicit context passing.",
-      "Context cannot be selectively forgotten on request; asking the model to forget is not a mechanism.",
-      "Re-running the analysis three times pays the expensive step repeatedly for no benefit.",
-      "One agent holding all three hypotheses is exactly the cross-contamination the requirement rules out."
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "answer": "Forking gives independent branches off a shared baseline, and parallel Task calls with the summary embedded give the same isolation through explicit context passing — both preserve the analysis without re-paying for it. Asking a model to forget is not a mechanism; context cannot be selectively discarded on request. Re-running the analysis three times pays the expensive step repeatedly. One agent holding all three hypotheses is precisely the cross-contamination the requirement rules out. Naming note: Claude Code and the Agent SDK now call the subagent tool Agent (it was Task); the exam guide still says Task."
   },
   {
     "id": 382,
@@ -5887,33 +5322,6 @@ const EXAM_QUESTIONS = [
     "answer": "Large inventories degrade selection and out-of-role tools invite misuse, so the architectural fix is role-scoped tool sets plus a deliberately narrow cross-role tool where a genuine high-frequency need exists. Reordering does not reduce decision complexity, a meta-router adds selection complexity on top of selection complexity, and relying on system-prompt role instructions fights an inventory problem that tool configuration should remove."
   },
   {
-    "id": 394,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 6,
-    "task": "2.3",
-    "question": "Your extraction pipeline has several extraction tools, one per document type, plus an enrichment step that must only run after metadata extraction. While configuring it, which TWO statements about tool_choice are accurate? (Select TWO.)",
-    "options": [
-      "\"any\" requires the model to call some tool but leaves the choice of which to the model.",
-      "Forcing a named tool guarantees that specific tool runs, which suits ordering a prerequisite extraction before enrichment steps.",
-      "\"auto\" guarantees a tool call and differs from \"any\" only in how ties are broken.",
-      "Forcing a named tool prevents the model from calling any other tool for the remainder of the conversation.",
-      "Omitting tool_choice guarantees structured output, since tool use is the default."
-    ],
-    "optionNotes": [
-      "Correct. \"any\" compels a tool call while leaving the choice of which tool to the model.",
-      "Correct. A forced named tool is how a prerequisite extraction is sequenced ahead of enrichment.",
-      "\"auto\" permits a conversational reply instead of a tool call, so it guarantees nothing.",
-      "A forced selection applies to that request, not to the rest of the conversation.",
-      "The default behaves like \"auto\", which is exactly how unstructured text slips through."
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "answer": "\"any\" compels a call while preserving the model's choice, and a forced named tool pins the first call, which is how a prerequisite step is sequenced ahead of enrichment. \"auto\" permits the model to answer with conversational text instead of calling anything — it guarantees nothing. A forced selection applies to that request, not to the rest of the conversation. And the default behaves like \"auto\", so omitting it is exactly how unstructured text slips through. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
-  },
-  {
     "id": 395,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
@@ -5995,33 +5403,6 @@ const EXAM_QUESTIONS = [
     "answer": "The division is clean: Glob matches paths, Grep searches contents. The two swapped options put each tool in the other's territory. Shelling out to find and cat abandons both purpose-built tools for a pipeline that floods context with file contents nobody asked for."
   },
   {
-    "id": 398,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
-    "task": "2.5",
-    "question": "An Edit call fails because its anchor text appears in seven places in a generated file, and separately an engineer needs to understand how the billing module works without exhausting context. Which TWO approaches are correct? (Select TWO.)",
-    "options": [
-      "For the failed edit, Read the full file and Write back the modified contents.",
-      "For the billing module, Grep to find entry points and then Read selectively along the traced imports.",
-      "For the failed edit, retry the same Edit until the match resolves.",
-      "For the failed edit, delete six of the seven occurrences so the anchor becomes unique.",
-      "For the billing module, Read every file in the directory upfront so nothing is missed."
-    ],
-    "optionNotes": [
-      "Correct. Read plus Write is the documented fallback when Edit cannot find unique anchor text.",
-      "Correct. Grep to find entry points, then Read to follow imports, spends context on the files that matter.",
-      "Retrying a deterministic failure changes nothing — a sevenfold match will not resolve itself.",
-      "Deleting occurrences to satisfy the tool corrupts the file being edited.",
-      "Reading everything upfront is precisely the context exhaustion the incremental pattern avoids."
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "answer": "Read + Write is the documented fallback when Edit cannot find unique anchor text, and incremental Grep-then-Read is how codebase understanding is built without spending the whole context budget. Retrying a deterministic failure changes nothing — a sevenfold match will not resolve itself. Mutilating the file to satisfy the tool corrupts the code. And reading everything upfront is precisely the exhaustion the incremental pattern avoids. Docs note: when Edit's anchor isn't unique, the first fix in practice is a longer old_string with enough surrounding context to be unique (or replace_all if every copy should change). Read then Write is the exam guide's fallback, so pick it when it is offered."
-  },
-  {
     "id": 399,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
@@ -6074,33 +5455,6 @@ const EXAM_QUESTIONS = [
       1
     ],
     "answer": "A monolith is broken up either by topic files under .claude/rules/ or by selective @import in each package, both of which keep instructions modular. Pushing standards to user-level configuration unshares team conventions and guarantees divergence, converting them into an opt-in slash command makes them forgettable, and adding routing hints to the root file still loads all 1,800 lines into context. Precision: rules files without paths: frontmatter still load at session start, so splitting alone does not reduce what loads. Add paths: globs to topic files that only matter for some directories. Source: code.claude.com/docs/en/memory"
-  },
-  {
-    "id": 401,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 4,
-    "task": "3.2",
-    "question": "A team is writing a skill that scaffolds components and produces a great deal of exploratory output on the way. Which TWO frontmatter settings address their stated needs — that it must never run shell commands, and that its exploration must not crowd the main conversation? (Select TWO.)",
-    "options": [
-      "allowed-tools, permitting only the file operations the skill needs and excluding Bash.",
-      "context: fork, so the skill runs in an isolated subagent context and returns only its result.",
-      "argument-hint, so the skill prompts for the component name when invoked bare.",
-      "disable-model-invocation, so only a human can trigger the skill.",
-      "paths, so the skill activates only for files matching a glob."
-    ],
-    "optionNotes": [
-      "Correct. Restricting the tool set is enforcement, which is what \"must never run shell commands\" requires.",
-      "Correct. Forking isolates the skill's context so its exploration never reaches the main conversation.",
-      "Argument hints govern parameter prompting, which is a different need entirely.",
-      "Disabling model invocation controls who triggers the skill, not what it can do or where output lands.",
-      "Path scoping conditions when a skill activates and addresses neither requirement."
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "answer": "allowed-tools is the enforcement mechanism for what a skill may invoke, and context: fork is what keeps verbose exploration out of the main session. argument-hint governs parameter prompting, which is a different need. disable-model-invocation controls who triggers the skill, not what it can do or where its output lands. paths conditions activation on file patterns and does neither. Current Claude Code note (Dec 2026 docs): a skill's allowed-tools field pre-approves the listed tools so they run without a permission prompt. It does not block other tools, which stay available under your normal permission settings. To remove a tool while the skill runs, use the disallowed-tools field (or a permissions deny rule). The exam guide describes allowed-tools as restricting tool access, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
   },
   {
     "id": 402,
@@ -6371,33 +5725,6 @@ const EXAM_QUESTIONS = [
       1
     ],
     "answer": "Few-shot examples covering the real variety of layouts, plus demonstrations of normalizing informal values, teach the model where the information lives when the structure shifts. Forbidding null does not create information — it invites fabrication to satisfy the schema. Narrowing the input set abandons the documents the pipeline exists to process. Temperature does not improve structural comprehension."
-  },
-  {
-    "id": 412,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 6,
-    "task": "4.3",
-    "question": "Your pipeline asks Claude to \"respond with JSON\" in a plain-text reply, and downstream parsing breaks on markdown fences and trailing commentary. Which TWO changes give schema-compliant output by construction? (Select TWO.)",
-    "options": [
-      "Define the extraction as a tool whose input schema is the JSON schema, and read the result from the tool_use block.",
-      "Set tool_choice to \"any\", so the model must call an extraction tool rather than reply with prose.",
-      "Post-process every reply with regular expressions that strip markdown fences and trailing text, and repair broken JSON syntax.",
-      "Strengthen the instruction to \"respond ONLY with valid JSON, no exceptions\" and repeat it at the end of the prompt.",
-      "Switch the requested output format to XML, which models produce more carefully and parsers tolerate more easily."
-    ],
-    "optionNotes": [
-      "Correct. A tool whose input schema is the JSON schema makes compliance structural rather than requested.",
-      "Correct. Compelling a tool call closes the remaining path where the model replies in prose.",
-      "Regex repair patches symptoms of a fundamentally text-shaped channel.",
-      "A stronger instruction improves the odds without changing the channel.",
-      "XML relocates the same free-text problem to a different syntax."
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "answer": "Tool use with a JSON schema makes the output structurally guaranteed rather than merely requested, and tool_choice: \"any\" closes the remaining path where the model answers conversationally. Regex repair patches symptoms of a fundamentally text-shaped channel. A stronger instruction improves the odds without changing the channel. XML relocates the same free-text problem to different syntax. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools Precision point: a tool schema removes JSON syntax errors and prose, but only strict: true (or output_config.format) guarantees the values match the schema, and neither catches semantic errors such as totals that don't add up. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
   },
   {
     "id": 413,
@@ -6790,72 +6117,6 @@ const EXAM_QUESTIONS = [
     "answer": "The /memory command shows which memory files — user, project, and directory-level CLAUDE.md, plus imports — are loaded in the session, which is the direct way to diagnose inconsistent behavior across environments. Log length says nothing about which instructions were loaded. Wiping the local configuration destroys the evidence before you have looked at it. Claude does not carry memory between sessions, so asking what it remembers produces a plausible guess rather than the loaded configuration."
   },
   {
-    "id": 428,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 5,
-    "task": "3.2",
-    "question": "Before pushing, each developer on your team runs a 'pre-review' prompt that mimics the CI review so they can fix issues early. Everyone keeps their own copy of the prompt, the copies have drifted, and local results no longer match CI. How should you make one shared version available to the whole team?",
-    "options": [
-      "Have each developer save the prompt as a command in ~/.claude/commands/, and agree to keep the copies in sync.",
-      "Paste the pre-review prompt into CLAUDE.md, so it is loaded into every developer's session automatically.",
-      "Store the prompt as a CI artifact, and have developers download the latest copy before each local run.",
-      "Create a project-scoped slash command in .claude/commands/ and commit it, so everyone runs one version."
-    ],
-    "optionNotes": [
-      "Commands in ~/.claude/commands/ are personal and unversioned, which is the exact drift problem the team already has.",
-      "CLAUDE.md loads on every turn of every session, making it the wrong place for an on-demand workflow prompt.",
-      "Manually downloading a CI artifact before each local run is fragile and will be skipped.",
-      "Correct. Project-scoped slash commands in .claude/commands/ are version-controlled and shared across the entire team."
-    ],
-    "correct": 3,
-    "answer": "Project-scoped commands in .claude/commands/ are shared through version control, so every developer gets the same command and changes to it are reviewed like any other code. Commands in ~/.claude/commands/ are personal — that is the drift you already have. CLAUDE.md is loaded into every session regardless of task, so it is the wrong home for an on-demand workflow. Downloading a CI artifact before each run is a manual step that will be skipped. Current Claude Code note (Dec 2026 docs): custom commands have been merged into skills. Files in .claude/commands/ keep working, but new commands are usually written as skills (.claude/skills/<name>/SKILL.md for the project, ~/.claude/skills/<name>/SKILL.md for personal use), which can also be typed as /name. The exam guide still uses .claude/commands/, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
-  },
-  {
-    "id": 429,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 5,
-    "task": "3.2",
-    "question": "Your team has a project skill that reproduces the CI review locally by analyzing the whole repository. It works, but it dumps thousands of lines of intermediate analysis into the developer's conversation, and the rest of the session gets sluggish and unfocused. What change to the skill fixes this while keeping its result available?",
-    "options": [
-      "Configure allowed-tools in the skill's frontmatter to read-only tools so the skill cannot write verbose output into the main session.",
-      "Set the context field to fork in SKILL.md frontmatter so the skill runs in an isolated sub-agent and returns results.",
-      "Add an argument-hint field in SKILL.md frontmatter requiring developers to pass a single file path so analysis output stays compact.",
-      "Move the skill's instructions into the project CLAUDE.md so standards load at startup instead of emitting verbose analysis during sessions."
-    ],
-    "optionNotes": [
-      "Restricting allowed-tools to read-only still dumps all of the read analysis output into the main conversation.",
-      "Correct. Adding context: fork runs the skill in an isolated sub-agent context so only the distilled result returns to the main session.",
-      "Requiring a single file via argument-hint changes what the whole-repo skill does rather than isolating its verbose output.",
-      "Moving the skill into CLAUDE.md loads its instructions every session and still runs the analysis in the main conversation."
-    ],
-    "correct": 1,
-    "answer": "context: fork runs the skill in an isolated sub-agent context, so its verbose intermediate output stays out of the main conversation and only the result comes back. Restricting allowed-tools limits what the skill can do but not how much it writes into the conversation. An argument-hint prompts for a parameter; narrowing to one file changes what the skill is for. Moving the instructions into CLAUDE.md loads them into every session and still produces the same output in the main context. Current Claude Code note (Dec 2026 docs): a skill's allowed-tools field pre-approves the listed tools so they run without a permission prompt. It does not block other tools, which stay available under your normal permission settings. To remove a tool while the skill runs, use the disallowed-tools field (or a permissions deny rule). The exam guide describes allowed-tools as restricting tool access, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
-  },
-  {
-    "id": 430,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 5,
-    "task": "3.2",
-    "question": "Your team's 'generate-tests' skill, used locally to draft tests before CI runs, is supposed to only read source files and write new test files. During one run it executed a shell command that deleted a shared fixtures directory. How do you guarantee the skill cannot do this again?",
-    "options": [
-      "Add a line to the skill's instructions stating that it must never delete files or run destructive shell commands.",
-      "Add context: fork to the skill's frontmatter, so anything it does stays contained inside its own sub-agent.",
-      "Configure allowed-tools in the skill's frontmatter to permit only the read and write tools it actually needs.",
-      "Add an argument-hint asking developers to confirm the target directory each time before the skill is allowed to run."
-    ],
-    "optionNotes": [
-      "Prose instructions in SKILL.md are probabilistic guidance, not a hard guarantee against running shell commands.",
-      "context: fork isolates the conversation context, not the filesystem — a forked sub-agent can still run Bash and delete files.",
-      "Correct. Setting allowed-tools in SKILL.md frontmatter enforces a hard tool restriction so the skill cannot invoke Bash.",
-      "An argument-hint prompts for parameters on bare invocation; it does not restrict which tools the skill can call."
-    ],
-    "correct": 2,
-    "answer": "allowed-tools in the SKILL.md frontmatter restricts which tools the skill can use while it runs, so a skill limited to reading and writing files simply cannot call Bash. An instruction not to delete things is guidance, not a guarantee. context: fork isolates the conversation context, not the file system — a forked sub-agent can still delete files. An argument-hint asks for a parameter; it does not remove any capability. Current Claude Code note (Dec 2026 docs): a skill's allowed-tools field pre-approves the listed tools so they run without a permission prompt. It does not block other tools, which stay available under your normal permission settings. To remove a tool while the skill runs, use the disallowed-tools field (or a permissions deny rule). The exam guide describes allowed-tools as restricting tool access, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
-  },
-  {
     "id": 431,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
@@ -7030,28 +6291,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "When prior context is mostly still valid, resume the named session and inform it about the specific changes so it re-analyzes only those files. Resuming silently leaves stale tool results in context, and the agent will reason from file contents that no longer exist. Starting from scratch discards a sound analysis to fix two stale files. fork_session is for exploring divergent approaches from a shared baseline, not for catching up on changes."
-  },
-  {
-    "id": 439,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 5,
-    "task": "1.3",
-    "question": "Your CI review coordinator delegates to three subagents — security, performance, and style — using the Task tool. Each review is independent, yet the job takes three times as long as any single review, because the coordinator emits one Task call, waits for the result, then emits the next. How should the coordinator spawn them?",
-    "options": [
-      "Combine the three reviews into one subagent with a longer prompt that covers security, performance, and style together.",
-      "Emit all three Task calls in a single coordinator response, so the three independent subagents run in parallel.",
-      "Keep the sequential calls, but pass each subagent the previous subagent's findings so it can skip repeated work.",
-      "Remove \"Task\" from allowedTools and have the coordinator perform all three reviews itself in one long turn."
-    ],
-    "optionNotes": [
-      "Merging three specialized subagents into one removes their focused prompts and isolated contexts.",
-      "Correct. Emitting all three Task tool calls in a single coordinator turn spawns the subagents in parallel.",
-      "Keeping sequential turns preserves the 3x latency penalty and couples independent reviews.",
-      "Removing Task from allowedTools disables subagent delegation altogether."
-    ],
-    "correct": 1,
-    "answer": "Emitting multiple Task tool calls in a single coordinator response spawns the subagents in parallel; spreading them across separate turns serializes work that has no dependencies. Merging them into one subagent loses the specialization and its focused context. Passing findings forward keeps the sequential delay and couples reviews that are meant to be independent. Removing Task from allowedTools disables subagents entirely. Current Agent SDK note (Dec 2026 docs): allowedTools auto-approves the tools it lists; tools left off it can still be used under the permission mode, so it is not a restriction list. To restrict tools, use disallowedTools or the tools field of an AgentDefinition. The subagent tool is now named Agent (it was Task). The exam guide says the coordinator's allowedTools must include \"Task\", so keep the answer above for the exam. Source: Claude Agent SDK docs, permissions and subagents pages"
   },
   {
     "id": 440,
@@ -7272,28 +6511,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 1,
     "answer": "Tool results accumulate in context and consume space out of all proportion to their relevance. Trimming each result to the fields the task needs keeps the useful signal and drops the noise. A larger window postpones the problem and still buries the five relevant fields among 55 irrelevant ones. Prose summaries risk losing the exact numbers and IDs that matching depends on. Capping lookups leaves invoices that reference more orders unmatched."
-  },
-  {
-    "id": 450,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 1,
-    "task": "3.2",
-    "question": "Your team built a project skill, /replay-ticket, that replays a past customer support ticket through the resolution agent so you can debug its tool calls. It needs a ticket ID, but developers often invoke it with no arguments, and the skill then picks an arbitrary recent ticket. What is the best fix?",
-    "options": [
-      "Add an argument-hint to the skill's frontmatter, so developers are prompted for the ticket ID when they omit it.",
-      "Add a note to CLAUDE.md reminding every developer to pass a ticket ID whenever they invoke the skill.",
-      "Add context: fork to the skill's frontmatter, so each replay runs in its own isolated sub-agent context.",
-      "Have the skill default to the most recent escalated ticket when no ID is given, since those are debugged most."
-    ],
-    "optionNotes": [
-      "Correct. The argument-hint frontmatter field prompts the developer for the required ticket ID when the skill is invoked without arguments.",
-      "A note in CLAUDE.md relies on developers remembering the syntax instead of prompting them at invocation time.",
-      "context: fork isolates execution context; it does not prompt for missing skill arguments.",
-      "Defaulting to an arbitrary escalated ticket still runs the replay on the wrong ticket whenever the ID is omitted."
-    ],
-    "correct": 0,
-    "answer": "argument-hint frontmatter prompts the developer for the required parameter when they invoke the skill without arguments, which is the problem described. A CLAUDE.md reminder depends on people reading and remembering it. context: fork isolates the skill's output but does nothing about the missing input. A different default still replays a ticket the developer did not ask for. Current Claude Code note (Dec 2026 docs): the skills docs describe argument-hint as a hint shown during autocomplete; it does not stop the skill running without arguments. In practice, have the skill check $ARGUMENTS and ask for the missing value. The exam guide says argument-hint prompts for required parameters, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
   },
   {
     "id": 451,
@@ -7900,28 +7117,6 @@ const EXAM_QUESTIONS = [
     "answer": "Subjective instructions like \"exercise good judgment\" and \"be cautious\" leave decision boundaries undefined, causing inconsistent escalation and refund rates. Replacing them with explicit, observable criteria—exact dollar thresholds, required evidence, and concrete triggers for escalate_to_human—directly stabilizes behavior. Stronger adjectives, zero temperature, and repeating vague text still leave the policy boundary unspecified."
   },
   {
-    "id": 478,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 1,
-    "task": "4.3",
-    "question": "At the close of every billing dispute, your support agent must emit a structured resolution record containing dispute_type, refunded_amount, and optional carrier_claim_id. Currently you ask for raw JSON in the prompt; 11% of records fail JSON parsing, and the model fabricates placeholder strings like \"N/A\" when no carrier claim exists. How should you enforce the schema?",
-    "options": [
-      "Add a regex post-processor that strips markdown fences from the model's JSON text and replaces \"N/A\" strings with empty strings.",
-      "Keep raw JSON prompting and add a note instructing the model to double-check brackets and leave missing fields blank.",
-      "Require the agent to output key-value pairs in plain text and parse them with a line-by-line splitter in your backend.",
-      "Define a forced record_resolution tool with a JSON Schema using nullable optional fields and an \"other\" enum value."
-    ],
-    "optionNotes": [
-      "Regex cleanup is brittle against varied formatting drift and does not stop the model from inventing other placeholder strings like \"none\" or \"0000\".",
-      "Prompt reminders cannot guarantee syntactically valid JSON or eliminate fabricated placeholders on optional fields.",
-      "Plain-text key-value parsing breaks on multiline values and lacks strict type or enum validation.",
-      "Correct. Forced tool_use enforces valid JSON matching the schema, nullable fields let the model emit null instead of placeholders, and \"other\" handles novel dispute types."
-    ],
-    "correct": 3,
-    "answer": "Using a dedicated record_resolution tool with forced tool_choice guarantees schema-compliant JSON output, eliminating the 11% syntax failure rate. Making optional fields like carrier_claim_id explicitly nullable prevents fabricated \"N/A\" placeholders, and adding an \"other\" enum value handles unexpected dispute types cleanly. Prompt reminders, regex cleanup, and plain-text parsers remain brittle against formatting drift. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools Precision point: a tool schema removes JSON syntax errors and prose, but only strict: true (or output_config.format) guarantees the values match the schema, and neither catches semantic errors such as totals that don't add up. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
-  },
-  {
     "id": 479,
     "category": "Prompt Engineering & Structured Output",
     "domain": "Prompt Engineering & Structured Output",
@@ -8289,33 +7484,6 @@ const EXAM_QUESTIONS = [
     "answer": "MCP resources expose read-only reference data such as OpenAPI specifications and database schema catalogs directly, letting Claude Code inspect the exact schemas it needs without burning turns on exploratory discovery tool calls. Dumping all 40 specs into a single tool call, root `CLAUDE.md`, or a `PreToolUse` hook floods context with irrelevant definitions on every session or turn."
   },
   {
-    "id": 495,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 2,
-    "task": "2.5",
-    "question": "Your team uses Claude Code to rename a deprecated `formatCurrency` helper across a TypeScript monorepo. First you need to locate every `*.spec.ts` file in the billing package, then find every line importing `formatCurrency`, and finally update one import line in a 900-line file. Which TWO built-in tool choices fit these steps? (Select TWO.)",
-    "options": [
-      "Use `Glob` with a pattern like `packages/billing/**/*.spec.ts` to discover matching filenames, and `Grep` to search file contents for `formatCurrency` imports.",
-      "Use `Grep` to enumerate all `*.spec.ts` filenames across directories, and `Glob` to locate lines inside files that reference `formatCurrency`.",
-      "Use `Write` directly on the 900-line file without reading it first so the single import line is replaced quickly.",
-      "Use `Edit` for the targeted single-line import update in the 900-line file, falling back to `Read` followed by `Write` only if duplicate lines prevent unique matching.",
-      "Use `Bash` with recursive `cat` pipelines to load every billing file into context before deciding which files reference the helper."
-    ],
-    "optionNotes": [
-      "Correct. `Glob` matches file paths by pattern and `Grep` searches file contents efficiently across the repository.",
-      "This reverses the two tools: `Glob` matches file paths and names, whereas `Grep` searches text inside files.",
-      "Calling `Write` without reading overwrites the entire 900-line file and risks dropping untouched code.",
-      "Correct. `Edit` performs surgical unique-match updates in large files, with `Read` then `Write` as the reliable fallback when matching text is not unique.",
-      "Dumping every file via `cat` floods context unnecessarily when targeted `Glob` and `Grep` searches return only relevant matches."
-    ],
-    "correct": [
-      0,
-      3
-    ],
-    "answer": "Selecting the right built-in tool keeps refactors fast and safe: `Glob` locates files by path pattern, `Grep` finds matching content lines across the codebase, and `Edit` applies targeted updates to large files with `Read` followed by `Write` as the fallback when text is non-unique. Swapping `Glob` and `Grep` misuses both tools, blind `Write` risks data loss, and `cat` pipelines bloat context. Docs note: when Edit's anchor isn't unique, the first fix in practice is a longer old_string with enough surrounding context to be unique (or replace_all if every copy should change). Read then Write is the exam guide's fallback, so pick it when it is offered."
-  },
-  {
     "id": 496,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
@@ -8678,33 +7846,6 @@ const EXAM_QUESTIONS = [
     "answer": "A `PostToolUse` hook on the search tools intercepts raw results immediately after execution and deterministically converts dates to ISO-8601 while stripping URL tracking parameters. Prompt instructions alone remain probabilistic, `PreToolUse` hooks cannot alter third-party response formats, and late title matching still exposes synthesis to duplicate sources."
   },
   {
-    "id": 512,
-    "category": "Agentic Architecture & Orchestration",
-    "domain": "Agentic Architecture & Orchestration",
-    "scenario": 3,
-    "task": "1.6",
-    "question": "Your coordinator receives a broad research request comparing grid-scale storage technologies across policy, cost trajectories, and safety incidents. Currently it splits every request into a fixed two-step sequence and waits for each subagent to finish before launching the next, causing high latency and uneven coverage. Which TWO changes best address both problems? (Select TWO.)",
-    "options": [
-      "Hard-code a static four-branch decomposition template so every incoming research topic spawns the same fixed number of subagents.",
-      "Have the coordinator decompose each request adaptively into distinct subtopics matched to the query's actual dimensions and scope.",
-      "Share one mutable conversation thread across all search subagents so they coordinate queries directly without coordinator oversight.",
-      "Launch independent subtopic workers concurrently by emitting multiple `Task` invocations within a single coordinator turn.",
-      "Route every subtopic sequentially through one generalist subagent to avoid overhead from coordinating parallel research branches."
-    ],
-    "optionNotes": [
-      "A rigid four-branch template still mismatches simple or unusually broad topics, causing either unnecessary work or missed dimensions.",
-      "Correct. Adaptive decomposition lets the coordinator tailor the number and boundaries of subtopics to the specific dimensions of the user's request.",
-      "A shared mutable thread breaks hub-and-spoke observability and causes subagents to interfere with each other's context and scope.",
-      "Correct. Emitting multiple `Task` calls in one coordinator turn runs independent subtopic workers in parallel, cutting end-to-end latency.",
-      "Sequential execution through one generalist subagent preserves the latency bottleneck and loses the benefits of specialized parallel research."
-    ],
-    "correct": [
-      1,
-      3
-    ],
-    "answer": "Adaptive decomposition ensures the coordinator partitions broad topics into distinct subtopics matched to the actual request, while emitting multiple `Task` calls in a single turn runs independent branches concurrently to reduce latency. Static templates mismatch query scope, shared mutable threads break hub-and-spoke control, and sequential execution keeps latency high. Naming note: Claude Code and the Agent SDK now call the subagent tool Agent (it was Task); the exam guide still says Task."
-  },
-  {
     "id": 513,
     "category": "Tool Design & MCP Integration",
     "domain": "Tool Design & MCP Integration",
@@ -8879,28 +8020,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 3,
     "answer": "Replacing vague quality adjectives with explicit source-credibility criteria gives the web-search subagent concrete rules for selecting primary studies and filings while excluding anonymous blogs and content farms. Arbitrary citation cuts drop good sources, abstract reminders stay ambiguous, and temperature zero controls randomness rather than editorial standards."
-  },
-  {
-    "id": 521,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 3,
-    "task": "4.3",
-    "question": "Your document-analysis subagent extracts claims with supporting URLs and publication dates for downstream synthesis. Two failures recur: occasional prose preambles break `JSON.parse`, and when an undated webpage omits a publication date, the subagent fabricates a plausible year to satisfy the required string field. How should you eliminate both issues?",
-    "options": [
-      "Keep free-text JSON prompting, strip markdown fences with a regex, and populate missing dates with a fixed `\"2025-01-01\"` fallback string.",
-      "Enforce extraction via a `tool_use` JSON schema with `tool_choice` targeting that tool, defining `publication_date` as nullable (`[\"string\", \"null\"]`) for undated sources.",
-      "Switch the subagent to emit YAML blocks in prose and instruct it to estimate the publication year from context clues whenever a date is missing.",
-      "Enforce a strict `tool_use` schema where `publication_date` is a required non-nullable ISO date string so every record carries a valid timestamp."
-    ],
-    "optionNotes": [
-      "Regex stripping still fails on unexpected prose wrappers, and inserting a fake fallback date corrupts temporal accuracy downstream.",
-      "Correct. Enforcing `tool_use` via `tool_choice` eliminates syntax/preamble failures, and making `publication_date` nullable lets the model return `null` instead of fabricating dates.",
-      "YAML in prose still risks parsing errors, and estimating missing years intentionally introduces fabricated metadata into cited reports.",
-      "A non-nullable required date field forces the model to hallucinate a plausible date whenever an undated source appears."
-    ],
-    "correct": 1,
-    "answer": "Enforcing extraction through a `tool_use` JSON schema with `tool_choice` guarantees structured output without prose wrappers, while defining `publication_date` as nullable (`[\"string\", \"null\"]`) lets the subagent report `null` instead of fabricating dates. Regex parsing remains fragile, YAML estimates invent metadata, and non-nullable fields force hallucinated timestamps. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
   },
   {
     "id": 522,
@@ -9226,28 +8345,6 @@ const EXAM_QUESTIONS = [
     "answer": "Use maintained community MCP servers for standard platforms like GitHub and Jira while reserving custom builds for the proprietary deployment registry, and share definitions in project-scoped .mcp.json with ${TOKEN} environment-variable expansion. Rebuilding standard servers wastes effort, committing tokens leaks secrets, and Bash wrappers lose typed MCP schemas."
   },
   {
-    "id": 536,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 4,
-    "task": "2.5",
-    "question": "Your developer-productivity agent must patch a deprecated crypto helper inside an unfamiliar 600-file repository, where one target file contains duplicate helper stubs that cause Edit anchor matching to fail. Which built-in tool sequence handles both discovery and modification reliably?",
-    "options": [
-      "Use Glob to load every source file in the repository into context, inspect the call graph in one pass, and run a Bash sed command to rewrite matching blocks.",
-      "Use Read sequentially across every file in src/ until the helper appears, then retry Edit with shorter single-line anchors until the duplicate stub stops conflicting.",
-      "Use Bash with find and cat to print all matching modules to stdout, then invoke Write directly on each file path without inspecting surrounding code first.",
-      "Locate call sites with Grep, inspect dependent modules incrementally via Read, and patch with Edit—switching to a full Read-and-Write replacement whenever anchor matches collide."
-    ],
-    "optionNotes": [
-      "Glob only matches file paths rather than contents, and blind sed replacements risk corrupting duplicate stubs or unrelated code.",
-      "Sequentially reading 600 files exhausts context, and shorter Edit anchors become even less unique rather than resolving ambiguity.",
-      "Dumping files through cat and calling Write blindly risks overwriting unrelated sections and defeats targeted inspection.",
-      "Correct. Grep locates references, selective Read traces imports without wasting context, and full Read plus Write cleanly resolves non-unique Edit anchors."
-    ],
-    "correct": 3,
-    "answer": "Grep finds references to the deprecated helper efficiently, selective Read traces imports without flooding context, and Edit handles unique replacements with a full Read-then-Write fallback when duplicate stubs break anchor uniqueness. Loading every file exhausts context, shorter anchors worsen collisions, and blind sed or Write calls risk corrupting code. Docs note: when Edit's anchor isn't unique, the first fix in practice is a longer old_string with enough surrounding context to be unique (or replace_all if every copy should change). Read then Write is the exam guide's fallback, so pick it when it is offered."
-  },
-  {
     "id": 537,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
@@ -9334,50 +8431,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 3,
     "answer": "Using Claude Code headlessly with -p, --output-format json, and --json-schema runs non-interactively in CI and guarantees structured, schema-validated output for the dashboard. Expect-script scraping is brittle, --resume accumulates stale history across weeks, and piping unvalidated plan-mode stdout breaks automated ingestion."
-  },
-  {
-    "id": 541,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 4,
-    "task": "4.3",
-    "question": "Your developer-productivity agent generates JSON dependency maps for legacy repositories, but prose-only JSON instructions occasionally return malformed syntax or invent fake owner names and deprecation dates for undocumented modules. How should you enforce reliable structured output?",
-    "options": [
-      "Enforce the dependency map through a tool_use output schema with strict types while marking owner and deprecation_date optional or nullable so Claude omits unknown metadata.",
-      "Keep free-form text generation with stricter prose rules demanding valid JSON, then strip markdown code fences with a regular expression before parsing.",
-      "Define a tool_use schema where every metadata field including owner and deprecation_date is required and non-nullable so every module record looks complete.",
-      "Ask Claude to emit YAML tables instead of JSON and run a post-processing script that populates missing owner fields with the repository's latest git committer."
-    ],
-    "optionNotes": [
-      "Correct. tool_use enforces valid JSON structure while optional or nullable fields prevent the model from fabricating owners or dates for undocumented modules.",
-      "Prose-only JSON instructions still allow syntax errors and do not stop the model from guessing missing metadata.",
-      "Making unknown metadata required forces the model to hallucinate placeholder owners and dates just to satisfy schema constraints.",
-      "Switching to YAML does not enforce schema structure, and guessing owners from the latest committer injects inaccurate provenance."
-    ],
-    "correct": 0,
-    "answer": "Using tool_use enforces syntactically valid structured output, and making uncertain fields like owner and deprecation_date optional or nullable prevents Claude from fabricating values for undocumented modules. Prose instructions still risk malformed JSON, required non-nullable fields force hallucination, and YAML plus git-committer heuristics corrupt accuracy. Precision point: a tool schema removes JSON syntax errors and prose, but only strict: true (or output_config.format) guarantees the values match the schema, and neither catches semantic errors such as totals that don't add up. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
-  },
-  {
-    "id": 542,
-    "category": "Prompt Engineering & Structured Output",
-    "domain": "Prompt Engineering & Structured Output",
-    "scenario": 4,
-    "task": "4.4",
-    "question": "Your boilerplate-generator agent produces Kubernetes deployment manifests checked by a local JSON Schema validator. Roughly 8% of generated configs fail validation due to mismatched port types or missing resource keys. What retry architecture fixes these failures most reliably?",
-    "options": [
-      "Re-run the identical generation prompt from scratch with higher temperature up to five times until one candidate happens to pass the JSON Schema validator.",
-      "Send only the schema error message back to Claude in a fresh stateless call without the invalid manifest or service source so the retry prompt stays short.",
-      "Run a bounded validation-retry loop that passes the service source context, the invalid manifest, and the exact schema validation error back to Claude for targeted correction.",
-      "Downgrade the JSON Schema validator to emit warnings instead of errors so generated manifests pass automation and engineers repair them during pull-request review."
-    ],
-    "optionNotes": [
-      "Blindly resampling from scratch with higher temperature wastes tokens and gives Claude no diagnostic signal about what failed validation.",
-      "Sending only the error string without the invalid manifest or source context leaves Claude unable to see which fields need fixing.",
-      "Correct. Providing the original context, invalid config, and exact validation error gives Claude everything needed to repair the specific defect on retry.",
-      "Weakening validation pushes broken boilerplate onto engineers and defeats the purpose of automated schema enforcement."
-    ],
-    "correct": 2,
-    "answer": "A bounded validation-retry loop that supplies the source context, the failed manifest, and the exact schema error gives Claude concrete feedback to fix mismatched types or missing keys accurately. Blind resampling wastes turns, error-only stateless calls lack the broken artifact, and relaxing validation leaks invalid configs to engineers. Docs note: mismatched types and missing required keys are what structured outputs prevent at the source (output_config.format, or tools with strict: true), so on current models you would add that first and keep the retry loop for checks a schema cannot express. For the exam, the retry-loop answer above follows the exam guide. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs"
   },
   {
     "id": 543,
@@ -9652,28 +8705,6 @@ const EXAM_QUESTIONS = [
     ],
     "correct": 0,
     "answer": "Committing a project-scoped .mcp.json with ${GITHUB_TOKEN} environment-variable expansion shares one consistent MCP configuration across CI runners and local checkouts while keeping secrets out of version control. Interactive setup breaks automation, committing tokens with prompt guardrails violates security policy, and syncing user-level ~/.claude.json across ephemeral containers is fragile."
-  },
-  {
-    "id": 555,
-    "category": "Claude Code Configuration & Workflows",
-    "domain": "Claude Code Configuration & Workflows",
-    "scenario": 5,
-    "task": "3.2",
-    "question": "Your CI pipeline and developers both need a reusable pull-request pre-review workflow that inspects diffs, checks migration safety, and outputs a markdown checklist while guaranteeing it can never edit source files or execute shell commands. How should you package this capability in the repository?",
-    "options": [
-      "Install the checklist under ~/.claude/skills/ on the CI runner image and remind developers in repository documentation not to modify files.",
-      "Place the entire pre-review checklist in the root CLAUDE.md so it loads on every coding task and instruct Claude to avoid edits.",
-      "Attach a PostToolUse hook that runs git checkout to discard workspace edits whenever Claude modifies files during a pre-review run.",
-      "Create a project skill in .claude/skills/ whose SKILL.md frontmatter restricts allowed-tools to read-only inspection tools."
-    ],
-    "optionNotes": [
-      "User-level ~/.claude/skills/ is not shared via git with developers, and prose reminders do not enforce read-only execution.",
-      "Loading a specialized checklist in root CLAUDE.md adds noise to unrelated coding tasks and relies on prose rather than tool restrictions.",
-      "Reverting edits after the fact does not block shell commands with external side effects and wastes turns undoing unauthorized writes.",
-      "Correct. A project skill in .claude/skills/ is shared through version control, invoked on demand, and enforces read-only guardrails via allowed-tools."
-    ],
-    "correct": 3,
-    "answer": "Packaging the checklist as a project skill in .claude/skills/ shares one version-controlled workflow across CI and local checkouts while loading it on demand, and setting allowed-tools in SKILL.md frontmatter enforces read-only access programmatically. User-level skills do not travel with the repo, root CLAUDE.md bloats every task, and reverting edits after execution cannot block shell side effects. Current Claude Code note (Dec 2026 docs): a skill's allowed-tools field pre-approves the listed tools so they run without a permission prompt. It does not block other tools, which stay available under your normal permission settings. To remove a tool while the skill runs, use the disallowed-tools field (or a permissions deny rule). The exam guide describes allowed-tools as restricting tool access, so keep the answer above for the exam. Source: code.claude.com/docs/en/skills"
   },
   {
     "id": 556,
@@ -10153,28 +9184,6 @@ const EXAM_QUESTIONS = [
     "answer": "Returning structured error metadata alongside isError: true—specifically fields like errorCategory and isRetryable—lets the extraction agent make accurate recovery decisions: retrying transient OCR timeouts while immediately escalating corrupt or password-protected PDFs. Clearing isError masks failures as empty data, blind server retries waste time on permanent errors, and string-encoded codes are brittle."
   },
   {
-    "id": 577,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 6,
-    "task": "2.3",
-    "question": "Your extraction pipeline runs in two phases: first, every uploaded file must pass through extract_metadata to record its language and page count; second, Claude must call whichever of four document-type extraction tools fits the content without ever returning plain prose. Which tool_choice configuration enforces both phases?",
-    "options": [
-      "Keep tool_choice set to \"auto\" on both phases and instruct Claude in the system prompt to call extract_metadata before any extractor.",
-      "Set tool_choice to \"any\" on the first phase so metadata runs first, then switch to \"auto\" on the second phase for document selection.",
-      "Force extract_metadata by name on the first phase, then set tool_choice to \"any\" on the second phase to guarantee a document-type tool call.",
-      "Force all five tools in a single parallel tool_choice array on the first turn and discard results from the four non-matching extractors."
-    ],
-    "optionNotes": [
-      "\"auto\" allows the model to skip tools or reply in plain prose, so neither the mandatory first step nor the prose-free second step is enforced.",
-      "\"any\" on phase one does not guarantee extract_metadata is chosen, and \"auto\" on phase two permits plain-text responses instead of a tool call.",
-      "Correct. Forcing a named tool guarantees extract_metadata runs first, and \"any\" guarantees one of the four document extractors runs without prose.",
-      "tool_choice cannot force an array of five tools simultaneously, and running all extractors on every file wastes compute and violates ordering."
-    ],
-    "correct": 2,
-    "answer": "Forcing tool_choice to the specific tool extract_metadata guarantees the prerequisite metadata step executes first. Switching tool_choice to \"any\" on the second turn guarantees Claude invokes one of the four document-type extraction tools while letting the model choose the right schema. Using \"auto\" allows prose replies, and \"any\" on phase one cannot enforce a specific prerequisite tool. Current API note (Dec 2026 docs): forced tool_choice (\"any\" or a named tool) returns a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.1/5.2 and Mythos 5.1/5.2, and fails with manual extended thinking. On those models use tool_choice \"auto\" with strict: true tools, or output_config.format when the whole response must be fixed JSON. For the exam, keep the answer above: it follows the exam guide. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
-  },
-  {
     "id": 578,
     "category": "Claude Code Configuration & Workflows",
     "domain": "Claude Code Configuration & Workflows",
@@ -10594,28 +9603,6 @@ const EXAM_QUESTIONS = [
       1
     ],
     "answer": "Deterministic enforcement in Claude Code comes from permission rules and hooks. A deny rule beats any allow rule, and a blocking PreToolUse hook (exit code 2) stops the call before permissions are evaluated. Source: code.claude.com/docs/en/permissions."
-  },
-  {
-    "id": 9007,
-    "category": "Tool Design & MCP Integration",
-    "domain": "Tool Design & MCP Integration",
-    "scenario": 6,
-    "task": "2.3",
-    "question": "To make extract_metadata run first, you send turn 1 with tool_choice {\"type\": \"tool\", \"name\": \"extract_metadata\"}. Your harness reuses the same request settings on turn 2, and Claude calls extract_metadata again instead of an enrichment tool. Why, and what is the fix?",
-    "options": [
-      "tool_choice applies to each request, so turn 2 forced the same tool again; switch to \"auto\" or \"any\" once the prerequisite has run.",
-      "Claude didn't receive the first tool_result, so it retried; the forcing itself is fine on every turn.",
-      "A forced tool stays locked for the whole conversation, so you must start a new conversation for enrichment.",
-      "Enrichment tools can't be called after a forced call; merge them into extract_metadata."
-    ],
-    "optionNotes": [
-      "Correct. Forcing pins the call for that request only. Force the prerequisite on the first call, then relax tool_choice for the dependent steps.",
-      "A missing tool_result causes other problems, but here the request itself forced the same tool.",
-      "There is no conversation-wide lock; each request carries its own tool_choice.",
-      "Merging tools blurs responsibilities and isn't needed; change tool_choice per turn."
-    ],
-    "correct": 0,
-    "answer": "tool_choice is a per-request setting. The sequencing pattern is: force the prerequisite tool by name on the first call, then use \"any\" (must call some tool) or \"auto\" for later steps. The same idea appears in the exam guide: force extract_metadata first, then process later steps. Current API note: on Opus 5.5, Sonnet 5.5, Fable 5.x and Mythos 5.x forced tool_choice returns 400, so the harness calls the prerequisite itself or a hook blocks dependent tools until it has run. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
   },
   {
     "id": 9008,
