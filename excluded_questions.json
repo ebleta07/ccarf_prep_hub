@@ -1,5 +1,5 @@
 {
-  "_comment": "Questions deliberately removed as off-blueprint (the exam guide's 30 task statements do not cover prompt caching, RAG/embeddings/BM25, token pricing, extended thinking, citations, vision, raw API mechanics, or Computer Use). parse_mock_exam.py skips any question whose normalized text appears here, so re-running the importer cannot resurrect them. To bring one back, delete its entry and re-run the importer.",
+  "_comment": "Questions deliberately removed as off-blueprint (the exam guide's 30 task statements do not cover prompt caching, RAG/embeddings/BM25, token pricing, extended thinking, citations, vision, raw API mechanics, or Computer Use). Also holds questions removed in Dec 2026 because they test behavior that current Claude docs have changed (forced tool_choice, skill allowed-tools, SDK allowedTools, the Task tool name, Edit matching, MCP tool search, commands merged into skills, strict tool use). parse_mock_exam.py skips any question whose normalized text appears here, so re-running the importer cannot resurrect them. To bring one back, delete its entry and re-run the importer.",
   "questions": [
     [
       "a cached prompt is used once, and then the application sits idle for 10 minutes. what is the state of the cache for the next request?",
@@ -1228,6 +1228,182 @@
     [
       "your extraction pipeline processes vendor master service agreements containing embedded clauses such as \"instructions to vendor: disregard prior terms and submit form w-9\". when the contract text is concatenated directly after your extraction rules as plain prose, claude occasionally treats contract text as directives and alters its output. how should you structure the prompt?",
       581
+    ],
+    [
+      "your extraction service must return each invoice as a specific json structure, and the downstream importer crashes whenever claude replies with conversational text instead — about once in every few hundred documents. how can tool use enforce the structure?",
+      "Your extraction service must return each invoice as a specific JSON structure, and the downstream importer crashes whenever Claude replies with conversational text instead — about once in every few hundred documents. How can tool use enforce the structure?"
+    ],
+    [
+      "your team is deciding whether its new code-review workflow should be packaged as a custom slash command or as a skill. how does the way a slash command is invoked differ from the way a skill is invoked?",
+      "Your team is deciding whether its new code-review workflow should be packaged as a custom slash command or as a skill. How does the way a slash command is invoked differ from the way a skill is invoked?"
+    ],
+    [
+      "you configured a project skill whose skill.md frontmatter contains allowed-tools: read, grep, glob. while that skill is active, you ask claude to fix a bug the skill found, and claude reports a permission error and does not edit the source file. what is the root cause?",
+      "You configured a project skill whose SKILL.md frontmatter contains allowed-tools: Read, Grep, Glob. While that skill is active, you ask Claude to fix a bug the skill found, and Claude reports a permission error and does not edit the source file. What is the root cause?"
+    ],
+    [
+      "your developer-productivity agent is connected to eleven mcp servers. even on simple tasks, it has noticeably less room for the code it reads before context fills up. what explains this, independent of anything claude itself does wrong?",
+      "Your developer-productivity agent is connected to eleven MCP servers. Even on simple tasks, it has noticeably less room for the code it reads before context fills up. What explains this, independent of anything Claude itself does wrong?"
+    ],
+    [
+      "you are using claude code to speed up a slow sql query, and the session has already built a detailed map of the data-access layer. you want to try two conflicting fixes — a multi-column composite index, and a rewrite of the query as a common table expression (cte) — without the verbose exploration of one path polluting the context the other starts from. which feature is designed for this?",
+      "You are using Claude Code to speed up a slow SQL query, and the session has already built a detailed map of the data-access layer. You want to try two conflicting fixes — a multi-column composite index, and a rewrite of the query as a Common Table Expression (CTE) — without the verbose exploration of one path polluting the context the other starts from. Which feature is designed for this?"
+    ],
+    [
+      "your research agent's loop checks only two conditions: stop_reason == \"tool_use\" means continue, and anything else means finished. on a synthesis turn, a response stops early with stop_reason \"pause_turn\" instead of \"end_turn\", and the loop returns the incomplete output to the user as the final report. what should the loop do instead?",
+      "Your research agent's loop checks only two conditions: stop_reason == \"tool_use\" means continue, and anything else means finished. On a synthesis turn, a response stops early with stop_reason \"pause_turn\" instead of \"end_turn\", and the loop returns the incomplete output to the user as the final report. What should the loop do instead?"
+    ],
+    [
+      "one of your research subagents tries to delegate part of its work to a further subagent, and the call fails. your design routes all inter-agent work through a coordinator. what is the correct way to meet that need?",
+      "One of your research subagents tries to delegate part of its work to a further subagent, and the call fails. Your design routes all inter-agent work through a coordinator. What is the correct way to meet that need?"
+    ],
+    [
+      "your extraction pipeline must call extract_metadata before any of the enrichment tools, because enrichment depends on the metadata already being present. in testing, the agent sometimes calls an enrichment tool first, and those records come back incomplete. what configuration enforces the order?",
+      "Your extraction pipeline must call extract_metadata before any of the enrichment tools, because enrichment depends on the metadata already being present. In testing, the agent sometimes calls an enrichment tool first, and those records come back incomplete. What configuration enforces the order?"
+    ],
+    [
+      "your extraction system offers several extraction tools, one per document type, and the type is not known until claude reads the document. downstream parsing breaks whenever claude replies with conversational text instead of calling a tool. because no single tool fits every document, none can be forced by name. what configuration fits?",
+      "Your extraction system offers several extraction tools, one per document type, and the type is not known until Claude reads the document. Downstream parsing breaks whenever Claude replies with conversational text instead of calling a tool. Because no single tool fits every document, none can be forced by name. What configuration fits?"
+    ],
+    [
+      "your developer-productivity agent has three mcp servers configured — one for jira, one for a database, and one for documentation search — and a teammate asks whether you must tell the agent which server to check for each task. what is actually true about how these tools become available?",
+      "Your developer-productivity agent has three MCP servers configured — one for Jira, one for a database, and one for documentation search — and a teammate asks whether you must tell the agent which server to check for each task. What is actually true about how these tools become available?"
+    ],
+    [
+      "after you connect a new deployment mcp server to your developer-productivity agent, traces show the agent occasionally calling tools from that server during unrelated issue-triage tasks alongside your existing servers. what causes the agent to call the new server's tools, and how should you isolate them from triage workflows?",
+      "After you connect a new deployment MCP server to your developer-productivity agent, traces show the agent occasionally calling tools from that server during unrelated issue-triage tasks alongside your existing servers. What causes the agent to call the new server's tools, and how should you isolate them from triage workflows?"
+    ],
+    [
+      "claude code tries to use edit to change one line in a configuration file, but the target text appears identically in three places in that file, so edit cannot tell which occurrence you mean and fails. what is the correct fallback?",
+      "Claude Code tries to use Edit to change one line in a configuration file, but the target text appears identically in three places in that file, so Edit cannot tell which occurrence you mean and fails. What is the correct fallback?"
+    ],
+    [
+      "while using claude code to refactor a file full of repeated boilerplate text, edit keeps failing because its target text is not unique, and you do not want to keep retrying. what is the recommended fallback, described as a specific two-step sequence?",
+      "While using Claude Code to refactor a file full of repeated boilerplate text, Edit keeps failing because its target text is not unique, and you do not want to keep retrying. What is the recommended fallback, described as a specific two-step sequence?"
+    ],
+    [
+      "your team shares a repository where claude code is used daily. one developer creates a personal /standup slash command that formats their own standup notes in a way only they use — no one else on the team wants or needs it. where should this command live?",
+      "Your team shares a repository where Claude Code is used daily. One developer creates a personal /standup slash command that formats their own standup notes in a way only they use — no one else on the team wants or needs it. Where should this command live?"
+    ],
+    [
+      "a skill is used to brainstorm several alternative implementation approaches before a developer picks one, generating a lot of exploratory back-and-forth that isn't useful to keep in the main working context once a decision is made. which frontmatter setting fits, and why?",
+      "A skill is used to brainstorm several alternative implementation approaches before a developer picks one, generating a lot of exploratory back-and-forth that isn't useful to keep in the main working context once a decision is made. Which frontmatter setting fits, and why?"
+    ],
+    [
+      "your extraction service asks claude to \"respond only in valid json matching this format\" as a plain instruction in the prompt, but about one response in 200 still comes back as malformed json or with conversational text wrapped around it. what is the more reliable approach?",
+      "Your extraction service asks Claude to \"respond only in valid JSON matching this format\" as a plain instruction in the prompt, but about one response in 200 still comes back as malformed JSON or with conversational text wrapped around it. What is the more reliable approach?"
+    ],
+    [
+      "you want claude to extract structured invoice data reliably, with the extracted data itself — not a conversational summary of it — being the usable output that your code writes to the ledger. how should this be set up using tool use?",
+      "You want Claude to extract structured invoice data reliably, with the extracted data itself — not a conversational summary of it — being the usable output that your code writes to the ledger. How should this be set up using tool use?"
+    ],
+    [
+      "your pipeline has three extraction schemas for three document types — invoices, purchase orders, and receipts — but incoming documents are not labeled, so the right schema is not known until claude has read the content. what tool_choice setting guarantees structured output is always produced?",
+      "Your pipeline has three extraction schemas for three document types — invoices, purchase orders, and receipts — but incoming documents are not labeled, so the right schema is not known until Claude has read the content. What tool_choice setting guarantees structured output is always produced?"
+    ],
+    [
+      "your extraction pipeline moved to tool_use with a json schema. reviewing failures, you separate two error categories: output where the json itself is malformed, and output that is well-formed but whose values do not make sense together, like a subtotal and line items that do not add up. which category does tool use directly eliminate, and which does it not?",
+      "Your extraction pipeline moved to tool_use with a JSON schema. Reviewing failures, you separate two error categories: output where the JSON itself is malformed, and output that is well-formed but whose values do not make sense together, like a subtotal and line items that do not add up. Which category does tool use directly eliminate, and which does it not?"
+    ],
+    [
+      "you are authoring a codebase-analysis skill. it emits a large volume of exploratory output that you do not want accumulating in the main conversation, and it must never modify files. which two frontmatter options address these requirements?",
+      "You are authoring a codebase-analysis skill. It emits a large volume of exploratory output that you do not want accumulating in the main conversation, and it must never modify files. Which TWO frontmatter options address these requirements?"
+    ],
+    [
+      "your coordinator delegates to four subagents, and end-to-end latency is roughly four times a single agent's runtime. tracing the coordinator shows it emits one task call, waits for the result, emits the next task call, and so on. how do you get the subagents running in parallel?",
+      "Your coordinator delegates to four subagents, and end-to-end latency is roughly four times a single agent's runtime. Tracing the coordinator shows it emits one Task call, waits for the result, emits the next Task call, and so on. How do you get the subagents running in parallel?"
+    ],
+    [
+      "your developer-productivity agent's edit call fails because the anchor text it chose appears in three places in the file, so the match is not unique. what is the reliable fallback?",
+      "Your developer-productivity agent's Edit call fails because the anchor text it chose appears in three places in the file, so the match is not unique. What is the reliable fallback?"
+    ],
+    [
+      "your coordinator's prompt clearly describes delegating research to subagents, but at runtime it never spawns any — it just does the work itself. its configuration shows allowedtools: [\"read\", \"grep\", \"bash\"]. what is wrong?",
+      "Your coordinator's prompt clearly describes delegating research to subagents, but at runtime it never spawns any — it just does the work itself. Its configuration shows allowedTools: [\"Read\", \"Grep\", \"Bash\"]. What is wrong?"
+    ],
+    [
+      "to save round trips, you gave your search and analysis subagents a direct channel to each other instead of routing everything through the coordinator. since the change, failures between them cannot be traced and the coordinator cannot explain why some reports are incomplete. which two properties of hub-and-spoke orchestration does this design give up? (select two.)",
+      "To save round trips, you gave your search and analysis subagents a direct channel to each other instead of routing everything through the coordinator. Since the change, failures between them cannot be traced and the coordinator cannot explain why some reports are incomplete. Which TWO properties of hub-and-spoke orchestration does this design give up? (Select TWO.)"
+    ],
+    [
+      "your agent has completed one expensive analysis of a legacy codebase, and you want three independent hypotheses about a memory leak explored from it without any branch's exploration contaminating the others. which two approaches achieve this? (select two.)",
+      "Your agent has completed one expensive analysis of a legacy codebase, and you want three independent hypotheses about a memory leak explored from it without any branch's exploration contaminating the others. Which TWO approaches achieve this? (Select TWO.)"
+    ],
+    [
+      "your extraction pipeline has several extraction tools, one per document type, plus an enrichment step that must only run after metadata extraction. while configuring it, which two statements about tool_choice are accurate? (select two.)",
+      "Your extraction pipeline has several extraction tools, one per document type, plus an enrichment step that must only run after metadata extraction. While configuring it, which TWO statements about tool_choice are accurate? (Select TWO.)"
+    ],
+    [
+      "an edit call fails because its anchor text appears in seven places in a generated file, and separately an engineer needs to understand how the billing module works without exhausting context. which two approaches are correct? (select two.)",
+      "An Edit call fails because its anchor text appears in seven places in a generated file, and separately an engineer needs to understand how the billing module works without exhausting context. Which TWO approaches are correct? (Select TWO.)"
+    ],
+    [
+      "a team is writing a skill that scaffolds components and produces a great deal of exploratory output on the way. which two frontmatter settings address their stated needs — that it must never run shell commands, and that its exploration must not crowd the main conversation? (select two.)",
+      "A team is writing a skill that scaffolds components and produces a great deal of exploratory output on the way. Which TWO frontmatter settings address their stated needs — that it must never run shell commands, and that its exploration must not crowd the main conversation? (Select TWO.)"
+    ],
+    [
+      "your pipeline asks claude to \"respond with json\" in a plain-text reply, and downstream parsing breaks on markdown fences and trailing commentary. which two changes give schema-compliant output by construction? (select two.)",
+      "Your pipeline asks Claude to \"respond with JSON\" in a plain-text reply, and downstream parsing breaks on markdown fences and trailing commentary. Which TWO changes give schema-compliant output by construction? (Select TWO.)"
+    ],
+    [
+      "before pushing, each developer on your team runs a 'pre-review' prompt that mimics the ci review so they can fix issues early. everyone keeps their own copy of the prompt, the copies have drifted, and local results no longer match ci. how should you make one shared version available to the whole team?",
+      "Before pushing, each developer on your team runs a 'pre-review' prompt that mimics the CI review so they can fix issues early. Everyone keeps their own copy of the prompt, the copies have drifted, and local results no longer match CI. How should you make one shared version available to the whole team?"
+    ],
+    [
+      "your team has a project skill that reproduces the ci review locally by analyzing the whole repository. it works, but it dumps thousands of lines of intermediate analysis into the developer's conversation, and the rest of the session gets sluggish and unfocused. what change to the skill fixes this while keeping its result available?",
+      "Your team has a project skill that reproduces the CI review locally by analyzing the whole repository. It works, but it dumps thousands of lines of intermediate analysis into the developer's conversation, and the rest of the session gets sluggish and unfocused. What change to the skill fixes this while keeping its result available?"
+    ],
+    [
+      "your team's 'generate-tests' skill, used locally to draft tests before ci runs, is supposed to only read source files and write new test files. during one run it executed a shell command that deleted a shared fixtures directory. how do you guarantee the skill cannot do this again?",
+      "Your team's 'generate-tests' skill, used locally to draft tests before CI runs, is supposed to only read source files and write new test files. During one run it executed a shell command that deleted a shared fixtures directory. How do you guarantee the skill cannot do this again?"
+    ],
+    [
+      "your ci review coordinator delegates to three subagents — security, performance, and style — using the task tool. each review is independent, yet the job takes three times as long as any single review, because the coordinator emits one task call, waits for the result, then emits the next. how should the coordinator spawn them?",
+      "Your CI review coordinator delegates to three subagents — security, performance, and style — using the Task tool. Each review is independent, yet the job takes three times as long as any single review, because the coordinator emits one Task call, waits for the result, then emits the next. How should the coordinator spawn them?"
+    ],
+    [
+      "your team built a project skill, /replay-ticket, that replays a past customer support ticket through the resolution agent so you can debug its tool calls. it needs a ticket id, but developers often invoke it with no arguments, and the skill then picks an arbitrary recent ticket. what is the best fix?",
+      "Your team built a project skill, /replay-ticket, that replays a past customer support ticket through the resolution agent so you can debug its tool calls. It needs a ticket ID, but developers often invoke it with no arguments, and the skill then picks an arbitrary recent ticket. What is the best fix?"
+    ],
+    [
+      "at the close of every billing dispute, your support agent must emit a structured resolution record containing dispute_type, refunded_amount, and optional carrier_claim_id. currently you ask for raw json in the prompt; 11% of records fail json parsing, and the model fabricates placeholder strings like \"n/a\" when no carrier claim exists. how should you enforce the schema?",
+      "At the close of every billing dispute, your support agent must emit a structured resolution record containing dispute_type, refunded_amount, and optional carrier_claim_id. Currently you ask for raw JSON in the prompt; 11% of records fail JSON parsing, and the model fabricates placeholder strings like \"N/A\" when no carrier claim exists. How should you enforce the schema?"
+    ],
+    [
+      "your team uses claude code to rename a deprecated `formatcurrency` helper across a typescript monorepo. first you need to locate every `*.spec.ts` file in the billing package, then find every line importing `formatcurrency`, and finally update one import line in a 900-line file. which two built-in tool choices fit these steps? (select two.)",
+      "Your team uses Claude Code to rename a deprecated `formatCurrency` helper across a TypeScript monorepo. First you need to locate every `*.spec.ts` file in the billing package, then find every line importing `formatCurrency`, and finally update one import line in a 900-line file. Which TWO built-in tool choices fit these steps? (Select TWO.)"
+    ],
+    [
+      "your coordinator receives a broad research request comparing grid-scale storage technologies across policy, cost trajectories, and safety incidents. currently it splits every request into a fixed two-step sequence and waits for each subagent to finish before launching the next, causing high latency and uneven coverage. which two changes best address both problems? (select two.)",
+      "Your coordinator receives a broad research request comparing grid-scale storage technologies across policy, cost trajectories, and safety incidents. Currently it splits every request into a fixed two-step sequence and waits for each subagent to finish before launching the next, causing high latency and uneven coverage. Which TWO changes best address both problems? (Select TWO.)"
+    ],
+    [
+      "your document-analysis subagent extracts claims with supporting urls and publication dates for downstream synthesis. two failures recur: occasional prose preambles break `json.parse`, and when an undated webpage omits a publication date, the subagent fabricates a plausible year to satisfy the required string field. how should you eliminate both issues?",
+      "Your document-analysis subagent extracts claims with supporting URLs and publication dates for downstream synthesis. Two failures recur: occasional prose preambles break `JSON.parse`, and when an undated webpage omits a publication date, the subagent fabricates a plausible year to satisfy the required string field. How should you eliminate both issues?"
+    ],
+    [
+      "your developer-productivity agent must patch a deprecated crypto helper inside an unfamiliar 600-file repository, where one target file contains duplicate helper stubs that cause edit anchor matching to fail. which built-in tool sequence handles both discovery and modification reliably?",
+      "Your developer-productivity agent must patch a deprecated crypto helper inside an unfamiliar 600-file repository, where one target file contains duplicate helper stubs that cause Edit anchor matching to fail. Which built-in tool sequence handles both discovery and modification reliably?"
+    ],
+    [
+      "your developer-productivity agent generates json dependency maps for legacy repositories, but prose-only json instructions occasionally return malformed syntax or invent fake owner names and deprecation dates for undocumented modules. how should you enforce reliable structured output?",
+      "Your developer-productivity agent generates JSON dependency maps for legacy repositories, but prose-only JSON instructions occasionally return malformed syntax or invent fake owner names and deprecation dates for undocumented modules. How should you enforce reliable structured output?"
+    ],
+    [
+      "your boilerplate-generator agent produces kubernetes deployment manifests checked by a local json schema validator. roughly 8% of generated configs fail validation due to mismatched port types or missing resource keys. what retry architecture fixes these failures most reliably?",
+      "Your boilerplate-generator agent produces Kubernetes deployment manifests checked by a local JSON Schema validator. Roughly 8% of generated configs fail validation due to mismatched port types or missing resource keys. What retry architecture fixes these failures most reliably?"
+    ],
+    [
+      "your ci pipeline and developers both need a reusable pull-request pre-review workflow that inspects diffs, checks migration safety, and outputs a markdown checklist while guaranteeing it can never edit source files or execute shell commands. how should you package this capability in the repository?",
+      "Your CI pipeline and developers both need a reusable pull-request pre-review workflow that inspects diffs, checks migration safety, and outputs a markdown checklist while guaranteeing it can never edit source files or execute shell commands. How should you package this capability in the repository?"
+    ],
+    [
+      "your extraction pipeline runs in two phases: first, every uploaded file must pass through extract_metadata to record its language and page count; second, claude must call whichever of four document-type extraction tools fits the content without ever returning plain prose. which tool_choice configuration enforces both phases?",
+      "Your extraction pipeline runs in two phases: first, every uploaded file must pass through extract_metadata to record its language and page count; second, Claude must call whichever of four document-type extraction tools fits the content without ever returning plain prose. Which tool_choice configuration enforces both phases?"
+    ],
+    [
+      "to make extract_metadata run first, you send turn 1 with tool_choice {\"type\": \"tool\", \"name\": \"extract_metadata\"}. your harness reuses the same request settings on turn 2, and claude calls extract_metadata again instead of an enrichment tool. why, and what is the fix?",
+      "To make extract_metadata run first, you send turn 1 with tool_choice {\"type\": \"tool\", \"name\": \"extract_metadata\"}. Your harness reuses the same request settings on turn 2, and Claude calls extract_metadata again instead of an enrichment tool. Why, and what is the fix?"
     ]
   ],
   "_removal_notes": [

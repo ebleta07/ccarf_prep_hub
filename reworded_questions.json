@@ -1108,6 +1108,22 @@
     [
       "you are defining escalation triggers for the support agent. which two situations should escalate to a human immediately?",
       303
+    ],
+    [
+      "a developer is unclear on who actually executes a tool call in the claude api's tool use flow. when claude decides to use a tool, what actually happens?",
+      26
+    ],
+    [
+      "after executing a tool, a developer appends the tool's raw output as a new user-role text message rather than as a properly formatted tool_result content block tied to the original tool_use id. claude begins responding inconsistently, sometimes ignoring the tool output entirely. what's the fix?",
+      93
+    ],
+    [
+      "your ci review job runs again each time new commits are pushed to a pull request. on re-runs, it re-posts the same issues it reported last time that the author has not yet addressed, so the pr fills up with duplicate comments. what should the ci setup include to prevent this?",
+      220
+    ],
+    [
+      "a customer gives your support agent their name and city, and get_customer returns three accounts that could match. the agent picks the account with the most recent activity, assumes it is the right one, and proceeds. what is the issue with this approach?",
+      278
     ]
   ]
 }
