@@ -9691,5 +9691,1559 @@
     ],
     "correct": 0,
     "answer": "Systematic exploration means: locate with Glob (file paths) and Grep (contents), start from entry points, then Read selectively and follow the trail, keeping notes so findings survive. Broad matches are a signal to refine the search, not to read everything. For very broad discovery, an Explore subagent keeps the noise out of the main context. Sources: code.claude.com/docs/en/best-practices, code.claude.com/docs/en/sub-agents"
+  },
+  {
+    "id": 9012,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.3",
+    "question": "An invoice pipeline sent tool_choice {\"type\": \"tool\", \"name\": \"extract_invoice\"}. After moving to Claude Sonnet 5.5 every request returns HTTP 400. Which change keeps schema-valid output with the least rework?",
+    "options": [
+      "Prefill the assistant turn with an opening brace so the reply starts as JSON.",
+      "Keep the forced choice and add \"Always call extract_invoice\" to the system prompt as a backup.",
+      "Change tool_choice to {\"type\": \"any\"}, so Claude still must call one of the provided tools.",
+      "Switch to tool_choice auto with strict: true on the tool, or use output_config.format."
+    ],
+    "optionNotes": [
+      "Prefilling is incompatible with JSON outputs, and it never guaranteed the schema anyway.",
+      "The 400 comes from the tool_choice value itself; prompt wording can't fix it.",
+      "any is also forced tool use, so Sonnet 5.5 returns the same 400.",
+      "Correct. Sonnet 5.5 rejects forced tool choice. The docs point to auto plus strict tool use, or structured outputs, for guaranteed schema-valid results."
+    ],
+    "correct": 3,
+    "answer": "Sonnet 5.5 rejects forced tool choice. The docs point to auto plus strict tool use, or structured outputs, for guaranteed schema-valid results. The exam guide (July 2026) still teaches forced tool_choice. On the exam, a model-agnostic question about guaranteeing a specific extraction tool is keyed to forced tool_choice. In real code on the newest models, use auto + strict. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools."
+  },
+  {
+    "id": 9013,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.3",
+    "question": "Your UI shows Claude's one-line explanation before each tool call. After you set tool_choice to {\"type\": \"any\"}, the explanations disappear. Why?",
+    "options": [
+      "With any or tool, the API starts the response with a tool call, so no text comes first.",
+      "The responses hit max_tokens before Claude could write the explanation.",
+      "any tells Claude to answer in JSON only, so prose is filtered out by the API.",
+      "any turns on strict mode for every tool, and strict mode removes text blocks from the response."
+    ],
+    "optionNotes": [
+      "Correct. The docs say Claude doesn't emit an explanation before tool_use blocks under any or tool, even if asked. Use auto plus an instruction if you want the text.",
+      "That would show stop_reason max_tokens and isn't caused by the tool_choice change.",
+      "any only requires that some tool is called; it has nothing to do with JSON outputs.",
+      "strict is a separate setting on each tool and doesn't remove text."
+    ],
+    "correct": 0,
+    "answer": "The docs say Claude doesn't emit an explanation before tool_use blocks under any or tool, even if asked. Use auto plus an instruction if you want the text. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools."
+  },
+  {
+    "id": 9014,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.3",
+    "question": "Your schema has a status enum [\"Needs review\", \"Auto approved\"]. Routing code compares with ==. Occasionally an item reaches no queue, though the response completed normally. Best fix?",
+    "options": [
+      "Add a pattern of ^[A-Z] next to the enum so the grammar enforces the capital letters.",
+      "Switch from output_config.format to a prompt that tells Claude to keep the exact casing of each value.",
+      "Set temperature to 0 so enum values always come back identical.",
+      "Compare enum values case-insensitively; enum capitalization isn't guaranteed."
+    ],
+    "optionNotes": [
+      "Adding a pattern doesn't address the casing caveat and complicates the schema.",
+      "Prompting is weaker than schemas; the documented fix is case-insensitive comparison.",
+      "Temperature doesn't guarantee casing, and the docs give a different fix.",
+      "Correct. The docs warn Claude may return \"Needs Review\" with a different capital and no error. Also avoid enum values that differ only in case."
+    ],
+    "correct": 3,
+    "answer": "The docs warn Claude may return \"Needs Review\" with a different capital and no error. Also avoid enum values that differ only in case. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs."
+  },
+  {
+    "id": 9015,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.4",
+    "question": "With strict: true on the extraction tool, every response is valid JSON, but some invoices have line items that don't add up to the total. What design catches this?",
+    "options": [
+      "Switch to forced tool_choice, because a forced tool call also validates the arithmetic in the tool's input.",
+      "Ask Claude to self-certify with an is_correct boolean field.",
+      "Add \"minimum\": 0 to every amount field so the grammar rejects totals that are inconsistent with the line items.",
+      "Extract stated_total and calculated_total, flag mismatches in code, and route them to review."
+    ],
+    "optionNotes": [
+      "Forcing a tool doesn't check meaning, and is rejected on the newest models.",
+      "A self-reported flag isn't an independent check.",
+      "Numeric constraints aren't supported, and positive numbers can still fail to add up.",
+      "Correct. Strict schemas fix syntax, not meaning. The guide's pattern is to extract both values and check them."
+    ],
+    "correct": 3,
+    "answer": "Strict schemas fix syntax, not meaning. The guide's pattern is to extract both values and check them. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs."
+  },
+  {
+    "id": 9016,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.3",
+    "question": "At the end of a support case, you want Claude to write a summary without calling tools, but you don't want to change the tools list that's in the cached prefix. What's the cleanest choice?",
+    "options": [
+      "Send tool_choice {\"type\": \"any\"} with a summarize tool.",
+      "Remove all tools from that request.",
+      "Keep auto and add \"don't use tools\" to the user message.",
+      "Send tool_choice {\"type\": \"none\"} for that request."
+    ],
+    "optionNotes": [
+      "That forces a tool call, the opposite of the goal, and errors on the newest models.",
+      "Changing the tools list changes the start of the cached prefix, so you lose the cache.",
+      "That's a request, not a guarantee; none is the setting built for this.",
+      "Correct. None prevents tool use while the tool definitions stay as they are."
+    ],
+    "correct": 3,
+    "answer": "None prevents tool use while the tool definitions stay as they are. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools."
+  },
+  {
+    "id": 9017,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.3",
+    "question": "A pipeline asks for JSON in the prompt and gets parse failures on about 3% of documents. The downstream system needs every record to match the schema. Which method is most reliable?",
+    "options": [
+      "Prefill the assistant turn with an opening brace so every response starts as JSON.",
+      "Use a tool with a JSON schema (strict where supported).",
+      "Keep the prompt and repair broken JSON with a regex before parsing.",
+      "Add two JSON examples to the prompt and say \"respond only with valid JSON\"."
+    ],
+    "optionNotes": [
+      "Prefill helps start JSON but doesn't enforce the schema, and isn't compatible with JSON outputs.",
+      "Correct. Schema-enforced output beats prompt-based formatting and prefilling.",
+      "Patching symptoms; fields can still be missing or wrong.",
+      "Still prompt-based; it lowers the failure rate but can't guarantee it."
+    ],
+    "correct": 1,
+    "answer": "Schema-enforced output beats prompt-based formatting and prefilling. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs."
+  },
+  {
+    "id": 9018,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.3",
+    "question": "Your team is moving four Claude outputs from prompt-based JSON to tool schemas. Only one of them is read by a person rather than parsed by code. Which one can stay on prompt-based formatting?",
+    "options": [
+      "Returning a refund decision that triggers process_refund automatically.",
+      "Routing tickets by a category field that code reads to choose a queue.",
+      "Extracting invoice totals that are loaded straight into accounting.",
+      "A weekly summary a manager reads, with three headed sections."
+    ],
+    "optionNotes": [
+      "Drives an action; a format slip causes a failure.",
+      "Code depends on that field, so it needs schema enforcement.",
+      "Machine-consumed financial data needs schema compliance.",
+      "Correct. A human reader tolerates small format slips; strict schemas matter when code parses the output."
+    ],
+    "correct": 3,
+    "answer": "A human reader tolerates small format slips; strict schemas matter when code parses the output. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs."
+  },
+  {
+    "id": 9019,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.3",
+    "question": "Step 2 of a pipeline must call classify_ticket, but about 1 in 20 times Claude answers in text (\"This looks like billing\") and the code breaks. Per the exam guide, how do you guarantee the call?",
+    "options": [
+      "Leave tool_choice on auto and retry whenever the reply contains no tool call.",
+      "Set tool_choice to {\"type\": \"none\"} and parse the category from the text.",
+      "Add \"You must always call classify_ticket\" to the system prompt in bold.",
+      "Set tool_choice to {\"type\": \"tool\", \"name\": \"classify_ticket\"} for that step."
+    ],
+    "optionNotes": [
+      "Retries help, but auto still allows text replies.",
+      "none forbids tools, the opposite of what you need.",
+      "Makes it likelier, not guaranteed.",
+      "Correct. Per the guide: forcing the tool removes the text-reply path."
+    ],
+    "correct": 3,
+    "answer": "Per the guide: forcing the tool removes the text-reply path. The exam guide keys forced tool_choice for guaranteeing a call. The current docs say forced any/tool returns 400 on Opus 5.5, Sonnet 5.5, Fable 5.x and Mythos 5.x, where you'd use auto with strict tools plus a code-level check. On the exam, pick the forced option when the question names no model. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools."
+  },
+  {
+    "id": 9020,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.3",
+    "question": "Every session must start by calling get_customer before any other tool, because later tools need the customer id. Per the exam guide, how do you set up the first turn?",
+    "options": [
+      "Force get_customer with tool_choice on every turn of the conversation.",
+      "Set tool_choice to any on the first turn so Claude picks the right tool itself.",
+      "List get_customer first in the tools array so Claude calls it first.",
+      "Force get_customer with tool_choice on the first request, then switch to auto."
+    ],
+    "optionNotes": [
+      "Claude could then never call the tools that use the customer id.",
+      "any lets Claude pick lookup_order first, breaking the order.",
+      "Tool order doesn't control which tool is called.",
+      "Correct. Per the guide: force the prerequisite call first, then let Claude choose."
+    ],
+    "correct": 3,
+    "answer": "Per the guide: force the prerequisite call first, then let Claude choose. The exam guide keys forced tool_choice for guaranteeing a call. The current docs say forced any/tool returns 400 on Opus 5.5, Sonnet 5.5, Fable 5.x and Mythos 5.x, where you'd use auto with strict tools plus a code-level check. On the exam, pick the forced option when the question names no model. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools."
+  },
+  {
+    "id": 9021,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.5",
+    "question": "Claude sometimes calls lookup_order with a guessed order id before get_customer has returned. What makes the order of calls reliable, whatever the prompt says?",
+    "options": [
+      "Use tool_choice any on every turn so Claude always calls some tool.",
+      "Make lookup_order's code reject calls until get_customer has succeeded.",
+      "Write in lookup_order's description that it should be called after get_customer.",
+      "Merge get_customer and lookup_order into a single tool with optional fields."
+    ],
+    "optionNotes": [
+      "Doesn't control which tool comes first.",
+      "Correct. A programmatic prerequisite enforces sequence; the error tells Claude what to do next.",
+      "Helps, but a description is still guidance.",
+      "Blurs two jobs and makes inputs vague."
+    ],
+    "correct": 1,
+    "answer": "A programmatic prerequisite enforces sequence; the error tells Claude what to do next. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9022,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.1",
+    "question": "The team's .claude/settings.json sets a model. One developer wants a different model only on their own machine, without changing anything in git. Where should it go?",
+    "options": [
+      "CLAUDE.local.md with a line saying which model to use.",
+      "~/.claude/settings.json, because user settings outrank every project-level settings file.",
+      ".claude/settings.local.json, which is personal and outranks the shared file.",
+      "Edit .claude/settings.json and ask teammates not to pull that change."
+    ],
+    "optionNotes": [
+      "CLAUDE.md files are context for Claude, not configuration.",
+      "User settings are lower than project settings, so the team's value would still win.",
+      "Correct. Local project settings sit above shared project settings and are meant to stay out of git.",
+      "That changes the shared file everyone uses."
+    ],
+    "correct": 2,
+    "answer": "Local project settings sit above shared project settings and are meant to stay out of git. Source: code.claude.com/docs/en/settings."
+  },
+  {
+    "id": 9023,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.5",
+    "question": "Claude must never write to db/migrations/. CLAUDE.md says so, but it still happened once. What enforces the rule?",
+    "options": [
+      "A PostToolUse hook on Write|Edit that exits 2 whenever a file in db/migrations/ was written.",
+      "A PreToolUse hook on Write|Edit that exits 2 for paths under db/migrations/.",
+      "Move the rule to the top of CLAUDE.md in capital letters.",
+      "A PreToolUse hook that exits 1 and prints an error message for paths under db/migrations/."
+    ],
+    "optionNotes": [
+      "PostToolUse runs after the write; it can warn Claude but can't undo or block it.",
+      "Correct. CLAUDE.md is context, not enforcement. PreToolUse runs before the tool, so it can block.",
+      "Stronger wording is still guidance, not a guarantee.",
+      "Exit 1 is a non-blocking error; the docs say to use exit 2 to enforce a policy."
+    ],
+    "correct": 1,
+    "answer": "CLAUDE.md is context, not enforcement. PreToolUse runs before the tool, so it can block. Source: code.claude.com/docs/en/hooks."
+  },
+  {
+    "id": 9024,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.5",
+    "question": "A PostToolUse hook exits 2 whenever Write touches a .env file, yet the .env file is still changed. Why?",
+    "options": [
+      "Exit code 2 is ignored unless the hook also prints a JSON object with a decision field.",
+      "PostToolUse runs after the tool, so exit 2 only shows stderr to Claude.",
+      "The matcher must be written in lower case: write.",
+      "Hooks never apply to Write; only Bash commands can be hooked."
+    ],
+    "optionNotes": [
+      "Exit 2 has an effect without JSON; on PostToolUse that effect is feedback, not blocking.",
+      "Correct. Move the check to PreToolUse, or add a deny rule like Write(.env).",
+      "Tool names in matchers are case-sensitive as Write; that isn't the issue.",
+      "Hooks match any tool name, including Write and Edit."
+    ],
+    "correct": 1,
+    "answer": "Move the check to PreToolUse, or add a deny rule like Write(.env). Source: code.claude.com/docs/en/hooks."
+  },
+  {
+    "id": 9025,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.1",
+    "question": "Your PreToolUse hook returns permissionDecision \"allow\" for every npm command, but npm publish still gets blocked. What's the most likely reason?",
+    "options": [
+      "A deny rule matches npm publish, and a hook's allow can't override a deny rule.",
+      "npm publish is a built-in protected command that no setting can allow.",
+      "Hooks only run in interactive sessions, so the allow never applies to commands run in CI.",
+      "allow is only valid from PostToolUse hooks."
+    ],
+    "optionNotes": [
+      "Correct. The permissions docs say a hook allow doesn't bypass deny rules.",
+      "There's no such built-in list; a deny rule is the cause.",
+      "Hooks run in non-interactive mode too.",
+      "permissionDecision belongs to PreToolUse."
+    ],
+    "correct": 0,
+    "answer": "The permissions docs say a hook allow doesn't bypass deny rules. Source: code.claude.com/docs/en/permissions."
+  },
+  {
+    "id": 9026,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.3",
+    "question": "You add .claude/rules/api.md with paths: [\"src/api/**/*.ts\"]. At session start, the rule isn't in context. What's going on?",
+    "options": [
+      "Expected: a path-scoped rule loads when Claude reads or edits a matching file.",
+      "Glob patterns in paths must be relative to your home directory.",
+      "paths only works in managed settings, not in project rules.",
+      "The rule must first be imported from CLAUDE.md with @.claude/rules/api.md to be loaded."
+    ],
+    "optionNotes": [
+      "Correct. Rules without paths load at launch; rules with paths load on demand.",
+      "They're relative to the project.",
+      "paths is frontmatter in the rule file itself.",
+      "Rules files load on their own; no import is needed."
+    ],
+    "correct": 0,
+    "answer": "Rules without paths load at launch; rules with paths load on demand. Source: code.claude.com/docs/en/memory."
+  },
+  {
+    "id": 9027,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.1",
+    "question": "CLAUDE.md is 600 lines. A teammate moves most of it into files pulled in with @docs/style.md imports \"to save context\". What does that change?",
+    "options": [
+      "No context is saved: imported files still load at launch.",
+      "The imports fail, because CLAUDE.md can't import files outside .claude/.",
+      "Imports are read only by subagents, so the main session's context gets shorter.",
+      "Imported files only load when Claude opens a file inside the docs/ folder."
+    ],
+    "optionNotes": [
+      "Correct. Imports help organize, but they don't lower the context cost.",
+      "@path imports can point to project files, relative to the importing file.",
+      "Imports load in the main session.",
+      "That describes path-scoped rules, not @imports."
+    ],
+    "correct": 0,
+    "answer": "Imports help organize, but they don't lower the context cost. Source: code.claude.com/docs/en/memory."
+  },
+  {
+    "id": 9028,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.2",
+    "question": "A /audit-deps skill reads hundreds of package files and prints long reports. You want that work kept out of the main conversation's context. Which frontmatter does it?",
+    "options": [
+      "disable-model-invocation: true, so Claude can't start it on its own.",
+      "context: fork, which runs the skill in a subagent.",
+      "allowed-tools: Read, Grep, so less output is produced.",
+      "argument-hint: [package], so the output is scoped to one package."
+    ],
+    "optionNotes": [
+      "That controls who can start it, not where it runs.",
+      "Correct. That keeps the verbose work out of the main context.",
+      "allowed-tools pre-approves tools; it doesn't isolate context.",
+      "argument-hint is only an autocomplete hint."
+    ],
+    "correct": 1,
+    "answer": "That keeps the verbose work out of the main context. The exam guide calls allowed-tools a way to restrict tools during a skill. The current docs say it pre-approves the listed tools, and disallowed-tools removes tools. If an exam question asks how to limit a skill's tool access, the guide's key is allowed-tools. Source: code.claude.com/docs/en/skills."
+  },
+  {
+    "id": 9029,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.1",
+    "question": "CLAUDE.md has two lines: \"Never read .env files\" and \"Use 2-space indentation\". How should the configuration be restructured?",
+    "options": [
+      "Move the .env rule to a deny rule, Read(./.env); keep indentation in CLAUDE.md.",
+      "Move both lines into a PreToolUse hook so all project rules are enforced the same way.",
+      "Keep both in CLAUDE.md, but put the .env rule first and in capital letters.",
+      "Move both lines into CLAUDE.local.md so they apply to every developer personally."
+    ],
+    "optionNotes": [
+      "Correct. Must-never-happen rules need enforcement; style preferences are fine as guidance.",
+      "Indentation is guidance; a hook for it is overkill and hard to write.",
+      "Emphasis doesn't make a rule enforced.",
+      "Still just context, and it's personal, not shared."
+    ],
+    "correct": 0,
+    "answer": "Must-never-happen rules need enforcement; style preferences are fine as guidance. Source: code.claude.com/docs/en/memory."
+  },
+  {
+    "id": 9030,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.5",
+    "question": "You want Claude to run most Bash commands freely, but block any command that deletes files outside the build folder, in whatever form it's written. What's the most reliable setup?",
+    "options": [
+      "Add deny rules for Bash(rm:*) so every delete everywhere is blocked.",
+      "Add a PostToolUse hook that restores deleted files from git after each command.",
+      "Add CLAUDE.md guidance listing every unsafe rm command so Claude avoids them.",
+      "Allow Bash, plus a PreToolUse hook that exits 2 on unsafe deletes."
+    ],
+    "optionNotes": [
+      "Blocks legitimate build-folder deletes too.",
+      "Runs after the damage, and can't restore untracked files.",
+      "Guidance only; it can still be ignored.",
+      "Correct. The permissions docs show this: allow the tool, let a hook reject what patterns can't express."
+    ],
+    "correct": 3,
+    "answer": "The permissions docs show this: allow the tool, let a hook reject what patterns can't express. Source: code.claude.com/docs/en/permissions."
+  },
+  {
+    "id": 9031,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "The agent runs Grep for \"chargeCard(\" and gets back only file paths. It needs the call lines to see what arguments are passed. What should it change?",
+    "options": [
+      "Read every file in the result list in full.",
+      "Set output_mode to \"content\".",
+      "Use Glob with the pattern **/*chargeCard*.",
+      "Set output_mode to \"count\"."
+    ],
+    "optionNotes": [
+      "That works but costs far more context than asking Grep for the lines.",
+      "Correct. Files_with_matches (paths only) is the default.",
+      "Glob matches file names, not file contents.",
+      "count returns numbers per file, not the lines."
+    ],
+    "correct": 1,
+    "answer": "Files_with_matches (paths only) is the default. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9032,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "Before a rename, you want to know which files call legacyAuth() most, so you can plan the order of changes. Which single call gives that fastest?",
+    "options": [
+      "Bash: run the test suite and look for legacyAuth in the output.",
+      "Grep with output_mode \"content\" and count the lines by eye.",
+      "Glob **/*.ts and Read each file.",
+      "Grep with output_mode \"count\" for legacyAuth\\(."
+    ],
+    "optionNotes": [
+      "Tests show behaviour, not call sites.",
+      "Possible, but count gives the answer directly.",
+      "Far too much reading for a count.",
+      "Correct. Count returns matches per file plus a total."
+    ],
+    "correct": 3,
+    "answer": "Count returns matches per file plus a total. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9033,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "Grep finds nothing for a key you know is in build/generated-config.json. build/ is in .gitignore. What's happening, and what's the fix?",
+    "options": [
+      "The key has a dot in it, and Grep doesn't allow dots in patterns.",
+      "Grep only searches .ts and .js files unless you set type: json.",
+      "Grep skips gitignored files; pass the file path directly.",
+      "JSON files must be read with Glob, not Grep."
+    ],
+    "optionNotes": [
+      "Dots are allowed (they match any character unless escaped).",
+      "Grep searches all file types unless you limit it.",
+      "Correct. The docs say to search a gitignored file you pass its path directly.",
+      "Glob finds paths; it never reads contents."
+    ],
+    "correct": 2,
+    "answer": "The docs say to search a gitignored file you pass its path directly. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9034,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "Grep for interface{} in a Go repo returns an error from the regex engine. What pattern should the agent use?",
+    "options": [
+      "interface.*, which matches the same thing more safely.",
+      "interface\\{\\}, since ripgrep braces must be escaped.",
+      "\"interface{}\" in quotes, so it's treated as plain text.",
+      "Switch to Glob with the pattern *interface{}*."
+    ],
+    "optionNotes": [
+      "That matches far more than intended.",
+      "Correct. This exact example is in the docs.",
+      "Quotes don't make the pattern literal.",
+      "Glob matches names, not contents."
+    ],
+    "correct": 1,
+    "answer": "This exact example is in the docs. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9035,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "The agent tries to Read a 2 MB production log and gets an error. It needs the lines around a \"PaymentTimeout\" error. Best next step?",
+    "options": [
+      "Grep the log for PaymentTimeout, then Read that range with offset and limit.",
+      "Read the log from line 1 in pages until the PaymentTimeout error turns up.",
+      "Glob for *.log and Read the newest one instead.",
+      "Write a trimmed copy of the log with the first half removed, then Read the copy."
+    ],
+    "optionNotes": [
+      "Correct. Read refuses whole files over 256 KB; search first, then read the part you need.",
+      "Works eventually but wastes context; incremental, targeted reading is the guide's point.",
+      "Doesn't help with the file you already know is the right one.",
+      "Clumsy, risky, and still guessing where the error is."
+    ],
+    "correct": 0,
+    "answer": "Read refuses whole files over 256 KB; search first, then read the part you need. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9036,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "The task is to rename every use of oldClient to apiClient in one config file. Edit fails because old_string appears 6 times. What's the right call?",
+    "options": [
+      "Add surrounding lines to old_string so it's unique, then repeat 6 times.",
+      "Overwrite the whole file with Write and a corrected copy.",
+      "Edit with replace_all: true, since every occurrence should change.",
+      "Use Bash sed -i on the file."
+    ],
+    "optionNotes": [
+      "That's the fix when only one copy should change; here all of them should.",
+      "Riskier than needed and loses the edit's safety checks; it's the fallback when Edit can't work.",
+      "Correct. Replace_all is the documented way when all copies should change.",
+      "Possible, but it bypasses the Edit tool's checks for no reason."
+    ],
+    "correct": 2,
+    "answer": "Replace_all is the documented way when all copies should change. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9037,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "payments/index.ts re-exports processPayment as charge. Grep for processPayment( misses most callers. How should the agent trace all usage?",
+    "options": [
+      "Read the wrapper to list its exported names, then Grep for each name.",
+      "Grep for processPayment again with multiline: true so wrapped calls are matched.",
+      "Conclude the function is rarely used and move on.",
+      "Glob for **/*payment* and assume those files are the callers."
+    ],
+    "optionNotes": [
+      "Correct. The guide: identify all exported names first, then search for each.",
+      "Multiline matching doesn't find a different name.",
+      "The search missed the alias, so that conclusion is wrong.",
+      "File names don't show who calls what."
+    ],
+    "correct": 0,
+    "answer": "The guide: identify all exported names first, then search for each. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9038,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "Glob **/*.ts returns thousands of paths from node_modules/ and dist/. You only care about source. What's the simplest fix?",
+    "options": [
+      "Narrow the pattern to src/**/*.ts; Glob ignores .gitignore by default.",
+      "Read node_modules/.gitignore so Glob learns to skip it.",
+      "Switch to Grep with the pattern \\.ts so it lists the TypeScript files instead.",
+      "Add node_modules and dist to CLAUDE.md as folders that are off-limits."
+    ],
+    "optionNotes": [
+      "Correct. Unlike Grep, Glob finds gitignored files unless you change its setting.",
+      "Glob doesn't learn from reads.",
+      "Grep searches contents; that pattern would match lines, not names.",
+      "That's guidance, not a filter on Glob's results."
+    ],
+    "correct": 0,
+    "answer": "Unlike Grep, Glob finds gitignored files unless you change its setting. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9039,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "Edit keeps failing on a config file because the block you want to change appears in several near-identical sections, and you can't find unique anchor text. What does the exam guide recommend?",
+    "options": [
+      "Keep retrying Edit with shorter old_string values until one of them is accepted.",
+      "Read the whole file, then Write the corrected full contents.",
+      "Use Glob to find a copy of the file that has fewer duplicate sections in it.",
+      "Ask Claude to describe the change in CLAUDE.md so it applies it next session."
+    ],
+    "optionNotes": [
+      "Shorter text is even less likely to be unique.",
+      "Correct. Read + Write is the guide's fallback when Edit can't find a unique match.",
+      "Glob finds paths; it doesn't help edit this file.",
+      "That records guidance; it doesn't change the file."
+    ],
+    "correct": 1,
+    "answer": "Read + Write is the guide's fallback when Edit can't find a unique match. Source: code.claude.com/docs/en/tools-reference."
+  },
+  {
+    "id": 9040,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.5",
+    "question": "You join a large repo and must explain how a refund request flows through the code. Which approach builds understanding while saving context?",
+    "options": [
+      "Ask Claude to describe a typical refund flow and assume this repo matches it.",
+      "Grep for the refund entry point, Read it, then follow its imports.",
+      "Glob **/* and Read every file first, so nothing in the repo is missed later.",
+      "Read the three largest files first, since big files usually hold the core logic."
+    ],
+    "optionNotes": [
+      "Guessing from typical patterns is exactly what to avoid.",
+      "Correct. Start from an entry point and trace outward instead of loading everything.",
+      "Reading everything upfront floods the context, which is the anti-pattern.",
+      "File size says nothing about where the refund flow lives."
+    ],
+    "correct": 1,
+    "answer": "Start from an entry point and trace outward instead of loading everything. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9041,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.3",
+    "question": "You delegate a codebase survey to the built-in Explore subagent, and its findings ignore the naming rules in your CLAUDE.md. What's the best fix?",
+    "options": [
+      "Restart the session so CLAUDE.md is reloaded before delegating.",
+      "Raise the subagent's max_turns so it has time to find CLAUDE.md.",
+      "Move the rules into CLAUDE.local.md, which every subagent reads when it starts.",
+      "Put the rules the survey needs into the prompt you give the subagent."
+    ],
+    "optionNotes": [
+      "Reloading doesn't change what Explore starts with.",
+      "It's a context issue, not a time issue.",
+      "CLAUDE.local.md is a personal CLAUDE.md, not a subagent channel.",
+      "Correct. Explore and Plan start without CLAUDE.md, and subagents only get what you pass them."
+    ],
+    "correct": 3,
+    "answer": "Explore and Plan start without CLAUDE.md, and subagents only get what you pass them. Source: code.claude.com/docs/en/sub-agents."
+  },
+  {
+    "id": 9042,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.7",
+    "question": "After a long analysis session, you want to try two different refactoring approaches from the same starting point. What does the Agent SDK offer?",
+    "options": [
+      "Resume the same session twice, since each resume creates an independent copy.",
+      "Start two fresh sessions and paste the full transcript into each.",
+      "Use continue, which branches automatically.",
+      "Resume with fork_session once per approach, giving each its own history."
+    ],
+    "optionNotes": [
+      "Without forking, both continue the same session.",
+      "Possible, but forking exists for this.",
+      "continue resumes the most recent session; it doesn't branch.",
+      "Correct. Forking creates a new session from the same history."
+    ],
+    "correct": 3,
+    "answer": "Forking creates a new session from the same history. Source: code.claude.com/docs/en/agent-sdk/sessions."
+  },
+  {
+    "id": 9043,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.7",
+    "question": "You forked a session to try approach B. Edits made in the approach A session show up in B's files. Why?",
+    "options": [
+      "Forking branches the conversation, not the files.",
+      "fork_session must be set on both sessions to separate files.",
+      "Forks only copy the last 10 messages.",
+      "The edits were cached by prompt caching."
+    ],
+    "optionNotes": [
+      "Correct. Use file checkpointing or separate worktrees for separate file states.",
+      "No setting forks files.",
+      "A fork copies the history.",
+      "Caching doesn't touch files."
+    ],
+    "correct": 0,
+    "answer": "Use file checkpointing or separate worktrees for separate file states. Source: code.claude.com/docs/en/agent-sdk/sessions."
+  },
+  {
+    "id": 9044,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.7",
+    "question": "You resume yesterday's session, but a teammate has since rewritten the module it analyzed. Claude keeps citing functions that no longer exist. Best approach?",
+    "options": [
+      "Run /compact so the old results disappear.",
+      "Start fresh with a short summary, and have Claude re-read the changed files.",
+      "Fork the old session to get clean file state.",
+      "Keep resuming the old session and tell Claude to ignore anything that's outdated."
+    ],
+    "optionNotes": [
+      "Compacting summarizes the stale results; it doesn't refresh them.",
+      "Correct. The guide prefers a fresh session with a summary over resuming with stale tool results.",
+      "Forking copies the stale history and doesn't touch files.",
+      "Claude can't tell which old results are stale."
+    ],
+    "correct": 1,
+    "answer": "The guide prefers a fresh session with a summary over resuming with stale tool results. Source: code.claude.com/docs/en/agent-sdk/sessions."
+  },
+  {
+    "id": 9045,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.1",
+    "question": "Long support chats get summarized to save space. After summarizing, the agent sometimes refunds the wrong order amount. What fixes this?",
+    "options": [
+      "Put every customer's order amounts in the system prompt so they're always visible.",
+      "Summarize less often.",
+      "Keep a case facts block of ids and amounts outside the summarized history.",
+      "Ask the summarizer to produce a longer, more detailed summary each time."
+    ],
+    "optionNotes": [
+      "Wrong scope and leaks other customers' data.",
+      "Delays the problem.",
+      "Correct. Exact values shouldn't pass through lossy summaries.",
+      "Summaries can still lose or blur numbers."
+    ],
+    "correct": 2,
+    "answer": "Exact values shouldn't pass through lossy summaries. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9046,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.1",
+    "question": "lookup_order returns 40 fields, and the agent needs 5. Context fills quickly in long cases. Where is the best place to fix this?",
+    "options": [
+      "Raise max_tokens.",
+      "Tell Claude in the system prompt to ignore the other 35 fields.",
+      "Trim the output to the needed fields before it enters context.",
+      "Summarize the whole conversation after every tool call to free up space."
+    ],
+    "optionNotes": [
+      "That's output room, not input context.",
+      "The fields still take up context.",
+      "Correct. Trimming verbose tool outputs is a guide task; hooks can normalize output.",
+      "Costly and lossy compared to trimming at the source."
+    ],
+    "correct": 2,
+    "answer": "Trimming verbose tool outputs is a guide task; hooks can normalize output. Source: code.claude.com/docs/en/hooks."
+  },
+  {
+    "id": 9047,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.4",
+    "question": "Two hours into exploring a codebase, Claude starts saying things like \"services typically handle this\" instead of naming the classes it found earlier. What helps most?",
+    "options": [
+      "Restart the session and redo the whole exploration from the beginning.",
+      "Ask Claude to be more specific in every answer from now on.",
+      "Have Claude keep a scratchpad file of key findings to refer back to.",
+      "Switch to a model with a larger context window so the early findings stay visible."
+    ],
+    "optionNotes": [
+      "Throws away the work; a scratchpad keeps it.",
+      "It can't be specific about findings it has effectively lost.",
+      "Correct. That's context degradation; a scratchpad keeps findings outside the shrinking context.",
+      "The guide says a bigger window doesn't fix attention problems in long sessions."
+    ],
+    "correct": 2,
+    "answer": "That's context degradation; a scratchpad keeps findings outside the shrinking context. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9048,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.4",
+    "question": "You need a list of every test file and which module each one covers. Doing it in the main session would fill context with search output. What's the best approach?",
+    "options": [
+      "Paste the test folder's file listing into CLAUDE.md so it loads every session.",
+      "Run the searches in the main session, then ask Claude to forget the raw output.",
+      "Delegate it to a subagent such as Explore and keep only its summary.",
+      "Use Read on each test file in the main session, but only the first 20 lines of each."
+    ],
+    "optionNotes": [
+      "Puts noise into every session's context.",
+      "Claude can't selectively forget; the output stays in context.",
+      "Correct. Subagents isolate verbose discovery while the main agent keeps the big picture.",
+      "Still piles up output in the main context."
+    ],
+    "correct": 2,
+    "answer": "Subagents isolate verbose discovery while the main agent keeps the big picture. Source: code.claude.com/docs/en/sub-agents."
+  },
+  {
+    "id": 9049,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.4",
+    "question": "Phase 1 subagents mapped the payment modules. Phase 2 subagents will trace bugs in those modules. How should phase 2 start?",
+    "options": [
+      "Start phase 2 with no context, so it doesn't inherit any bias from phase 1.",
+      "Put a summary of phase 1's key findings in each phase 2 prompt.",
+      "Let phase 2 subagents read the phase 1 conversation history on their own.",
+      "Give phase 2 the raw tool output from every phase 1 call so nothing is lost."
+    ],
+    "optionNotes": [
+      "They'd repeat phase 1's work from scratch.",
+      "Correct. Subagents only know what you give them, and a summary keeps it compact.",
+      "Subagents don't have access to other agents' histories.",
+      "Floods their context with noise."
+    ],
+    "correct": 1,
+    "answer": "Subagents only know what you give them, and a summary keeps it compact. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9050,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.4",
+    "question": "During a long interactive exploration session, context is filling with verbose search results you no longer need in full. What's the quickest built-in fix?",
+    "options": [
+      "Raise max_tokens in settings so more of the session fits.",
+      "Open a second terminal and continue there with the same session.",
+      "Run /compact to summarize the conversation and free up context.",
+      "Run /memory and delete CLAUDE.md so there's less to load."
+    ],
+    "optionNotes": [
+      "max_tokens limits output, not the context window.",
+      "Same session, same context.",
+      "Correct. The guide names /compact for long exploration sessions.",
+      "/memory edits memory files; it doesn't clear conversation context."
+    ],
+    "correct": 2,
+    "answer": "The guide names /compact for long exploration sessions. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9051,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.4",
+    "question": "A 4-agent code audit crashed halfway through. How should the design let it resume without redoing finished work?",
+    "options": [
+      "Restart all four agents with the original prompt and let them redo everything.",
+      "Ask the coordinator to remember what each agent had finished before the crash.",
+      "Agents export state to known files; the coordinator loads a manifest on resume.",
+      "Resume each agent's session and hope the crash didn't corrupt any history."
+    ],
+    "optionNotes": [
+      "Repeats work the agents already finished.",
+      "The coordinator's context may be gone too; state needs to be on disk.",
+      "Correct. Structured state exports plus a manifest is the guide's crash-recovery pattern.",
+      "No record of what's complete; fragile."
+    ],
+    "correct": 2,
+    "answer": "Structured state exports plus a manifest is the guide's crash-recovery pattern. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9052,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.4",
+    "question": "An extracted due_date fails your validator because it's written as \"next Friday\". What's the best retry?",
+    "options": [
+      "Retry with a higher temperature so Claude produces a different date string.",
+      "Follow up with the specific validation error and ask Claude to correct the date.",
+      "Remove due_date from the schema so the validator always passes.",
+      "Resend the identical request unchanged, since a second sample is usually valid on its own."
+    ],
+    "optionNotes": [
+      "More randomness isn't a fix for a known error.",
+      "Correct. Retry with specific error feedback is the guide's pattern.",
+      "Hides the problem and loses data you need.",
+      "Same input, same likely mistake; no feedback means no correction."
+    ],
+    "correct": 1,
+    "answer": "Retry with specific error feedback is the guide's pattern. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9053,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.4",
+    "question": "Some purchase orders have no PO number at all. The pipeline retries 3 times on each, and Claude sometimes invents one. What's the right design?",
+    "options": [
+      "Raise the retry count to 5 so Claude has more chances to locate the number.",
+      "Make po_number required so Claude has to look harder.",
+      "Make po_number nullable, return null when absent, and skip retries.",
+      "Ask Claude to infer the most likely PO number from the vendor's earlier orders."
+    ],
+    "optionNotes": [
+      "It isn't there to find; more retries invite more inventions.",
+      "A required, non-null field pushes Claude to make one up.",
+      "Correct. Retries help with format errors, not with data that isn't there.",
+      "That's fabricated data in a financial record."
+    ],
+    "correct": 2,
+    "answer": "Retries help with format errors, not with data that isn't there. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs."
+  },
+  {
+    "id": 9054,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.5",
+    "question": "Overall extraction accuracy is 97%, so the team wants to stop human review. You notice handwritten receipts are a small share of volume. What should you do first?",
+    "options": [
+      "Sample the 50 most recent documents to confirm the 97%.",
+      "Stop review for all types; 97% is above most targets.",
+      "Measure accuracy per document type with a stratified sample.",
+      "Keep reviewing every document forever, since any error is costly."
+    ],
+    "optionNotes": [
+      "A recent sample isn't stratified and may miss the rare type.",
+      "The average may hide one type that fails often.",
+      "Correct. An overall number can hide a weak segment, such as handwritten receipts.",
+      "Doesn't use the data; the goal is targeted review."
+    ],
+    "correct": 2,
+    "answer": "An overall number can hide a weak segment, such as handwritten receipts. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9055,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.5",
+    "question": "You ask Claude to add a confidence score per field and send fields below 0.8 to review. Errors still slip through at high confidence. What's missing?",
+    "options": [
+      "A single confidence score per document instead of per field.",
+      "Calibrate the scores against a labeled set and set the threshold from it.",
+      "Raise the review threshold to 0.99 on every field so fewer errors slip through.",
+      "Asking Claude to explain each score in a sentence."
+    ],
+    "optionNotes": [
+      "Less detail makes routing worse, not better.",
+      "Correct. The guide asks for calibrated field-level confidence, not raw self-ratings.",
+      "Without calibration, the number may not mean what you think.",
+      "Explanations don't calibrate the numbers."
+    ],
+    "correct": 1,
+    "answer": "The guide asks for calibrated field-level confidence, not raw self-ratings. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9056,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.4",
+    "question": "An invoice says $4,980 but its attached purchase order says $4,890. How should the extraction schema handle this?",
+    "options": [
+      "Record both values with sources and set conflict_detected: true for review.",
+      "Average the two amounts.",
+      "Ask Claude to decide which is correct and return only that.",
+      "Keep the invoice value, since the invoice is usually the more up-to-date document."
+    ],
+    "optionNotes": [
+      "Correct. Don't let the model silently pick one; record the conflict.",
+      "Creates a number neither document contains.",
+      "Hides the conflict from the people who must resolve it.",
+      "That's a guess the pipeline can't justify."
+    ],
+    "correct": 0,
+    "answer": "Don't let the model silently pick one; record the conflict. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9057,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.4",
+    "question": "Reviewers dismiss many of the automated code-review flags. You want to know which rules cause the false positives. What should each finding include?",
+    "options": [
+      "A longer explanation for each flag, so reviewers dismiss fewer of them.",
+      "Nothing new; just lower the number of flags per PR.",
+      "A severity score from 1 to 10.",
+      "A detected_pattern field naming the rule behind each flag."
+    ],
+    "optionNotes": [
+      "Doesn't tell you which rule is noisy.",
+      "Cutting volume blindly can drop real issues.",
+      "Severity doesn't identify the source of false positives.",
+      "Correct. The guide uses detected_pattern to analyze dismissal patterns."
+    ],
+    "correct": 3,
+    "answer": "The guide uses detected_pattern to analyze dismissal patterns. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9058,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.5",
+    "question": "High-confidence extractions are now auto-approved. How do you catch quality drift over time?",
+    "options": [
+      "Re-run every auto-approved item through Claude a second time to compare.",
+      "Nothing: if the confidence is high, the item is right.",
+      "Audit only the items that customers complain about after approval.",
+      "Keep auditing a stratified random sample of auto-approved items."
+    ],
+    "optionNotes": [
+      "The same model may repeat the same mistake; humans should sample.",
+      "High confidence isn't proof, especially as inputs change.",
+      "Complaints are late and incomplete.",
+      "Correct. Ongoing sampling of the auto-approved stream finds drift that thresholds miss."
+    ],
+    "correct": 3,
+    "answer": "Ongoing sampling of the auto-approved stream finds drift that thresholds miss. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9059,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.2",
+    "question": "Papers cite sources in different ways: numbered references, author-year in text, and footnotes. Extraction of citations is inconsistent across formats. What helps most?",
+    "options": [
+      "Add 2 to 4 few-shot examples covering each citation style.",
+      "Tell Claude to \"be careful with citations\".",
+      "Run each paper through extraction three times and keep the longest output.",
+      "Make the schema stricter with more required fields."
+    ],
+    "optionNotes": [
+      "Correct. Few-shot examples teach how to handle varied formats.",
+      "Vague instructions don't change behaviour much.",
+      "Longest isn't correct.",
+      "Stricter fields don't show the model how to read each style."
+    ],
+    "correct": 0,
+    "answer": "Few-shot examples teach how to handle varied formats. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9060,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.5",
+    "question": "The team reviews a random 10% of extractions and misses most errors. Which routing works better?",
+    "options": [
+      "Raise the random sample to 25% so more errors get caught.",
+      "Route by low field confidence and by document types known to be weak.",
+      "Review only the longest documents, since length correlates with errors.",
+      "Stop reviewing and rely on the strict schema to prevent errors."
+    ],
+    "optionNotes": [
+      "Costs more and is still blind to where errors are.",
+      "Correct. Route by confidence, document characteristics and field ambiguity, not chance.",
+      "One proxy at best; ignores confidence and field ambiguity.",
+      "Schemas catch format errors, not wrong values."
+    ],
+    "correct": 1,
+    "answer": "Route by confidence, document characteristics and field ambiguity, not chance. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9061,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "task": "5.5",
+    "question": "A new supplier starts sending invoices in a layout you've never seen. How should routing treat them?",
+    "options": [
+      "Auto-approve them if the model's confidence is high.",
+      "Reject them until the supplier switches to a known layout.",
+      "Treat them like other invoices, since the schema is the same.",
+      "Route them to review until accuracy on the layout is measured."
+    ],
+    "optionNotes": [
+      "Confidence on an unseen layout isn't calibrated yet.",
+      "Blocks business for no reason.",
+      "Same schema, unknown accuracy.",
+      "Correct. Document characteristics, such as an unseen format, are a routing signal."
+    ],
+    "correct": 3,
+    "answer": "Document characteristics, such as an unseen format, are a routing signal. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9062,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.3",
+    "question": "A document_type enum has [\"invoice\", \"receipt\", \"credit_note\", \"other\"]. Some scans are so blurry the type can't be told. What's the best schema change?",
+    "options": [
+      "Add \"unclear\" for unreadable scans; keep \"other\" plus detail for new types.",
+      "Make document_type nullable and leave it null for every hard case.",
+      "Remove the enum and let Claude write any type name it wants.",
+      "Map blurry scans to \"other\", since it already covers anything unknown."
+    ],
+    "optionNotes": [
+      "Correct. Separate \"can't tell\" from \"it's something else\", so neither gets guessed.",
+      "Loses the reason, and null is less clear than an explicit value.",
+      "Free text breaks routing on this field.",
+      "Mixes unreadable documents with genuinely new types."
+    ],
+    "correct": 0,
+    "answer": "Separate \"can't tell\" from \"it's something else\", so neither gets guessed. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs."
+  },
+  {
+    "id": 9063,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.4",
+    "question": "Dates arrive as \"03/04/26\", \"4 March 2026\" and \"2026-03-04\", and downstream code needs one format. What's the best approach?",
+    "options": [
+      "Store the date exactly as written and let downstream code work it out.",
+      "Ask for ISO 8601 dates and show a converted example of each style.",
+      "Ask Claude to pick whichever date format the document itself mostly uses.",
+      "Drop the date field because the formats differ too much."
+    ],
+    "optionNotes": [
+      "Pushes ambiguity (is 03/04 March or April?) downstream.",
+      "Correct. Normalization instructions plus examples make output consistent.",
+      "Output stays inconsistent across documents.",
+      "Loses required data."
+    ],
+    "correct": 1,
+    "answer": "Normalization instructions plus examples make output consistent. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs."
+  },
+  {
+    "id": 9064,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.1",
+    "question": "Your loop sends a user message whose content is: a text block \"Here's the order\", then the tool_result block. The API returns 400. Why?",
+    "options": [
+      "tool_result blocks must come first in that message; text goes after.",
+      "tool_result blocks must be sent in an assistant message, not a user message.",
+      "The tool_result needs is_error: false spelled out.",
+      "You can't send text in the same message as a tool_result."
+    ],
+    "optionNotes": [
+      "Correct. Tool_result blocks must also immediately follow the tool_use message.",
+      "tool_result goes in a user message.",
+      "is_error is optional.",
+      "You can, as long as the tool_result blocks come first."
+    ],
+    "correct": 0,
+    "answer": "Tool_result blocks must also immediately follow the tool_use message. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls."
+  },
+  {
+    "id": 9065,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.1",
+    "question": "To save tokens, a developer's loop sends only the newest tool_result instead of the whole conversation. Claude loses track of the customer and the API complains about tool ids. What's the issue?",
+    "options": [
+      "The API keeps history for only 5 minutes, and these requests were sent too slowly.",
+      "Tool ids reset every turn, so they must be regenerated.",
+      "Only the system prompt needs to be resent each time.",
+      "The API is stateless; every request must include the full history."
+    ],
+    "optionNotes": [
+      "The API keeps no conversation state between requests.",
+      "ids must match the tool_use blocks you send back.",
+      "Every turn of the conversation needs to be sent.",
+      "Correct. Use caching or trimming to cut cost, not by dropping the history the API needs."
+    ],
+    "correct": 3,
+    "answer": "Use caching or trimming to cut cost, not by dropping the history the API needs. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls."
+  },
+  {
+    "id": 9066,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.1",
+    "question": "An Agent SDK run with max_turns=20 ends, and your code reports success. Later you find the task wasn't finished. What should the code have checked?",
+    "options": [
+      "Whether the session file exists on disk.",
+      "Whether the final text block contains the word \"done\" or \"complete\".",
+      "Whether more than 20 tool calls were made.",
+      "The ResultMessage subtype: error_max_turns isn't success."
+    ],
+    "optionNotes": [
+      "A saved session exists either way.",
+      "Text checks are the anti-pattern the guide warns about.",
+      "Counting calls doesn't tell you how the run ended.",
+      "Correct. Only subtype \"success\" means the agent finished normally."
+    ],
+    "correct": 3,
+    "answer": "Only subtype \"success\" means the agent finished normally. Source: code.claude.com/docs/en/agent-sdk/agent-loop."
+  },
+  {
+    "id": 9067,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.1",
+    "question": "An agent loop stops after 5 iterations no matter what, and sometimes quits with work half done. What should control when the loop ends?",
+    "options": [
+      "Stop when a response contains no text blocks at all.",
+      "stop_reason (tool_use vs end_turn), with a high cap only as a safety net.",
+      "Raise the cap to 20 iterations so most tasks have time to finish.",
+      "Stop when the response text contains \"task complete\"."
+    ],
+    "optionNotes": [
+      "Tool calls can come with or without text; it's not a reliable signal.",
+      "Correct. An iteration cap as the main stop signal is an anti-pattern.",
+      "Still stops by count, not by Claude finishing.",
+      "Parsing text to decide is the anti-pattern the guide names."
+    ],
+    "correct": 1,
+    "answer": "An iteration cap as the main stop signal is an anti-pattern. Source: platform.claude.com/docs/en/build-with-claude/handling-stop-reasons."
+  },
+  {
+    "id": 9068,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.1",
+    "question": "In a chat app, the customer asks about two orders, then says \"what about the second one?\". Claude has no idea which order they mean. The app sends only the newest message. What's the fix?",
+    "options": [
+      "Put \"remember the previous messages\" in the system prompt.",
+      "Enable prompt caching so earlier turns are kept on the server.",
+      "Send the full conversation, every earlier turn included, with each request.",
+      "Pass a conversation_id so the API looks up the earlier turns."
+    ],
+    "optionNotes": [
+      "Claude can't remember what wasn't sent.",
+      "Caching speeds up repeated input; you still have to send it.",
+      "Correct. The API is stateless; your app holds the conversation and resends it.",
+      "The Messages API has no such lookup."
+    ],
+    "correct": 2,
+    "answer": "The API is stateless; your app holds the conversation and resends it. Source: platform.claude.com/docs/en/build-with-claude/working-with-messages."
+  },
+  {
+    "id": 9069,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.6",
+    "question": "Every PR gets the same review: security check, style check, then a summary. Which pattern fits?",
+    "options": [
+      "One large prompt that does all three at once.",
+      "Dynamic decomposition: let a coordinator invent subtasks for each PR.",
+      "A subagent per file with no summary step.",
+      "Prompt chaining: a fixed sequence of focused steps."
+    ],
+    "optionNotes": [
+      "Harder to control and check than focused steps.",
+      "That's for open-ended work where the steps aren't known.",
+      "Misses the cross-file summary the review needs.",
+      "Correct. When the steps are known ahead, a fixed chain is simpler and more reliable."
+    ],
+    "correct": 3,
+    "answer": "When the steps are known ahead, a fixed chain is simpler and more reliable. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9070,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.6",
+    "question": "A question about a market is open-ended; what's worth searching depends on what the first results show. Which approach fits?",
+    "options": [
+      "Dynamic decomposition that adds subtasks based on what comes back.",
+      "Ask the user for every subtask before starting.",
+      "One subagent that searches until it hits max_turns.",
+      "A fixed 5-step chain of searches written before any results arrive."
+    ],
+    "optionNotes": [
+      "Correct. Adapting the plan to findings is the point of dynamic decomposition.",
+      "Hands the planning back to the user.",
+      "No plan, and the turn limit isn't a completion signal.",
+      "Can't react to what the first results reveal."
+    ],
+    "correct": 0,
+    "answer": "Adapting the plan to findings is the point of dynamic decomposition. Source: code.claude.com/docs/en/agent-sdk/subagents."
+  },
+  {
+    "id": 9071,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.3",
+    "question": "A coordinator has four independent sources to check. Which is fastest?",
+    "options": [
+      "Four subagent calls in the same response, so they run in parallel.",
+      "Give all four sources to one subagent.",
+      "One subagent call per turn, waiting for each result before the next.",
+      "Ask each subagent to start the next one."
+    ],
+    "optionNotes": [
+      "Correct. Several Agent (Task) calls in one response run together.",
+      "Loses parallelism and focus.",
+      "That runs them one after another.",
+      "Chains them in sequence."
+    ],
+    "correct": 0,
+    "answer": "Several Agent (Task) calls in one response run together. The exam guide calls the subagent tool Task and says allowedTools must include \"Task\". In the current SDK the tool is named Agent, and allowedTools only auto-approves tools. Source: code.claude.com/docs/en/agent-sdk/subagents."
+  },
+  {
+    "id": 9072,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.3",
+    "question": "A synthesis subagent writes a summary that ignores what the search subagents found. The coordinator only said \"Write the final summary.\" What's wrong?",
+    "options": [
+      "Subagents share memory only if they run in parallel.",
+      "The search subagents should write their results to CLAUDE.md.",
+      "Subagents don't see its history; it must pass the findings in the prompt.",
+      "The synthesis subagent needs a larger max_turns to find the earlier results."
+    ],
+    "optionNotes": [
+      "No shared memory in either case.",
+      "CLAUDE.md is for project guidance, not passing results.",
+      "Correct. Pass context explicitly.",
+      "It has nothing to read, however long it runs."
+    ],
+    "correct": 2,
+    "answer": "Pass context explicitly. Source: code.claude.com/docs/en/agent-sdk/subagents."
+  },
+  {
+    "id": 9073,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "task": "1.6",
+    "question": "Halfway through a research task, the coordinator learns that the key sources are in German. What should a dynamically decomposing coordinator do?",
+    "options": [
+      "Drop the German sources, since they weren't part of the original plan.",
+      "Finish the original plan unchanged and mention the German sources at the end.",
+      "Stop and restart the whole research task with a new plan from scratch.",
+      "Add a translation subtask, then continue with the results."
+    ],
+    "optionNotes": [
+      "Loses the most important sources.",
+      "That's a fixed sequence ignoring what it found.",
+      "Throws away completed work.",
+      "Correct. Adapting subtasks to new findings is the point of dynamic decomposition."
+    ],
+    "correct": 3,
+    "answer": "Adapting subtasks to new findings is the point of dynamic decomposition. Source: the CCAR-F exam guide."
+  },
+  {
+    "id": 9074,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.2",
+    "question": "lookup_order times out. How should your code report this to Claude?",
+    "options": [
+      "Skip the tool_result and send a new user message.",
+      "A tool_result with is_error: true and a short, clear error message.",
+      "An empty result, so Claude concludes the customer has no matching order.",
+      "Raise an exception and end the conversation."
+    ],
+    "optionNotes": [
+      "Each tool_use needs its tool_result.",
+      "Correct. Is_error marks a failed client tool, and structured detail lets Claude decide what to do.",
+      "That turns a failure into a false \"not found\".",
+      "Claude could have retried or explained; the case is lost."
+    ],
+    "correct": 1,
+    "answer": "Is_error marks a failed client tool, and structured detail lets Claude decide what to do. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls."
+  },
+  {
+    "id": 9075,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.2",
+    "question": "search_archive returns [] both when nothing matches and when the database is unreachable. Claude reports \"no sources exist\" during outages. What's the fix?",
+    "options": [
+      "Retry every empty result three times.",
+      "Return a placeholder source marked \"unavailable\" whenever the database is down.",
+      "Return an error for access failures; keep [] for a real empty search.",
+      "Tell Claude in the prompt that [] might mean an outage."
+    ],
+    "optionNotes": [
+      "Wastes calls on real empty results and hides outages.",
+      "That's invented data.",
+      "Correct. The guide separates access failures from valid empty results.",
+      "Claude still can't tell which case it got."
+    ],
+    "correct": 2,
+    "answer": "The guide separates access failures from valid empty results. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls."
+  },
+  {
+    "id": 9076,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.1",
+    "question": "After adding \"Always check the knowledge base first\" to the system prompt, the agent calls search_kb even for order status questions. What's the best fix?",
+    "options": [
+      "Add more examples of knowledge base questions.",
+      "Remove search_kb.",
+      "Force lookup_order with tool_choice on every turn that mentions an order.",
+      "Say when the instruction applies, and sharpen both tool descriptions."
+    ],
+    "optionNotes": [
+      "Pushes even more traffic to search_kb.",
+      "Loses a tool the agent needs.",
+      "Breaks every other kind of request.",
+      "Correct. Keyword-heavy system prompts can bias tool choice; clear conditions and descriptions fix routing."
+    ],
+    "correct": 3,
+    "answer": "Keyword-heavy system prompts can bias tool choice; clear conditions and descriptions fix routing. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools."
+  },
+  {
+    "id": 9077,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.3",
+    "question": "Each research subagent gets all 18 tools in the system, and they often pick tools meant for other roles. What should you do?",
+    "options": [
+      "Set tool_choice to any so a tool is always used.",
+      "Give each subagent only the 4 or 5 tools its role needs.",
+      "Merge all 18 into one do_anything tool.",
+      "Write longer, more detailed descriptions for all 18 tools."
+    ],
+    "optionNotes": [
+      "Doesn't make the choice better.",
+      "Correct. Fewer, role-relevant tools improve selection.",
+      "Makes routing invisible and inputs vague.",
+      "Helps a little, but 18 choices is still the problem."
+    ],
+    "correct": 1,
+    "answer": "Fewer, role-relevant tools improve selection. Source: code.claude.com/docs/en/agent-sdk/subagents."
+  },
+  {
+    "id": 9078,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.1",
+    "question": "search_orders and search_invoices both take a free-text query, and Claude often picks the wrong one. What fixes selection best?",
+    "options": [
+      "Rename them tool_a and tool_b so Claude reads the descriptions more closely.",
+      "Put both tools last in the tools array so Claude considers the others first.",
+      "Add use-case examples, input formats and \"use this, not that\" notes to both.",
+      "Add \"choose carefully\" to the system prompt."
+    ],
+    "optionNotes": [
+      "Worse names make selection harder.",
+      "Order doesn't fix confusion between these two.",
+      "Correct. Use-case examples, input specs and disambiguation are the guide's fix.",
+      "Too vague to change behaviour."
+    ],
+    "correct": 2,
+    "answer": "Use-case examples, input specs and disambiguation are the guide's fix. Source: platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools."
+  },
+  {
+    "id": 9079,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.2",
+    "question": "An MCP tool returns \"Error\" whenever it fails. The agent retries a permission-denied call five times. What should the tool return instead?",
+    "options": [
+      "A structured error: category, not retryable, and a suggested next step.",
+      "The same \"Error\" text, but with the agent's retry limit lowered to one.",
+      "An empty result so the agent moves on to the next task.",
+      "A full stack trace so the agent can debug the server."
+    ],
+    "optionNotes": [
+      "Correct. Type-specific errors with recoverability let the agent stop retrying and escalate.",
+      "Still generic; the agent can't tell a timeout from a permission problem.",
+      "Hides the failure.",
+      "Noisy and not actionable for the agent."
+    ],
+    "correct": 0,
+    "answer": "Type-specific errors with recoverability let the agent stop retrying and escalate. errorCategory and isRetryable are field names from the exam guide's design pattern, not fixed API fields. The MCP result itself just marks isError. Source: code.claude.com/docs/en/mcp."
+  },
+  {
+    "id": 9080,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.4",
+    "question": "Your backlog has four Claude Code tasks for today. Which one should you run with direct execution instead of starting in plan mode?",
+    "options": [
+      "Moving 40 services from REST to gRPC.",
+      "Changing the database schema used by three teams.",
+      "Fixing a typo in one error message.",
+      "Choosing how to split a monolith into modules."
+    ],
+    "optionNotes": [
+      "Large scope and architectural choices: plan first.",
+      "Hard to reverse and needs review: plan first.",
+      "Correct. Small, clear and easy to undo: plan mode adds nothing.",
+      "Architectural uncertainty: plan first."
+    ],
+    "correct": 2,
+    "answer": "Small, clear and easy to undo: plan mode adds nothing. Source: code.claude.com/docs/en/common-workflows."
+  },
+  {
+    "id": 9081,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.4",
+    "question": "A change to the authentication flow needs sign-off from the security team before any code is written. How should you use Claude Code?",
+    "options": [
+      "Use plan mode, share the plan for review, then implement.",
+      "Implement directly on a branch and ask security to review the finished diff.",
+      "Write the plan into CLAUDE.md so the security team sees it next session.",
+      "Ask Claude to implement it and summarize its choices as it goes."
+    ],
+    "optionNotes": [
+      "Correct. Stakeholder review before implementation is a reason to use plan mode.",
+      "Review comes after the work, not before as required.",
+      "CLAUDE.md isn't a review channel.",
+      "Still implementing before sign-off."
+    ],
+    "correct": 0,
+    "answer": "Stakeholder review before implementation is a reason to use plan mode. Source: code.claude.com/docs/en/common-workflows."
+  },
+  {
+    "id": 9082,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.5",
+    "question": "Claude's generated migration has 5 related problems, all caused by the same wrong assumption about the schema. How should you give feedback?",
+    "options": [
+      "Describe all 5 together in one message, with expected output for each.",
+      "Say \"this is wrong, try again\" and let Claude find the problems itself.",
+      "Start a new session and give the original request again with no feedback.",
+      "Report one problem per message and wait for each fix before the next."
+    ],
+    "optionNotes": [
+      "Correct. Related issues batched together let Claude fix the shared cause in one pass.",
+      "No specific feedback on what failed.",
+      "Same input, same mistake.",
+      "Fixing one at a time can bounce between conflicting patches."
+    ],
+    "correct": 0,
+    "answer": "Related issues batched together let Claude fix the shared cause in one pass. Source: code.claude.com/docs/en/common-workflows."
+  },
+  {
+    "id": 9083,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "task": "4.5",
+    "question": "You submit 10,000 extraction requests as one batch and write results into rows in the order they come back. Some rows get the wrong document's data. Why?",
+    "options": [
+      "Batches over 5,000 requests get shuffled, so split the job into smaller batches.",
+      "Structured outputs don't work with batches.",
+      "Results can come back in any order; match them by custom_id.",
+      "Results are sorted by completion time, so sort by created_at."
+    ],
+    "optionNotes": [
+      "Order isn't guaranteed at any size.",
+      "They do, with the batch discount.",
+      "Correct. That's what custom_id is for.",
+      "Results carry custom_id for matching; don't rely on order."
+    ],
+    "correct": 2,
+    "answer": "That's what custom_id is for. Source: platform.claude.com/docs/en/build-with-claude/batch-processing."
+  },
+  {
+    "id": 9084,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "task": "3.6",
+    "question": "A CI step runs claude -p --output-format json --json-schema schema.json and reads result.structured_output. One night the step crashes on a missing key. What should the script do?",
+    "options": [
+      "Run without -p so the output is interactive.",
+      "Parse the free-text result field instead of structured_output on every run.",
+      "Check that structured_output exists before using it, and fail clearly if not.",
+      "Add --verbose to the command so the structured_output field is always included."
+    ],
+    "optionNotes": [
+      "CI needs non-interactive mode.",
+      "Loses the schema guarantee you asked for.",
+      "Correct. The field is missing when a run ends without valid output.",
+      "Verbose output doesn't create the field."
+    ],
+    "correct": 2,
+    "answer": "The field is missing when a run ends without valid output. Source: code.claude.com/docs/en/headless."
+  },
+  {
+    "id": 9085,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "task": "2.4",
+    "question": "The team wants everyone to get the same Jira MCP server from git, but each person's API token must stay private. What's the setup?",
+    "options": [
+      "Put the token straight into .mcp.json and rely on the repository being private.",
+      "Each developer adds the server at user scope by hand.",
+      "A shared .mcp.json that uses ${JIRA_TOKEN}, set by each developer locally.",
+      "Put the server and token in CLAUDE.md."
+    ],
+    "optionNotes": [
+      "Secrets in git are still a leak.",
+      "Works but isn't shared or consistent.",
+      "Correct. .mcp.json is shared in git and supports environment variable expansion.",
+      "CLAUDE.md doesn't configure MCP servers."
+    ],
+    "correct": 2,
+    "answer": ".mcp.json is shared in git and supports environment variable expansion. Source: code.claude.com/docs/en/mcp."
   }
 ]
