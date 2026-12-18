@@ -331,8 +331,8 @@ const EXAM_QUESTIONS = [
     "correct": 1,
     "answer": "Adopt MCP servers for Postgres and Jira. The Model Context Protocol is an open standard for connecting models to external data sources and tools, so the agent discovers and calls each system's tools the same way, with no bespoke glue per integration. A shared SDK still means custom code per system, nightly exports trade live access for stale copies, and driving CLIs through Bash gives up a structured tool interface.",
     "doc": {
-      "label": "Claude Code MCP: What you can do with MCP",
-      "url": "https://code.claude.com/docs/en/mcp#what-you-can-do-with-mcp"
+      "label": "Agent SDK MCP: Connect to external tools with MCP",
+      "url": "https://code.claude.com/docs/en/agent-sdk/mcp"
     }
   },
   {
@@ -1261,8 +1261,8 @@ const EXAM_QUESTIONS = [
     "correct": 2,
     "answer": "stop_reason is the authoritative signal for whether Claude intends to call a tool (\"tool_use\") or has finished (\"end_turn\") — inferring intent from the shape of the response text is unreliable regardless of the heuristic used.",
     "doc": {
-      "label": "Handling stop reasons: Always check stop\\_reason",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#always-check-stop-reason"
+      "label": "How tool use works: The agentic loop (client tools)",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
     }
   },
   {
@@ -1339,8 +1339,8 @@ const EXAM_QUESTIONS = [
     "correct": 3,
     "answer": "The coordinator should partition the research scope across subagents by assigning distinct subtopics or source types to each — for example, direct competitors to one agent and adjacent market entrants to another — rather than giving multiple agents the same broad assignment.",
     "doc": {
-      "label": "Subagents: Run parallel research",
-      "url": "https://code.claude.com/docs/en/sub-agents#run-parallel-research"
+      "label": "Agent teams: Run a parallel code review",
+      "url": "https://code.claude.com/docs/en/agent-teams#run-a-parallel-code-review"
     }
   },
   {
@@ -2900,8 +2900,8 @@ const EXAM_QUESTIONS = [
     "correct": 2,
     "answer": "Few-shot examples that demonstrate how to handle the ambiguous cases specifically — showing the reasoning for a chosen action in unclear situations helps the model generalize appropriate judgment to similar ambiguous cases.",
     "doc": {
-      "label": "Prompting best practices: Use examples effectively",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+      "label": "Ticket routing: Account specifically for expected edge cases",
+      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases"
     }
   },
   {
@@ -2926,8 +2926,8 @@ const EXAM_QUESTIONS = [
     "correct": 1,
     "answer": "Well-designed few-shot examples that include the reasoning behind escalating or resolving help the agent generalize underlying decision criteria to novel customer cases rather than rigidly pattern-matching. Bare input-output pairs omit that judgment, avoiding examples altogether leaves edge cases ambiguous, and repeating similar transcripts reinforces surface matching.",
     "doc": {
-      "label": "Prompting best practices: Add context to improve performance",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance"
+      "label": "Ticket routing: Account specifically for expected edge cases",
+      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases"
     }
   },
   {
@@ -2978,9 +2978,8 @@ const EXAM_QUESTIONS = [
     "correct": 3,
     "answer": "Effective few-shot prompting uses 2-4 targeted examples focused on ambiguous boundaries, paired with explicit reasoning for why one action was chosen over plausible alternatives. Exhaustive example sets bloat context without teaching judgment, omitting reasoning reduces examples to input-output matching, and a single broad transcript cannot cover distinct decision boundaries.",
     "doc": {
-      "label": "Prompting best practices: Use examples effectively",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
-      "note": "The docs suggest 3 to 5 examples; the exam guide says 2 to 4."
+      "label": "Ticket routing: Account specifically for expected edge cases",
+      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases"
     }
   },
   {
@@ -3213,8 +3212,8 @@ const EXAM_QUESTIONS = [
     "correct": 2,
     "answer": "Validation retries recover from formatting or schema mistakes, not from information that is genuinely absent from the source document. Continuing to retry with error history or per-section passes wastes calls and invites hallucination, while dropping the field from the schema conceals the gap; the right behavior is to allow null or flag the record for human review.",
     "doc": {
-      "label": "Handle tool calls: Handling errors with is\\_error",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+      "label": "Agent SDK structured outputs: Error handling",
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs#error-handling"
     }
   },
   {
@@ -3442,8 +3441,8 @@ const EXAM_QUESTIONS = [
     "correct": 3,
     "answer": "Progressive summarization compresses concrete numerical values, dates, and agent commitments into vague prose unless structured facts are explicitly preserved. The loss was caused by lossy compression rather than customer omission, too-infrequent summarization (more frequent passes compress details faster), or raw context recall failure across ten turns.",
     "doc": {
-      "label": "Compaction: On-demand compaction options",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction#on-demand-compaction-options"
+      "label": "Context editing: When to use compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing#when-to-use-compaction"
     }
   },
   {
@@ -3668,8 +3667,8 @@ const EXAM_QUESTIONS = [
     "correct": 3,
     "answer": "When partial source outages occur, the synthesis agent should include explicit coverage annotations distinguishing well-supported findings from topic areas with missing sources. A generic disclaimer obscures where gaps sit, withholding the whole report wastes valid findings from healthy sources, and silently omitting affected topics creates a false impression of completeness.",
     "doc": {
-      "label": "Reduce hallucinations: Basic hallucination minimization strategies",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
+      "label": "Multiagent orchestration: Tell the agent when to use a run",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#tell-the-agent-when-to-use-a-run"
     }
   },
   {
@@ -4251,8 +4250,8 @@ const EXAM_QUESTIONS = [
     "correct": 0,
     "answer": "Retry-with-error-feedback works when the model had the information and got the output wrong — format mismatches, structural errors, fields put in the wrong place. It cannot work when the information does not exist in the source, because no amount of re-reading conjures it. Distinguishing those two failure modes is the whole point: one is worth retrying, the other should be flagged for human review or accepted as null. Adding few-shot examples assumes the field is hidden rather than absent, blaming schema validation ignores that the loop correctly fixes format errors, and raising the retry ceiling spends more tokens on a loop that cannot converge.",
     "doc": {
-      "label": "Handle tool calls: Handling errors with is\\_error",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+      "label": "Agent SDK structured outputs: Error handling",
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs#error-handling"
     }
   },
   {
@@ -6149,8 +6148,8 @@ const EXAM_QUESTIONS = [
     ],
     "answer": "Descriptions are the primary selection mechanism, so the fix is to add discriminating information: explicit boundaries between overlapping tools, plus input formats and example queries that show each tool's territory. Emphasis markers add weight without adding discrimination. Shortening removes information from tools that already have too little. Names help, but they are not where the selection signal lives.",
     "doc": {
-      "label": "Troubleshooting tool use: Claude calls the wrong tool",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool"
+      "label": "Define tools: Best practices for tool definitions",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
     }
   },
   {
@@ -6399,8 +6398,8 @@ const EXAM_QUESTIONS = [
     ],
     "answer": "A monolith is broken up either by topic files under .claude/rules/ or by selective @import in each package, both of which keep instructions modular. Pushing standards to user-level configuration unshares team conventions and guarantees divergence, converting them into an opt-in slash command makes them forgettable, and adding routing hints to the root file still loads all 1,800 lines into context. Precision: rules files without paths: frontmatter still load at session start, so splitting alone does not reduce what loads. Add paths: globs to topic files that only matter for some directories. Source: code.claude.com/docs/en/memory",
     "doc": {
-      "label": "Memory and CLAUDE.md: Organize rules with .claude/rules/",
-      "url": "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/"
+      "label": "Memory and CLAUDE.md: My CLAUDE.md is too large",
+      "url": "https://code.claude.com/docs/en/memory#my-claude-md-is-too-large"
     }
   },
   {
@@ -8735,8 +8734,8 @@ const EXAM_QUESTIONS = [
     "correct": 3,
     "answer": "Claude Code separates shared and personal MCP configuration: committing the Storybook server to project `.mcp.json` ensures every contributor gets it automatically, while placing your experimental SQLite server in user-level `~/.claude.json` keeps local paths private and avoids breaking teammates. Committing personal servers breaks others' setups, keeping shared servers in `~/.claude.json` breaks team sync, and skills cannot host MCP servers.",
     "doc": {
-      "label": "Claude Code MCP: Local scope",
-      "url": "https://code.claude.com/docs/en/mcp#local-scope"
+      "label": "Claude Code MCP: MCP installation scopes",
+      "url": "https://code.claude.com/docs/en/mcp#mcp-installation-scopes"
     }
   },
   {
@@ -9053,8 +9052,8 @@ const EXAM_QUESTIONS = [
     "correct": 0,
     "answer": "Writing verified dependency findings—custom raw-SQL adapters, breaking call sites, and per-package status—into a structured scratchpad file on disk ensures exact facts survive `/compact` and can be re-read on demand without re-scanning directories. Skipping compaction degrades context, chat-only summaries erode across turns, and storing temporary audit state in root `CLAUDE.md` pollutes unrelated sessions.",
     "doc": {
-      "label": "Prompting best practices: State management best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#state-management-best-practices"
+      "label": "Memory tool: Using with compaction",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool#using-with-compaction"
     }
   },
   {
@@ -9136,8 +9135,8 @@ const EXAM_QUESTIONS = [
     "correct": 2,
     "answer": "Having the coordinator audit synthesis coverage and issue targeted follow-up subagent queries for recycling regulations closes the exact evidence gap without repeating completed work. Restarting the full pipeline wastes already-gathered subtopics, asking report generation to extrapolate fabricates unsupported claims, and adding synthesis turns cannot invent missing primary sources.",
     "doc": {
-      "label": "Agent teams: Monitor and steer",
-      "url": "https://code.claude.com/docs/en/agent-teams#monitor-and-steer"
+      "label": "Prompting best practices: Chain complex prompts",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
     }
   },
   {
@@ -9480,8 +9479,8 @@ const EXAM_QUESTIONS = [
     ],
     "answer": "Preserving completed web and academic findings while adding explicit coverage gap annotations for the unavailable patent backend lets the system degrade gracefully without misleading readers. Inferring patents from abstracts fabricates evidence, silently dropping the section conceals blind spots, and blocking the pipeline delays delivery of already-verified results.",
     "doc": {
-      "label": "Reduce hallucinations: Basic hallucination minimization strategies",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
+      "label": "Multiagent orchestration: Tell the agent when to use a run",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#tell-the-agent-when-to-use-a-run"
     }
   },
   {
@@ -9962,8 +9961,8 @@ const EXAM_QUESTIONS = [
     "correct": 3,
     "answer": "When one parallel subagent hits an inaccessible repository, the coordinator should return the three completed reports along with structured failure metadata identifying the blocked repo, SSH error cause, and coverage gap. Silently hiding the failure or marking it clean misleads engineers, while retrying until key rotation withholds valid results.",
     "doc": {
-      "label": "Handle tool calls: Handling errors with is\\_error",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+      "label": "Multiagent orchestration: Tell the agent when to use a run",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#tell-the-agent-when-to-use-a-run"
     }
   },
   {
@@ -9988,8 +9987,8 @@ const EXAM_QUESTIONS = [
     "correct": 0,
     "answer": "Persisting verified file paths, class-to-table mappings, and open questions to a durable scratchpad file lets the agent re-read ground truth after compaction without re-scanning 30 source files. Automatic compaction drops granular symbol details, stuffing every file into the prompt overflows context, and blocking re-reads invites hallucination.",
     "doc": {
-      "label": "Prompting best practices: State management best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#state-management-best-practices"
+      "label": "Memory tool: Using with compaction",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool#using-with-compaction"
     }
   },
   {
@@ -10279,8 +10278,8 @@ const EXAM_QUESTIONS = [
     "correct": 0,
     "answer": "Iterative refinement works best when Claude receives concrete, verifiable failure signals. Passing the exact pytest assertion trace, failing test names, and expected half-even rounding rule lets Claude repair the specific assertion and fixture bugs directly. Blindly regenerating wastes working tests, swallowing exceptions fakes a green build, and flooding context with passing logs hides the failure.",
     "doc": {
-      "label": "Claude Code best practices: Give Claude a check to run",
-      "url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+      "label": "Claude Code best practices: Write a specific prompt",
+      "url": "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt"
     }
   },
   {
@@ -10576,8 +10575,8 @@ const EXAM_QUESTIONS = [
     "correct": 3,
     "answer": "In a large monorepo, targeted Grep and Read queries—or delegating caller discovery to an isolated Explore subagent—let the reviewer inspect only the exact call sites of parseInvoiceTotal() while keeping the main review context lean and accurate. Dumping entire directories or scanning all of src/ floods context, while inspecting only diff hunks misses downstream null-safety regressions.",
     "doc": {
-      "label": "Common workflows: Delegate research to subagents",
-      "url": "https://code.claude.com/docs/en/common-workflows#delegate-research-to-subagents"
+      "label": "Subagents: Built-in subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents#built-in-subagents"
     }
   },
   {
@@ -11256,8 +11255,8 @@ const EXAM_QUESTIONS = [
     ],
     "answer": "Deterministic enforcement in Claude Code comes from permission rules and hooks. A deny rule beats any allow rule, and a blocking PreToolUse hook (exit code 2) stops the call before permissions are evaluated. Source: code.claude.com/docs/en/permissions.",
     "doc": {
-      "label": "Claude Code best practices: Enforce the rules that can't have exceptions",
-      "url": "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions"
+      "label": "Permissions: Precedence among rules, hooks, and mods",
+      "url": "https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods"
     }
   },
   {
@@ -12414,8 +12413,8 @@ const EXAM_QUESTIONS = [
     "correct": 2,
     "answer": "Retries help with format errors, not with data that isn't there. Source: platform.claude.com/docs/en/build-with-claude/structured-outputs.",
     "doc": {
-      "label": "Agent SDK structured outputs: Example: TODO tracking agent",
-      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs#example-todo-tracking-agent"
+      "label": "Agent SDK structured outputs: Error handling",
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs#error-handling"
     }
   },
   {
