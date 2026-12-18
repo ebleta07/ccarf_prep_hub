@@ -141,21 +141,35 @@ function renderAnswer(el, text, question, selection) {
         body = label + escaped;
     }
 
-    // Cite the objective the item is written against. ~96% of the bank is task-tagged; the
-    // remainder are off-blueprint-adjacent mechanics with no clean fit, and cite nothing.
+    // Cite the objective the item is written against, plus the doc section that teaches its answer.
     let objective = '';
     if (question && TASK_STATEMENTS[question.task]) {
-        const doc = TASK_DOCS[question.task];
-        const link = doc
-            ? `<a class="answer-doc" href="${escapeHtml(doc[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(doc[0])} &#8599;</a>`
-            : '';
         objective = `<div class="answer-objective">`
             + `<span>Objective ${escapeHtml(question.task)}</span>${escapeHtml(TASK_STATEMENTS[question.task])}`
-            + link
+            + questionDocLink(question)
             + `</div>`;
     }
 
     el.innerHTML = body + objective;
+}
+
+// The "Learn" link under an explanation. Each question carries its own `doc`: the official doc
+// section that teaches why its answer is right. `doc: null` means no official page teaches it
+// (an exam-guide practice), which is better said plainly than covered with a loose link. A
+// question without the field (e.g. newly imported) falls back to its objective's page.
+function questionDocLink(question) {
+    const doc = question.doc !== undefined
+        ? question.doc
+        : (TASK_DOCS[question.task] ? { label: TASK_DOCS[question.task][0], url: TASK_DOCS[question.task][1] } : null);
+    if (!doc) {
+        return question.doc === null
+            ? `<span class="answer-doc-none">No official doc page teaches this one; it comes from the exam guide.</span>`
+            : '';
+    }
+    const note = doc.note
+        ? `<span class="answer-doc-note">Docs vs exam guide: ${escapeHtml(doc.note)}</span>`
+        : '';
+    return `<a class="answer-doc" href="${escapeHtml(doc.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(doc.label)} &#8599;</a>` + note;
 }
 
 function renderOptionBreakdown(question, selection) {
@@ -302,7 +316,7 @@ const TASK_DOCS = {
     "1.7": ["Agent SDK: sessions", "https://code.claude.com/docs/en/agent-sdk/sessions"],
     "2.1": ["Tool use overview", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"],
     "2.2": ["Claude Code: MCP", "https://code.claude.com/docs/en/mcp"],
-    "2.3": ["Tool use: tool_choice", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"],
+    "2.3": ["Define tools: Forcing tool use", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"],
     "2.4": ["Claude Code: MCP", "https://code.claude.com/docs/en/mcp"],
     "2.5": ["Claude Code: tools reference", "https://code.claude.com/docs/en/tools-reference"],
     "3.1": ["Claude Code: memory and CLAUDE.md", "https://code.claude.com/docs/en/memory"],
@@ -319,7 +333,7 @@ const TASK_DOCS = {
     "4.6": ["Claude Code: code review", "https://code.claude.com/docs/en/code-review"],
     "5.1": ["Context windows", "https://platform.claude.com/docs/en/build-with-claude/context-windows"],
     "5.3": ["Agent SDK: subagents", "https://code.claude.com/docs/en/agent-sdk/subagents"],
-    "5.4": ["Claude Code: large codebases", "https://code.claude.com/docs/en/large-codebases"]
+    "5.4": ["Common workflows: Delegate research to subagents", "https://code.claude.com/docs/en/common-workflows#delegate-research-to-subagents"]
 };
 
 const DOMAINS_LIST = [

@@ -41,9 +41,21 @@ The authoritative spec is the official exam guide PDF (kept in the gitignored `a
   "options": ["...", "...", "...", "..."],
   "optionNotes": ["...", "...", "...", "..."],  // optional; parallel to options, shown in review
   "correct": [0, 1],      // int for single-answer; array for multiple-response
-  "answer": "..."         // explanation; says why each wrong option fails
+  "answer": "...",        // explanation; says why each wrong option fails
+  "doc": {                // the official doc section that teaches why the answer is right
+    "label": "Common workflows: Delegate research to subagents",
+    "url": "https://code.claude.com/docs/en/common-workflows#delegate-research-to-subagents",
+    "note": "..."         // optional; where the current docs differ from the exam guide
+  }                       // or null when no official page teaches it (exam-guide practice)
 }
 ```
+
+`doc` is the "Learn" link under each explanation (`questionDocLink()` in `app.js`). Pick it per
+question: the most specific section, with its `#anchor`, whose text explains why the correct answer
+is right, and check the anchor exists as an `id` in the live page's HTML (code.claude.com keeps some
+older ids after a heading is renamed, so derive anchors from the HTML, not from the heading). A
+question with no `doc` field falls back to its objective's `TASK_DOCS` page; `doc: null` shows a
+line saying no official page teaches it. Every item in the bank has the field.
 
 `optionNotes` is a per-option "why this is right or wrong", shown against the option
 itself while reviewing an attempt. It is **parallel to `options`**, so anything that
