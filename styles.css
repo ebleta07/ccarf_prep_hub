@@ -1278,6 +1278,15 @@ body {
     outline-offset: 2px;
 }
 
+/* Where the current docs have moved on from the exam guide, or no doc page teaches the item. */
+.answer-doc-note,
+.answer-doc-none {
+    display: block;
+    margin-top: 6px;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
 /* Scenario context banner — the production framing above a scenario exam's question block.
    Deliberately quieter than the question text: it is standing context, not the thing being
    asked, and it repeats across every question in the block. */
