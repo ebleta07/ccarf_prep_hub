@@ -1124,6 +1124,1954 @@
     [
       "a customer gives your support agent their name and city, and get_customer returns three accounts that could match. the agent picks the account with the most recent activity, assumes it is the right one, and proceeds. what is the issue with this approach?",
       278
+    ],
+    [
+      "your support agent's harness, built directly on the messages api, receives a response with stop_reason \"tool_use\" and a tool_use block asking for lookup_order with order_id \"48213\". what must your code do next?",
+      15
+    ],
+    [
+      "a customer asks your support agent, \"where are orders #48213 and #48977?\" your agent only has a single lookup_order tool that accepts one order_id. how should you architect the agent loop to retrieve both orders efficiently?",
+      17
+    ],
+    [
+      "a developer is unclear on who actually executes a tool call in the claude api's tool use flow. when claude decides to use one of your own (client) tools, what actually happens?",
+      26
+    ],
+    [
+      "your research agent, built on the messages api, returns one response containing three tool_use blocks, each a web_search for a different subtopic. what should your code do?",
+      44
+    ],
+    [
+      "your support agent calls lookup_order and receives the order's status, but the harness's next api request resends only the customer's original message — the tool result is never included. claude then replies as if it never looked the order up and asks the customer for the order number again. what is the root cause?",
+      78
+    ],
+    [
+      "after executing a tool, a developer appends the tool's raw output as a new user-role text message rather than as a properly formatted tool_result content block tied to the original tool_use id. the next api request is rejected with a 400 error that points at the tool_use block. what's the fix?",
+      93
+    ],
+    [
+      "your agent's loop checks whether each response contains any tool-call syntax; if the response looks like plain prose, the loop assumes the task is done. it breaks whenever claude explains its reasoning in prose before making a tool call in the same turn. what is the correct signal to use instead?",
+      95
+    ],
+    [
+      "a team debates hardcoding a decision tree (\"if the message mentions 'refund', call process_refund; if it mentions 'order status', call lookup_order\") versus letting claude choose tools from the full conversation context. a message says \"i want to cancel my order because it hasn't shipped, and i'd like a refund\" — requiring both lookup_order and process_refund plus a shipment check. why does the model-driven approach handle this better?",
+      96
+    ],
+    [
+      "your coding agent's loop ends when the assistant's response text contains a phrase like \"i'm done\" or \"task complete\". it occasionally halts halfway through a task, and tracing shows the model had written \"the first step is complete\" while still mid-work. what is the correct termination signal?",
+      321
+    ],
+    [
+      "a customer asks where their order is. claude's response comes back with stop_reason \"tool_use\" and a request to call lookup_order, which your application then executes against the order backend. what must the next api request to claude contain?",
+      322
+    ],
+    [
+      "your team capped the agent's loop at five iterations \"to prevent runaway costs.\" complex tasks now return half-finished work with no error — one refactor stopped after editing three of seven files. what is the right role for an iteration cap?",
+      323
+    ],
+    [
+      "your support agent routes with a hand-written decision tree: if the message contains \"refund\", call process_refund; if it contains \"where is\", call lookup_order. customers phrase things unpredictably and routing accuracy has plateaued. what does a model-driven agentic loop offer instead?",
+      324
+    ],
+    [
+      "you are implementing the control loop for your developer-productivity agent. which two practices should govern loop continuation and termination? (select two.)",
+      325
+    ],
+    [
+      "to save tokens, your support agent's loop sends only the most recent tool result to the model on each turn rather than the accumulated conversation. the agent begins re-requesting tools it already called, such as lookup_order. why?",
+      326
+    ],
+    [
+      "your support agent's loop ends the moment a response contains any text block. customers report the agent stops mid-task, and the traces show it happens whenever claude explains what it is about to do before calling the next tool. which two changes correct the loop's control flow? (select two.)",
+      376
+    ],
+    [
+      "your research system currently hard-codes the sequence search → analyze → summarize on every request, regardless of what the user asked. which two statements correctly describe the trade-off against a model-driven loop? (select two.)",
+      377
+    ],
+    [
+      "your ci review agent, built on the agent sdk, loops calling tools until it decides the review is finished. its loop exits when the assistant's text contains the phrase \"review complete\". on large pull requests the agent sometimes writes \"review complete for the first file\" and the job ends with most files unreviewed. what is the correct fix?",
+      435
+    ],
+    [
+      "your extraction agent works through a document by calling page-reading and validation tools in a loop. the loop always stops after three iterations. short invoices extract cleanly, but long contracts come back with fields missing from later pages, even though the model was still requesting tools when the loop ended. what should change?",
+      440
+    ],
+    [
+      "your ci review agent currently runs a fixed six-turn loop because early builds occasionally spun forever on circular imports. now small two-file pull requests waste extra model calls after finishing, while 15-file pull requests terminate mid-review before posting findings. how should you control loop termination?",
+      549
+    ],
+    [
+      "your loop sends a user message whose content is: a text block \"here's the order\", then the tool_result block. the api returns 400. why?",
+      9064
+    ],
+    [
+      "to save tokens, a developer's loop sends only the newest tool_result instead of the whole conversation. claude loses track of the customer and the api complains about tool ids. what's the issue?",
+      9065
+    ],
+    [
+      "an agent sdk run with max_turns=20 ends, and your code reports success. later you find the task wasn't finished. what should the code have checked?",
+      9066
+    ],
+    [
+      "an agent loop stops after 5 iterations no matter what, and sometimes quits with work half done. what should control when the loop ends?",
+      9067
+    ],
+    [
+      "in a chat app, the customer asks about two orders, then says \"what about the second one?\". claude has no idea which order they mean. the app sends only the newest message. what's the fix?",
+      9068
+    ],
+    [
+      "your team is debating whether the research system needs a coordinator with subagents at all, or whether a single agent with tools would do. for which kind of request does the orchestrator-workers pattern earn its complexity?",
+      51
+    ],
+    [
+      "your coordinator runs the research pipeline once, produces a report, and returns it to the user immediately. users report that some reports have obvious gaps — a requested comparison section missing, or a whole region of the market ignored — that a single read-through would have caught. what pattern should the coordinator implement?",
+      99
+    ],
+    [
+      "your coordinator assigns the same instruction, \"research the competitive landscape,\" to two web-search subagents running in parallel. when their outputs are combined, most of the sources and findings appear twice, and the run cost nearly double what it should have. how should the coordinator have assigned this work?",
+      100
+    ],
+    [
+      "your coordinator always invokes the same three subagents for every request, because your team assumed uniform behavior would be simpler to maintain. a batch of simple single-fact queries now takes as long, and costs as much, as complex multi-part research requests. what principle is being violated?",
+      101
+    ],
+    [
+      "your document-analysis subagent hits an error partway through its task. it cannot see what the web-search subagent found, has no way to know whether the coordinator would prefer it to retry, skip, or abort, and reports failures differently each time. what architectural principle addresses this?",
+      102
+    ],
+    [
+      "to simplify your coordinator, you made the report-generation subagent responsible for merging and reconciling the outputs of the search and analysis subagents before it writes the report. now, when two subagents return conflicting findings, each report resolves the conflict differently and you cannot trace why. what is the fix?",
+      103
+    ],
+    [
+      "a team debugging why a multi-agent research pipeline occasionally produces incomplete reports finds that because every subagent's input and output passes through the coordinator, they can trace exactly which subagent received which instructions and what it returned, quickly isolating the failure to a single misconfigured subagent prompt. what architectural choice made this debugging possible?",
+      104
+    ],
+    [
+      "your coordinator decomposes every research topic into exactly two subtasks and dispatches them to two subagents. broad topics come back with visible coverage holes, and the two subagents often cite the same sources. which two changes address the causes? (select two.)",
+      379
+    ],
+    [
+      "your extraction system uses a coordinator with five specialist subagents: invoice, contract, receipt, tax-form, and line-item reconciliation. the coordinator currently sends every document through all five, so even a one-page receipt passes through the contract and tax-form specialists. what design change makes the coordinator effective?",
+      442
+    ],
+    [
+      "your support agent was split into a coordinator with two specialists—a billing subagent and a returns subagent—after resolution accuracy fell when one loop held every policy and mcp tool. a customer writes asking to reverse a duplicate $64 charge and start a return on a separate jacket order. how should the coordinator orchestrate this request?",
+      465
+    ],
+    [
+      "your team uses claude code to migrate an order-management feature across a react frontend and a go backend simultaneously. when a single session handles both sides, edits to react hooks and go handlers interleave and the session loses track of api contract boundaries. how should you structure the agentic workflow?",
+      486
+    ],
+    [
+      "your coordinator completes an initial research pass on grid-scale battery supply chains, and the synthesis draft covers lithium mining and cathode chemistry thoroughly while leaving recycling regulations largely unsupported. rather than shipping a thin section or restarting the entire run, how should the coordinator close this gap?",
+      509
+    ],
+    [
+      "your developer-productivity agent analyzes pull-request impact across a 12-service legacy monorepo. running dependency tracing and test discovery sequentially in one loop takes 14 minutes and fills the main context with raw build-graph dumps. how should you structure the multi-agent workflow?",
+      528
+    ],
+    [
+      "your extraction system currently uses a single agent prompt holding the schemas, extraction rules, and validation tools for contracts, invoices, and receipts together. in production, the agent applies receipt tax rules to vendor contracts and drops invoice line-item fields. how should you restructure the agent architecture?",
+      572
+    ],
+    [
+      "your document-processing service receives resumes, invoices, and ndas through one upload endpoint. each type needs a different specialized prompt and output schema, and a document is only ever one type. which workflow pattern fits, and why?",
+      34
+    ],
+    [
+      "reviewing your research system's traces, you find the coordinator invokes all four subagents — web search, document analysis, synthesis, and report generation — for every query. a request like \"what year was the company founded?\" still triggers the full pipeline and takes several minutes to answer. what should change?",
+      80
+    ],
+    [
+      "your coordinator spawns web-search, document-analysis, and synthesis subagents, but all three share the same system prompt and tool access and differ only in the task text passed at runtime. traces show the web-search subagent regularly calling document-parsing tools it has no use for. what is the architectural fix?",
+      105
+    ],
+    [
+      "your developer-productivity agent spawns a subagent to \"fix the failing test\" without telling it which test is failing, what the error output was, or which files are relevant — the coordinator assumed the subagent would see that information automatically. the subagent has to re-discover everything from scratch. what's the correct practice here?",
+      110
+    ],
+    [
+      "your on-call assistant, built with the agent sdk, investigates production incidents by working through a fixed five-step checklist in order, whatever it finds. on one incident, step two reveals the root cause immediately, but the agent still spends twenty minutes on steps three to five against unrelated systems. what decomposition approach would have avoided this?",
+      124
+    ],
+    [
+      "your synthesis subagent produces reports that omit findings the web-search subagent demonstrably retrieved — you can see them in the search subagent's output. the coordinator invokes synthesis with the prompt \"synthesize the research findings.\" what is the root cause?",
+      308
+    ],
+    [
+      "traces show your web-search subagent has started editing files in the repository — twice last week it overwrote a draft report while \"saving notes\". its agentdefinition grants every tool in the system. where should this be constrained?",
+      340
+    ],
+    [
+      "your coordinator's prompts spell out step-by-step procedures for the web-search and document-analysis subagents, and those subagents produce poor results whenever a source doesn't fit the procedure. what should the coordinator specify instead?",
+      341
+    ],
+    [
+      "your coordinator invokes the synthesis subagent with the prompt \"synthesize the research findings,\" and it returns generic prose citing none of the search subagent's results. which two facts explain the failure and its fix? (select two.)",
+      380
+    ],
+    [
+      "in your extraction system, the coordinator passes extracted values to a validation subagent as a plain-text paragraph. when validation finds that the line items don't sum to the stated total, it cannot say which document or page each figure came from, so reviewers have to search for them by hand. how should the coordinator pass this context?",
+      443
+    ],
+    [
+      "your ci coordinator loads a pull request's diff hunks and service-specific review rules, then spawns billing-reviewer and auth-reviewer subagents with short prompts like \"review the billing changes.\" both subagents hallucinate file paths and miss mandatory checks because they cannot see the diff or rules. how should you fix the delegation?",
+      550
+    ],
+    [
+      "you delegate a codebase survey to the built-in explore subagent, and its findings ignore the naming rules in your claude.md. what's the best fix?",
+      9041
+    ],
+    [
+      "a coordinator has four independent sources to check. which is fastest?",
+      9071
+    ],
+    [
+      "a synthesis subagent writes a summary that ignores what the search subagents found. the coordinator only said \"write the final summary.\" what's wrong?",
+      9072
+    ],
+    [
+      "your web-search subagent returns its findings to the synthesis subagent as one long block of prose, with source urls and publication dates mentioned inline and inconsistently. the final reports have garbled or missing citations because synthesis cannot reliably tell which claim came from which source. what should the search subagent's output look like instead?",
+      107
+    ],
+    [
+      "your extraction system must validate each extracted record before it is written to the downstream system, but validation is currently just a step in the system prompt (\"please validate before writing\"). under complex multi-document requests, the agent occasionally writes a record without validating it first. what architectural distinction is at play, and what's the fix?",
+      116
+    ],
+    [
+      "a customer sends your support agent one message raising three separate problems: a damaged item, a duplicate charge, and a shipping-address change. today the agent resolves the damaged item and its reply never mentions the other two. how should the agent handle a message like this?",
+      342
+    ],
+    [
+      "your support agent needs to escalate a case mid-conversation. the human team that receives escalations works in a separate ticketing system and cannot see the chat transcript. what must the agent's handoff include?",
+      343
+    ],
+    [
+      "your policy requires identity verification before any refund. logs show your support agent occasionally calls process_refund using only the name the customer typed, and two refunds last month went to the wrong account. which two measures give the guarantee the business needs? (select two.)",
+      382
+    ],
+    [
+      "your support agent escalates billing disputes to a human queue whose agents cannot see the conversation transcript. customers complain that after escalation they have to explain the whole problem again. which two elements must the handoff carry so the customer does not start over? (select two.)",
+      383
+    ],
+    [
+      "your ci agent can call approve_pull_request. team policy is that it must run the test suite and see it pass before approving, and the system prompt says so clearly. audits show it occasionally approves without having run the tests. what should you change?",
+      437
+    ],
+    [
+      "when an extraction fails validation after retries, your system escalates it to a human reviewer. the reviewer receives only the document id and the message \"validation failed\", so they redo the whole extraction by hand. reviewers have no access to the agent's conversation. what should the escalation include?",
+      444
+    ],
+    [
+      "your support agent handles merchandise returns that require warehouse inspection before money is refunded. audit traces show that in 6% of sessions the agent calls process_refund immediately after lookup_order shows the package is still in transit, even though the system prompt forbids early refunds. what change guarantees compliance?",
+      466
+    ],
+    [
+      "your support agent resolved the first part of a customer's ticket by issuing a $45 damaged-item replacement, but the second part is a $680 billing dispute that exceeds the autonomous refund cap and must move to a human queue. last month, supervisors twice re-issued replacements because handoffs omitted completed actions. which two safeguards prevent duplicate work and broken handoffs? (select two.)",
+      467
+    ],
+    [
+      "your research pipeline passes outputs from web search to document analysis and then to synthesis. production traces show synthesis intermittently dropping source attribution because search emits `link` keys while document analysis outputs `source_ref` and omits confidence flags. how should you stabilize these inter-agent handoffs?",
+      510
+    ],
+    [
+      "your developer-productivity agent automates schema cleanup and dead-branch deletion in legacy repositories. even after adding a system-prompt rule telling claude to ask before destructive operations, it twice dropped staging tables mid-loop without waiting. what enforces this safeguard reliably?",
+      529
+    ],
+    [
+      "your extraction pipeline posts approved vendor invoices into an erp through a post_erp_invoice tool. although the system prompt instructs claude to verify that line items plus tax equal the grand total before calling the tool, 2% of multi-currency invoices still reach the erp with mismatched totals. what architectural control prevents invalid writes?",
+      573
+    ],
+    [
+      "your support agent's mcp tools front three backends: the order system returns unix timestamps as integers, the billing system returns iso 8601 strings, and a legacy mainframe returns custom julian date objects. passed to claude raw, these outputs cause it to miscompute refund-window eligibility and other multi-step date calculations. what is the most architecturally robust way to normalize them?",
+      67
+    ],
+    [
+      "your developer-productivity agent has a delete_file tool it needs for legitimate cleanup work. you must guarantee delete_file is never called on any file under config/production/, however the agent's reasoning leads it there. what mechanism provides this guarantee?",
+      120
+    ],
+    [
+      "your team implemented a single hook that runs after a tool has executed, and uses it both to block policy-violating refunds and to normalize the data tools return. normalization works, but some non-compliant refunds still go through before the hook catches them. what is the issue?",
+      123
+    ],
+    [
+      "company policy requires that any refund above $500 be approved by a human. your system prompt states this rule and the process_refund tool description repeats it, yet audit logs show the agent processed refunds above the limit on its own in roughly 3% of eligible cases. what change makes compliance reliable?",
+      301
+    ],
+    [
+      "your support agent reaches three backends through mcp tools. one returns unix epoch timestamps, one iso 8601 strings, and one numeric status codes. the agent misreads dates and mislabels order status. where should the normalization happen?",
+      327
+    ],
+    [
+      "your support agent can call a third-party summarization tool to condense long ticket histories before escalation. a compliance rule states that customer pii returned by get_customer must never be sent to that tool. where do you enforce it?",
+      328
+    ],
+    [
+      "your agent must (a) never issue a refund above $500 without human approval, and (b) always see order dates in a single consistent format regardless of which backend returned them. which two hook usages address these requirements?",
+      329
+    ],
+    [
+      "your team encodes a refund rule in the process_refund tool's description — \"do not call this tool for amounts over $500\" — and audits still turn up violations. why is this happening?",
+      330
+    ],
+    [
+      "you are deciding which of the support agent's business rules to enforce with agent sdk hooks and which to leave as system-prompt instructions. what principle should decide whether a rule moves into a hook?",
+      331
+    ],
+    [
+      "your support agent gets order data from three mcp tools that report timestamps as unix epochs, iso 8601 strings, and numeric status codes respectively. the agent misreads delivery dates and order statuses, and once told a customer their delivered order was still in transit. which two statements about a posttooluse hook here are correct? (select two.)",
+      384
+    ],
+    [
+      "you are deciding which of your support agent's rules to enforce in agent sdk hooks and which to leave as system-prompt instructions. last month's audit found two refunds above the $500 limit and one reply that quoted a customer's date of birth. which two rules belong in a hook? (select two.)",
+      385
+    ],
+    [
+      "your ci review agent pulls commit history from a git tool that returns unix timestamps, and linked tickets from an issue-tracker mcp server that returns iso 8601 strings. the agent regularly misjudges which change came first and attributes bugs to the wrong commit. what is the most reliable fix?",
+      436
+    ],
+    [
+      "your extraction agent can call write_to_ledger. a business rule says invoices above $10,000 must never be written without human approval. the system prompt states this rule, and the agent follows it about 98% of the time. what should you implement?",
+      441
+    ],
+    [
+      "your team uses claude code to refactor database-backed services, and despite clear warnings in claude.md, claude occasionally modifies immutable prisma migration sql files and leaves unformatted typescript behind. which mechanism guarantees deterministic enforcement?",
+      487
+    ],
+    [
+      "your web-search subagent queries three search backends that return dates in mixed formats (`\"mar 4, 2025\"`, `\"2025/03/04\"`, unix epochs) and urls containing tracking parameters. synthesis regularly duplicates citations because identical articles look distinct. where should you enforce canonical formatting before synthesis sees those results?",
+      511
+    ],
+    [
+      "your engineering team uses a claude agent sdk assistant to run diagnostic bash scripts and sql inspection queries against legacy services. several commands emit 80,000-character stack dumps that bloat conversation history and degrade later reasoning. which hook mechanism prevents this context pollution?",
+      530
+    ],
+    [
+      "your ci review agent calls a diff tool and a static-analysis tool whose raw outputs include thousands of lines of generated protobuf stubs and ansi color codes, causing claude to miss defects in handwritten files. adding prompt reminders to skip generated files still leaves the noisy text in context. what is the cleanest fix?",
+      551
+    ],
+    [
+      "your extraction pipeline emits raw currency strings like \"eur 1.250,50\" and dates like \"14-mar-26\" from its extraction tool. downstream warehouse loaders reject records whenever claude occasionally misses a prompt normalization rule and leaves a locale-specific format intact. how should you enforce canonical iso dates and decimal currencies deterministically?",
+      574
+    ],
+    [
+      "claude sometimes calls lookup_order with a guessed order id before get_customer has returned. what makes the order of calls reliable, whatever the prompt says?",
+      9021
+    ],
+    [
+      "claude must never write to db/migrations/. claude.md says so, but it still happened once. what enforces the rule?",
+      9023
+    ],
+    [
+      "a posttooluse hook exits 2 whenever write touches a .env file, yet the .env file is still changed. why?",
+      9024
+    ],
+    [
+      "you want claude to run most bash commands freely, but block any command that deletes files outside the build folder, in whatever form it's written. what's the most reliable setup?",
+      9030
+    ],
+    [
+      "your pipeline asks claude, in a single prompt, to assess whether each incoming email is spam, categorize it, and draft a reply. claude occasionally skips the categorization step. what is the solution?",
+      11
+    ],
+    [
+      "your team is splitting one large prompt that extracts, validates, and summarizes 80-page loan files into three sequential calls. what is the main advantage you should expect?",
+      42
+    ],
+    [
+      "your extraction pipeline runs as a chain: classify the document, extract the fields, then normalize the values. a misclassified document currently flows through every step and produces a confidently wrong record. what is the key benefit of validating output between each link in the chain?",
+      50
+    ],
+    [
+      "your ci review job must check every file in a pull request against the same fixed checklist — style, then tests, then security — in the same order every time, regardless of what it finds. which task decomposition approach fits best?",
+      87
+    ],
+    [
+      "your extraction system must check every incoming legal contract for the same fixed set of concerns — indemnification clauses, termination terms, and liability caps — with no variation in what is checked. you are deciding between a fixed prompt chain and dynamic adaptive decomposition. which fits better, and why?",
+      125
+    ],
+    [
+      "your analytics agent is asked to \"investigate why our conversion rate dropped last week.\" the cause could be anything from a pricing-page bug to a marketing campaign change to a payment processor outage, and which area matters most is unknown at the start. what decomposition strategy fits, and why not a fixed alternative?",
+      126
+    ],
+    [
+      "a team defends their fixed, rigid investigation checklist as more predictable and easier to test than letting the agent adaptively generate subtasks. what's the counterargument for why adaptive investigation plans are valuable specifically for open-ended tasks, despite being less predictable?",
+      127
+    ],
+    [
+      "your developer-productivity agent receives four requests from engineers this morning. which one calls for dynamic, adaptive decomposition rather than a fixed prompt chain?",
+      332
+    ],
+    [
+      "an engineer asks your agent to \"add comprehensive tests to this legacy codebase\": 400 files, about 8% coverage, and no one on the team knows which modules are risky. what is the right first move?",
+      333
+    ],
+    [
+      "your ci pipeline chains three prompts — summarize the diff, review each changed file, then draft the pull-request comment. why validate the output between links rather than only at the end?",
+      334
+    ],
+    [
+      "a team is choosing decomposition strategies for two workflows: a release checklist that always audits the same six aspects, and a production incident whose next step depends on each finding. which two pairings are correct? (select two.)",
+      386
+    ],
+    [
+      "an engineer asks your agent to \"add comprehensive tests to this legacy codebase.\" nobody knows yet where the risk concentrates or what depends on what. which two steps should the decomposition begin with? (select two.)",
+      387
+    ],
+    [
+      "your support agent's traces show median latency jumping to 26 seconds whenever a customer sends a bundled message—for example, asking about a missing shipment, a loyalty-point discrepancy, and an invoice correction in one turn—because the agent investigates each topic serially and often forgets the third issue by turn eight. what decomposition pattern solves both problems?",
+      468
+    ],
+    [
+      "your team uses claude code to add multi-currency invoicing across four modules (database schema, ledger service, rest api, and ui). asking claude to implement all four modules in one pass repeatedly produces broken imports and untraceable regressions. which task-decomposition approach best improves reliability?",
+      488
+    ],
+    [
+      "your ci/cd pipeline must complete automated reviews of 45-file release pull requests within a four-minute merge-queue sla. a sequential file-by-file chain takes 14 minutes, while stuffing all 45 files into one prompt misses subtle bugs and cross-module regressions. which decomposition pattern meets both speed and thoroughness goals?",
+      552
+    ],
+    [
+      "every pr gets the same review: security check, style check, then a summary. which pattern fits?",
+      9069
+    ],
+    [
+      "a question about a market is open-ended; what's worth searching depends on what the first results show. which approach fits?",
+      9070
+    ],
+    [
+      "halfway through a research task, the coordinator learns that the key sources are in german. what should a dynamically decomposing coordinator do?",
+      9073
+    ],
+    [
+      "you resume a session to continue work on a feature branch, without mentioning that a teammate merged conflicting changes to two files claude previously analyzed. claude keeps reasoning about those files as they were, and its suggestions do not apply cleanly. what is the correct practice when resuming?",
+      131
+    ],
+    [
+      "your team uses claude code on a long-running feature, and at the start of each work session you must decide whether to resume the prior claude code session or start a new one with an injected summary. what should drive that decision?",
+      132
+    ],
+    [
+      "engineers on your team have been treating --resume <session-name> and fork_session as interchangeable. one resumed the same investigation in two terminals to try two fixes, and the fixes' context bled into each other. how should the two actually differ in usage?",
+      133
+    ],
+    [
+      "you need to try three different approaches to a complex data-migration script, all building on the same codebase analysis, which took a long session to complete. re-running that analysis three times, once per approach, would be wasteful. how does fork_session help here specifically?",
+      134
+    ],
+    [
+      "engineers on your developer-productivity team want to avoid staleness by starting an entirely new session with zero prior context every time they return to a task. what is the downside of always doing this instead of using --resume when appropriate?",
+      135
+    ],
+    [
+      "you analyzed a codebase in a session yesterday, then made substantial changes to three of the files it examined. you want to resume that session and continue. what should you do?",
+      335
+    ],
+    [
+      "you want to compare two refactoring strategies starting from the same completed codebase analysis, without repeating that analysis. which mechanism fits?",
+      336
+    ],
+    [
+      "you return to a long codebase-exploration session whose tool results have gone stale — teammates have since rewritten most of the files it describes. how should you continue the work?",
+      337
+    ],
+    [
+      "an engineer is running a security-review investigation with your agent and wants to pick it up again tomorrow, separately from their other sessions. how do they continue that specific, named session across working days?",
+      338
+    ],
+    [
+      "you return to a week-old claude code investigation session. in the meantime, teammates have rewritten several of the files it analyzed. which two responses are sound? (select two.)",
+      388
+    ],
+    [
+      "a developer keeps three long-running investigations in one repository — a performance issue, a security review, and a migration — and wants to move between them across days. which two practices support this? (select two.)",
+      389
+    ],
+    [
+      "yesterday you spent an afternoon investigating a flaky ci failure in a named claude code session, and the analysis was mostly sound. overnight, teammates merged changes to two of the files the session had analyzed. what is the best way to continue this morning?",
+      438
+    ],
+    [
+      "your team uses claude code on a long-running billing refactor. over the weekend, teammates merged a rebase onto main touching 28 billing files, while on a separate hotfix branch only one helper file changed since friday's session. which two session-continuation practices should you follow on monday? (select two.)",
+      489
+    ],
+    [
+      "your developer-productivity agent just spent 40 minutes mapping an undocumented legacy billing engine's state transitions. your team wants to prototype both an event-sourced rewrite and a strangler-facade refactor to compare testability without cross-contaminating edits or assumptions. what session workflow fits best?",
+      531
+    ],
+    [
+      "your extraction system runs a four-stage workflow—classify, extract, reconcile, and export—across a 1,200-document audit packet. when a container restarts at document 840, the workflow restarts from document 1, burning hours of compute and writing duplicate rows into the export target. what session-resilience design solves this?",
+      575
+    ],
+    [
+      "after a long analysis session, you want to try two different refactoring approaches from the same starting point. what does the agent sdk offer?",
+      9042
+    ],
+    [
+      "you forked a session to try approach b. edits made in the approach a session show up in b's files. why?",
+      9043
+    ],
+    [
+      "you resume yesterday's session, but a teammate has since rewritten the module it analyzed. claude keeps citing functions that no longer exist. best approach?",
+      9044
+    ],
+    [
+      "your support agent keeps passing dates to lookup_order's since_date parameter as \"03/14\" or \"last tuesday\", and the order service rejects them because it requires yyyy-mm-dd. how can you fix this without changing application code?",
+      20
+    ],
+    [
+      "your support agent has two tools: check_status (description: \"gets status\") and get_details (description: \"gets details\"). production logs show it calling the wrong one for a given request, alternating unpredictably even for near-identical phrasing. what is the most likely explanation?",
+      136
+    ],
+    [
+      "your extraction system exposes summarize_document (description: \"summarizes a document\") and extract_key_points (description: \"extracts key points from a document\"). the agent calls one seemingly at random for requests that could reasonably fit either. what change most directly fixes this tool-selection ambiguity?",
+      138
+    ],
+    [
+      "your extraction system's single analyze_document tool handles data extraction, summarization, and claim verification, chosen by a mode parameter the agent frequently sets incorrectly. what's the recommended fix?",
+      142
+    ],
+    [
+      "in your support agent, get_customer and lookup_order both carry one-line descriptions and accept similar identifier formats. logs show the agent calling get_customer when a customer asks \"where is order #48213?\", and lookup_order when a customer asks to update their account. which two description changes attack the cause? (select two.)",
+      390
+    ],
+    [
+      "your coordinator's system prompt says \"analyze anything the user shares,\" and since that line was added, the agent routes web-search results to analyze_document, a tool built for uploaded files. both tools' descriptions are detailed and accurate. which two fixes are appropriate? (select two.)",
+      391
+    ],
+    [
+      "your support agent exposes three financial mcp tools—process_refund, void_pending_charge, and issue_store_credit—each currently described as \"returns funds to a customer.\" production logs show the agent calling process_refund on unsettled card authorizations (triggering gateway failures) and issuing store credit when customers requested card refunds. what is the best fix?",
+      469
+    ],
+    [
+      "your support agent currently calls one overloaded manage_order mcp tool that takes a mode parameter (\"lookup\", \"cancel\", \"refund\", \"reship\") plus 14 optional fields whose requirements change by mode. traces show 19% of calls fail schema validation because the agent supplies refund fields during cancellations or omits reshipment addresses. what redesign is most effective?",
+      470
+    ],
+    [
+      "your team integrates two custom mcp tools into claude code: `scaffold_endpoint` (which generates typescript route handlers and tests) and `generate_api_spec` (which writes openapi markdown docs). both descriptions state \"generates api artifacts from a service definition,\" and claude frequently invokes the wrong tool. what is the primary fix?",
+      490
+    ],
+    [
+      "your team wrote clear, non-overlapping descriptions for a custom mcp tool `run_targeted_codegen` and claude code's built-in `edit` tool. yet claude keeps using `edit` to hand-write repetitive graphql resolvers instead of calling `run_targeted_codegen`. auditing your project config reveals a line in `claude.md`: \"always prefer direct built-in file editing tools for all source code changes.\" what should you change?",
+      491
+    ],
+    [
+      "your research subagents frequently pass local pdf paths to `extract_web_results` and raw search-result urls to `analyze_document`. inspecting your mcp server shows both tools carry terse descriptions like `\"extract insights from content\"` and accept a generic `input` string parameter. how should you fix these tool contracts?",
+      513
+    ],
+    [
+      "to keep the mcp manifest short, a teammate combined web search, page fetching, and claim verification into one `research_tool` with a `mode` enum (`\"search\" | \"fetch\" | \"verify\"`) and 14 optional parameters. in testing, subagents often pass `verify` arguments under `search` mode or omit required `fetch` fields. what is the recommended redesign?",
+      514
+    ],
+    [
+      "your developer-productivity agent exposes a single repo_action tool with an operation enum (blame, diff, create_branch, open_pr, scaffold_test) and 14 optional parameters. traces show claude routinely passes target_branch to blame calls and omits required fields for open_pr. how should you redesign this tool surface?",
+      532
+    ],
+    [
+      "your engineering team built a custom generate_service_scaffold tool whose description only says \"creates boilerplate files for a service.\" in practice, claude passes camelcase names when kebab-case is required, guesses output directories, and re-reads the workspace because it does not know which files were created. what fixes these errors?",
+      533
+    ],
+    [
+      "your ci review agent has three custom github tools (fetch_pr_diff, post_inline_comment, and update_pr_status) whose descriptions all read \"interact with the pull request on github.\" during runs, the agent frequently calls update_pr_status to leave line-level suggestions or invokes post_inline_comment with empty payloads to refresh diff state. what resolves this misrouting most reliably?",
+      553
+    ],
+    [
+      "after adding \"always check the knowledge base first\" to the system prompt, the agent calls search_kb even for order status questions. what's the best fix?",
+      9076
+    ],
+    [
+      "search_orders and search_invoices both take a free-text query, and claude often picks the wrong one. what fixes selection best?",
+      9078
+    ],
+    [
+      "your support agent calls lookup_order, and the order service behind it returns an http 500 error. how should your harness report this back to claude?",
+      18
+    ],
+    [
+      "when your mcp extraction tool fails to parse a document, it returns the failure the same way it returns a success — no distinguishing marker, just different text. the agent sometimes treats the failure text as extracted content. what mcp mechanism should the tool use instead?",
+      144
+    ],
+    [
+      "your developer-productivity agent retries every failed tool call exactly three times before giving up, including calls to your issue-tracker mcp server that failed because the requested ticket does not exist and never will. what should the tool's error response include to prevent this waste?",
+      147
+    ],
+    [
+      "a developer is designing the error response format for a new mcp tool and wants the agent to be able to make good recovery decisions automatically. what should the structured error response include?",
+      148
+    ],
+    [
+      "your web-search subagent hits a transient timeout mid-task and immediately propagates the failure to the coordinator, which halts the entire research run, even though a single retry would almost certainly have succeeded. what is the better pattern?",
+      150
+    ],
+    [
+      "your web-search tool returns the same response shape whether a query genuinely found no matches or the search backend was unreachable. during last week's outage, several reports told users \"no sources were found\" on topics with plenty of coverage. what should the tool's error handling distinguish?",
+      151
+    ],
+    [
+      "your process_refund mcp tool currently returns the string \"operation failed\" for every failure, whether the payment gateway timed out, the order was outside the refund window, or the agent lacked permission. the agent retries all of them identically. which two fields should the tool's error payload include so the agent can decide what to do next?",
+      300
+    ],
+    [
+      "your process_refund mcp tool hits a payment-gateway error partway through a refund. how should the tool signal to the agent that the call failed, rather than returning what looks like a successful result?",
+      361
+    ],
+    [
+      "your search subagent's tool returns an empty list. during last week's outage, the coordinator could not tell whether the backend was unreachable or the query simply had no matches, so it retried both cases identically and reported \"no sources found\" for several well-covered topics. what distinction must the tool make?",
+      362
+    ],
+    [
+      "a customer asks your support agent for a refund on an order delivered 41 days ago, and process_refund rejects it because your return window is 30 days. what should the tool return to the agent?",
+      363
+    ],
+    [
+      "your web-search subagent's search tool times out partway through researching one subtopic of a report. which two behaviors are correct? (select two.)",
+      364
+    ],
+    [
+      "every tool in your support agent returns the string \"operation failed\" on any error. in one week of logs, the agent retried a refund the policy rejected six times, and told another customer their account was locked when the order service had merely timed out. what does that uniformity cost the agent?",
+      365
+    ],
+    [
+      "a customer asks your support agent for a refund after the return window has closed, and process_refund reports the rejection with the generic string \"operation failed.\" the agent retries the call four times, then apologizes without explaining anything. which two fields in the error response would let the agent behave correctly? (select two.)",
+      392
+    ],
+    [
+      "when your order-management backend hits a brief database lock timeout during lookup_order, your mcp server currently returns a normal tool result with iserror set to false and the text \"no order available right now.\" traces show the support agent then tells customers their order does not exist and closes the ticket. how should the mcp server report this failure?",
+      471
+    ],
+    [
+      "your team built a custom mcp schema-validator tool that claude code invokes after generating graphql definitions. currently, when the validator hits a syntax mistake or a temporary registry outage, it returns plain text \"check failed\" with `iserror: false`, causing claude to retry broken syntax endlessly or abandon transient outages. how should you redesign the tool's error responses?",
+      492
+    ],
+    [
+      "your mcp search server currently wraps upstream quota throttling and backend timeouts into `{\"results\": []}` with `iserror: false`, identical to a niche query that legitimately matches zero articles. as a result, the web-search subagent abandons throttled queries without retrying and reports covered topics as absent. how should the mcp server structure these responses?",
+      515
+    ],
+    [
+      "your developer-productivity agent calls an internal issue-tracker mcp server to link commits to tickets. currently, the server returns plain strings like \"request failed\" for network timeouts, missing ticket ids, and permission denials alike, causing the agent to retry permission errors and abandon brief timeouts. how should the server structure its errors?",
+      534
+    ],
+    [
+      "your ocr and pdf-parser mcp server already sets iserror: true when parsing fails, but its response body only says \"parse failed\". consequently, your extraction agent retries password-locked or corrupt pdfs until it hits the retry cap while escalating transient ocr timeouts on the first attempt. how should the mcp tool report errors?",
+      576
+    ],
+    [
+      "lookup_order times out. how should your code report this to claude?",
+      9074
+    ],
+    [
+      "search_archive returns [] both when nothing matches and when the database is unreachable. claude reports \"no sources exist\" during outages. what's the fix?",
+      9075
+    ],
+    [
+      "an mcp tool returns \"error\" whenever it fails. the agent retries a permission-denied call five times. what should the tool return instead?",
+      9079
+    ],
+    [
+      "your support agent has a calculate_prorated_refund tool that it should use only when a customer's request actually requires computing a refund amount; most conversations are about order status or account changes. which tool_choice setting is appropriate?",
+      19
+    ],
+    [
+      "in testing, your support agent sometimes answers \"where is my order?\" from the conversation alone, without calling lookup_order, even though the tool is defined in every request. a teammate asks what actually decides whether claude calls a tool. what does?",
+      43
+    ],
+    [
+      "your developer-productivity agent was given 18 tools across several mcp servers \"just in case they're useful,\" though any given task needs three or four. since the expansion, it picks the wrong tool noticeably more often than the earlier version with a smaller toolset. what principle explains this?",
+      152
+    ],
+    [
+      "your synthesis subagent's job is to combine and write up the other agents' findings, but it was also given a web-search tool \"in case it needs it.\" it occasionally runs its own searches mid-synthesis, and its results conflict with what the dedicated search subagent found. what is the issue?",
+      153
+    ],
+    [
+      "a team is designing tool access for a five-agent pipeline and debating whether to give every agent access to every tool for flexibility, or to scope each agent's tools tightly to its role. which approach does best practice favor, and why?",
+      154
+    ],
+    [
+      "your document-analysis subagent's tool access includes several tools meant for the web-search subagent, added \"in case they overlap.\" how should this be corrected?",
+      156
+    ],
+    [
+      "your developer-productivity agent has grown to 18 tools spanning code search, git operations, ticket management, deployment, and documentation. tool selection has become noticeably unreliable — it reaches for deployment tools during a code review. what is the most effective first move?",
+      313
+    ],
+    [
+      "every subagent in your research system receives the same 18-tool catalog. in traces, the synthesis agent runs its own web searches and the search agent tries to parse documents. which two changes address this? (select two.)",
+      393
+    ],
+    [
+      "your support architecture uses a triage subagent to verify customer identity and gather order history before handing off to a resolution agent that executes refunds or escalations. currently both agents receive all 12 mcp tools, and traces show the triage subagent occasionally invokes process_refund before eligibility is verified. what is the cleanest architectural fix?",
+      472
+    ],
+    [
+      "you are refining `agentdefinition` tool permissions for your four research subagents in the claude agent sdk. currently, synthesis and report generation trigger full web-crawl tools mid-draft, causing scope drift, yet synthesis still needs to confirm occasional dates or entity spellings without routing every lookup back through the coordinator. how should you configure tool access?",
+      516
+    ],
+    [
+      "at the end of a support case, you want claude to write a summary without calling tools, but you don't want to change the tools list that's in the cached prefix. what's the cleanest choice?",
+      9016
+    ],
+    [
+      "step 2 of a pipeline must call classify_ticket, but about 1 in 20 times claude answers in text (\"this looks like billing\") and the code breaks. per the exam guide, how do you guarantee the call?",
+      9019
+    ],
+    [
+      "every session must start by calling get_customer before any other tool, because later tools need the customer id. per the exam guide, how do you set up the first turn?",
+      9020
+    ],
+    [
+      "each research subagent gets all 18 tools in the system, and they often pick tools meant for other roles. what should you do?",
+      9077
+    ],
+    [
+      "your developer-productivity agent needs to read from the team's local postgres database and its jira board. today each integration is a hand-written rest wrapper registered as a custom tool, and every new system means more glue code to write and maintain. what should you adopt instead?",
+      29
+    ],
+    [
+      "your team is building an mcp server so your developer-productivity agent can consult the application's rotating log files. the agent should be able to read them as context but never act on them. which mcp primitive should expose the logs?",
+      30
+    ],
+    [
+      "your team connected an mcp server offering code search well beyond the built-in grep tool — symbol-aware search and call graphs — but traces show the agent still defaults to grep and never uses the mcp tool. its description reads \"searches code.\" what is the likely fix?",
+      167
+    ],
+    [
+      "your developer-productivity agent needs a jira integration, and the team is deciding whether to build a custom mcp server from scratch or adopt an existing, well-maintained community mcp server for jira. what is the recommended default choice for a standard integration like this?",
+      168
+    ],
+    [
+      "your agent uses an internal documentation mcp server that exposes dozens of tools, one per document category. traces show the agent guessing which category tool covers a topic, often trying two or three before it finds the right one. what alternative design would reduce this friction?",
+      169
+    ],
+    [
+      "before doing any real work, your agent burns a dozen tool calls just discovering what data exists — listing issue trackers, probing for schemas, enumerating available documents. which mcp capability most directly reduces this overhead?",
+      312
+    ],
+    [
+      "a team shares a jira mcp server that needs a token, while one developer runs a personal, unstable server of their own. which two configuration choices are correct? (select two.)",
+      395
+    ],
+    [
+      "your document-analysis subagent spends many calls discovering what material exists — listing document collections, probing for schemas — before any analysis begins. which two mcp-side changes reduce this overhead? (select two.)",
+      396
+    ],
+    [
+      "your support agent needs to create and update tickets in your company's standard cloud crm alongside proprietary order workflows (lookup_order, process_refund). engineers also want to check the mcp server configuration into git without exposing crm api keys. which integration setup follows best practice?",
+      473
+    ],
+    [
+      "production traces show your support agent averaging 6.4 tool calls per return request: it repeatedly calls search tools to look up static return-window rules by product category and re-queries lookup_order because the returned nested payload has undocumented fields. which two mcp design improvements cut these redundant exploratory calls? (select two.)",
+      474
+    ],
+    [
+      "while prototyping a local sqlite scratchpad mcp server for your own claude code debugging workflow, you want to test it without breaking teammates' environments or committing your local binary path, while keeping the team's shared storybook mcp server available to every contributor. how should you configure both servers?",
+      493
+    ],
+    [
+      "your team uses claude code to generate typed sdk methods against 40 internal microservices. currently, claude makes dozens of repetitive mcp tool calls (`list_services`, `get_service_routes`, `describe_payload`) at the start of every session just to inspect endpoint shapes, bloating tool logs and slowing generation. how should you redesign the mcp server?",
+      494
+    ],
+    [
+      "traces of your document-analysis subagent show it burning four to six sequential tool turns at the start of every run calling `list_collections`, `describe_archive`, and `get_taxonomy` before reading a single source report. this discovery overhead inflates latency and clutters context. what mcp capability eliminates these exploratory calls?",
+      517
+    ],
+    [
+      "your engineering team is rolling out a shared claude agent sdk setup across 40 developers that needs github pull-request access, jira issue lookups, and integration with one proprietary internal deployment registry. which two integration practices should the team adopt? (select two.)",
+      535
+    ],
+    [
+      "your team wants every ci runner and local developer checkout to use the same repository-scoped github mcp server in .mcp.json so claude code can inspect pull request metadata and post review comments. security policy forbids committing personal access tokens or runner secrets to version control. how should you configure authentication?",
+      554
+    ],
+    [
+      "the team wants everyone to get the same jira mcp server from git, but each person's api token must stay private. what's the setup?",
+      9085
+    ],
+    [
+      "your team uses claude code for refactoring, and one task requires changing a single line in a large configuration file while leaving the rest of the file completely untouched. which built-in tool is best suited for this targeted change, and why?",
+      173
+    ],
+    [
+      "a bug report pastes an error message exactly as users see it: \"unable to reconcile ledger entry: missing posting date.\" you ask claude code to find where that message originates in the codebase. which built-in tool is the right starting point?",
+      175
+    ],
+    [
+      "your agent needs to identify every configuration file in a monorepo. the files are inconsistently named, but all end in .config.json, wherever they sit in the directory tree. which tool fits, and why not grep?",
+      176
+    ],
+    [
+      "your agent is asked to find every place the legacy function formatcurrency is used. it discovers the function is re-exported under several different names across multiple wrapper modules. what approach correctly finds all of its real usages, not just where the original name appears?",
+      179
+    ],
+    [
+      "before starting a refactor, your agent needs to run the project's existing test suite and confirm that every test passes. which built-in tool is appropriate for this step, and why not grep or glob?",
+      180
+    ],
+    [
+      "your agent must find every caller of a function named computetax in a large, unfamiliar codebase. which built-in tool is the right place to start?",
+      310
+    ],
+    [
+      "an engineer asks your agent to (a) list every file whose name matches **/*.integration.ts and (b) find every call site of a function named reconcileledger. which two tool selections are correct? (select two.)",
+      397
+    ],
+    [
+      "you must explain how payment webhooks are processed in an unfamiliar 3,000-file monorepo, and the session's context must last for the follow-up work. a first grep for \"webhook\" returns 400 matches. what is the best next step?",
+      9011
+    ],
+    [
+      "the agent runs grep for \"chargecard(\" and gets back only file paths. it needs the call lines to see what arguments are passed. what should it change?",
+      9031
+    ],
+    [
+      "before a rename, you want to know which files call legacyauth() most, so you can plan the order of changes. which single call gives that fastest?",
+      9032
+    ],
+    [
+      "grep finds nothing for a key you know is in build/generated-config.json. build/ is in .gitignore. what's happening, and what's the fix?",
+      9033
+    ],
+    [
+      "grep for interface{} in a go repo returns an error from the regex engine. what pattern should the agent use?",
+      9034
+    ],
+    [
+      "the agent tries to read a 2 mb production log and gets an error. it needs the lines around a \"paymenttimeout\" error. best next step?",
+      9035
+    ],
+    [
+      "the task is to rename every use of oldclient to apiclient in one config file. edit fails because old_string appears 6 times. what's the right call?",
+      9036
+    ],
+    [
+      "payments/index.ts re-exports processpayment as charge. grep for processpayment( misses most callers. how should the agent trace all usage?",
+      9037
+    ],
+    [
+      "glob **/*.ts returns thousands of paths from node_modules/ and dist/. you only care about source. what's the simplest fix?",
+      9038
+    ],
+    [
+      "edit keeps failing on a config file because the block you want to change appears in several near-identical sections, and you can't find unique anchor text. what does the exam guide recommend?",
+      9039
+    ],
+    [
+      "you join a large repo and must explain how a refund request flows through the code. which approach builds understanding while saving context?",
+      9040
+    ],
+    [
+      "you are deciding what goes into your project's claude.md and what should become a skill. new team members' sessions keep running the wrong test command, while a 300-line review checklist is only used during release weeks. which of these belongs in claude.md?",
+      35
+    ],
+    [
+      "while setting up claude code, a teammate proposes putting everything into skills: the coding standards every session needs, a lint step that must run before each commit, and the issue-tracker integration. which anti-pattern does this illustrate?",
+      76
+    ],
+    [
+      "you suspect claude code is behaving inconsistently across sessions because different memory files load depending on which directory you start in, but you are not sure exactly which files are in effect. what should you do to check?",
+      186
+    ],
+    [
+      "your team is setting up a project-level claude.md for a new repository, and a new engineer asks whether it must go inside a .claude/ directory or can simply sit at the project root. what is accurate here?",
+      188
+    ],
+    [
+      "a new engineer reports that claude code ignores the team's testing conventions — it writes tests with the wrong fixture pattern every time. the senior developer who wrote those conventions says they work perfectly on their machine. what is the most likely cause?",
+      304
+    ],
+    [
+      "a new teammate's sessions ignore the team's coding standards, which live in the original developer's ~/.claude/claude.md. which two steps resolve this? (select two.)",
+      399
+    ],
+    [
+      "your monorepo's root claude.md has grown to 1,800 lines spanning testing, api conventions, deployment, and styling, and every claude code session loads all of it. which two reorganizations are appropriate? (select two.)",
+      400
+    ],
+    [
+      "your ci job runs claude code on a build runner to review pull requests. a senior developer wrote the team's review criteria into ~/.claude/claude.md on their laptop, and reviews they run locally apply those criteria — but the ci reviews ignore them entirely. what is the right fix?",
+      425
+    ],
+    [
+      "your monorepo's ci review job runs claude code against both the payments/ and web/ packages. the single root claude.md has grown to 1,500 lines mixing pci rules, frontend accessibility rules, and general style, and reviews of web/ changes now raise false positives citing pci requirements. how should you restructure the configuration?",
+      426
+    ],
+    [
+      "a teammate tries to reproduce a puzzling result from your ci review job by running the same prompt in an interactive claude code session, but gets noticeably different findings. before changing any configuration, what should they do to check whether the two runs are even working from the same instructions?",
+      427
+    ],
+    [
+      "your support-agent repository has a single 2,000-line claude.md covering mcp tool-handler conventions, escalation-prompt style, testing practice, and deployment steps. contributors can't find what they need, and edits to one topic keep conflicting with another. how should you reorganize it?",
+      452
+    ],
+    [
+      "your team's monorepo root `claude.md` has grown to 1,400 lines mixing universal `pnpm` build commands with ios swiftui guidelines, go grpc conventions, and terraform notes. developers report that claude overlooks core build rules amid irrelevant detail. how should you reorganize the memory hierarchy?",
+      496
+    ],
+    [
+      "your multi-agent research repository contains four subagent directories (`agents/search/`, `agents/analysis/`, `agents/synthesis/`, `agents/report/`). every contributor needs shared sdk architecture and citation standards, while search-api backoff rules matter only inside `agents/search/` and pdf parsing rules matter only inside `agents/analysis/`. putting everything in the root `claude.md` has made it noisy. how should you organize these instructions?",
+      518
+    ],
+    [
+      "your engineering team uses claude code on a legacy monorepo that requires specific make targets, database seed flags, and lint rules. meanwhile, individual developers want claude to use terse explanations and personal diff-formatting preferences across all repositories they touch. where should you place these instructions?",
+      537
+    ],
+    [
+      "six engineers use claude code to maintain your extraction system, and every new session forgets the repository's naming rules for nullable schema fields, the command that regenerates golden fixtures, and the required pytest validation suite. where should you capture these universal repository conventions?",
+      578
+    ],
+    [
+      "your project claude.md says \"never read .env files or anything under secrets/.\" during a debugging session claude still read .env. the team wants this to be impossible for everyone who clones the repo. what should you change?",
+      9001
+    ],
+    [
+      "you are cleaning up a long claude.md. which two items should move out of claude.md into settings permissions or hooks? (select two.)",
+      9002
+    ],
+    [
+      "a developer's ~/.claude/settings.json allows bash(npm publish *). the project's committed .claude/settings.json denies bash(npm publish *). what happens when claude tries to run npm publish in that project?",
+      9003
+    ],
+    [
+      "your security team requires that no developer's claude code session can ever read ~/.aws/credentials, and developers must not be able to override this. where should the rule live?",
+      9004
+    ],
+    [
+      "your 600-line claude.md mixes four things: (1) never edit files in migrations/, (2) run make lint after every edit, (3) naming conventions for react components under src/components/, (4) the build and test commands. how should you restructure it?",
+      9005
+    ],
+    [
+      "to avoid prompts, your project settings allow every shell command with \"allow\": [\"bash\"]. you must make sure claude never runs terraform destroy. which two mechanisms guarantee that? (select two.)",
+      9006
+    ],
+    [
+      "the team's .claude/settings.json sets a model. one developer wants a different model only on their own machine, without changing anything in git. where should it go?",
+      9022
+    ],
+    [
+      "your pretooluse hook returns permissiondecision \"allow\" for every npm command, but npm publish still gets blocked. what's the most likely reason?",
+      9025
+    ],
+    [
+      "claude.md is 600 lines. a teammate moves most of it into files pulled in with @docs/style.md imports \"to save context\". what does that change?",
+      9027
+    ],
+    [
+      "claude.md has two lines: \"never read .env files\" and \"use 2-space indentation\". how should the configuration be restructured?",
+      9029
+    ],
+    [
+      "while debugging a python application, you notice that claude code keeps loading your team's \"document-api\" project skill, even though you only asked it to edit a print statement. what is the correct way to troubleshoot and resolve this matching issue?",
+      37
+    ],
+    [
+      "a teammate pasted a 400-line database-migration procedure into your project's claude.md, and now wonders whether it should be a skill instead, since it is only needed a few times a month. what is the fundamental difference in how the two are loaded into context?",
+      70
+    ],
+    [
+      "your team wants claude code to create tickets in your issue tracker, and also to follow your house style when writing release notes. a teammate proposes building both as skills. what role do mcp servers play compared to skills here?",
+      74
+    ],
+    [
+      "a developer wants a personalized variant of the team's shared \"code-review\" project skill, with slightly different preferences, but doesn't want to modify the shared version everyone else relies on or accidentally shadow it for others. what's the recommended approach?",
+      191
+    ],
+    [
+      "your team is debating whether its detailed database-migration procedure should go into claude.md or become a skill. the procedure is 300 lines long and only relevant on the rare occasions someone is actually running a migration. which fits better, and why?",
+      195
+    ],
+    [
+      "your team follows a 12-step procedure for adding a new document type to the extraction system: schema, few-shot examples, validators, review-routing rules, and tests. it is used a few times a month. someone proposes adding the full procedure to claude.md so claude always knows it. what is the better choice?",
+      457
+    ],
+    [
+      "a /audit-deps skill reads hundreds of package files and prints long reports. you want that work kept out of the main conversation's context. which frontmatter does it?",
+      9028
+    ],
+    [
+      "a team adopts path-specific rules for several different file types across their codebase, and notices their context usage drops noticeably compared to when the same conventions lived in one large always-loaded claude.md. why does this happen?",
+      198
+    ],
+    [
+      "your team uses claude code to generate tests and wants all test files to follow the same conventions, but test files are spread throughout the codebase, sitting alongside the code they test rather than being isolated in one dedicated test directory. why would directory-level claude.md files struggle here, and what's the better fit?",
+      199
+    ],
+    [
+      "your team uses claude code on a codebase where react components use hooks, your api handlers use a specific async/error style, and your database models use a repository pattern. you want claude to apply the right conventions automatically based on which file it is editing. what mechanism fits?",
+      371
+    ],
+    [
+      "your team uses claude code to generate tests, and your test files live next to the code they test — button.test.tsx sits beside button.tsx — and are therefore scattered across every directory. you want one set of testing conventions to apply to all of them. what is the right approach?",
+      372
+    ],
+    [
+      "your team needs a convention to apply to every file of one type, such as all *.test.tsx files, wherever it sits in the repository. why choose a path-specific rule in .claude/rules/ over a subdirectory claude.md for it?",
+      373
+    ],
+    [
+      "your team uses claude code on a repository that includes infrastructure code. a path-specific rule for your terraform files is written with paths: [\"terraform/**/*\"], but the conventions never seem to load when the agent edits infrastructure. your terraform files actually live in infra/terraform/ and modules/networking/. what is the problem?",
+      374
+    ],
+    [
+      "your team's testing conventions are copied into directory-level claude.md files in a dozen feature folders, and the copies have started drifting out of sync. what is the main advantage of moving them to a glob-pattern rule?",
+      375
+    ],
+    [
+      "test-file conventions need to apply to every *.test.tsx in a codebase, wherever it sits, and the team does not want to maintain a rule file per feature folder. which two statements about path-specific rules apply? (select two.)",
+      402
+    ],
+    [
+      "a team keeps terraform conventions in the root claude.md, where they load into every session including pure frontend work. which two outcomes follow from moving them into a path-scoped rule? (select two.)",
+      403
+    ],
+    [
+      "your ci review should apply the team's testing conventions whenever a change touches test files. test files live all over the repository — *.test.ts next to source files, plus several __tests__ folders. how should you configure claude code so these conventions load for test files and stay out of context otherwise?",
+      431
+    ],
+    [
+      "each subagent in your research system has its prompt files in its own folder: agents/search/prompts/, agents/synthesis/prompts/, and so on. the team has conventions for writing these prompts that should apply whenever someone edits a prompt file, but they are irrelevant to the rest of the codebase. how should you configure this?",
+      455
+    ],
+    [
+      "your support-agent monorepo houses web chat components, billing microservices, and mcp tool handlers under agents/support/tools/**. when engineers use claude code to add new mcp tools, claude often omits your custom iserror/errorcategory wrapper, yet placing those rules in root claude.md clutters unrelated frontend sessions. how should you configure claude code?",
+      475
+    ],
+    [
+      "your team split its coding standards into `.claude/rules/api.md`, `.claude/rules/react.md`, and `.claude/rules/sql.md`, expecting each file to load selectively. however, running `/memory` during a pure sql migration session shows that react and api conventions still load every time. what change fixes this behavior?",
+      497
+    ],
+    [
+      "your monorepo houses modern typescript services alongside a fragile legacy/ subtree with strict backward-compatibility and xml serialization constraints. keeping all legacy constraints in the root claude.md clutters modern-service sessions and causes claude to apply outdated patterns to new code. what configuration resolves this?",
+      538
+    ],
+    [
+      "your monorepo's ci review job enforces strict iam least-privilege and token-validation checks on infra/terraform/** and services/auth/**, but loading those 400 lines of guidelines on every pull request causes unrelated react and css changes to trigger security false positives. how should you scope these review rules?",
+      556
+    ],
+    [
+      "you add .claude/rules/api.md with paths: [\"src/api/**/*.ts\"]. at session start, the rule isn't in context. what's going on?",
+      9026
+    ],
+    [
+      "your team needs to add caching to a slow api endpoint, and there are several genuinely different valid ways to do it — in-memory caching, a dedicated caching layer, or http response caching — each with different infrastructure implications. which claude code mode does this suggest, and why?",
+      205
+    ],
+    [
+      "your team is using claude code for a large refactoring with several distinct phases: exploration, planning, implementation, and verification. the team wants the main conversation to stay focused on high-level coordination without getting bogged down by the verbose output generated during exploration specifically. what pattern addresses this?",
+      207
+    ],
+    [
+      "a production bug report includes a clear stack trace pointing at one function: a date field is not checked for null before it is formatted. you ask claude code to fix it, and the fix is a single conditional in a single file. which approach fits?",
+      306
+    ],
+    [
+      "two tasks land on your team's board: a null-check fix in one function with a clear stack trace, and a migration to a new state-management library touching 40+ files with several viable approaches. which two assignments are correct? (select two.)",
+      404
+    ],
+    [
+      "your team's large refactor has an exploration phase that generates thousands of lines of discovery output, followed by planning and implementation. you want the main claude code conversation to stay focused on coordination. which two approaches fit? (select two.)",
+      405
+    ],
+    [
+      "you are about to change how your ci review output is parsed, and first need claude code to find every place across about 60 workflow files and helper scripts that reads the review output. in a previous attempt the raw search results filled the context window before any changes were made. how should you run the discovery phase?",
+      432
+    ],
+    [
+      "a customer was refunded a negative amount because your support agent's process_refund handler doesn't reject values below zero. the stack trace points to the exact function, and the fix is a single validation check. how should you use claude code for this?",
+      451
+    ],
+    [
+      "your research system is currently one large agent. you want to restructure it into a coordinator with search, analysis, synthesis, and report subagents. the change touches about 40 files, and there are two credible designs for how subagents should exchange findings. how should you approach this in claude code?",
+      453
+    ],
+    [
+      "your team uses claude code to migrate a 30-file checkout flow from redux to either zustand or react context, and the architectural choice affects shared middleware, persistence hooks, and integration tests. why should you start in plan mode rather than direct execution?",
+      498
+    ],
+    [
+      "a production alert traces a currency-rounding defect to an off-by-one `math.floor` call on line 84 of `src/utils/money.ts`, and a failing unit test already reproduces the bug. a teammate suggests running a full plan-mode exploration before touching the file. what is the more effective claude code workflow here?",
+      499
+    ],
+    [
+      "your engineering team must upgrade a legacy session-token api across 35 microservices with conflicting auth middleware. earlier attempts using direct execution produced partial edits that broke downstream callers and flooded the main session with thousands of lines of search output. which claude code workflow prevents both issues?",
+      539
+    ],
+    [
+      "your ci/cd pipeline runs a fast, well-scoped check on every pull request to verify that newly added rest endpoints include openapi annotations and unit tests. a teammate proposes enabling claude code's interactive plan mode for this pipeline job so claude pauses to confirm its review plan before inspecting the diff. how should you structure the job instead?",
+      557
+    ],
+    [
+      "your extraction system needs to split a shared address string in its core json schema into structured street, city, postal_code, and country fields, impacting 34 downstream validators, normalizers, and golden test fixtures. previous direct-edit claude code sessions left broken imports and half-migrated validators. what workflow prevents partial refactors?",
+      579
+    ],
+    [
+      "your backlog has four claude code tasks for today. which one should you run with direct execution instead of starting in plan mode?",
+      9080
+    ],
+    [
+      "a change to the authentication flow needs sign-off from the security team before any code is written. how should you use claude code?",
+      9081
+    ],
+    [
+      "you wrote a test suite and asked claude code to implement the function it covers. after the first implementation, one specific test case still fails. what is the recommended next step to drive the implementation toward correct?",
+      217
+    ],
+    [
+      "you have described a data transformation to claude in prose three times, each time more carefully, and gotten three different interpretations of the edge cases. what is the most effective next step?",
+      356
+    ],
+    [
+      "you need to add a caching layer in a domain you do not know well, and you suspect there are considerations you have not thought of — invalidation, stampedes, failure modes. which technique surfaces what you have not anticipated?",
+      357
+    ],
+    [
+      "you are using claude code to build a new pricing-calculation module whose edge cases matter. what does test-driven iteration with claude look like in practice?",
+      358
+    ],
+    [
+      "you have found four problems in claude's generated code. two of them interact — changing the retry logic will change what the error handler must do. the other two are unrelated to everything else. how should you feed these back?",
+      359
+    ],
+    [
+      "claude's migration script mishandles null values in one column. you have twice told it to \"handle nulls properly\" and it still gets the edge case wrong. what is most likely to fix it?",
+      360
+    ],
+    [
+      "a developer's prose description of a data transformation is interpreted differently on each attempt, producing inconsistent output shapes. which two techniques most reliably communicate the requirement? (select two.)",
+      406
+    ],
+    [
+      "while refining a feature with claude code, your review turns up two problems caused by one root issue, plus a separate, unrelated formatting inconsistency. which two practices reflect sound iterative refinement here? (select two.)",
+      407
+    ],
+    [
+      "you are using claude code to fix the script that posts ci findings as pr comments. you have found three problems. two of them interact: renaming the findings' line field broke the parser, and the line-to-diff mapping reads that same field. the third, a typo in a log message, is unrelated. how should you hand these to claude?",
+      433
+    ],
+    [
+      "your team wants to add a step that reuses ci review results across commits on the same pull request, so unchanged files are not re-reviewed. nobody on the team has built result reuse like this before. before claude code writes any implementation, what is the most effective way to use it?",
+      434
+    ],
+    [
+      "you are building the module that formats citations in your research system's final reports. claude code's first attempts handle the common cases but break on missing publication dates, multiple authors, and non-english titles. what iteration approach gives the most reliable progress?",
+      454
+    ],
+    [
+      "you asked claude code to write the date-normalization step for your extraction pipeline, with the instruction \"normalize all dates to iso 8601\". the results are inconsistent: \"03/04/25\" is read sometimes as march and sometimes as april, and \"4th march 2025\" is left unchanged. what should you do next?",
+      456
+    ],
+    [
+      "your support agent's return-eligibility module mishandles three edge cases found in production tickets: partial-bundle returns, holiday-extended return windows, and customs-held international parcels. you want claude code to fix the evaluator while guaranteeing no regressions on standard 30-day returns. which workflow is most effective?",
+      476
+    ],
+    [
+      "your team uses claude code to build a subscription proration calculator. after three rounds of prose feedback, fixing leap-year math repeatedly reintroduces regressions on zero-amount invoices and mid-cycle upgrades. which iteration workflow best stops these regressions?",
+      500
+    ],
+    [
+      "while refactoring a legacy csv parser in claude code, you have sent six rounds of prose corrections, yet claude keeps reverting to an earlier broken state-machine design discussed near the start of the thread. which two actions best break the stall? (select two.)",
+      501
+    ],
+    [
+      "your ci test-generation job drafts unit tests for newly added payment-rounding functions, then executes pytest to verify them. two generated tests fail with an assertionerror showing decimal('10.05') != decimal('10.06') alongside a mock fixture error. telling claude \"some tests failed, please fix them\" produces unrelated rewrites. what iterative feedback improves the next pass?",
+      558
+    ],
+    [
+      "claude's generated migration has 5 related problems, all caused by the same wrong assumption about the schema. how should you give feedback?",
+      9082
+    ],
+    [
+      "your team wants the claude code step in your ci pipeline to read the linked ticket from your issue tracker before reviewing a pull request. how should claude code connect to the issue tracker?",
+      47
+    ],
+    [
+      "your ci job has the same claude code session write a new feature's implementation and then immediately review that implementation, within one continuous session. the review consistently misses subtle problems that an independent reviewer later catches. why does this happen?",
+      219
+    ],
+    [
+      "your ci review job runs again each time new commits are pushed to a pull request. on re-runs, it reviews the whole pull request from scratch with no memory of earlier runs, so it posts the same findings again each time and the pr fills up with duplicate comments. what should the ci setup include to prevent this?",
+      220
+    ],
+    [
+      "your ci job asks claude code to generate additional tests for a module. reviewers notice that most of its suggestions are nearly identical to tests that already exist in the suite, and they are spending time rejecting duplicates. what should be included in context to fix this?",
+      221
+    ],
+    [
+      "ci-generated tests technically pass but are frequently low-value — testing trivial getters, for example, rather than meaningful edge cases or business logic — and the team wants to improve generation quality without reviewing every single suggestion manually. what's the recommended fix?",
+      222
+    ],
+    [
+      "a team's ci code-review integration currently just prints claude's full response as plain text into the ci logs, requiring a human to manually read through the logs to find anything actionable. they want structured, per-issue findings suitable for automated posting instead. what combination of cli flags addresses this specifically?",
+      223
+    ],
+    [
+      "your ci job invokes claude code to review pull requests. the job intermittently hangs until the runner times out, and when it does return, the output is prose that your posting script cannot parse into inline comments. which two flags address these problems?",
+      314
+    ],
+    [
+      "your team wants pull requests touching the synthesis or report-generation prompts to trigger an automated ci job that checks sample research outputs for broken citation formatting and returns machine-readable pass/fail findings to the pipeline script. how should you invoke claude code in ci?",
+      519
+    ],
+    [
+      "your platform team wants a scheduled ci job to audit every legacy repository each sunday for deprecated dependencies and missing test coverage, then ingest the structured findings directly into an internal dashboard with no interactive prompts. how should you invoke claude code in this pipeline?",
+      540
+    ],
+    [
+      "your github actions workflow runs claude -p --output-format json to review pull requests, yet the downstream script that posts inline annotations still breaks because the result payload alternates between markdown bullets and inconsistent json field names. which cli invocation establishes a reliable machine-readable contract in ci?",
+      559
+    ],
+    [
+      "your ci coverage bot opens follow-up test pull requests whenever branch coverage drops below 80%. currently the job supplies only git diff of the production module to claude code, and 60% of the proposed tests duplicate assertions already present in orders.spec.ts while missing the uncovered error branch. what context change resolves this?",
+      560
+    ],
+    [
+      "your team is moving from ad-hoc local claude code runs to an automated ci pull-request review pipeline. today, developers ask the same coding session that wrote a patch to review it, and ci prints unstructured prose into build logs. which two pipeline practices address both weaknesses? (select two.)",
+      561
+    ],
+    [
+      "whenever engineers modify an extraction prompt in a pull request, regressions on edge-case invoices slip into production. you want your ci pipeline to run claude code non-interactively against a 50-document golden eval set and fail the build automatically when structured accuracy metrics drop. how should ci invoke claude code?",
+      580
+    ],
+    [
+      "a ci step runs claude -p --output-format json --json-schema schema.json and reads result.structured_output. one night the step crashes on a missing key. what should the script do?",
+      9084
+    ],
+    [
+      "your developer-productivity agent wraps every engineer's request in a prompt that only says \"be helpful with the following task.\" asked twice to \"clean up utils.py,\" it once reformatted the file and once rewrote half its functions. what is the most likely fix?",
+      41
+    ],
+    [
+      "a team adds \"only report high-confidence findings\" and \"be conservative\" to their review agent's prompt, hoping to reduce false positives. false positive rates don't meaningfully improve. why does this kind of instruction typically fail to help?",
+      225
+    ],
+    [
+      "your ci review agent should flag genuine bugs and security issues but explicitly skip minor style preferences and highly local, team-specific patterns that aren't really problems. how should this distinction be built into the prompt?",
+      227
+    ],
+    [
+      "one specific finding category in a review agent has a persistently high false-positive rate that the team hasn't yet fixed through prompt refinement, and it's actively damaging trust in the tool's other, accurate categories. what's a reasonable interim step while the underlying prompt is improved?",
+      228
+    ],
+    [
+      "a review agent's findings are technically accurate but inconsistently labeled — the same underlying kind of issue sometimes gets marked \"critical\" and sometimes \"minor,\" with no clear pattern the team can identify. what fixes this inconsistency?",
+      229
+    ],
+    [
+      "your automated reviewer's \"comment accuracy\" category produces so many false positives that developers have started ignoring all of the bot's findings, including the security ones that are usually right. what is the most effective response?",
+      315
+    ],
+    [
+      "your ci review prompt says \"be conservative and report only high-confidence findings,\" yet developers still dismiss most of its comments as false positives. which two changes actually improve precision? (select two.)",
+      408
+    ],
+    [
+      "one finding category in your ci review job runs at a 70% false-positive rate, and developers have begun dismissing the reviewer's accurate security findings too. which two responses are appropriate? (select two.)",
+      409
+    ],
+    [
+      "your team uses a claude code prompt to audit modules before release, asking it to \"flag any code quality problems, but be conservative.\" developers complain that it flags harmless naming preferences while missing real resource leaks. how should you revise the prompt?",
+      460
+    ],
+    [
+      "your support agent's system prompt tells it to \"be empathetic, exercise good judgment, and be cautious with risky refunds.\" weekly logs show first-contact resolution swinging between 58% and 79% as the agent escalates routine $35 damaged-item claims while approving questionable $480 disputes. what prompt improvement best stabilizes decisions?",
+      477
+    ],
+    [
+      "reviewers report that your research system regularly cites anonymous opinion blogs and seo content farms alongside peer-reviewed studies and official regulatory filings. the web-search subagent's prompt currently states only `\"prioritize high-quality, trustworthy sources.\"` which prompt change most reliably reduces low-signal citations?",
+      520
+    ],
+    [
+      "engineers report that 55% of comments from your ci review bot are naming nitpicks and import-ordering suggestions already enforced by prettier, burying genuine null-dereference bugs. your prompt currently says \"focus on important code quality issues.\" which prompt revision best raises review precision?",
+      562
+    ],
+    [
+      "your ci reviewer tracks four defect categories. sql-injection and race-condition checks maintain 92% precision, but the new \"n+1 query\" category has a 68% false-positive rate on orm batch loaders, causing engineers to mute the bot entirely. which two actions best protect team trust while fixing the check? (select two.)",
+      563
+    ],
+    [
+      "a code review agent needs to distinguish between an acceptable code pattern and a genuine issue in cases that are inherently ambiguous and depend on team-specific judgment calls that aren't written down anywhere. how can a developer effectively communicate this judgment to claude?",
+      213
+    ],
+    [
+      "your coordinator's prompt describes, in detailed prose, the exact output format it wants back from the web-search subagent: one entry per source with the claim, url, publication date, and a relevance note. the subagent's results still vary in structure from run to run, which breaks the synthesis step. what technique is most effective when detailed instructions alone have not worked?",
+      230
+    ],
+    [
+      "your support agent handles clear-cut requests well but is inconsistent on genuinely ambiguous ones — \"my order never arrived and i want my money back\" could reasonably start with lookup_order or with process_refund. what's an effective way to improve consistency specifically on the ambiguous cases?",
+      231
+    ],
+    [
+      "you are adding few-shot examples to your support agent's prompt to show when to escalate versus resolve. a teammate worries the agent will overfit to the wording of those specific cases and fail on novel customer situations. how should you design the few-shot examples to promote generalization?",
+      232
+    ],
+    [
+      "your system extracts ingredient quantities from supplier recipe cards. the cards describe amounts informally and inconsistently — \"about 2 cups,\" \"16 oz,\" sometimes just \"a lot\" — and when the source is genuinely vague, the model sometimes outputs a precise number anyway. what helps reduce this?",
+      233
+    ],
+    [
+      "you are writing few-shot examples for the support agent's ambiguous tool-selection cases. how many examples should you include, and what should they contain to be effective?",
+      234
+    ],
+    [
+      "your ci review job's findings need to include a file location, an issue description, a severity level, and a suggested fix every time, so a script can post them as inline pr comments. today some findings omit the severity or the fix, and the script drops them. what is an effective way to establish this structure through examples?",
+      235
+    ],
+    [
+      "a code review agent frequently flags a specific coding pattern as an issue, even though that pattern is actually an accepted, intentional convention on this particular team. what's an effective way to teach this specific distinction?",
+      236
+    ],
+    [
+      "your extraction system handles academic papers with a standard bibliography section well. on papers that embed citations inline in the text with no separate bibliography, it misses sources or attributes them to the wrong claims. what helps?",
+      237
+    ],
+    [
+      "your extraction pipeline returns fabricated values for fields that are genuinely absent from some source documents — a contract with no termination clause comes back with a termination date — instead of leaving them empty. what kind of few-shot example specifically helps?",
+      238
+    ],
+    [
+      "a reviewer keeps flagging an intentional idiom the team has agreed on, and detailed prose instructions have not stopped it. which two few-shot practices address this? (select two.)",
+      410
+    ],
+    [
+      "your extraction pipeline returns null for required fields whenever a document departs from the most common layout — citations inline rather than in a bibliography, methodology embedded in the introduction rather than in its own section. which two few-shot strategies help? (select two.)",
+      411
+    ],
+    [
+      "your developer-productivity agent classifies incoming bug reports by severity and target component, but on borderline reports — such as a slow query that affects only an admin export — its classifications vary wildly from run to run despite detailed prose rules. what is the most effective way to stabilize its decisions?",
+      464
+    ],
+    [
+      "your team uses a custom claude code command to migrate legacy express callbacks into your house `result<t, apperror>` pattern. even with detailed prose rules, claude inconsistently wraps database errors—sometimes throwing raw exceptions and sometimes returning untyped strings. what prompt improvement most reliably stabilizes output?",
+      502
+    ],
+    [
+      "your ci reviewer's prose rubric already excludes style nitpicks and targets concurrency defects, yet it still flags benign go mutex-naming conventions while missing subtle check-then-act races in http handlers. what prompt addition most effectively calibrates this boundary?",
+      564
+    ],
+    [
+      "papers cite sources in different ways: numbered references, author-year in text, and footnotes. extraction of citations is inconsistent across formats. what helps most?",
+      9059
+    ],
+    [
+      "your extraction system occasionally receives empty or near-empty documents — a scanned cover page, a blank upload. for these, claude returns a fully populated record with a plausible vendor name, date, and total, none of which appear in the source. how can this be prevented?",
+      8
+    ],
+    [
+      "your extraction schema strictly defines the format of a date field, but source documents write dates inconsistently — \"march 3, 2026,\" \"03/03/2026,\" \"2026-03-03\" — and some extracted dates come back in the wrong format or with day and month swapped. what should accompany the strict schema to handle this?",
+      247
+    ],
+    [
+      "your extraction schema classifies each customer review's sentiment as either \"positive\" or \"negative.\" some reviews are genuinely neutral or mixed, and spot checks show the model picking one of the two labels almost arbitrarily for them. what schema change addresses this?",
+      248
+    ],
+    [
+      "one feature of your extraction pipeline only needs claude to answer a single yes/no question about each document — is this contract signed? — with no other structured data. an engineer proposes defining a full tool_use schema for it. how should you evaluate that proposal?",
+      249
+    ],
+    [
+      "your invoice-extraction schema marks vendor_tax_id as a required string. many invoices simply do not print a tax id, and for those the model returns plausible-looking but entirely invented values. what is the correct fix?",
+      316
+    ],
+    [
+      "your invoice schema marks vendor_tax_id and category as required, with category an enum of four values. the model fabricates tax ids on invoices that lack one, and forces unusual line items into the nearest enum value. which two schema changes address these? (select two.)",
+      413
+    ],
+    [
+      "your customer support agent classifies incoming tickets into an issue_category enum before routing. customers frequently raise novel product complaints that do not fit any existing category, and the model forces them into the closest enum value, misrouting the ticket. how should you design the schema?",
+      458
+    ],
+    [
+      "you are building a changelog helper in your claude code workflow that extracts structured release-note entries from commit messages using tool_use. some commits have no breaking changes or no linked issue number, and the model invents placeholder issue numbers like \"#000\" to satisfy the schema. what should you change?",
+      461
+    ],
+    [
+      "your ci annotation schema defines suggested_fix as a required non-empty string for every finding. when claude identifies an architectural issue such as a missing database transaction boundary spanning multiple files, it fabricates syntactically broken one-line patches to satisfy the schema. how should you update the schema?",
+      565
+    ],
+    [
+      "your extraction system parses international bills of lading using a strict tool schema where broker_license_id is a required string and cargo_class is a five-value enum. audits show claude invents license numbers for direct shipments with no broker and forces specialized lithium-battery cargo into \"general_freight\". which two schema updates resolve these failure modes? (select two.)",
+      582
+    ],
+    [
+      "rank these ways of getting json from claude by how strongly they enforce your schema, strongest first.",
+      9008
+    ],
+    [
+      "your pipeline on claude sonnet 4.5 prefills the assistant turn with \"{\" to get json. after moving to claude opus 5.5, every request fails with 400: \"this model does not support assistant message prefill.\" what should replace the prefill so the importer still gets schema-valid json?",
+      9009
+    ],
+    [
+      "on claude opus 5.5, your extraction request with tool_choice {\"type\": \"any\"} returns a 400 error. every response must still be one json object matching a schema, with no prose. which change meets that requirement?",
+      9010
+    ],
+    [
+      "an invoice pipeline sent tool_choice {\"type\": \"tool\", \"name\": \"extract_invoice\"}. after moving to claude sonnet 5.5 every request returns http 400. which change keeps schema-valid output with the least rework?",
+      9012
+    ],
+    [
+      "your ui shows claude's one-line explanation before each tool call. after you set tool_choice to {\"type\": \"any\"}, the explanations disappear. why?",
+      9013
+    ],
+    [
+      "your schema has a status enum [\"needs review\", \"auto approved\"]. routing code compares with ==. occasionally an item reaches no queue, though the response completed normally. best fix?",
+      9014
+    ],
+    [
+      "a pipeline asks for json in the prompt and gets parse failures on about 3% of documents. the downstream system needs every record to match the schema. which method is most reliable?",
+      9017
+    ],
+    [
+      "your team is moving four claude outputs from prompt-based json to tool schemas. only one of them is read by a person rather than parsed by code. which one can stay on prompt-based formatting?",
+      9018
+    ],
+    [
+      "a document_type enum has [\"invoice\", \"receipt\", \"credit_note\", \"other\"]. some scans are so blurry the type can't be told. what's the best schema change?",
+      9062
+    ],
+    [
+      "when an extraction fails schema validation, your pipeline resends the exact same request unchanged, hoping for a different result. logs show the retry produces the identical invalid output almost every time. what is the correct retry pattern?",
+      250
+    ],
+    [
+      "your extraction pipeline retries a failed field with the validation error as feedback. on one batch, a field keeps failing because its information is not present anywhere in the source document, and the pipeline has retried it five times. what should happen instead of continuing to retry?",
+      251
+    ],
+    [
+      "a code review agent's findings are sometimes dismissed by developers as not actually being issues, but the team has no systematic way to understand which kinds of findings get dismissed most often, making it hard to know what to improve. what addition to the structured findings would help?",
+      252
+    ],
+    [
+      "your extraction pipeline retries when output fails validation, and you are designing the follow-up request so the model can self-correct effectively. what should that follow-up request include?",
+      254
+    ],
+    [
+      "some documents your system processes contradict themselves: two sections of the same report state different values for what should be the same figure. your current schema silently takes one of them, so downstream teams never learn the source was inconsistent. what schema addition addresses this?",
+      257
+    ],
+    [
+      "your validation-retry loop resends failed extractions along with the specific validation error. it reliably fixes malformed output, but a subset of documents loop until they hit the retry ceiling, burning tokens every time. inspecting them, the required field genuinely does not appear anywhere in the source. what should you conclude?",
+      317
+    ],
+    [
+      "you moved extraction to tool_use with a strict json schema. malformed json has disappeared entirely. but downstream systems still reject roughly 4% of invoices because the extracted line items do not sum to the extracted total. what does this tell you, and what addresses it?",
+      320
+    ],
+    [
+      "an extraction fails pydantic validation on two fields, and your pipeline resubmits the identical request and receives the identical invalid output. which two statements describe what the retry should carry, and when it should be skipped? (select two.)",
+      414
+    ],
+    [
+      "since you moved your pipeline to tool use, every extraction is syntactically valid, yet finance keeps finding invoices whose line items do not sum to the stated total. which two measures detect this class of error? (select two.)",
+      415
+    ],
+    [
+      "in your multi-agent research system, the document-analysis subagent extracts structured citation records validated by pydantic. when a record fails validation — for example, a publication_year formatted as \"spring 2024\" instead of an integer, or a missing doi that only exists in an external paywalled index — how should your retry loop behave?",
+      462
+    ],
+    [
+      "your post-call pipeline extracts a structured refund-audit record from each support transcript. logs reveal two failure types: (1) schema errors where refund_amount is formatted as \"$42.50\" instead of a number, and (2) missing receipt_number when the customer never mentioned a receipt in the chat. how should your validation-retry loop handle both cases?",
+      479
+    ],
+    [
+      "your team automates typed typescript sdk generation with claude code from openapi specs. occasionally, generated clients fail `tsc --noemit` due to mismatched discriminated-union tags or missing optional fields. what recovery pattern best drives generated code to valid output?",
+      503
+    ],
+    [
+      "your extraction validator catches two failure types on insurance claim forms: malformed policy numbers missing a required prefix hyphen, and missing adjuster names on newly filed unassigned claims. currently, both trigger three identical retries of the original prompt, wasting tokens on unassigned claims while repeating the formatting error. which retry policy handles both cases effectively?",
+      583
+    ],
+    [
+      "your expense-report extraction pipeline uses strict tool schemas, so 100% of records pass json validation. however, quarterly audits uncover reimbursement reports where itemized meals and lodging sum to $1,420 while the extracted stated_total reads $1,920 due to a blurry receipt scan. what extraction and validation design catches these semantic mismatches?",
+      584
+    ],
+    [
+      "with strict: true on the extraction tool, every response is valid json, but some invoices have line items that don't add up to the total. what design catches this?",
+      9015
+    ],
+    [
+      "an extracted due_date fails your validator because it's written as \"next friday\". what's the best retry?",
+      9052
+    ],
+    [
+      "some purchase orders have no po number at all. the pipeline retries 3 times on each, and claude sometimes invents one. what's the right design?",
+      9053
+    ],
+    [
+      "an invoice says $4,980 but its attached purchase order says $4,890. how should the extraction schema handle this?",
+      9056
+    ],
+    [
+      "reviewers dismiss many of the automated code-review flags. you want to know which rules cause the false positives. what should each finding include?",
+      9057
+    ],
+    [
+      "dates arrive as \"03/04/26\", \"4 march 2026\" and \"2026-03-04\", and downstream code needs one format. what's the best approach?",
+      9063
+    ],
+    [
+      "your nightly job submits 5,000 contracts to the message batches api, each request with a custom_id set to the contract's id. when the job later writes the extracted fields back to your database, some contracts receive another contract's data. how should the job retrieve and store the results?",
+      13
+    ],
+    [
+      "your extraction system has two workloads: an intake form that extracts fields from a single uploaded document while the user waits, and a backlog of 40,000 archived contracts that must be processed by the end of the week. which is the right use of the message batches api?",
+      45
+    ],
+    [
+      "your team is evaluating the message batches api for a new workload: re-extracting fields from 200,000 archived documents, with no one waiting on any individual result. what is an accurate summary of the trade-off the batch api offers?",
+      258
+    ],
+    [
+      "a team submits a batch of 200 document-extraction requests and needs a reliable way to match each returned result back to the specific document it came from, since results may not come back in the same order they were submitted. what mechanism handles this?",
+      261
+    ],
+    [
+      "your downstream reporting system must receive batch results within 30 hours of any given event, and batch processing can take up to 24 hours. how often should your pipeline submit new batches to reliably meet the 30-hour guarantee?",
+      263
+    ],
+    [
+      "your nightly message batches run of 500 extraction requests completes, but 12 documents failed because each exceeded the context limit for a single request. what is the recommended way to handle this, rather than resubmitting the entire batch?",
+      264
+    ],
+    [
+      "your extraction system makes real-time claude calls for every workload, and the team wants to move some of them to the message batches api for its 50% cost savings. which two of these extraction workloads are a good fit for batch processing? (select two.)",
+      318
+    ],
+    [
+      "your ci integration makes real-time claude calls for several workloads, and the team wants to move some of them to the message batches api for the cost savings. which two statements should guide that decision? (select two.)",
+      416
+    ],
+    [
+      "your developer-productivity team runs two claude workloads: (1) an interactive ide helper that explains stack traces while an engineer waits, and (2) a weekly job that scans every repository to catalog deprecated api usage for monday's planning meeting. which workload belongs on the message batches api, and why?",
+      463
+    ],
+    [
+      "your research platform runs two distinct workloads: live user queries that need cited reports within two minutes, and an overnight job that re-analyzes 12,000 archived industry documents whenever your taxonomy changes. both currently call the synchronous messages api. how should you assign these workloads across apis?",
+      522
+    ],
+    [
+      "your platform team runs three claude-powered ci workflows: a blocking pull-request security gate targeting under 90 seconds, a weekly repository-wide deprecated-api audit across 400 services, and a nightly test-gap report delivered before morning standup. how should you route these workloads across apis?",
+      566
+    ],
+    [
+      "your extraction system submits 8,000 archival lease agreements to the message batches api each month. last run, 18 multi-annex leases failed for exceeding the request size limit, and several completed extractions were saved to the wrong property rows in the database. which two changes make the batch pipeline reliable? (select two.)",
+      585
+    ],
+    [
+      "you submit 10,000 extraction requests as one batch and write results into rows in the order they come back. some rows get the wrong document's data. why?",
+      9083
+    ],
+    [
+      "your ci review job now splits large pull requests into per-file passes plus a separate cross-file integration pass. a teammate says this only helps because it is \"more organized.\" what is the actual mechanism by which the split improves review quality?",
+      266
+    ],
+    [
+      "your ci workflow runs code review inside the same claude session that generated the patch, and subtle bugs keep slipping through. a colleague suggests keeping the session and strengthening the review prompt or splitting self-review into per-file turns. which approach best addresses the blind spot?",
+      366
+    ],
+    [
+      "your ci review job reviews a 20-file pull request in a single pass. its findings contradict one another: the same error-handling pattern is flagged as a bug in one file and endorsed as correct in another. what is going on, and what fixes it?",
+      367
+    ],
+    [
+      "your ci review job now splits a 25-file pull request into per-file passes plus one integration pass. the per-file passes are working well. what should the integration pass be looking for?",
+      368
+    ],
+    [
+      "your ci review job posts 30–40 findings on a typical large pull request, and reviewers only have time to look closely at a handful. you want their attention routed toward the findings most likely to be genuine. what architecture supports that?",
+      369
+    ],
+    [
+      "your ci review job uses per-file passes plus an integration pass for large pull requests. a new pull request modifies just 2 files and 40 lines in total. how should your ci pipeline handle this pull request?",
+      370
+    ],
+    [
+      "you notice that when the ci session which generated a change also reviews it, the review is conspicuously gentle. adding \"now critically review your own work\" to that session does not help. which two statements explain this and fix it? (select two.)",
+      417
+    ],
+    [
+      "your ci review job reviews a 25-file pull request in a single pass. its depth is uneven across files, and it misses a bug pattern in one file that it flags correctly in another. which two elements of a multi-pass architecture address this? (select two.)",
+      418
+    ],
+    [
+      "during code generation with claude code, a developer has the same interactive session implement a complex authentication module and then immediately asks that session to review the module for security flaws. the review reports no issues, but a teammate spots an obvious token-validation bug. why did the review miss it, and what is the fix?",
+      459
+    ],
+    [
+      "to catch policy mistakes before closing high-value support tickets, your team appended a final turn asking the support agent to \"review your own resolution for policy compliance.\" qa sampling shows the agent approves 96% of its own mistakes, including missed return-window checks and unverified account assumptions. what change best improves error detection?",
+      480
+    ],
+    [
+      "your team is designing a pre-merge verification workflow in claude code for newly generated stripe webhook handlers and payment idempotency logic. developers currently run the security checklist at the end of the same session that wrote the handlers, and subtle replay-attack flaws slip into pull requests. how should you restructure the review step?",
+      504
+    ],
+    [
+      "your engineering team asks your developer-productivity agent to audit a 250-file legacy order-processing system in a single prompt. the resulting report gives shallow, uneven notes on individual modules and misses subtle contract mismatches between the payment and inventory packages. which two review-architecture changes address both issues? (select two.)",
+      543
+    ],
+    [
+      "on release-branch pull requests, your ci pipeline surfaces 35 candidate findings across security, performance, and reliability, but the on-call staff engineer has only 15 minutes to triage before deployment. all findings currently render in file-path order with identical weight. which review enhancement best directs triage effort?",
+      567
+    ],
+    [
+      "your coordinator sends the document-analysis subagent a 10,000-word industry report with a one-sentence instruction placed above it: \"list every regulatory risk this report mentions.\" in testing, the subagent returns a general summary of the report and ignores the instruction about half the time. what should change in how the coordinator builds that prompt?",
+      6
+    ],
+    [
+      "your developer-productivity agent has a run_sql_query mcp tool. an engineer's question led it to run a query that returned 50,000 rows of json, and the next request failed because the tool result overflowed the context window. what is the best architectural mitigation?",
+      23
+    ],
+    [
+      "your support agent's longest conversations — multi-day billing disputes — now exceed the model's context limit, and the api rejects the request. what is the standard architectural pattern for keeping these conversations going?",
+      27
+    ],
+    [
+      "your support agent's harness sends only the customer's newest message on each api request. customers complain that the agent keeps asking for the order number they gave two messages ago. how is conversation context supposed to be maintained between turns?",
+      39
+    ],
+    [
+      "a user of your support chat asks \"what is quantum computing?\" and gets a definition, then immediately follows up: \"can you summarize that in one sentence?\" since the api is stateless, how must your middleware handle the follow-up so claude correctly interprets \"that\"?",
+      54
+    ],
+    [
+      "your support agent progressively summarizes long conversations. reviewing a ten-turn billing case, you find the summary now reads \"customer discussed a billing issue and some dates\" — the dollar amount, the specific dates, and what the agent promised the customer are gone. what risk does this illustrate?",
+      268
+    ],
+    [
+      "your document-analysis subagent reliably picks up details from the very beginning and the very end of long industry reports, but frequently misses a critical finding stated clearly in the middle. what effect does this illustrate?",
+      269
+    ],
+    [
+      "your synthesis agent runs with a much smaller context budget than the web-search and document-analysis subagents feeding it. those subagents currently return their full reasoning chains and raw page content, and on broad topics the synthesis agent runs out of context before it can write the report. what should change?",
+      274
+    ],
+    [
+      "a billing dispute with your support agent runs past 40 turns, and the conversation history is progressively summarized to stay within context. late in the session the agent tells the customer their refund is \"around $200\" when the customer originally stated $247.83, and it has lost the order date entirely. what is the most effective fix?",
+      302
+    ],
+    [
+      "in long sessions where a customer raises several issues, your support agent begins misquoting refund amounts and order numbers. you also notice that every lookup_order call dumps 40+ fields into context. which two changes address both problems? (select two.)",
+      419
+    ],
+    [
+      "for a broad topic, your coordinator passes the synthesis agent one long aggregated input of findings from all subagents. the reports reliably reflect findings from the beginning and end of that input but omit material from the middle. which two mitigations are appropriate? (select two.)",
+      420
+    ],
+    [
+      "your pipeline extracts each section of a 300-page filing separately, then concatenates every section's results into one long input for a final consolidation step. the consolidated record reliably includes figures from the first and last sections but often drops figures from the middle. what change best addresses this?",
+      446
+    ],
+    [
+      "to match invoices to purchase orders, your extraction agent calls lookup_purchase_order, which returns about 60 fields per order. only five matter for matching: po number, vendor id, line items, amounts, and status. on invoices that reference many orders, the context fills up and matching accuracy drops. what should you do?",
+      449
+    ],
+    [
+      "three hours into a multi-turn claude code session refactoring your team's event-driven order pipeline, claude begins emitting direct synchronous database writes inside handlers—violating an idempotent outbox invariant established in turn one—because verbose test logs and file diffs have buried early instructions. what best prevents this drift?",
+      505
+    ],
+    [
+      "during two-hour legacy debugging sessions, your developer-productivity agent accumulates hundreds of kilobytes of verbose grep dumps, test logs, and raw stack traces. by hour two, claude forgets confirmed environment variables, port numbers, and file paths found earlier and contradicts prior conclusions. what architectural change best preserves accuracy?",
+      544
+    ],
+    [
+      "a pull request updates two dependencies and changes 30 lines of typescript business logic, yet the raw git diff passed to your ci review job is 18,000 lines long because of package-lock.json, minified dist/ bundles, and vendored assets. claude misses a bug in the 30-line logic change. what context-management step prevents this?",
+      568
+    ],
+    [
+      "long support chats get summarized to save space. after summarizing, the agent sometimes refunds the wrong order amount. what fixes this?",
+      9045
+    ],
+    [
+      "lookup_order returns 40 fields, and the agent needs 5. context fills quickly in long cases. where is the best place to fix this?",
+      9046
+    ],
+    [
+      "your support agent escalates 30% of conversations, far above your target, yet customers in some of the cases it keeps still complain that they could not reach a person. you are rewriting its escalation criteria. which set of conditions genuinely warrants escalation, as opposed to merely indicating a harder case?",
+      275
+    ],
+    [
+      "a team implements automatic escalation whenever sentiment analysis detects strong negative language, or whenever the agent's self-reported confidence drops below a threshold, assuming these correlate well with genuine case complexity. which assessment of these two signals is correct?",
+      277
+    ],
+    [
+      "a customer gives your support agent their name and city, and get_customer returns three accounts that could match. the agent picks the account with the most recent activity, assumes it is the right one, and proceeds. what should the agent do instead?",
+      278
+    ],
+    [
+      "a customer asks for a price match against a competitor's listing. the company's policy explicitly addresses price matching against their own site's other listings, but says nothing about matching a competitor's price. how should the agent handle this policy silence?",
+      279
+    ],
+    [
+      "your support agent's escalation logic is being rewritten after customers complained about both premature and missed handoffs to humans. which two situations should escalate to a human immediately? (select two.)",
+      303
+    ],
+    [
+      "a customer tells your support agent, \"it's sam taylor, i need to change my delivery address.\" get_customer returns three accounts named sam taylor in different cities, two of them with open orders. what should the agent do next?",
+      354
+    ],
+    [
+      "a customer writes to your support agent in obvious frustration, but their issue — a standard damaged-item replacement with photo evidence attached — is squarely within what the agent can resolve. the customer has not asked for a human. what is the right behavior?",
+      355
+    ],
+    [
+      "your extraction system matches each invoice's vendor name against the erp. for one invoice, the name \"apex supply\" matches three vendor records, and the system currently picks the one with the most recent activity. what should it do instead?",
+      448
+    ],
+    [
+      "audit traces of your support agent reveal an inverted escalation pattern: it escalates complex international split-shipment returns (whose exact proration rules are documented in policy) because they take four tool calls, while improvising an unauthorized $120 credit for a surprise carrier tariff surcharge not mentioned anywhere in policy. how should you correct its escalation behavior?",
+      481
+    ],
+    [
+      "customer qa logs flag two recurring failures in your support agent: (1) when lookup_order returns three jacket orders matching \"the jacket i bought last month,\" the agent silently refunds the newest one, and (2) when a customer writes \"transfer me to a human now,\" the agent insists on troubleshooting for two more turns first. which two rules fix both failures? (select two.)",
+      482
+    ],
+    [
+      "your extraction system processes scanned medical claims where handwritten edits occasionally cross out a billed amount without initials or list two conflicting diagnosis codes side by side. currently, the agent guesses the more frequent value to keep automation rates high, causing compliance audit findings. what escalation design fixes this?",
+      586
+    ],
+    [
+      "your document-analysis subagent misreads a table and reports a competitor's revenue as ten times its real value. the synthesis and report agents build on that figure, and the final report's headline conclusion is wrong. what failure mode is this?",
+      52
+    ],
+    [
+      "your search subagent returns the same \"no results\" response whether a query genuinely found nothing or the search backend was unreachable. your coordinator sometimes reports \"nothing was found\" when the real issue was an outage. what should the error reporting distinguish?",
+      282
+    ],
+    [
+      "your document-analysis subagent hits a transient timeout after it has already processed seven of the ten documents it was assigned. what is the recommended way for it to report this to the coordinator?",
+      284
+    ],
+    [
+      "during a research run, an outage prevents your system from searching one of several source categories, so the synthesis proceeds with partial results. how should the synthesis agent handle the unavailable category in the final report?",
+      285
+    ],
+    [
+      "you are defining how your web-search subagent reports back when its searches fail or return nothing. which two behaviours are correct? (select two.)",
+      421
+    ],
+    [
+      "during a run, one of the sources your document-analysis subagent needed was unreachable, so the coordinator received only partial results. the final report presents its conclusions with no indication of the gap. which two practices correct this? (select two.)",
+      422
+    ],
+    [
+      "your extraction subagent fetches the exhibits referenced in a contract. when the document store times out, the subagent returns an empty exhibit list marked as success, and the coordinator records \"no exhibits\" for that contract. what should the subagent do instead?",
+      447
+    ],
+    [
+      "your support coordinator delegates a billing dispute to a billing_specialist subagent. the subagent verifies the customer's invoice history and confirms a duplicate $89 charge, but the payment-gateway reversal call times out. because the subagent returns only \"billing check failed\" to the coordinator, the coordinator tells the customer no issue was found. how should the subagent report this failure?",
+      483
+    ],
+    [
+      "while examining eight regulatory filings, your document-analysis subagent hits a transient connection reset while fetching the sixth filing. currently, any network error immediately aborts the subagent and discards all five already-parsed filings, forcing the coordinator to restart the assignment. what recovery protocol should the subagent follow?",
+      523
+    ],
+    [
+      "midway through a multi-source technology assessment, the patent-database mcp server goes offline for an hour while the web-search and academic-paper subagents have already completed their assignments. your coordinator needs to deliver a trustworthy interim report instead of failing the entire job. which two practices ensure reliable degraded operation? (select two.)",
+      524
+    ],
+    [
+      "your developer-productivity coordinator fans out four audit subagents to scan four legacy repositories in parallel. one subagent fails because its repository requires a rotated ssh key, while the other three finish cleanly. currently, the coordinator catches the error and aborts the whole run with \"scan failed.\" what error-propagation pattern should replace this?",
+      545
+    ],
+    [
+      "your multi-format extraction job processes loan packets containing pdf bank statements, excel amortization schedules, and scanned tax returns. midway through a packet, the spreadsheet parser service fails; the pipeline currently aborts the whole packet and discards the already-extracted pdf and tax fields, forcing full re-runs. what error-propagation behavior is better?",
+      587
+    ],
+    [
+      "your agent is several hours into investigating an unfamiliar codebase for an engineer, and it is starting to lose track of specific findings from earlier in the session. what mechanism helps preserve those findings reliably for the rest of the session?",
+      287
+    ],
+    [
+      "your research system runs in two phases: an exploration phase that maps a topic and produces substantial findings, then a second phase that spawns new subagents to dig deeper into the most promising leads. the second-phase subagents keep re-searching ground the first phase already covered and miss the leads it identified. what is the fix?",
+      290
+    ],
+    [
+      "deep into a long claude code session exploring an unfamiliar part of your codebase, claude starts contradicting itself and referring to \"typical patterns in codebases like this\" instead of the specific classes it identified earlier in the same session. what is happening, and what addresses it?",
+      344
+    ],
+    [
+      "you are using claude code to run a multi-phase refactor, but the main session's context keeps filling with verbose directory listings and full file dumps from discovery work, crowding out the plan it is supposed to be tracking. what is the right structure?",
+      345
+    ],
+    [
+      "your research system is about 80% of the way through a long multi-source report — the coordinator and four subagents have done most of the work — when the job crashes. restarting from the beginning is expensive. what design makes recovery possible?",
+      346
+    ],
+    [
+      "a long claude code exploration session has filled with verbose discovery output, and you want to reclaim context without losing the thread of the work. which mechanism fits?",
+      347
+    ],
+    [
+      "several hours into a claude code session exploring an unfamiliar codebase, you notice claude has started answering with \"typical patterns\" for this kind of app rather than the specific classes it discovered earlier. which two practices counteract this? (select two.)",
+      423
+    ],
+    [
+      "your team uses claude code to execute a major orm upgrade across 18 monorepo packages. after auditing 12 packages and running `/compact` to reclaim context, claude forgets which packages use custom raw-sql adapters and repeatedly re-inspects the same directories. which practice preserves verified dependency findings reliably?",
+      506
+    ],
+    [
+      "while using claude code to design a new webhook retry queue, your main session runs dozens of broad `grep` and `read` calls across legacy notification services. within 20 minutes, raw log dumps and 800-line source files crowd out your architectural design decisions. which two practices keep the main session effective? (select two.)",
+      507
+    ],
+    [
+      "your research workflow runs a broad phase 1 landscape scan followed by specialized phase 2 deep-dive subagents for each shortlisted subtopic. because newly spawned subagents start with an empty context, passing nothing causes duplicate searches, while pasting the full raw phase 1 search transcripts crowds out deep-dive reasoning. how should the coordinator bridge both phases?",
+      525
+    ],
+    [
+      "during a four-hour investigation of a sprawling legacy erp codebase, your developer-productivity agent loses track of verified class-to-table mappings and re-reads the same 30 files repeatedly as conversation history compacts. what persistence pattern keeps verified findings reliable throughout the investigation?",
+      546
+    ],
+    [
+      "your engineering team runs a multi-agent audit across 80 legacy repositories that takes over two hours. two problems recur: verbose file-by-file search output overwhelms the coordinator's context, and a runner crash at repository 60 forces the audit to restart from repository 1. which two architectural mechanisms resolve both problems? (select two.)",
+      547
+    ],
+    [
+      "a pull request in your 2,000-file monorepo changes the return type of parseinvoicetotal() from number to money | null. your ci reviewer needs to check whether downstream callers handle null safely, but loading entire service directories into the main review context degrades accuracy on the diff itself. how should the reviewer gather caller context?",
+      569
+    ],
+    [
+      "two hours into exploring a codebase, claude starts saying things like \"services typically handle this\" instead of naming the classes it found earlier. what helps most?",
+      9047
+    ],
+    [
+      "you need a list of every test file and which module each one covers. doing it in the main session would fill context with search output. what's the best approach?",
+      9048
+    ],
+    [
+      "phase 1 subagents mapped the payment modules. phase 2 subagents will trace bugs in those modules. how should phase 2 start?",
+      9049
+    ],
+    [
+      "during a long interactive exploration session, context is filling with verbose search results you no longer need in full. what's the quickest built-in fix?",
+      9050
+    ],
+    [
+      "a 4-agent code audit crashed halfway through. how should the design let it resume without redoing finished work?",
+      9051
+    ],
+    [
+      "a team wants an ongoing, reliable way to measure their extraction system's real-world error rate, including catching novel kinds of errors that haven't shown up before, rather than relying only on cases that happen to get manually reported by users. what sampling approach supports this?",
+      291
+    ],
+    [
+      "a model outputs a confidence score alongside each extracted field, but the team hasn't verified whether a \"confidence: 0.9\" actually corresponds to roughly 90% real-world accuracy for that field, or whether the number is more arbitrary than that. what should be done before relying on these scores to route review attention?",
+      292
+    ],
+    [
+      "your extraction pipeline reports 97% aggregate accuracy against a labeled validation set, and the team wants to cut human review substantially on the strength of that number. what must you verify first?",
+      319
+    ],
+    [
+      "you have automated the high-confidence tier of your extraction pipeline and want ongoing assurance that its error rate stays low — including catching failure modes you have not seen before. what monitoring fits?",
+      351
+    ],
+    [
+      "you want to route only genuinely uncertain extractions to human review, but the model's raw confidence scores are poorly calibrated — its 0.9 does not mean 90% correct. what is the right approach?",
+      352
+    ],
+    [
+      "your extraction pipeline processes about 5,000 documents a day, and your two human reviewers can check about 200 of them. which extractions should be prioritized for human review?",
+      353
+    ],
+    [
+      "your extraction system reports 97% aggregate accuracy, and leadership wants to drop human review of high-confidence results. which two steps must come first? (select two.)",
+      424
+    ],
+    [
+      "your support agent reports an 86% first-contact resolution rate, and your qa team currently audits only escalated tickets and low-confidence resolutions. a quarterly customer survey reveals a spike in silent errors—wrong refund amounts and missed replacements—on tickets the agent closed autonomously. what qa sampling strategy closes this blind spot?",
+      484
+    ],
+    [
+      "your qa team can manually review 15% of autonomously resolved support tickets. today you route tickets using one global 0.85 confidence cutoff, which fills review queues with routine shipping-status replies (99% accurate) while missing billing-proration disputes (78% accurate even at 0.90 reported confidence). which two changes best calibrate human review routing? (select two.)",
+      485
+    ],
+    [
+      "your team uses claude code to generate both routine dto boilerplate and destructive postgresql schema migrations (column drops and table backfills). reviewing every generated line manually slows delivery to a crawl, yet auto-merging everything risks irreversible production data loss. how should you calibrate human oversight?",
+      508
+    ],
+    [
+      "your engineering director wants to make your ci review bot a required auto-blocking merge gate because its overall precision across all findings is 91%. before enabling auto-blocking, you inspect historical dismissal logs and suspect performance varies widely by defect type. what metric validation is required before turning on blocking?",
+      570
+    ],
+    [
+      "your ci review pipeline auto-approves low-risk pull requests when claude reports high confidence and zero critical findings, while routing higher-risk changes to engineers. after two months, you want to verify that the automation is neither missing silent regressions nor hiding uncertain security alerts. which two reliability practices should you implement? (select two.)",
+      571
+    ],
+    [
+      "your extraction system reports 97.4% overall field accuracy on a 4,000-document evaluation set spanning domestic invoices, credit memos, and international customs declarations. leadership wants to remove human review across all three document classes immediately. what evaluation step must happen before automating approval?",
+      588
+    ],
+    [
+      "six months after automating high-confidence supplier invoices in your extraction pipeline, the low-confidence review queue stays quiet. finance then discovers that a major supplier redesigned its invoice layout three weeks ago, causing claude to misread subtotal discounts while still reporting 0.96 confidence. what ongoing qa practice detects this silent drift?",
+      589
+    ],
+    [
+      "overall extraction accuracy is 97%, so the team wants to stop human review. you notice handwritten receipts are a small share of volume. what should you do first?",
+      9054
+    ],
+    [
+      "you ask claude to add a confidence score per field and send fields below 0.8 to review. errors still slip through at high confidence. what's missing?",
+      9055
+    ],
+    [
+      "high-confidence extractions are now auto-approved. how do you catch quality drift over time?",
+      9058
+    ],
+    [
+      "the team reviews a random 10% of extractions and misses most errors. which routing works better?",
+      9060
+    ],
+    [
+      "a new supplier starts sending invoices in a layout you've never seen. how should routing treat them?",
+      9061
+    ],
+    [
+      "your system researches the size of a market, and two credible sources report different estimates. in the final report, the synthesis agent presents one of the values as fact with no sign that the sources disagree. what is the recommended approach instead?",
+      296
+    ],
+    [
+      "two sources your research system found report different figures for the same statistic. on closer inspection, one source is simply three years older, and the value has genuinely changed since then. your subagents return figures without publication dates. how would this likely be misinterpreted?",
+      297
+    ],
+    [
+      "your research system flagged two sources as contradicting each other on a market's size. on inspection, one figure was from 2021 and the other from 2025, and the market had simply grown. you are redesigning your subagents' output schema so this cannot happen again. what specific field should be added?",
+      299
+    ],
+    [
+      "while analyzing sources on market size, your document-analysis subagent finds two credible reports giving materially different figures. which two actions should it take on the conflict before passing results to synthesis? (select two.)",
+      309
+    ],
+    [
+      "your research pipeline produces final reports whose claims are accurate but uncited. inspecting intermediate output, the source urls are present in the search subagent's results and gone by the time synthesis finishes. where is attribution being lost, and what fixes it?",
+      348
+    ],
+    [
+      "your report flags two sources as contradictory because they give different figures for the same market metric. on inspection, one measured in 2023 and the other in 2025. what should the pipeline have done?",
+      349
+    ],
+    [
+      "your report-generation subagent is combining findings from financial filings, news coverage, and technical papers, and some of those sources disagree with each other. which two practices preserve the integrity of the final report? (select two.)",
+      350
+    ],
+    [
+      "your system extracts a contract's total value from a packet containing the original agreement, which states $1.2m, and a later amendment, which states $1.45m. the extraction currently outputs whichever figure it reads first. what should the extraction output instead?",
+      445
+    ],
+    [
+      "your report-generation subagent repeatedly inserts \"conflicting statistics\" callouts for figures that actually reflect normal growth over time, such as flagging a q1 2023 federal registry count and a q4 2025 industry census of public ev chargers as contradictory. inspecting the synthesis input shows extracted records contain only the metric name, value, and publisher. what schema addition prevents these false conflict flags?",
+      526
+    ],
+    [
+      "during an audit of your research system's healthcare policy reports, reviewers uncover two recurring integrity issues: several claims lose their exact source urls during multi-step summarization, and when two credible clinical panels disagree on screening thresholds, the report quietly adopts one panel's recommendation as settled consensus. which two changes fix these issues? (select two.)",
+      527
+    ],
+    [
+      "engineers report that your developer-productivity agent's architecture explanations for a legacy payments system sound plausible but cannot be verified in design reviews: it states \"the settlement service retries failed transfers after 24 hours\" without indicating where that logic lives or whether it reflects current main. how should you improve provenance?",
+      548
+    ],
+    [
+      "your extraction system pulls financial covenant metrics from 120-page quarterly filings for downstream risk models. external auditors require end-to-end traceability back to the filing text, and some filings omit optional ratios or state conflicting figures between the executive summary and footnotes. which two output-design practices satisfy these provenance requirements? (select two.)",
+      590
     ]
   ]
 }
