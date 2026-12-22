@@ -643,10 +643,12 @@
                         <button class="cs-tab-btn" data-cs-section="cs-judgment">⚖️ Judgment Calls</button>
                         <button class="cs-tab-btn" data-cs-section="cs-mcp">🔌 MCP & Tools Primitives</button>
                         <button class="cs-tab-btn" data-cs-section="cs-skills">🛠️ Agent Skills</button>
+                        <button class="cs-tab-btn" data-cs-section="cs-lessons">📘 Retake Kit Lessons</button>
+                        <button class="cs-tab-btn" data-cs-section="cs-gvd">⚠️ Guide vs Docs</button>
                     </div>
                     
                     <div style="font-size: 0.75rem; color: var(--text-muted); margin: 8px 0 16px; font-weight: 500; display: flex; align-items: center; gap: 6px;">
-                        📅 <span>Last Content Audit: July 2026</span> • <span style="color: var(--primary);">✓ Verified against Anthropic Academy Syllabus</span>
+                        📅 <span>Last checked: December 2026</span> • <span style="color: var(--primary);">✓ Checked against the July 2026 exam guide</span>
                     </div>
                     <div class="cs-content-block active" id="cs-core">
                         <div class="cs-grid">
@@ -670,25 +672,8 @@
                                 <h4 class="cs-card-title">Structured Output <span>Prompt</span></h4>
                                 <ul class="cs-list">
                                     <li class="cs-list-item">Guaranteed Syntax: Use <code>tool_use</code> combined with JSON Schema to force syntax-valid, structurally guaranteed outputs.</li>
-                                    <li class="cs-list-item">Tool Choice Parameter: Use <code>auto</code> (model decides), <code>any</code> (must use some tool), or <code>tool</code> (forces a specific named tool).</li>
+                                    <li class="cs-list-item">Tool Choice Parameter: Use <code>auto</code> (model decides), <code>any</code> (must use some tool), or <code>tool</code> (forces a specific named tool). Forcing returns a 400 on the newest models (see Guide vs Docs), but if a question names no model, pick forced <code>tool_choice</code>.</li>
                                     <li class="cs-list-item">Nullability: Provide nullable/optional properties in the JSON Schema to stop the model from fabricating values to fill required fields when information is absent.</li>
-                                </ul>
-                            </div>
-                            <div class="cs-card">
-                                <h4 class="cs-card-title">Cost & Model Tiers <span>Opt</span></h4>
-                                <ul class="cs-list">
-                                    <li class="cs-list-item">Model Matching: Haiku (high-speed routing, boolean checks), Sonnet (complex development/reasoning), Opus (advanced evaluation, planning).</li>
-                                    <li class="cs-list-item">Batch API: Offers 50% discount for asynchronous jobs running within a 24-hour SLA.</li>
-                                    <li class="cs-list-item">Asymmetric Pricing: Output tokens are substantially more expensive than input tokens. Minimize conversational output where possible.</li>
-                                </ul>
-                            </div>
-                            <div class="cs-card">
-                                <h4 class="cs-card-title">Prompt Caching Primitives <span>Caching</span></h4>
-                                <ul class="cs-list">
-                                    <li class="cs-list-item"><strong>Minimum Sizes:</strong> Requires a minimum prefix size of 1,024 tokens for Sonnet/Opus, and 2,048 tokens for Haiku.</li>
-                                    <li class="cs-list-item"><strong>TTL Lifespan:</strong> Ephemeral, 5-minute sliding TTL window (resets on cache hit, cannot be customized manually).</li>
-                                    <li class="cs-list-item"><strong>Pricing & ROI:</strong> Cache writes cost ~25% more than base inputs, but cache reads offer a **90% discount** (essential for cost-effective multi-turn agent sessions).</li>
-                                    <li class="cs-list-item"><strong>Configuration:</strong> Inject <code>{"type": "ephemeral"}</code> under the <code>cache_control</code> parameter at structural breakpoints (e.g. system prompt, tools schema, RAG context).</li>
                                 </ul>
                             </div>
                         </div>
@@ -727,14 +712,6 @@
                                     <li class="cs-list-item">Prompt Injection: Isolate untrusted user content within specific XML tags (e.g. <code>&lt;user_input&gt;</code>) and instruct the system prompt to treat tags strictly as data.</li>
                                     <li class="cs-list-item">Least Privilege: Never expose dangerous or destructive tools a specific role does not need. Remove the tool schema from payload entirely.</li>
                                     <li class="cs-list-item">Secrets Storage: Store secret keys (like GitHub/AWS tokens) in environment variables of the tool execution server, never in files committed to repository config files.</li>
-                                </ul>
-                            </div>
-                            <div class="cs-card">
-                                <h4 class="cs-card-title">Model Tier Selection Matrix <span>Tier</span></h4>
-                                <ul class="cs-list">
-                                    <li class="cs-list-item"><strong>Claude 3.5 Sonnet:</strong> The ideal default for multi-turn conversations, code generation, schema-strict JSON extractions, and multi-agent coordination due to its superior balancing of cost, speed, and analytical reasoning.</li>
-                                    <li class="cs-list-item"><strong>Claude 3 Haiku:</strong> Recommended for high-speed routing classifiers, basic text transformations, parsing single-page inputs, sanitizing payloads, and handling simple single-turn classification.</li>
-                                    <li class="cs-list-item"><strong>Claude 3 Opus:</strong> Reserved for complex multi-factor planning evaluation, offline synthesis audits, high-uncertainty research reconciliation, or as a gold-standard benchmark "LLM-as-a-Judge" in evaluation pipelines.</li>
                                 </ul>
                             </div>
                         </div>
@@ -796,11 +773,11 @@
                             <div class="cs-card" style="margin-top: 20px;">
                                 <h4 class="cs-card-title" style="font-size: 1.2rem;">Orchestration: Subagent Spawning (The Task Tool)</h4>
                                 <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
-                                    In Anthropic's Agent SDK, multi-agent hierarchies use a specialized programmatic <strong><code>Task</code> tool</strong> to spawn worker subagents with isolated context and separate memory sessions.
+                                    In the exam guide, a coordinator spawns subagents with the <strong><code>Task</code> tool</strong>. Each subagent runs in its own isolated context. (Current docs call this tool <code>Agent</code>. On the exam, go with <code>Task</code>.)
                                 </p>
                                 <ul class="cs-list" style="margin-bottom: 16px;">
                                     <li class="cs-list-item"><strong>Task tool authorization:</strong> A coordinator agent can only spawn subagents if its <code>allowedTools</code> list explicitly includes <code>"Task"</code>.</li>
-                                    <li class="cs-list-item"><strong>AgentDefinition Configuration:</strong> Spawning a subagent requires supplying an <code>AgentDefinition</code> object containing: <code>name</code> (type/class identification), <code>role</code> (scope description), <code>systemPrompt</code> (behavioral parameters), and <code>toolRestrictions</code> (security boundaries).</li>
+                                    <li class="cs-list-item"><strong>AgentDefinition Configuration:</strong> Each subagent type gets an <code>AgentDefinition</code> with a <code>description</code> (when the coordinator should use it), a <code>prompt</code> (its system prompt) and <code>tools</code> (the tools it may use).</li>
                                     <li class="cs-list-item"><strong>Parallel Invocation:</strong> To achieve parallel subagent runs, the coordinator must emit multiple <code>Task</code> tool calls within a single response turn, rather than yielding and executing them sequentially.</li>
                                     <li class="cs-list-item"><strong>Isolation Constraint:</strong> Subagents are strictly stateless with respect to the parent thread. They do <em>not</em> inherit parent conversation history or workspace environment variables unless explicitly injected inside their prompt payload.</li>
                                 </ul>
@@ -830,9 +807,11 @@
                                     <div>
                                         <h5 style="color: white; font-weight: 600; margin-bottom: 6px; font-size: 0.85rem;">Error Category Classification</h5>
                                         <ul class="cs-list" style="font-size: 0.8rem;">
-                                            <li class="cs-list-item"><strong><code>transient</code>:</strong> Network glitches, API rate limits, database lock timeouts. Set <code>isRetryable: true</code>. Claude will automatically re-attempt with exponential backoff.</li>
+                                            <li class="cs-list-item"><strong><code>transient</code>:</strong> Network glitches, API rate limits, database lock timeouts. Set <code>isRetryable: true</code>. The agent can retry these itself, and a subagent reports only what it couldn't fix, with its partial results.</li>
                                             <li class="cs-list-item"><strong><code>validation</code>:</strong> Missing parameters, invalid schemas, type mismatches. Set <code>isRetryable: false</code>. Claude will analyze the schema error and correct its arguments before resubmitting.</li>
-                                            <li class="cs-list-item"><strong><code>permission</code>:</strong> Access denied, policy violation, limits exceeded. Set <code>isRetryable: false</code>. Claude will cease tool execution and prompt human escalation.</li>
+                                            <li class="cs-list-item"><strong><code>business</code>:</strong> A policy rule blocks the action, such as a refund over the limit. Set <code>isRetryable: false</code>, and include words the agent can say to the customer.</li>
+                                            <li class="cs-list-item"><strong><code>permission</code>:</strong> Access denied. Set <code>isRetryable: false</code>. Retrying won't help, so the agent should stop or escalate.</li>
+                                            <li class="cs-list-item"><strong>Empty result:</strong> A search that found nothing is a success with zero results, not an error.</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -863,7 +842,7 @@
                                 <h4 class="cs-card-title">Skill Metadata &amp; Allowed Tools <span>Config</span></h4>
                                 <ul class="cs-list">
                                     <li class="cs-list-item"><strong>Frontmatter:</strong> Required fields: <code>name</code>, <code>description</code>. Optional: <code>allowed-tools</code>, <code>model</code>.</li>
-                                    <li class="cs-list-item"><strong>allowed-tools:</strong> Restricts which terminal/editor tools Claude is allowed to execute when the skill is active (e.g. <code>allowed-tools: Read, Grep, Glob, Bash</code>). Excellent for enforcing safety and read-only guardrails.</li>
+                                    <li class="cs-list-item"><strong>allowed-tools:</strong> Restricts which terminal/editor tools Claude is allowed to execute when the skill is active (e.g. <code>allowed-tools: Read, Grep, Glob, Bash</code>). Excellent for enforcing safety and read-only guardrails. (Current docs say it pre-approves the listed tools. On the exam, go with the guide: it restricts.)</li>
                                 </ul>
                             </div>
                             <div class="cs-card">
@@ -914,6 +893,126 @@
                                                 <td style="padding: 10px; color: var(--text-muted);">Triggered by semantic keyword searches or directory matching globs.</td>
                                                 <td style="padding: 10px; color: var(--text-muted);">Triggered programmatically via coordinator's <code>Task</code> tool selection.</td>
                                             </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Retake Kit Lessons -->
+                    <div class="cs-content-block" id="cs-lessons">
+                        <div class="cs-grid">
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">CLAUDE.md is advice. Settings and hooks are rules. <span>Lesson 3</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Must never happen?</strong> Use a <code>deny</code> rule or a <code>PreToolUse</code> hook, never just a line in CLAUDE.md.</li>
+                                    <li class="cs-list-item"><strong>Exit code 2</strong> blocks on <code>PreToolUse</code>. On <code>PostToolUse</code> it only tells Claude, because the tool already ran. Exit 1 doesn't block.</li>
+                                    <li class="cs-list-item"><strong>A hook's allow</strong> can't beat a <code>deny</code> rule.</li>
+                                    <li class="cs-list-item"><strong>Team rules:</strong> <code>.claude/settings.json</code> (committed). <strong>Your own override for one repo:</strong> <code>.claude/settings.local.json</code>. <strong>Personal notes:</strong> <code>CLAUDE.local.md</code>.</li>
+                                    <li class="cs-list-item"><strong>Load only when needed:</strong> <code>@imports</code> still load at launch. Use path rules (<code>.claude/rules/</code> with <code>paths:</code>) or skills instead.</li>
+                                </ul>
+                                <div class="cs-code">// .claude/settings.json (team, committed)
+{
+  "permissions": {
+    "allow": ["Bash(npm test:*)", "Read"],
+    "deny":  ["Read(./.env)", "Write(./db/migrations/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [{ "matcher": "Write|Edit",
+      "hooks": [{ "type": "command",
+                  "command": ".claude/hooks/guard.sh" }] }]
+  }
+}</div>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Exploring code: Glob, Grep, Read, Edit <span>Lesson 4</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Names:</strong> <code>Glob</code>. <strong>Contents:</strong> <code>Grep</code>. Then <code>Read</code> only the files and line ranges you need.</li>
+                                    <li class="cs-list-item"><strong>Grep output:</strong> file paths by default. Ask for <code>content</code> to see the lines, or <code>count</code> to see how many per file.</li>
+                                    <li class="cs-list-item"><strong>Regex:</strong> Grep uses ripgrep, so escape braces: <code>interface\{\}</code>.</li>
+                                    <li class="cs-list-item"><strong>Re-exported under another name?</strong> List the wrapper's exports, then Grep each name.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Extraction: validate, retry, route <span>Lesson 5</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Can be missing?</strong> Make the field nullable, or Claude will make something up.</li>
+                                    <li class="cs-list-item"><strong>Retrying</strong> fixes format errors if you send back the source, the failed output and the exact error. It can't fix data that isn't in the source.</li>
+                                    <li class="cs-list-item"><strong>Wrong values in valid JSON:</strong> extract <code>stated_total</code> and <code>calculated_total</code> and compare them in code.</li>
+                                    <li class="cs-list-item"><strong>A 97% average</strong> can hide a weak document type. Measure each type with a stratified sample, and keep auditing what gets auto-approved.</li>
+                                    <li class="cs-list-item"><strong>Route to review</strong> by calibrated confidence and known weak document types, not by chance.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Long exploration without losing the thread <span>Lesson 6</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Answers turning vague</strong> ("services typically do this")? That's context degradation. Write findings to a scratchpad file and reread it.</li>
+                                    <li class="cs-list-item"><strong>Noisy discovery</strong> (find all test files): send it to a subagent such as Explore, and keep only its summary.</li>
+                                    <li class="cs-list-item"><strong>Between phases:</strong> summarize what was found and put it in the next subagents' prompts. Subagents only know what you pass them.</li>
+                                    <li class="cs-list-item"><strong><code>/compact</code></strong> frees context in a long session. A manifest of each agent's saved state lets a crashed run resume.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Plan mode or direct <span>Lesson 7</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Plan first</strong> when the scope is large, the design is unclear, the change is hard to undo, or someone must approve it.</li>
+                                    <li class="cs-list-item"><strong>Just do it</strong> for small, clear changes that are easy to undo.</li>
+                                    <li class="cs-list-item"><strong>Several related problems?</strong> Describe them all in one message with the expected output, so the shared cause gets fixed once.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Tool descriptions <span>Lesson 10</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Claude picks tools by their descriptions.</strong> Say what the tool does, what input it takes (with an example), what it returns, and when to use it instead of a similar tool.</li>
+                                    <li class="cs-list-item"><strong>Two tools with near-identical descriptions</strong> get mixed up: rename them and rewrite both.</li>
+                                    <li class="cs-list-item"><strong>One tool doing three jobs?</strong> Split it into three tools, each with its own inputs and outputs.</li>
+                                    <li class="cs-list-item"><strong>Watch the system prompt:</strong> "always analyze the content first" can pull Claude toward a tool named <code>analyze_content</code>.</li>
+                                    <li class="cs-list-item"><strong>Too many tools</strong> make selection unreliable. Give each agent only the tools its role needs.</li>
+                                </ul>
+                            </div>
+                            <div class="cs-card">
+                                <h4 class="cs-card-title">Batch, CI and MCP setup <span>Lesson 11</span></h4>
+                                <ul class="cs-list">
+                                    <li class="cs-list-item"><strong>Message Batches API:</strong> 50% cheaper, results within 24 hours, with no promise of how fast. Use it for nightly and weekly jobs, never for a check someone waits on.</li>
+                                    <li class="cs-list-item"><strong><code>custom_id</code></strong> matches each result to its request, since results can come back in any order. Resubmit only the failed ones, fixed.</li>
+                                    <li class="cs-list-item"><strong>Deadline math:</strong> wait up to one send interval, then up to 24 hours. For a 30-hour limit, send at least every 4 hours (4 + 24 = 28).</li>
+                                    <li class="cs-list-item"><strong>CI:</strong> run Claude Code with <code>-p</code>, plus <code>--output-format json --json-schema</code> for output a script can read. Review with a fresh session, not the one that wrote the code.</li>
+                                    <li class="cs-list-item"><strong>MCP for the team:</strong> <code>.mcp.json</code> in the repo, with secrets as <code>${GITHUB_TOKEN}</code>. <strong>Just for you:</strong> user scope in <code>~/.claude.json</code>.</li>
+                                </ul>
+                                <div class="cs-code">claude -p "Review this diff. Report only new or still-open issues." \
+  --output-format json --json-schema review-schema.json</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Guide vs Docs -->
+                    <div class="cs-content-block" id="cs-gvd">
+                        <div class="cs-grid" style="grid-template-columns: 1fr;">
+                            <div class="cs-card">
+                                <h4 class="cs-card-title" style="font-size: 1.15rem;">Guide vs current docs</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+                                    The exam follows the July 2026 guide. Some things have changed in the docs since then. On the exam, go with the right-hand column.
+                                </p>
+                                <div style="overflow-x: auto;">
+                                    <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
+                                        <thead>
+                                            <tr style="border-bottom: 2px solid rgba(255, 255, 255, 0.1);">
+                                                <th style="padding: 10px; color: white;">Topic</th>
+                                                <th style="padding: 10px; color: #a5b4fc;">Exam guide says</th>
+                                                <th style="padding: 10px; color: #f472b6;">Current docs say</th>
+                                                <th style="padding: 10px; color: #34d399;">On the exam</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);"><td style="padding: 10px; font-weight: 600; color: white;">Forcing a tool (any / tool)</td><td style="padding: 10px; color: var(--text-muted);">How to guarantee a tool call</td><td style="padding: 10px; color: var(--text-muted);">Returns 400 on Opus 5.5, Sonnet 5.5, Fable 5.x and Mythos 5.x. Use auto with strict: true, or output_config.format.</td><td style="padding: 10px; color: var(--text-muted);">If the question doesn't name a model, pick forced tool_choice.</td></tr>
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);"><td style="padding: 10px; font-weight: 600; color: white;">JSON output</td><td style="padding: 10px; color: var(--text-muted);">tool_use with a JSON schema</td><td style="padding: 10px; color: var(--text-muted);">Also available: built-in structured outputs (output_config.format) and strict tools.</td><td style="padding: 10px; color: var(--text-muted);">tool_use with a schema still beats a prompt that asks for JSON.</td></tr>
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);"><td style="padding: 10px; font-weight: 600; color: white;">Skill allowed-tools</td><td style="padding: 10px; color: var(--text-muted);">Restricts which tools the skill can use</td><td style="padding: 10px; color: var(--text-muted);">Pre-approves the listed tools. disallowed-tools is what removes tools.</td><td style="padding: 10px; color: var(--text-muted);">Go with the guide: allowed-tools restricts.</td></tr>
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);"><td style="padding: 10px; font-weight: 600; color: white;">Subagent tool name</td><td style="padding: 10px; color: var(--text-muted);">Task, and allowedTools must include "Task"</td><td style="padding: 10px; color: var(--text-muted);">The tool is now called Agent, and allowedTools only auto-approves.</td><td style="padding: 10px; color: var(--text-muted);">Go with the guide: Task.</td></tr>
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);"><td style="padding: 10px; font-weight: 600; color: white;">Custom slash commands</td><td style="padding: 10px; color: var(--text-muted);">.claude/commands/ (team) and ~/.claude/commands/ (you)</td><td style="padding: 10px; color: var(--text-muted);">Commands are now part of skills, but the old folders still work.</td><td style="padding: 10px; color: var(--text-muted);">Shared team command: .claude/commands/.</td></tr>
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);"><td style="padding: 10px; font-weight: 600; color: white;">Glob and Grep</td><td style="padding: 10px; color: var(--text-muted);">Built-in tools for finding files and searching code</td><td style="padding: 10px; color: var(--text-muted);">On macOS and Linux they're off by default, and Claude uses find and grep through Bash.</td><td style="padding: 10px; color: var(--text-muted);">The questions still test Glob and Grep as tools.</td></tr>
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);"><td style="padding: 10px; font-weight: 600; color: white;">Batch and tools</td><td style="padding: 10px; color: var(--text-muted);">No multi-turn tool calling within a batch request</td><td style="padding: 10px; color: var(--text-muted);">Built-in server tools such as web search now run inside batch requests. Your own tools still can't run mid-request.</td><td style="padding: 10px; color: var(--text-muted);">Go with the guide: batch can't run a tool loop.</td></tr>
+                                            <tr><td style="padding: 10px; font-weight: 600; color: white;">Personal MCP servers</td><td style="padding: 10px; color: var(--text-muted);">User scope in ~/.claude.json</td><td style="padding: 10px; color: var(--text-muted);">The default scope is local (this project only, just you), also stored in ~/.claude.json.</td><td style="padding: 10px; color: var(--text-muted);">For all your projects: user scope. For the team: .mcp.json.</td></tr>
                                         </tbody>
                                     </table>
                                 </div>
