@@ -559,6 +559,23 @@ function maxAnswerOverlap(q, chosenSets) {
 // whose correct answer strongly overlaps (>= 0.32 Jaccard) an already-picked answer receive a
 // soft penalty (+10 effective task use) so the draw picks a distinct sub-skill first, while
 // still falling back to them if nothing else can fill the seat.
+//
+// Coverage comes before spread: a never-tested question beats one already answered,
+// and a missed one beats one answered right. Task use and answer overlap only choose among
+// questions of the same coverage tier. Before this, the spread penalty outranked coverage,
+// so a seen question on a fresh task could take a seat an unseen question could have filled,
+// and about half of a 60-question exam was repeats while 85 of the bank were still unseen.
+const COVERAGE_TIER_WEIGHT = 1000;
+// The one limit coverage does not override: once an exam holds this many items of one task
+// statement, a repeat from another task is preferred over a fifth new item on the same one.
+const MAX_SAME_TASK_BEFORE_REPEATS = 4;
+
+function coverageTier(q) {
+    const grade = latestGrade(q.id);
+    if (grade === undefined) return 0;
+    return grade === 5 ? 2 : 1;
+}
+
 function takeWithResponseCap(ordered, want, budget, taken, taskUse = {}) {
     const picked = [];
     const deferred = [];
@@ -571,7 +588,8 @@ function takeWithResponseCap(ordered, want, budget, taken, taskUse = {}) {
             if (isMultiResponse(q) && budget.left <= 0) return;
             const use = taskUse[taskKey(q)] || 0;
             const simPenalty = maxAnswerOverlap(q, chosenSets) >= 0.32 ? 10 : 0;
-            const score = use + simPenalty;
+            const crowded = use >= MAX_SAME_TASK_BEFORE_REPEATS ? 3 * COVERAGE_TIER_WEIGHT : 0;
+            const score = coverageTier(q) * COVERAGE_TIER_WEIGHT + crowded + use + simPenalty;
             if (score < bestScore) { bestScore = score; bestIdx = i; }
         });
         if (bestIdx < 0) break;
@@ -754,6 +772,19 @@ function drawScenarioExam(questionCount) {
         });
         return out;
     };
+    // Unseen supply per cell, counting at most UNSEEN_TASK_CAP per task statement, so routing
+    // seats toward new questions cannot pile one objective onto the exam.
+    const UNSEEN_TASK_CAP = 3;
+    const unseenAvail = {};
+    SCENARIO_IDS.forEach(id => {
+        unseenAvail[id] = {};
+        Object.entries(byScenarioDomain[id]).forEach(([d, qs]) => {
+            const perTask = {};
+            qs.filter(q => latestGrade(q.id) === undefined)
+                .forEach(q => perTask[taskKey(q)] = (perTask[taskKey(q)] || 0) + 1);
+            unseenAvail[id][d] = Object.values(perTask).reduce((sum, n) => sum + Math.min(n, UNSEEN_TASK_CAP), 0);
+        });
+    });
     const TASK_CAPS = [2, 3, 4, 5, Infinity];
     const availByCap = TASK_CAPS.map(cap => cap === Infinity ? avail : cappedAvail(cap));
     const plans = choose(stocked, perExam).map(combo => {
@@ -763,10 +794,36 @@ function drawScenarioExam(questionCount) {
             plan = { combo, sizes, ...allocateScenarioSeats(combo, sizes, quotas, a) };
             if (plan.placed === questionCount) break;
         }
+        // Reroute seats toward never-tested questions: first place as many seats as the
+        // unseen supply can fill, then fill the rest of each block and quota from whatever is
+        // left. Kept only if it still places every seat the plain plan placed.
+        const first = allocateScenarioSeats(combo, sizes, quotas, unseenAvail);
+        const restQuotas = {}, restSizes = {}, restAvail = {};
+        DOMAINS_LIST.forEach(d => restQuotas[d] = (quotas[d] || 0) - combo.reduce((n, id) => n + first.cells[id][d], 0));
+        SCENARIO_IDS.forEach(id => {
+            restAvail[id] = {};
+            DOMAINS_LIST.forEach(d => restAvail[id][d] = (avail[id][d] || 0) - (first.cells[id] ? first.cells[id][d] : 0));
+        });
+        combo.forEach(id => restSizes[id] = sizes[id] - DOMAINS_LIST.reduce((n, d) => n + first.cells[id][d], 0));
+        const rest = allocateScenarioSeats(combo, restSizes, restQuotas, restAvail);
+        if (first.placed + rest.placed >= plan.placed) {
+            const cells = {};
+            combo.forEach(id => {
+                cells[id] = {};
+                DOMAINS_LIST.forEach(d => cells[id][d] = first.cells[id][d] + rest.cells[id][d]);
+            });
+            plan = { combo, sizes, cells, placed: first.placed + rest.placed };
+        }
         return plan;
     });
     const best = Math.max(...plans.map(p => p.placed));
-    const plan = shuffled(plans.filter(p => p.placed === best))[0];
+    // Among the combinations that place every seat, prefer the ones whose seats can be filled
+    // with the most never-tested questions, so the scenario choice also works through the bank.
+    const unseenSeats = p => p.combo.reduce((sum, id) => sum + DOMAINS_LIST.reduce((n, d) =>
+        n + Math.min(p.cells[id][d] || 0, unseenAvail[id][d] || 0), 0), 0);
+    const placedBest = plans.filter(p => p.placed === best);
+    const mostUnseen = Math.max(...placedBest.map(unseenSeats));
+    const plan = shuffled(placedBest.filter(p => unseenSeats(p) === mostUnseen))[0];
     const chosen = shuffled(plan.combo);
 
     const budget = multiResponseBudget(questionCount);
