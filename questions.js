@@ -14541,5 +14541,1255 @@ const EXAM_QUESTIONS = [
       "label": "Structured outputs: How it works",
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-it-works"
     }
+  },
+  {
+    "id": 9137,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.2",
+    "question": "Your research system's coordinator sends every query to five subagents: web search, academic papers, news, patents and financial filings. A product manager asks \"What year did Acme open its Berlin office?\" and waits 90 seconds while all five run, and the patent and filings subagents return nothing useful. Quick one-fact lookups like this are about 40% of traffic. What should change?",
+    "options": [
+      "Let the coordinator decide per query which subagents it actually needs, so a one-fact lookup goes to web search alone.",
+      "Keep sending every query to all five, but run them in parallel and cancel any subagent that hasn't answered within 20 seconds.",
+      "Put a separate classifier model in front of the coordinator that sorts queries into simple and complex and sends simple ones down a second pipeline.",
+      "Cache each subagent's results by the exact query text, so a repeated question comes back at once without running anything."
+    ],
+    "optionNotes": [
+      "Correct. Choosing subagents from what the query needs is the coordinator's job. A lookup needs one source, so it shouldn't pay for five.",
+      "Still runs five subagents on every lookup. The deadline only hides part of the waste and can cut off a useful answer.",
+      "Builds a second system to make a decision the coordinator can already make. That's extra machinery on every request.",
+      "Only helps exact repeats. Every new lookup still runs all five subagents."
+    ],
+    "correct": 0,
+    "answer": "Choosing subagents from what the query needs is the coordinator's job. A lookup needs one source, so it shouldn't pay for five. A coordinator should look at each request and call only the subagents it needs, instead of always running the full pipeline.",
+    "doc": {
+      "label": "Multiagent orchestration: What to delegate",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#what-to-delegate"
+    }
+  },
+  {
+    "id": 9138,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.2",
+    "question": "In your research pipeline, the synthesis subagent often notices gaps while drafting, such as a missing 2025 figure for one region. A teammate proposes giving the synthesis subagent the web search tool so it can fill gaps itself instead of waiting. Today the coordinator handles all delegation and logs every subagent call and error. What's the better design?",
+    "options": [
+      "Give the synthesis subagent web search, since it knows best what's missing and the round trip through the coordinator adds delay.",
+      "Have synthesis return its list of gaps, then the coordinator sends targeted queries to the search subagent and reruns synthesis.",
+      "Let the synthesis subagent message the search subagent directly, so gaps get filled without waiting for the coordinator.",
+      "Have the coordinator rerun the whole research pipeline with a broader brief whenever synthesis reports any gap at all."
+    ],
+    "optionNotes": [
+      "Spreads searching across two agents and gives synthesis a tool outside its role. Its searches would skip the coordinator's logging and error handling.",
+      "Correct. The coordinator stays the hub: synthesis reports gaps, the coordinator re-delegates only those, and synthesis runs again with the new findings.",
+      "Direct traffic between subagents loses the single place where calls are logged and errors are handled.",
+      "Redoes all the work that was already fine. Only the gaps need new work."
+    ],
+    "correct": 1,
+    "answer": "The coordinator stays the hub: synthesis reports gaps, the coordinator re-delegates only those, and synthesis runs again with the new findings. Route subagent communication through the coordinator, and refine by sending targeted follow-up work for the gaps it finds.",
+    "doc": {
+      "label": "Prompting best practices: Subagent orchestration",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#subagent-orchestration"
+    }
+  },
+  {
+    "id": 9139,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.2",
+    "question": "A coordinator is asked whether a 200-service codebase is ready to move to Python 3.13. It sends one subagent to check pinned package versions in the requirements files. The report says \"Ready, 3 packages need bumps,\" but the first trial upgrade fails on removed standard-library modules, C extensions and old CI images. Each subagent did its assigned job correctly, and the logs show synthesis kept every finding. What's the root cause?",
+    "options": [
+      "The package-check subagent needed a stronger model, so it could infer the other risks from what the requirements files implied.",
+      "The synthesis step should have lowered its confidence, since a single subagent's findings can't support a verdict of ready.",
+      "The coordinator broke the goal into too narrow a set of subtasks, so whole areas of the question were never assigned.",
+      "The subagent didn't have Bash access, so it couldn't run the test suite under Python 3.13 and catch the failures itself."
+    ],
+    "optionNotes": [
+      "The subagent did its narrow job well. Nothing in its brief asked about standard-library use, C code or CI images.",
+      "A softer verdict would help a little, but the missing areas would still never be checked by anyone.",
+      "Correct. Every subagent succeeded and synthesis lost nothing, so the gap came from the plan. Standard-library use, C extensions and CI images were never assigned.",
+      "More tools inside a narrow brief still leave the brief narrow. The fix is in what the coordinator assigns."
+    ],
+    "correct": 2,
+    "answer": "Every subagent succeeded and synthesis lost nothing, so the gap came from the plan. Standard-library use, C extensions and CI images were never assigned. When the parts all work and the answer is still incomplete, look at the coordinator's decomposition first.",
+    "doc": {
+      "label": "Multiagent orchestration: What to delegate",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#what-to-delegate"
+    }
+  },
+  {
+    "id": 9140,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
+    "task": "1.2",
+    "question": "Your coordinator hands the same folder of 3,000 supplier contracts to three extraction subagents, each with the brief \"Extract the payment terms from these contracts.\" The run takes about three times longer than planned. Some contracts appear in all three outputs, and about 200 appear in none. What's the cleanest fix?",
+    "options": [
+      "Have the subagents keep a shared log of claimed files and check it before they start each contract.",
+      "Keep the shared brief and add a step afterwards that merges the three outputs by contract ID and removes duplicates.",
+      "Replace the three subagents with one subagent that works through all 3,000 contracts in order.",
+      "Have the coordinator split the folder into three separate file lists and give each subagent only its own list."
+    ],
+    "optionNotes": [
+      "Builds coordination machinery between subagents, with race conditions, for a split the coordinator can make once up front.",
+      "Removing duplicates hides the repeated work, and it does nothing for the 200 contracts that nobody processed.",
+      "Fixes the overlap by giving up the parallel work entirely.",
+      "Correct. Partitioning the scope up front gives each subagent distinct work, so nothing is done twice and nothing is skipped."
+    ],
+    "correct": 3,
+    "answer": "Partitioning the scope up front gives each subagent distinct work, so nothing is done twice and nothing is skipped. The coordinator should split the work between subagents explicitly, instead of handing them all the same pool.",
+    "doc": {
+      "label": "Subagents: Run parallel research",
+      "url": "https://code.claude.com/docs/en/sub-agents#run-parallel-research"
+    }
+  },
+  {
+    "id": 9141,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.3",
+    "question": "Your Agent SDK app defines a subagent named call-site-finder with its own prompt and read-only tools, and the delegation tool is in allowedTools. Its description reads \"Helper agent.\" When developers ask \"Where is parse_invoice called?\", the main agent always does the search itself, filling its context with hundreds of grep results. What's the most likely fix?",
+    "options": [
+      "Rewrite the description to say exactly when to use it, such as finding every call site before a change.",
+      "Remove Grep and Glob from the main agent's tools, so the only way left to search the codebase is to delegate.",
+      "Add a PreToolUse hook on the main agent that blocks any Grep call and returns a message telling it to delegate instead.",
+      "Raise the subagent's model to the strongest one available, so the main agent trusts it with the searching work."
+    ],
+    "optionNotes": [
+      "Correct. Claude matches tasks to subagents by their descriptions. \"Helper agent\" gives it nothing to match, so it does the work itself.",
+      "Forces delegation by taking tools away, and leaves the main agent unable to do quick searches it should do itself.",
+      "Blocks the symptom with extra machinery. The main agent still has no way to know what the subagent is for.",
+      "The model doesn't affect whether delegation happens. The main agent never chose the subagent at all."
+    ],
+    "correct": 0,
+    "answer": "Claude matches tasks to subagents by their descriptions. \"Helper agent\" gives it nothing to match, so it does the work itself. When a subagent is never used, write a description that says exactly when it applies, and mention it by name in prompts if needed.",
+    "doc": {
+      "label": "Agent SDK subagents: Claude not delegating to subagents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents#claude-not-delegating-to-subagents",
+      "note": "Current docs call the delegation tool Agent; the exam guide calls it Task."
+    }
+  },
+  {
+    "id": 9142,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 3,
+    "task": "1.3",
+    "question": "Your coordinator gathers 30 findings, each with a claim, a source URL, a publication date and a confidence note. It passes them to the synthesis subagent as one paragraph it has written in its own words. The synthesis subagent's report has no citations and mixes 2019 and 2025 figures without saying which is which. What should the coordinator pass instead?",
+    "options": [
+      "The coordinator's full conversation history, so synthesis can see exactly how each finding was gathered.",
+      "The findings as structured records that keep each claim apart from its URL, date and confidence note.",
+      "A shorter paragraph with the strongest ten findings only, so synthesis can focus on what matters most.",
+      "The paragraph as it is, plus an instruction telling synthesis to cite its sources and give dates for figures."
+    ],
+    "optionNotes": [
+      "Floods synthesis with search noise. It needs the findings and their metadata, not the whole history.",
+      "Correct. Subagents only know what the prompt gives them. Structured records carry the source and date with every claim, so synthesis can cite and date them.",
+      "Drops two-thirds of the findings and still strips the URLs and dates.",
+      "Synthesis can't cite sources or give dates that were removed before it saw them."
+    ],
+    "correct": 1,
+    "answer": "Subagents only know what the prompt gives them. Structured records carry the source and date with every claim, so synthesis can cite and date them. When you pass context to a subagent, use a format that keeps content apart from its metadata.",
+    "doc": {
+      "label": "Agent SDK subagents: What subagents inherit",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit"
+    }
+  },
+  {
+    "id": 9143,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "Your support agent has a programmatic gate: process_refund is blocked unless verify_identity has succeeded in the session. Since launch, unverified refunds have stopped. But when the gate fires, the agent tells the customer \"Refunds are unavailable right now\" and ends the chat, and refund completion has fallen 30%. The gate's blocked result is just the string \"Denied.\" What's the best change?",
+    "options": [
+      "Remove the gate and go back to the prompt rule, since it's costing more refunds than it protects.",
+      "Wrap process_refund in a retry loop, so a denied call is tried again a few times before the agent gives up.",
+      "Make the gate's blocked result say identity isn't verified yet and that verify_identity has to succeed first.",
+      "Send every blocked refund straight to a human agent, so customers whose refunds are denied still get served."
+    ],
+    "optionNotes": [
+      "Brings back the unverified refunds the gate stopped. The gate isn't the problem; its message is.",
+      "Retrying the same blocked call can't succeed until verification happens.",
+      "Correct. Keep enforcing the rule in code, and tell the agent what's missing. With a clear reason, it can verify the customer and try again.",
+      "Sends humans work the agent could finish itself once it knows to verify first."
+    ],
+    "correct": 2,
+    "answer": "Keep enforcing the rule in code, and tell the agent what's missing. With a clear reason, it can verify the customer and try again. A gate should block the call and explain why, so the agent can take the missing step.",
+    "doc": {
+      "label": "Agent SDK hooks: Add context and block a tool",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks#add-context-and-block-a-tool"
+    }
+  },
+  {
+    "id": 9144,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 5,
+    "task": "1.4",
+    "question": "In your CI pipeline, Claude Code runs database migrations and then a deploy script. CLAUDE.md says in bold: \"Always run migrate status and confirm no pending migrations before running deploy.sh.\" Twice this month the agent ran deploy.sh with migrations pending, and production broke. What should you add?",
+    "options": [
+      "Repeat the rule at the top and bottom of CLAUDE.md, with an example of the failure, so it's harder to miss.",
+      "A hook that blocks any deploy.sh command until migrate status has passed in the same run.",
+      "A second agent that reads the finished transcript after each deploy and reports when the rule was broken.",
+      "A reminder injected into the agent's context every turn that lists the steps that must run before deploy."
+    ],
+    "optionNotes": [
+      "Still prompt guidance. It may lower the failure rate, but it can't guarantee the order.",
+      "Correct. A required order with production at stake must be enforced in code. A hook stops deploy.sh every time the check hasn't passed.",
+      "Finds the problem after production has already broken.",
+      "Another way of asking. The agent can still run deploy.sh out of order."
+    ],
+    "correct": 1,
+    "answer": "A required order with production at stake must be enforced in code. A hook stops deploy.sh every time the check hasn't passed. When a step must always come before another, block the second step in code until the first has succeeded.",
+    "doc": {
+      "label": "Claude Code best practices: Enforce the rules that can't have exceptions",
+      "url": "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions"
+    }
+  },
+  {
+    "id": 9145,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "Your returns agent has verified the customer, refunded the first item of a two-item order, and found that the second item is past the 90-day window, so it must escalate. Human agents say escalations arrive as the full 40-turn transcript, and they spend minutes finding what was done and sometimes refund the first item twice. What should the agent send instead?",
+    "options": [
+      "A structured handoff: customer ID, verification status, what was refunded, what's blocked and why, and a next step.",
+      "The full transcript as it is today, with the key turns highlighted, so the human can check every detail for themselves.",
+      "A one-line note saying the customer needs help with a return, so the human starts without any assumptions.",
+      "A note asking the customer to explain the problem again to the human agent when they join the chat."
+    ],
+    "optionNotes": [
+      "Correct. The human can't see the agent's work, so the handoff has to carry it, especially what's already done, so nothing happens twice.",
+      "Still leaves the human to dig. Highlights don't say clearly what was completed and what's left.",
+      "Loses the verification and the refund already made, which is exactly how the double refund happens.",
+      "Makes the customer repeat themselves and still doesn't tell the human what was refunded."
+    ],
+    "correct": 0,
+    "answer": "The human can't see the agent's work, so the handoff has to carry it, especially what's already done, so nothing happens twice. A mid-process handoff should summarize the customer, what was done, what's blocked and why, and the recommended next step.",
+    "doc": {
+      "label": "Customer support guide: Break the interaction into unique tasks",
+      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#break-the-interaction-into-unique-tasks"
+    }
+  },
+  {
+    "id": 9146,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "Your refund flow has a gate in code: process_refund is blocked until verify_identity has been called in the session. In a fraud review, you find refunds that went through after verify_identity returned \"verified: false\" because the caller gave the wrong date of birth. What's the fix?",
+    "options": [
+      "Add a system prompt rule that refunds may only follow a verification that actually succeeded.",
+      "Make verify_identity lock the account after one failed attempt, so no refund can follow a failure.",
+      "Make the gate require a successful verify_identity result for this customer, not only a call to it.",
+      "Log every failed verification, and have the fraud team review the refunds that followed one each week."
+    ],
+    "optionNotes": [
+      "Puts the real condition back in the prompt, where it can be missed, while the gate checks the wrong thing.",
+      "Punishes honest typos and still leaves the gate checking only that a call happened.",
+      "Correct. A prerequisite gate has to check the outcome the rule depends on. A call that returned verified: false isn't verification.",
+      "Finds the fraud a week later instead of preventing it."
+    ],
+    "correct": 2,
+    "answer": "A prerequisite gate has to check the outcome the rule depends on. A call that returned verified: false isn't verification. Gate later steps on the successful result of the earlier step, not on the step merely running.",
+    "doc": {
+      "label": "Agent SDK hooks: Add context and block a tool",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks#add-context-and-block-a-tool"
+    }
+  },
+  {
+    "id": 9147,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 1,
+    "task": "1.4",
+    "question": "Your support agent's system prompt says: \"Before changing a customer's account email, always verify their identity with verify_identity.\" Audit logs show about 2% of email changes still happen without verification, and two of those led to account takeovers. The team proposes writing the rule in capitals and adding three worked examples. What should you do instead?",
+    "options": [
+      "Add the capitals and the three worked examples as proposed, and then measure the rate again next month.",
+      "Lower the model's temperature, so it follows the system prompt more consistently from turn to turn.",
+      "Run a nightly job that finds unverified email changes and reverses them the next morning.",
+      "Block update_email in code unless verify_identity has succeeded earlier in the same session."
+    ],
+    "optionNotes": [
+      "A stronger prompt may lower the rate, but it can't take it to zero, and account takeovers need zero.",
+      "Temperature doesn't turn guidance into a guarantee.",
+      "Reverses changes after an attacker may already have used the account.",
+      "Correct. Prompts have a non-zero failure rate. A rule protecting accounts must be enforced in code, before the change can happen."
+    ],
+    "correct": 3,
+    "answer": "Prompts have a non-zero failure rate. A rule protecting accounts must be enforced in code, before the change can happen. When a step must always come first, gate the later tool on it programmatically.",
+    "doc": {
+      "label": "Claude Code best practices: Deterministic and non-deterministic instructions",
+      "url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions"
+    }
+  },
+  {
+    "id": 9148,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 6,
+    "task": "1.6",
+    "question": "Every month your team processes supplier invoices the same way: clean up the OCR text, extract the fields, validate totals against purchase orders, then post to the ledger. An engineer built an autonomous agent that decides the steps fresh for each invoice. It sometimes skips validation, and runs are hard to debug. What's the better design?",
+    "options": [
+      "Keep the autonomous agent, but add a system prompt rule that validation must never be skipped.",
+      "Add a planning subagent that writes a step list for each invoice before the agent starts working on it.",
+      "Keep the agent, and add a reviewer agent that checks each run's transcript to confirm every step happened.",
+      "A fixed chain of prompts that runs the four steps in the same order every time, checking each output."
+    ],
+    "optionNotes": [
+      "The steps are known in advance, so there's nothing for the agent to decide. The rule is prompt guidance and can still be missed.",
+      "Plans the same four steps over and over, with more machinery.",
+      "Catches skipped validation afterwards and adds a second agent to every run.",
+      "Correct. When the steps are the same every time, prompt chaining is simpler, predictable and easy to debug one step at a time."
+    ],
+    "correct": 3,
+    "answer": "When the steps are the same every time, prompt chaining is simpler, predictable and easy to debug one step at a time. Use a fixed chain for predictable workflows, and save adaptive decomposition for open-ended work.",
+    "doc": {
+      "label": "Prompting best practices: Chain complex prompts",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+    }
+  },
+  {
+    "id": 9149,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.6",
+    "question": "You ask Claude Code to \"write onboarding documentation for our 400,000-line monolith\" that has almost no existing docs. Nobody knows in advance which modules matter most or how they connect. Which approach fits best?",
+    "options": [
+      "Write a fixed list of 40 doc pages up front, one per top-level folder, and have Claude fill them in order.",
+      "Map the structure first, find the modules new hires touch most, then plan the docs and adjust as connections turn up.",
+      "Have Claude read every file in the repository first, so nothing is missed before any writing starts.",
+      "Start with the first folder alphabetically and document each file in turn until the whole tree is covered."
+    ],
+    "optionNotes": [
+      "Fixes the plan before anyone knows what matters, so effort goes to folders that may not matter.",
+      "Correct. This is open-ended work. Map first, find what matters most, and let the plan change as dependencies show up.",
+      "Reading 400,000 lines up front fills the context before any useful planning happens.",
+      "Treats every file as equally important and ignores how the modules connect."
+    ],
+    "correct": 1,
+    "answer": "This is open-ended work. Map first, find what matters most, and let the plan change as dependencies show up. For open-ended tasks, decompose adaptively: survey, prioritize, then plan and revise as you learn.",
+    "doc": {
+      "label": "Common workflows: Get a quick codebase overview",
+      "url": "https://code.claude.com/docs/en/common-workflows#get-a-quick-codebase-overview"
+    }
+  },
+  {
+    "id": 9150,
+    "category": "Agentic Architecture & Orchestration",
+    "domain": "Agentic Architecture & Orchestration",
+    "scenario": 4,
+    "task": "1.7",
+    "question": "Your Agent SDK service handles several developers' requests from the same working directory. To pick up a developer's earlier conversation, it calls query with continue: true. Developers start seeing each other's context mixed into their answers. What's the fix?",
+    "options": [
+      "Run each developer's requests in a separate working directory, so continue: true finds the right session.",
+      "Save the session ID from each developer's first request, and pass it with resume later.",
+      "Start every request in a new session, and paste the developer's earlier messages into the prompt instead.",
+      "Use forkSession on every request, so each developer's conversation gets its own private copy of the history."
+    ],
+    "optionNotes": [
+      "Works around the problem with folder management. Resuming by ID targets the session directly.",
+      "Correct. continue: true picks up the most recent session in the directory, whoever it belonged to. resume with a saved session ID returns to one specific conversation.",
+      "Throws away the SDK's session handling and rebuilds it by hand, badly.",
+      "Forking still has to start from the right session, which needs the same session ID with resume."
+    ],
+    "correct": 1,
+    "answer": "continue: true picks up the most recent session in the directory, whoever it belonged to. resume with a saved session ID returns to one specific conversation. Use continue for a single user's latest session, and resume by ID when several conversations share a directory.",
+    "doc": {
+      "label": "Agent SDK sessions: Continue, resume, and fork",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions#continue-resume-and-fork"
+    }
+  },
+  {
+    "id": 9151,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 3,
+    "task": "2.1",
+    "question": "Your research agent has two tools. analyze is described as \"Analyzes content and returns key points\" and was built for pages fetched by web_fetch. analyze_document parses uploaded PDFs with their page layout. When users upload PDFs, the agent keeps calling analyze, and page references come out wrong. What's the most effective fix?",
+    "options": [
+      "Add a system prompt line telling the agent to prefer analyze_document whenever a file has been uploaded.",
+      "Merge both tools into one analyze tool that detects the input type and branches internally.",
+      "Rename analyze to extract_web_results and describe it as only for pages returned by web_fetch.",
+      "Add a check in analyze that rejects PDF input and returns an error naming the other tool."
+    ],
+    "optionNotes": [
+      "A prompt rule works against a misleading tool name and description that still overlap.",
+      "Hides two contracts behind one vague interface, the opposite of a clear boundary.",
+      "Correct. A generic name and description overlap with analyze_document. A specific name and a stated boundary remove the overlap at the source.",
+      "Catches the mistake after it happens, every time, instead of preventing it."
+    ],
+    "correct": 2,
+    "answer": "A generic name and description overlap with analyze_document. A specific name and a stated boundary remove the overlap at the source. When two tools get confused, rename and redescribe the vague one so each has a distinct, stated purpose.",
+    "doc": {
+      "label": "Define tools: Best practices for tool definitions",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
+    }
+  },
+  {
+    "id": 9152,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 5,
+    "task": "2.1",
+    "question": "Your CI agent has a tool run_check(name) whose description says \"Runs a check.\" The real checks are lint, unit and e2e. The agent often calls run_check with \"tests\", \"all\" or \"integration\", gets \"unknown check,\" and wastes several turns guessing. What's the best fix?",
+    "options": [
+      "Make the tool accept any name and map unknown values to whichever real check matches most closely.",
+      "Add a list_checks tool the agent has to call before every run_check, so it can see the valid names.",
+      "Add a system prompt rule saying the only valid names are lint, unit and e2e, and that they must match exactly.",
+      "Make name an enum of lint, unit and e2e, and describe what each check covers and how long it takes."
+    ],
+    "optionNotes": [
+      "Guessing in the tool hides the problem and may run the wrong check.",
+      "Adds an extra call to every check for information the schema can carry.",
+      "Puts the tool's contract in the prompt instead of in the tool definition the agent reads when it calls the tool.",
+      "Correct. The schema and description are what the agent reads when it chooses arguments. An enum names the valid values, and the description helps it pick the right one."
+    ],
+    "correct": 3,
+    "answer": "The schema and description are what the agent reads when it chooses arguments. An enum names the valid values, and the description helps it pick the right one. Put input formats and allowed values in the tool definition itself.",
+    "doc": {
+      "label": "Define tools: Best practices for tool definitions",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
+    }
+  },
+  {
+    "id": 9153,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 1,
+    "task": "2.2",
+    "question": "Your MCP tool bulk_update_tickets changes the status of up to 50 support tickets at once. In one call, 47 updates succeed and 3 fail: two tickets are locked by another agent and one doesn't exist. The tool returns {\"success\": true}, and the agent tells the manager that all 50 are updated. What should the tool return?",
+    "options": [
+      "isError set to true for the whole call, with a message saying some updates failed.",
+      "Which 47 succeeded, and for each failure, the ticket ID, the error category and whether a retry can work.",
+      "success set to true with a warning string added at the end saying a few tickets may not have updated.",
+      "Nothing different, but the tool should keep retrying the three failures internally until they succeed."
+    ],
+    "optionNotes": [
+      "Marking the whole call as failed hides the 47 successes, and the agent may redo them.",
+      "Correct. The agent needs the real outcome of each item. Locked tickets may succeed on retry, while a missing ticket never will.",
+      "A vague warning doesn't say which tickets failed or what to do about them.",
+      "A ticket that doesn't exist will never succeed, so the tool could loop forever."
+    ],
+    "correct": 1,
+    "answer": "The agent needs the real outcome of each item. Locked tickets may succeed on retry, while a missing ticket never will. For partial success, return per-item results with the error type and whether retrying makes sense.",
+    "doc": {
+      "label": "Handle tool calls: Handling errors with is_error",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+    }
+  },
+  {
+    "id": 9154,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 1,
+    "task": "2.2",
+    "question": "Your Agent SDK custom tool get_invoice throws an uncaught KeyError: 'items' when the invoice is still a draft. A teammate says the exception crashes the agent run, so the tool needs a try/except that returns an empty invoice. What actually happens, and what's the better fix?",
+    "options": [
+      "The run crashes, so return an empty invoice from the except block to keep the agent running through the error.",
+      "The run crashes, so wrap the whole query call in a retry loop that starts the session again.",
+      "The loop continues with the raw exception text. Catch it and return isError saying the invoice is a draft.",
+      "The loop continues, so nothing needs to change, since Claude can work out the cause from the KeyError text alone."
+    ],
+    "optionNotes": [
+      "The premise is wrong, and an empty invoice would look like real data with nothing in it.",
+      "The premise is wrong. Restarting the session also throws away the conversation.",
+      "Correct. The SDK turns an uncaught exception into an error result with the raw message, and the loop keeps going. A composed isError message tells Claude what actually happened.",
+      "KeyError: 'items' doesn't tell Claude the invoice is a draft, so it can't explain or recover well."
+    ],
+    "correct": 2,
+    "answer": "The SDK turns an uncaught exception into an error result with the raw message, and the loop keeps going. A composed isError message tells Claude what actually happened. Catch errors yourself when the raw exception isn't enough for Claude to act on.",
+    "doc": {
+      "label": "Agent SDK custom tools: Handle errors",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools#handle-errors"
+    }
+  },
+  {
+    "id": 9155,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 4,
+    "task": "2.4",
+    "question": "Your repository's committed .mcp.json configures GitHub and Jira MCP servers. The team has approved those project servers. A developer adds a Sentry server at user scope for their own debugging. In a Claude Code session in that repository, which MCP tools can Claude use?",
+    "options": [
+      "Only GitHub and Jira, because project scope replaces user scope inside a repository that has .mcp.json.",
+      "Only Sentry, because user scope is personal and overrides the project's shared servers.",
+      "Whichever servers the developer turns on with /mcp, because only one scope can be active at a time.",
+      "Tools from all three servers, because servers from every scope are connected and available together."
+    ],
+    "optionNotes": [
+      "Scopes don't replace each other. Precedence only matters when the same server name is defined twice.",
+      "User scope doesn't hide project servers.",
+      "No scope switching is needed. Every configured server connects.",
+      "Correct. Claude Code connects to all configured servers, so their tools are available at the same time. Precedence only decides which definition wins for a server defined in more than one scope."
+    ],
+    "correct": 3,
+    "answer": "Claude Code connects to all configured servers, so their tools are available at the same time. Precedence only decides which definition wins for a server defined in more than one scope. Use project scope for shared team servers and user scope for personal ones.",
+    "doc": {
+      "label": "MCP: Scope hierarchy and precedence",
+      "url": "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence"
+    }
+  },
+  {
+    "id": 9156,
+    "category": "Tool Design & MCP Integration",
+    "domain": "Tool Design & MCP Integration",
+    "scenario": 2,
+    "task": "2.4",
+    "question": "Your Agent SDK app passes a GitHub MCP server in mcpServers. The server shows as connected and its tools are listed, but when you ask the agent to list open issues, it says it can't. allowedTools currently holds only Read, Grep and Glob. What should you change?",
+    "options": [
+      "Add the GitHub server's tools to allowedTools, for example mcp__github__*.",
+      "Set permissionMode to acceptEdits, so the agent can use the GitHub tools without asking.",
+      "Move the server into the project's .mcp.json, since the SDK only trusts servers configured there.",
+      "Expand the GitHub tool descriptions, so the agent understands that listing issues is what they do."
+    ],
+    "optionNotes": [
+      "Correct. MCP tools need permission like any other tool. A wildcard such as mcp__github__* allows every tool from that server.",
+      "acceptEdits doesn't approve MCP tools.",
+      "The server already connected. The problem is permission, not where it's configured.",
+      "The tools are visible but not allowed. Better descriptions won't grant permission."
+    ],
+    "correct": 0,
+    "answer": "MCP tools need permission like any other tool. A wildcard such as mcp__github__* allows every tool from that server. In the Agent SDK, allow MCP tools with their full mcp__server__tool names in allowedTools.",
+    "doc": {
+      "label": "Agent SDK MCP: Tools not being called",
+      "url": "https://code.claude.com/docs/en/agent-sdk/mcp#tools-not-being-called"
+    }
+  },
+  {
+    "id": 9157,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 4,
+    "task": "3.2",
+    "question": "Your team's /release skill needs a version number, as in /release 2.4.0. People often type just /release, and the skill guesses a version. You want the autocomplete menu to show teammates what to type after the command. Which SKILL.md frontmatter field does that?",
+    "options": [
+      "description, written to end with the sentence \"Requires a version number\"",
+      "allowed-tools, listed with the version-bump script the skill runs",
+      "argument-hint, set to [version]",
+      "disable-model-invocation, set to true"
+    ],
+    "optionNotes": [
+      "The description tells Claude when to use the skill. It isn't the hint shown after the command name.",
+      "That field is about tool permissions, not about what the user types.",
+      "Correct. argument-hint is shown during autocomplete to show the expected arguments, such as [version] or [issue-number].",
+      "Stops Claude from starting the skill on its own. It doesn't show anything about arguments."
+    ],
+    "correct": 2,
+    "answer": "argument-hint is shown during autocomplete to show the expected arguments, such as [version] or [issue-number]. Use argument-hint to tell people what to type after a skill's name.",
+    "doc": {
+      "label": "Skills: Frontmatter reference",
+      "url": "https://code.claude.com/docs/en/skills#frontmatter-reference"
+    }
+  },
+  {
+    "id": 9158,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.2",
+    "question": "You're writing a /fix-issue skill that teammates run as /fix-issue 1234. The skill body should fetch that issue, find the cause and open a branch named after it. How does the skill body get the number 1234?",
+    "options": [
+      "Through the $ARGUMENTS placeholder, which Claude Code replaces with what was typed after the skill name.",
+      "Through an environment variable named after the skill, which Claude Code sets before the body runs.",
+      "From the conversation, since Claude reads the user's message and works the number out from it.",
+      "Through a required issue field in the frontmatter, which makes Claude Code ask for the value first."
+    ],
+    "optionNotes": [
+      "Correct. Skills support string substitution: $ARGUMENTS holds everything passed after the skill name, and $0, $1 pick single arguments.",
+      "Claude Code doesn't pass skill arguments through environment variables.",
+      "Relying on Claude to infer it is unreliable. Substitution puts the value exactly where the body needs it.",
+      "Frontmatter can name arguments, but no field makes Claude Code stop and ask for a value."
+    ],
+    "correct": 0,
+    "answer": "Skills support string substitution: $ARGUMENTS holds everything passed after the skill name, and $0, $1 pick single arguments. Put $ARGUMENTS where the skill body needs the value the user typed.",
+    "doc": {
+      "label": "Skills: Available string substitutions",
+      "url": "https://code.claude.com/docs/en/skills#available-string-substitutions"
+    }
+  },
+  {
+    "id": 9159,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 4,
+    "task": "3.2",
+    "question": "You use a personal /standup skill that summarizes your commits and open pull requests across every repository you work in. Teammates don't use it, and you don't want it committed to any repository. Where should it live?",
+    "options": [
+      "In .claude/skills/standup/ in each repository, with that path added to each repository's .gitignore.",
+      "In ~/.claude/skills/standup/SKILL.md, which loads in all your projects on this machine.",
+      "In your ~/.claude/CLAUDE.md, written as a section that describes the steps of your standup.",
+      "In one repository's .claude/skills/ folder, with disable-model-invocation set to true."
+    ],
+    "optionNotes": [
+      "Copies the same skill into every repository and depends on remembering every .gitignore entry.",
+      "Correct. Personal skills in ~/.claude/skills/ load in all your projects and aren't part of any repository.",
+      "CLAUDE.md loads into every session; a procedure you run on demand belongs in a skill.",
+      "Only works in that one repository, and that setting is about who can start it, not where it applies."
+    ],
+    "correct": 1,
+    "answer": "Personal skills in ~/.claude/skills/ load in all your projects and aren't part of any repository. Use the personal location for your own workflows and the project's .claude/skills/ for team ones.",
+    "doc": {
+      "label": "Skills: Where skills live",
+      "url": "https://code.claude.com/docs/en/skills#where-skills-live"
+    }
+  },
+  {
+    "id": 9160,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.3",
+    "question": "Your team added .claude/rules/terraform.md with Terraform naming conventions. Since then, those conventions appear in every session, including frontend work that never touches a .tf file. The file has no frontmatter. What's going on?",
+    "options": [
+      "Rules files always load in every session, so Terraform guidance belongs in a skill instead.",
+      "The file name has to match the file type, so it should be renamed to *.tf.md before it can be scoped.",
+      "The rules directory is read at launch only when CLAUDE.md imports it, so the import in CLAUDE.md should be removed.",
+      "A rule without paths frontmatter loads at launch; adding paths such as \"**/*.tf\" makes it load only for Terraform files."
+    ],
+    "optionNotes": [
+      "Rules can be scoped. Only rules without paths load in every session.",
+      "Rules are matched by their paths globs, not by the rule file's name.",
+      "Rules in .claude/rules/ load without any import.",
+      "Correct. Rules without paths load at launch like CLAUDE.md. A paths glob turns it into a conditional rule that loads when Claude works with matching files."
+    ],
+    "correct": 3,
+    "answer": "Rules without paths load at launch like CLAUDE.md. A paths glob turns it into a conditional rule that loads when Claude works with matching files. Add paths frontmatter to any rule that only applies to some files.",
+    "doc": {
+      "label": "Memory: Organize rules with .claude/rules/",
+      "url": "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/"
+    }
+  },
+  {
+    "id": 9161,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.3",
+    "question": "Your React conventions apply to every .ts and .tsx file under src/, wherever it sits. A teammate wrote two separate rule files with the same content, one for each extension, and they have already drifted apart. What's the simplest rule setup?",
+    "options": [
+      "One rule file with paths: [\"src/**/*.{ts,tsx}\"], since brace expansion covers both extensions.",
+      "A CLAUDE.md in src/ with the conventions, since it covers everything below the folder.",
+      "Keep both rule files, and add a CI check that fails whenever their contents differ.",
+      "One rule file with paths: [\"src/**\"], since it matches every file under src."
+    ],
+    "optionNotes": [
+      "Correct. Brace expansion lets one pattern match several extensions, so there's one copy to maintain.",
+      "Also loads for non-TypeScript files in src/, such as CSS and JSON.",
+      "Guards the duplication with extra machinery instead of removing it.",
+      "Too broad: it also loads for images, styles and config files."
+    ],
+    "correct": 0,
+    "answer": "Brace expansion lets one pattern match several extensions, so there's one copy to maintain. Use one path-scoped rule with a precise glob instead of copies of the same rule.",
+    "doc": {
+      "label": "Memory: Path-specific rules",
+      "url": "https://code.claude.com/docs/en/memory#path-specific-rules"
+    }
+  },
+  {
+    "id": 9162,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 4,
+    "task": "3.3",
+    "question": "Your monorepo now has 40 rule files in .claude/rules/, and the folder is hard to navigate. A teammate wants to move them into .claude/rules/frontend/, .claude/rules/backend/ and .claude/rules/infra/, but worries Claude Code will stop finding them. What's true?",
+    "options": [
+      "Claude Code only reads the top level of .claude/rules/, so each subfolder needs its own CLAUDE.md that imports its files.",
+      "All .md files in .claude/rules/ are discovered recursively, so the subfolders work as they are.",
+      "Subfolders work only if each one has an index.md that lists the rule files inside it.",
+      "Subfolders are read only when Claude works inside a matching source folder, such as frontend/."
+    ],
+    "optionNotes": [
+      "Imports aren't needed. Rules are found in subfolders too.",
+      "Correct. Rules files are discovered recursively, so you can group them into folders like frontend/ or backend/.",
+      "No index file is needed.",
+      "Folder names under .claude/rules/ are just organization. Each rule's own paths frontmatter decides when it loads."
+    ],
+    "correct": 1,
+    "answer": "Rules files are discovered recursively, so you can group them into folders like frontend/ or backend/. Organize rules in subfolders freely, and scope each one with paths.",
+    "doc": {
+      "label": "Memory: Set up rules",
+      "url": "https://code.claude.com/docs/en/memory#set-up-rules"
+    }
+  },
+  {
+    "id": 9163,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 4,
+    "task": "3.4",
+    "question": "You need to move three client apps from a REST API to GraphQL. The team hasn't decided between schema-first and code-first, or between one gateway and a server per service, and the change touches about 60 files. How should you start with Claude Code?",
+    "options": [
+      "Direct execution, telling Claude to be careful and to run the tests after every file it changes.",
+      "Direct execution on one client app first, then repeat whatever worked on the other two.",
+      "Plan mode, so Claude explores, lays out the approaches and trade-offs, and agrees a design before editing.",
+      "Explore subagent to survey the code, then direct execution straight away from its summary."
+    ],
+    "optionNotes": [
+      "Tests catch breakage, but nobody has chosen the design yet. Claude would make the architecture decision silently.",
+      "Locks in a design by accident on the first app.",
+      "Correct. Several valid approaches and a wide change are what plan mode is for. Decide the design first, then implement.",
+      "Exploring helps, but it skips the design decision and goes straight to editing."
+    ],
+    "correct": 2,
+    "answer": "Several valid approaches and a wide change are what plan mode is for. Decide the design first, then implement. Use plan mode when there are real architectural choices to make before any edits.",
+    "doc": {
+      "label": "Common workflows: Plan before editing",
+      "url": "https://code.claude.com/docs/en/common-workflows#plan-before-editing"
+    }
+  },
+  {
+    "id": 9164,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.4",
+    "question": "A ticket says: \"Add a created_by column to the audit_log table, using the migration template in docs/migrations.md, and add the matching field to the AuditLog model.\" The template, the table and the model are all named. How should you run this in Claude Code?",
+    "options": [
+      "Plan mode first, so Claude can propose an approach for you to approve before it edits anything.",
+      "Direct execution with the ticket text, then have it run the migration tests when it's done.",
+      "Explore subagent to map the database layer, then plan mode, then execution of the approved plan.",
+      "Plan mode with a teammate reviewing the plan, since database changes are risky by nature."
+    ],
+    "optionNotes": [
+      "Nothing here needs deciding; the ticket already gives the approach.",
+      "Correct. The scope is clear and there's one obvious way to do it, so direct execution fits. The tests are the check.",
+      "Three phases of machinery for a change the ticket fully describes.",
+      "The plan would only repeat the ticket. Review the diff instead."
+    ],
+    "correct": 1,
+    "answer": "The scope is clear and there's one obvious way to do it, so direct execution fits. The tests are the check. Save plan mode for tasks with real choices to make; run well-specified changes directly.",
+    "doc": {
+      "label": "Common workflows: Plan before editing",
+      "url": "https://code.claude.com/docs/en/common-workflows#plan-before-editing"
+    }
+  },
+  {
+    "id": 9165,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.5",
+    "question": "You have three unrelated bugs: a typo in the page footer, a wrong date format in the CSV export, and slow search on the orders page. The fixes don't touch the same code. How should you work through them with Claude Code?",
+    "options": [
+      "One by one, checking each fix before moving on, and clearing context between them.",
+      "All three in one detailed message, so Claude can see how the fixes interact.",
+      "All three in parallel subagents from one session, then review the combined diff at the end.",
+      "All three in one message, ordered from the easiest bug to the hardest."
+    ],
+    "optionNotes": [
+      "Correct. Independent problems are easier to fix and verify one at a time, and a clean context keeps each fix focused.",
+      "Sending everything together helps when fixes interact. These don't, so one message only mixes three problems.",
+      "Extra machinery for three small, unrelated fixes, and the review gets harder.",
+      "Ordering doesn't change the fact that three unrelated fixes are tangled in one turn."
+    ],
+    "correct": 0,
+    "answer": "Independent problems are easier to fix and verify one at a time, and a clean context keeps each fix focused. Send interacting problems together, and work through independent ones in sequence.",
+    "doc": {
+      "label": "Claude Code best practices: Keep cost and context down",
+      "url": "https://code.claude.com/docs/en/best-practices#keep-cost-and-context-down"
+    }
+  },
+  {
+    "id": 9166,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.5",
+    "question": "In a long session, you've corrected Claude twice about the same thing: dates in the report must use the customer's time zone, not UTC. Its third attempt is still wrong, and the context is now full of failed attempts. What does Claude Code's guidance suggest?",
+    "options": [
+      "Correct it a third time in capitals, quoting the two earlier corrections word for word.",
+      "Add \"ALWAYS use the customer's time zone\" to CLAUDE.md, and keep going in the same session.",
+      "Switch to a larger model in the same session, and ask it to read the history and find the mistake.",
+      "Run /clear and write a better first prompt that includes the time-zone requirement and an example."
+    ],
+    "optionNotes": [
+      "A third correction in a context full of failed attempts usually fails the same way.",
+      "CLAUDE.md loads for every session; this is one task's requirement. And the cluttered context stays.",
+      "The failed attempts stay in context and keep steering the work.",
+      "Correct. After two failed corrections, the guidance is to clear and start over with a better prompt that carries what you learned."
+    ],
+    "correct": 3,
+    "answer": "After two failed corrections, the guidance is to clear and start over with a better prompt that carries what you learned. When corrections stop working, a clean context and a specific prompt beat more corrections.",
+    "doc": {
+      "label": "Claude Code best practices: Steer the session",
+      "url": "https://code.claude.com/docs/en/best-practices#steer-the-session"
+    }
+  },
+  {
+    "id": 9167,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 2,
+    "task": "3.5",
+    "question": "You asked Claude to interview you about a new rate limiter, and after 25 rounds of questions you've agreed every detail. The session's context is now full of discussion and dead ends. What's the best next step before building?",
+    "options": [
+      "Start building in the same session right away, since Claude remembers every decision you made.",
+      "Have Claude write the agreed spec to SPEC.md, then start a fresh session that builds from it.",
+      "Ask Claude for a short summary of the interview, and paste it into CLAUDE.md for future sessions.",
+      "Ask Claude to compress the conversation, then continue building in the same session afterwards."
+    ],
+    "optionNotes": [
+      "The build would carry all the discussion and dead ends with it.",
+      "Correct. A written spec keeps the decisions, and a fresh session starts the build with a clean context and a definition of done.",
+      "CLAUDE.md is for rules that apply to every session, not one feature's spec.",
+      "Compression keeps a summary of the noise instead of a clean, reviewable spec."
+    ],
+    "correct": 1,
+    "answer": "A written spec keeps the decisions, and a fresh session starts the build with a clean context and a definition of done. After an interview, save the spec to a file and build from it in a new session.",
+    "doc": {
+      "label": "Claude Code best practices: Brainstorm with Claude first",
+      "url": "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first"
+    }
+  },
+  {
+    "id": 9168,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.6",
+    "question": "Your GitHub Actions workflow uses Claude Code to review pull requests. Reviewers keep flagging the team's intentional patterns, like the shared Result type, and miss its rule that every endpoint needs an auth check. Where should these standards live so the workflow's reviews follow them?",
+    "options": [
+      "In the workflow file's prompt input, repeated in full for every job that runs a review.",
+      "In a comment template the team pastes at the top of each pull request description.",
+      "In CLAUDE.md at the repository root, with the review criteria and the patterns that are intended.",
+      "In a separate rules wiki page, with a link to it in each review prompt."
+    ],
+    "optionNotes": [
+      "Copies the standards into each workflow, where they drift apart.",
+      "Depends on every author remembering to paste it.",
+      "Correct. Claude Code reads CLAUDE.md in CI as it does locally, so one file gives every review the project's standards.",
+      "Claude would have to fetch an outside page, and the link alone carries no rules."
+    ],
+    "correct": 2,
+    "answer": "Claude Code reads CLAUDE.md in CI as it does locally, so one file gives every review the project's standards. Put review criteria and accepted patterns in CLAUDE.md for CI runs.",
+    "doc": {
+      "label": "GitHub Actions: Define project standards in CLAUDE.md",
+      "url": "https://code.claude.com/docs/en/github-actions#define-project-standards-in-claude-md"
+    }
+  },
+  {
+    "id": 9169,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.6",
+    "question": "A CI job runs claude -p to review each pull request and asks for \"a markdown list of findings.\" A script then tries to pull file names and line numbers out of the markdown to post inline comments, and it often posts comments on the wrong lines or drops findings. What's the right fix?",
+    "options": [
+      "Ask in the prompt for every finding to start with the file path and line number, separated by a colon.",
+      "Use --output-format json with a --json-schema for a findings array of file, line, severity and message.",
+      "Add a second claude -p call that reads the markdown list and rewrites it in a stricter layout.",
+      "Improve the script's regular expressions until they handle every markdown layout Claude has used so far."
+    ],
+    "optionNotes": [
+      "Better, but a prompt instruction can still be broken, and the script still parses free text.",
+      "Correct. With a schema, the job gets each finding's file, line and severity as fields, so the script reads them instead of guessing from prose.",
+      "Doubles the calls and still produces text that has to be parsed.",
+      "The next layout Claude uses will break it again."
+    ],
+    "correct": 1,
+    "answer": "With a schema, the job gets each finding's file, line and severity as fields, so the script reads them instead of guessing from prose. When CI acts on Claude's output, ask for structured output with --output-format json and --json-schema.",
+    "doc": {
+      "label": "Run Claude Code programmatically: Get structured output",
+      "url": "https://code.claude.com/docs/en/headless#get-structured-output"
+    }
+  },
+  {
+    "id": 9170,
+    "category": "Claude Code Configuration & Workflows",
+    "domain": "Claude Code Configuration & Workflows",
+    "scenario": 5,
+    "task": "3.6",
+    "question": "Your nightly CI job runs claude -p to fix flaky tests. Most nights it finishes in 10 minutes, but now and then it keeps trying fixes for 45 minutes and blocks the runner. You want a hard limit on how long one run can keep going. Which flag fits?",
+    "options": [
+      "--output-format json, so the job can read how far the run got.",
+      "--max-turns, which limits the number of agentic turns in print mode.",
+      "--permission-mode plan, so the run can't make changes that lead to long loops.",
+      "--continue, so the next night's run picks up where this one stopped."
+    ],
+    "optionNotes": [
+      "Shows the result but doesn't stop a long run.",
+      "Correct. --max-turns caps the agentic turns in print mode, so a run can't loop indefinitely.",
+      "Plan mode can't edit anything, so the job couldn't fix tests at all.",
+      "Continuing tomorrow doesn't stop tonight's run."
+    ],
+    "correct": 1,
+    "answer": "--max-turns caps the agentic turns in print mode, so a run can't loop indefinitely. Bound unattended runs with --max-turns, and handle a run that stops early.",
+    "doc": {
+      "label": "CLI reference: CLI flags",
+      "url": "https://code.claude.com/docs/en/cli-reference#cli-flags"
+    }
+  },
+  {
+    "id": 9171,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
+    "task": "4.1",
+    "question": "Your ticket-triage prompt says \"Flag tickets that are urgent.\" Now 40% of tickets are flagged urgent, and the on-call team has started ignoring the flag, including on two real outages. Angry wording and words like ASAP seem to trigger it. What's the best change?",
+    "options": [
+      "Add \"Only flag tickets you are highly confident are urgent\" to the prompt.",
+      "Have the model give a confidence score from 0 to 1 for each ticket, and flag only tickets that score above 0.9.",
+      "Define urgent, such as an outage for several users, data loss or blocked payments, and say tone alone isn't.",
+      "Add a second model that reviews every flagged ticket and removes the flags it disagrees with."
+    ],
+    "optionNotes": [
+      "A general caution gives the model no criteria to apply, so precision barely changes.",
+      "A number on a vague judgment is still a vague judgment, now with a threshold to tune.",
+      "Correct. Explicit criteria for what counts, and what doesn't, are what cut the false flags. Naming tone as not urgent removes the trigger.",
+      "Doubles the work and the second model still has no definition of urgent."
+    ],
+    "correct": 2,
+    "answer": "Explicit criteria for what counts, and what doesn't, are what cut the false flags. Naming tone as not urgent removes the trigger. Replace vague labels with concrete criteria for what to flag and what to leave alone.",
+    "doc": {
+      "label": "Prompting best practices: Be clear and direct",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+    }
+  },
+  {
+    "id": 9172,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 5,
+    "task": "4.1",
+    "question": "Your CI bot reviews commit messages with the prompt \"Flag poor commit messages.\" It flags 60% of commits, often over style it invents, and developers now skip its comments. The team's actual rules are: an imperative subject of 72 characters or fewer, a body that explains why for any change over 20 lines, and a ticket reference. What should the prompt say?",
+    "options": [
+      "\"Be strict but fair, and flag only messages that are clearly poor.\"",
+      "The three rules, with an instruction to flag only messages that break one and to name it.",
+      "\"Flag poor commit messages,\" plus ten examples of messages the team considers good.",
+      "\"Rate each message's quality from 1 to 10, and flag any message that scores below 6 on that scale.\""
+    ],
+    "optionNotes": [
+      "Still vague. \"Clearly poor\" gives the model no rule to check.",
+      "Correct. The team has concrete rules, so the prompt should state them and limit flags to breaking them.",
+      "Good examples help with format, but without the rules the bot still can't tell what to flag.",
+      "A score on undefined quality hides the same vagueness behind a number."
+    ],
+    "correct": 1,
+    "answer": "The team has concrete rules, so the prompt should state them and limit flags to breaking them. Give a reviewer explicit criteria for what to report, and nothing else will be flagged.",
+    "doc": {
+      "label": "Prompting best practices: Be clear and direct",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+    }
+  },
+  {
+    "id": 9173,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
+    "task": "4.1",
+    "question": "Your community forum's moderation prompt says \"Remove toxic posts.\" Moderators find it removing posts that strongly disagree with a product decision, and posts with mild swearing about a bug, while some posts that insult named users stay up. What's the best fix?",
+    "options": [
+      "Define what to remove, like threats or insults at a person, and what to keep, like disagreement or product swearing.",
+      "Add \"Be careful not to remove legitimate posts, and give users the benefit of the doubt when unsure\" to the prompt.",
+      "Lower the model's temperature, so its moderation decisions become more consistent from one post to the next across the forum.",
+      "Remove nothing automatically, and send every flagged post to a human moderator, who makes the final decision on each one."
+    ],
+    "optionNotes": [
+      "Correct. \"Toxic\" means different things to different readers. Clear rules for both sides of the line fix both kinds of error.",
+      "A general caution doesn't say what legitimate means, so the same mistakes continue.",
+      "Consistent decisions on a vague rule are consistently wrong.",
+      "Gives up on automation instead of fixing the vague criteria."
+    ],
+    "correct": 0,
+    "answer": "\"Toxic\" means different things to different readers. Clear rules for both sides of the line fix both kinds of error. Write explicit criteria for what to act on and what to leave alone.",
+    "doc": {
+      "label": "Prompting best practices: Be clear and direct",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+    }
+  },
+  {
+    "id": 9174,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
+    "task": "4.1",
+    "question": "Your support replies show up in a chat widget that displays raw text, so markdown appears as stray asterisks and pound signs. The prompt says \"Do not use markdown,\" but some replies still have bullet lists and headers. What change does Anthropic's prompting guidance suggest?",
+    "options": [
+      "Repeat \"Do not use markdown\" in capitals at both the start and the end of the system prompt, so it stands out.",
+      "Strip every markdown character from the replies in code, after the model writes them.",
+      "Add five examples of bad replies that use markdown, each labeled as what to avoid.",
+      "Say what to write instead, plain sentences in short paragraphs, and explain that the widget shows raw text."
+    ],
+    "optionNotes": [
+      "Still a \"don't\" instruction. The guidance is to say what to do.",
+      "Hides the symptom, and stripped lists can turn into run-on text.",
+      "Showing the unwanted format puts it in front of the model.",
+      "Correct. The guidance is to tell Claude what to do instead of what not to do, and giving the reason helps it follow the instruction."
+    ],
+    "correct": 3,
+    "answer": "The guidance is to tell Claude what to do instead of what not to do, and giving the reason helps it follow the instruction. Describe the format you want and why, rather than only banning the one you don't.",
+    "doc": {
+      "label": "Prompting best practices: Control the format of responses",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#control-the-format-of-responses"
+    }
+  },
+  {
+    "id": 9175,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
+    "task": "4.6",
+    "question": "Your extraction pipeline asks Claude to pull 25 fields from each loan agreement, then in the same conversation asks: \"Double-check your extraction against the document.\" The check almost never finds anything, yet audits find wrong fields in 8% of records. What's the better review setup?",
+    "options": [
+      "Ask the same conversation to double-check twice, since a second check often catches what the first missed.",
+      "Add \"Be very critical of your own work\" to the double-check request, so the model looks harder.",
+      "Give a separate Claude instance only the document and the extracted fields to check, field by field.",
+      "Raise the model's temperature for the double-check step, so it reads the document differently."
+    ],
+    "optionNotes": [
+      "The same context, with the same reasoning, tends to confirm itself again.",
+      "A general instruction doesn't remove the bias of reviewing your own reasoning.",
+      "Correct. The same session keeps the reasoning that produced the errors. An independent instance with just the inputs and outputs checks them fresh.",
+      "More randomness isn't independence. The extraction reasoning is still in the context."
+    ],
+    "correct": 2,
+    "answer": "The same session keeps the reasoning that produced the errors. An independent instance with just the inputs and outputs checks them fresh. Use a separate instance, without the generator's context, for review.",
+    "doc": {
+      "label": "Increase output consistency: Chain prompts for complex tasks",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#chain-prompts-for-complex-tasks"
+    }
+  },
+  {
+    "id": 9176,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 3,
+    "task": "4.6",
+    "question": "Your research system has a reviewer agent that checks each final report before it ships. To give it full context, you pass it the report plus the writer agent's entire drafting conversation. The reviewer approves 99% of reports, but readers keep finding unsupported claims. What should change?",
+    "options": [
+      "Pass the reviewer the drafting conversation twice, once at the start and once at the end of its prompt.",
+      "Ask the reviewer for a confidence score, and approve only reports that score above 95%.",
+      "Have the writer agent review its own report once more before handing it to the reviewer.",
+      "Give the reviewer only the report and the sources, not the writer's drafting conversation."
+    ],
+    "optionNotes": [
+      "More of the writer's reasoning makes the reviewer agree with it even more.",
+      "A score from a reviewer that shares the writer's view inherits the same blind spots.",
+      "Self-review has the same weakness the reviewer now has.",
+      "Correct. With the writer's reasoning in its context, the reviewer isn't independent. Seeing only the output and the evidence, it can judge whether each claim is supported."
+    ],
+    "correct": 3,
+    "answer": "With the writer's reasoning in its context, the reviewer isn't independent. Seeing only the output and the evidence, it can judge whether each claim is supported. An independent review gets the result and the sources, not the author's reasoning.",
+    "doc": {
+      "label": "Prompting best practices: Subagent orchestration",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#subagent-orchestration"
+    }
+  },
+  {
+    "id": 9177,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 2,
+    "task": "4.6",
+    "question": "Claude Code just wrote a database migration in your session. Asked \"Review your changes for problems,\" it says everything looks fine, but last month a similar migration locked a table in production. What review setup does Claude Code's guidance support with the least overhead?",
+    "options": [
+      "Ask the same session to review again, this time thinking step by step about locking.",
+      "Start a fresh session or subagent that reviews the diff without the writer's reasoning.",
+      "Run three separate reviewer sessions and accept the migration only if all three approve it.",
+      "Add \"Always review your own work carefully\" to CLAUDE.md so future sessions catch it."
+    ],
+    "optionNotes": [
+      "The same session still holds the reasoning that wrote the migration.",
+      "Correct. A separate reviewer with a fresh context isn't biased toward code it just wrote. One fresh reviewer is enough here.",
+      "Three reviewers is heavier than needed. One independent reviewer gives the fresh view.",
+      "Self-review in the same context stays biased, whatever CLAUDE.md says."
+    ],
+    "correct": 1,
+    "answer": "A separate reviewer with a fresh context isn't biased toward code it just wrote. One fresh reviewer is enough here. Review in a new session or subagent, not in the session that wrote the code.",
+    "doc": {
+      "label": "Claude Code best practices: Give Claude a check to run",
+      "url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+    }
+  },
+  {
+    "id": 9178,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
+    "task": "4.2",
+    "question": "Your prompt drafts replies to customer complaints and includes three examples. All three are about late refunds. Now complaints about broken products and rude staff also get replies that talk about refund timelines. What's the best fix?",
+    "options": [
+      "Add three more refund examples that have clearer wording, so the reply pattern they show comes through more strongly.",
+      "Remove all the examples, and describe the reply style in words instead.",
+      "Add \"Not every complaint is about a refund\" to the prompt, after the examples.",
+      "Use varied examples covering refunds, broken products and staff complaints, each answered on its own terms."
+    ],
+    "optionNotes": [
+      "Makes the unwanted refund pattern stronger still.",
+      "Loses the consistency the examples give.",
+      "A general warning is weaker than examples that show the right range.",
+      "Correct. Examples should be diverse enough that Claude doesn't pick up an unintended pattern. Similar examples teach the shared topic as the rule."
+    ],
+    "correct": 3,
+    "answer": "Examples should be diverse enough that Claude doesn't pick up an unintended pattern. Similar examples teach the shared topic as the rule. Pick few-shot examples that cover the real range of cases.",
+    "doc": {
+      "label": "Prompting best practices: Use examples effectively",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+    }
+  },
+  {
+    "id": 9179,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 1,
+    "task": "4.2",
+    "question": "Your system prompt holds instructions and two sample replies written straight into the text. Some live replies now include details from the samples, such as \"Hi Priya\" and order #55821, as if they belonged to the current customer. What change does Anthropic's guidance suggest?",
+    "options": [
+      "Wrap the samples in <example> tags, so Claude can tell them from the instructions.",
+      "Remove the samples, and describe the desired reply in more detail instead.",
+      "Add \"Do not copy names or numbers from the samples\" after each sample reply.",
+      "Move the samples to the end of the user message, after the customer's text."
+    ],
+    "optionNotes": [
+      "Correct. Wrapping examples in <example> tags helps Claude tell examples from instructions and from the real input.",
+      "Loses the format consistency the examples provide.",
+      "A patch for one symptom. The examples are still mixed into the instructions.",
+      "Puts them next to the real input, where they blur even more."
+    ],
+    "correct": 0,
+    "answer": "Wrapping examples in <example> tags helps Claude tell examples from instructions and from the real input. Keep few-shot examples clearly marked and structured.",
+    "doc": {
+      "label": "Prompting best practices: Use examples effectively",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+    }
+  },
+  {
+    "id": 9180,
+    "category": "Prompt Engineering & Structured Output",
+    "domain": "Prompt Engineering & Structured Output",
+    "scenario": 6,
+    "task": "4.5",
+    "question": "Your nightly job extracts fields from 20,000 receipts. For each one, Claude calls your own lookup_vendor tool to fetch the vendor's tax ID before finishing. The team wants to move the job to the Message Batches API for the lower cost. What should they plan for?",
+    "options": [
+      "Nothing special, since batch requests run your client tools automatically between turns.",
+      "Move only the lookup_vendor calls to batches, and keep the extraction on synchronous requests.",
+      "Fetch the vendor data in code first and include it, so each request finishes in one call.",
+      "Keep the job synchronous, since tools of any kind can't be used inside batch requests at all, server or client."
+    ],
+    "optionNotes": [
+      "A batch request is one call. Your own tool has to run in your code between calls, so the result stops at the tool request.",
+      "Lookups aren't model calls, so batching them makes no sense.",
+      "Correct. A batch can't run your client tool mid-request. Supplying the data up front lets each request complete on its own.",
+      "Server tools such as web search do work in batches. The problem is only with your own client tools."
+    ],
+    "correct": 2,
+    "answer": "A batch can't run your client tool mid-request. Supplying the data up front lets each request complete on its own. For batch jobs, design each request to finish in one call, without a multi-turn tool loop.",
+    "doc": {
+      "label": "Batch processing: How the Message Batches API works",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
+      "note": "Server tools such as web search run inside a batch request. Your own client tools don't, because your code has to run them between calls."
+    }
+  },
+  {
+    "id": 9181,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 5,
+    "task": "5.3",
+    "question": "Your CI coordinator splits the test suite into four shards and sends each to a test-runner subagent. One night shard 3 times out and returns nothing. The aggregator counts shards that report no failures as passing, so the summary says \"All tests passed,\" and a broken change merges. What should change?",
+    "options": [
+      "Raise the shard timeout, so slow shards finish and always report their results.",
+      "Have a timed-out shard report a structured failure, and mark its tests as not run, not passed.",
+      "Retry any timed-out shard until it finishes, however many attempts that takes.",
+      "Run all four shards in one subagent, so there's only one result to check at the end."
+    ],
+    "optionNotes": [
+      "Helps that night, but the next timeout still turns into a pass.",
+      "Correct. Silence must never count as success. A clear failure report lets the coordinator show that shard 3's tests never ran.",
+      "An unbounded retry can hang the pipeline, and the reporting gap stays.",
+      "Gives up parallel runs and still leaves a timeout unreported."
+    ],
+    "correct": 1,
+    "answer": "Silence must never count as success. A clear failure report lets the coordinator show that shard 3's tests never ran. Pass failures up with their type and scope, and never let missing results default to a pass.",
+    "doc": {
+      "label": "Handle tool calls: Handling errors with is_error",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+    }
+  },
+  {
+    "id": 9182,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 1,
+    "task": "5.3",
+    "question": "Your support agent delegates order lookups to an order-history subagent. When the order database is down, the subagent returns an empty list, and the agent tells the customer \"You have no orders with us,\" which is wrong and alarming. What should the subagent return?",
+    "options": [
+      "An empty list as today, with an instruction in the agent's prompt to be careful when a list comes back empty.",
+      "A message to the customer saying the system is down, sent directly from the subagent.",
+      "A structured error saying the lookup failed and can be retried, so the agent can explain the delay or try again.",
+      "A cached copy of the customer's orders from last week, so the agent always has something to show."
+    ],
+    "optionNotes": [
+      "The agent can't tell a failure from a real empty result, however careful it's told to be.",
+      "Subagents report to the coordinating agent; they don't talk to the customer.",
+      "Correct. A failed lookup and a real empty result need different answers. A structured, retryable error lets the agent respond truthfully.",
+      "Old data presented as current can be just as wrong."
+    ],
+    "correct": 2,
+    "answer": "A failed lookup and a real empty result need different answers. A structured, retryable error lets the agent respond truthfully. Report access failures as errors, never as empty results.",
+    "doc": {
+      "label": "Handle tool calls: Handling errors with is_error",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+    }
+  },
+  {
+    "id": 9183,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.6",
+    "question": "Two sources in your research run give Acme's 2025 revenue as $4.2B and $3.8B. Looking closer, the first reports fiscal year 2025, which ends in June, and the second reports calendar year 2025. What should the synthesis report say?",
+    "options": [
+      "Report both figures, each with its source and period, noting they measure different years.",
+      "Report the average of $4.0B, and note that the two sources differed by about 10%.",
+      "Report $4.2B only, since that source was published more recently than the other one.",
+      "Report $3.8B only, since calendar-year figures are the more standard way to compare companies."
+    ],
+    "optionNotes": [
+      "Correct. The figures don't conflict; they cover different periods. Keeping both with their source and period lets readers use the right one.",
+      "Averaging two different periods produces a number neither source supports.",
+      "Recency doesn't decide which period the reader needs, and silently dropping a source loses information.",
+      "Picking one silently hides that the other period exists."
+    ],
+    "correct": 0,
+    "answer": "The figures don't conflict; they cover different periods. Keeping both with their source and period lets readers use the right one. In synthesis, keep each figure with its source and what it measures, and explain apparent conflicts.",
+    "doc": {
+      "label": "Prompting best practices: Research and information gathering",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering"
+    }
+  },
+  {
+    "id": 9184,
+    "category": "Context Management & Reliability",
+    "domain": "Context Management & Reliability",
+    "scenario": 3,
+    "task": "5.6",
+    "question": "Your research report on battery recycling states: \"Recovery rates for lithium reached 95% in 2025.\" The only source is one company blog post, while every other claim in the report is backed by two or more independent studies. How should the report handle this claim?",
+    "options": [
+      "State the claim as written, since the report already cites its single source in the footnotes.",
+      "Drop the claim, since any finding with only one source is unreliable and doesn't belong in reports.",
+      "Rephrase the claim more cautiously, such as \"up to 95%,\" without mentioning how many sources support it.",
+      "Keep it, marked as a single unverified company claim, apart from the findings backed by independent studies."
+    ],
+    "optionNotes": [
+      "Presenting a single company claim the same way as well-supported findings overstates the evidence.",
+      "Too strong. The claim may still be useful if the reader knows how well it's supported.",
+      "Softer wording hides how thin the support is.",
+      "Correct. Readers need to know which findings are well established and which rest on one interested source."
+    ],
+    "correct": 3,
+    "answer": "Readers need to know which findings are well established and which rest on one interested source. Keep provenance and support level visible, and separate well-established findings from weakly supported ones.",
+    "doc": {
+      "label": "Prompting best practices: Research and information gathering",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering"
+    }
   }
 ];
