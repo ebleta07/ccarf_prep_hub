@@ -12,3 +12,4 @@ artifice/
 # Belt and braces: a copy of the exam guide was once committed at the repo root, where
 # the artifice/ rule never applied, and Vercel served it publicly. Ignore PDFs anywhere.
 *.pdf
+!study-pdfs/*.pdf
